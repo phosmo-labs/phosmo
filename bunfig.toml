@@ -1,0 +1,5 @@
+[install]
+minimumReleaseAge = 172800 # 2 days
+minimumReleaseAgeExcludes = []
+# Save exact versions (no ^) when adding or updating packages; bun.lock pins the rest.
+exact = true

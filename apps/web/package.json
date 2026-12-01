@@ -1,0 +1,37 @@
+{
+  "name": "@phosmo/web",
+  "version": "0.0.0",
+  "description": "",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "start": "bun dist/server/node.js",
+    "serve": "vp preview",
+    "test": "vp test",
+    "lint": "vp lint src",
+    "start:node": "node --env-file-if-exists=.env dist/server/node.js"
+  },
+  "dependencies": {
+    "@remix-run/cookie": "1.0.3",
+    "@solidjs/meta": "2.0.0",
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4",
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "@solidjs/diagnostics": "2.0.4",
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@testing-library/jest-dom": "8.0.0",
+    "@types/node": "26.6.11",
+    "filesystem-routing": "0.5.0",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  }
+}
