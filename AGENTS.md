@@ -5,7 +5,7 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 ## Layout
 
 - `apps/web/`: SolidJS 2.0 app, start mode with streaming SSR. Read `apps/web/AGENTS.md` before working there.
-- Planned, not created yet: `contracts/` (Foundry and Solady, own toolchain and MIT licence; top level because it is not a deployed app), `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
+- Planned, not set up yet: `contracts/` (Foundry and Solady, own toolchain; top level because it is not a deployed app; holds only its `LICENSE.txt` so far), `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
 
 ## Toolchain
 
@@ -16,6 +16,12 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 - Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling takes `-w` instead of `--filter`. `bunfig.toml` enforces exact saves and a two-day minimum release age.
 - `vp run` starts scripts in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them.
 - Done means `vp run ready` passes: skills in sync, `vp check`, every test and every build.
+
+## Licences
+
+- Everything outside `contracts/` is `AGPL-3.0-or-later`; `contracts/` is MIT, and every Solidity file there starts with `// SPDX-License-Identifier: MIT`.
+- `contracts/` stays MIT-clean: it imports only MIT-compatible code (Solady is MIT) and nothing from the rest of the repo.
+- The Phosmo name, logo and identity are proprietary (`TRADEMARKS.md`): brand files added to the repo stay outside both licences.
 
 ## Commits
 

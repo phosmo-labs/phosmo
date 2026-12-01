@@ -40,3 +40,9 @@ vp install
 - **Exact versions:** `package.json` pins exact versions and `bunfig.toml` keeps new ones exact, with a two-day minimum release age. Updates are deliberate.
 - **`contracts/` at the top level:** it is not a deployed app, has its own toolchain and licence, and reaches the web app only through `packages/abi`.
 - **Agent docs:** `AGENTS.md` files hold the instructions for coding agents (`CLAUDE.md` imports them). The Solid 2.0 skills in `.claude/skills/` are generated from the installed packages, so they match the pinned versions.
+
+## Licence
+
+- Everything outside `contracts/`, including the web app: [GNU AGPL v3 or later](LICENSE.txt) (`AGPL-3.0-or-later`).
+- `contracts/`: [MIT](contracts/LICENSE.txt).
+- The Phosmo name, logo and visual identity are not covered by either licence: see [TRADEMARKS.md](TRADEMARKS.md).

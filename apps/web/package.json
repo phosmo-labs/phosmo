@@ -2,7 +2,7 @@
   "name": "@phosmo/web",
   "version": "0.0.0",
   "description": "",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "vp dev",
