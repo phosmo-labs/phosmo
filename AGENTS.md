@@ -1,3 +1,26 @@
+# Phosmo
+
+Transparent, non-custodial launchpad for community tokens on Monad and EVM chains. The repo is public: secrets live only in git-ignored `.env` files, with every key listed in the matching `.env.example`.
+
+## Layout
+
+- `apps/web/`: SolidJS 2.0 app, start mode with streaming SSR. Read `apps/web/AGENTS.md` before working there.
+- Planned, not created yet: `contracts/` (Foundry and Solady, own toolchain and MIT licence; top level because it is not a deployed app), `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
+
+## Toolchain
+
+- Run everything through `vp`. Bun is the package manager underneath (`vp install`, `vp add`); the dev tooling runs on Node 26.14.0 from `.node-version`; the production server runs on Bun (`start`), with `start:node` as the Node fallback.
+- Repo scripts in `scripts/` run on Bun (`bun scripts/<name>.ts`, exposed as `vp run <name>` scripts), not `vpx`: write them with Bun APIs (`Bun.file`, `Bun.write`, `Bun.Glob`). The root `tsconfig.json` covers only root files and carries the Bun types.
+- Lint, format and type-check settings live only in the root `vite.config.ts`. Put package-specific rules in its `lint.overrides` / `fmt.overrides`: `vp check` ignores `lint` and `fmt` blocks in package configs.
+- `vp test` at the root runs each app's own Vitest config through `test.projects`.
+- Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling takes `-w` instead of `--filter`. `bunfig.toml` enforces exact saves and a two-day minimum release age.
+- `vp run` starts scripts in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them.
+- Done means `vp run ready` passes: skills in sync, `vp check`, every test and every build.
+
+## Commits
+
+Conventional Commits: `type: lowercase description` (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`). PR titles capitalise the description.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web
