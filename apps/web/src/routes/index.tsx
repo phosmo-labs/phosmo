@@ -5,6 +5,7 @@ import { For, Show, createMemo } from "solid-js";
 import Counter from "../components/Counter";
 import { getCurrentUser, getUsers, login, logout } from "../lib/users";
 import logo from "../logo.svg";
+import { paths } from "../router";
 
 // The preload starts these fetches as navigation begins — and it doubles as
 // the page's single-flight manifest: after a mutation, the server reruns it
@@ -68,6 +69,13 @@ export default function Home() {
         class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
       >
         Learn Solid
+      </a>
+      {/*Temporary Link for UI Workbench during development*/}
+      <a
+        href={paths.dev.ui()}
+        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
+      >
+        UI Workbench
       </a>
     </main>
   );

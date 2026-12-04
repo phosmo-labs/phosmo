@@ -79,9 +79,36 @@ const pairs: { group: string; items: Pair[] }[] = [
   },
 ];
 
-const radii = ["xs", "sm", "md", "lg", "xl", "2xl"] as const;
-const shadows = ["xs", "sm", "md", "lg", "xl"] as const;
-const sizes = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl"] as const;
+// Full class names, never `var(--radius-${r})` or `rounded-${r}`: Tailwind only
+// generates a utility, and only emits its theme variable, when it finds the
+// complete class name in the source.
+const radii = {
+  xs: "rounded-xs",
+  sm: "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
+  full: "rounded-full",
+};
+const shadows = {
+  xs: "shadow-xs",
+  sm: "shadow-sm",
+  md: "shadow-md",
+  lg: "shadow-lg",
+  xl: "shadow-xl",
+};
+const sizes = {
+  xs: "text-xs",
+  sm: "text-sm",
+  base: "text-base",
+  lg: "text-lg",
+  xl: "text-xl",
+  "2xl": "text-2xl",
+  "3xl": "text-3xl",
+  "4xl": "text-4xl",
+  "5xl": "text-5xl",
+};
 const componentGroups = ["Basics", "Forms", "Overlays", "Navigation", "Disclosure", "Data"];
 
 type Vision = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
@@ -378,19 +405,11 @@ function Panel(props: { version: number; label?: string }) {
 
       <Section title="Type">
         <div class="flex flex-col gap-2">
-          <For each={sizes}>
-            {(size) => (
+          <For each={Object.entries(sizes)}>
+            {([size, utility]) => (
               <div class="flex items-baseline gap-4">
                 <span class="w-12 shrink-0 text-xs text-text-muted">{size}</span>
-                <span
-                  style={{
-                    "font-size": `var(--text-${size})`,
-                    "line-height": `var(--text-${size}--line-height)`,
-                    "letter-spacing": `var(--text-${size}--letter-spacing, normal)`,
-                  }}
-                >
-                  Seed raise 12,480.25 MON
-                </span>
+                <span class={utility}>Seed raise 12,480.25 MON</span>
               </div>
             )}
           </For>
@@ -423,31 +442,32 @@ function Panel(props: { version: number; label?: string }) {
 
       <Section title="Radius">
         <div class="flex flex-wrap gap-4">
-          <For each={radii}>
-            {(r) => (
+          <For each={Object.entries(radii)}>
+            {([name, utility]) => (
               <div
-                class="flex size-20 items-end border border-border bg-surface-2 p-2 text-xs text-text-muted"
-                style={{ "border-radius": `var(--radius-${r})` }}
+                class={cn(
+                  "flex size-20 items-center justify-center border border-border bg-surface-2 text-xs text-text-muted",
+                  utility,
+                )}
               >
-                {r}
+                {name}
               </div>
             )}
           </For>
-          <div class="flex size-20 items-end rounded-full border border-border bg-surface-2 p-2 text-xs text-text-muted">
-            full
-          </div>
         </div>
       </Section>
 
       <Section title="Elevation">
         <div class="flex flex-wrap gap-6">
-          <For each={shadows}>
-            {(s) => (
+          <For each={Object.entries(shadows)}>
+            {([name, utility]) => (
               <div
-                class="flex size-24 items-end rounded-lg bg-surface p-2 text-xs text-text-muted"
-                style={{ "box-shadow": `var(--shadow-${s})` }}
+                class={cn(
+                  "flex size-24 items-center justify-center rounded-lg bg-surface-2 text-xs text-text-muted",
+                  utility,
+                )}
               >
-                {s}
+                {name}
               </div>
             )}
           </For>
