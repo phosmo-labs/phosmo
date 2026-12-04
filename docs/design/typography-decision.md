@@ -107,12 +107,7 @@ The shipped files are deliberately not final: each one keeps the room needed to 
 
 ## Open items
 
-- Evaluate the Instrument Sans sets `ss03`, `ss04`, `ss05`, `ss08`, `ss09`, `ss10`, `ss12` on real screens (uppercase tickers and headings, numerals, `$`). Keep only the ones that hold up, then subset the official file with just those.
-- Compare Commit Mono against JetBrains Mono (official file with `zero`) on a real seed page: 12–13 px, dark mode, muted text colour. Check that the strokes do not look weak.
-- Decide which of `cv05`, `cv06`, `cv09`, `cv10`, `ss04` stay on in Commit Mono. Then move to Route B: do the custom download with that selection, subset with `calt,ccmp` only, and record the exact selection above.
-- Decide whether to use Instrument Serif at all.
-- Check Instrument Sans in dense tables at 12–13 px. If it feels wide, use the wdth axis for a narrower cut.
-- Measure the Instrument Sans latin subset. Record the exact package versions that get pinned.
+Open items are tracked in `docs/open-tasks.md`. Pinned: `@fontsource-variable/instrument-sans` and `@fontsource/commit-mono` `5.3.0`.
 
 ## Source
 

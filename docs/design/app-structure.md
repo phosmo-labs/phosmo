@@ -45,8 +45,4 @@
 
 ## Still open
 
-- Whether to keep the seed/sprout wording (to be judged in real screens).
-- Final tint values for the score bar (must stay distinguishable for colour-blind users, since lists show no word).
-- Hero content and how far the Y2K-material style goes.
-- Which EVM networks come after Monad.
-- Commit currency on non-Monad chains (each chain's native token, e.g. ETH, instead of MON).
+Open items are tracked in `docs/open-tasks.md`.

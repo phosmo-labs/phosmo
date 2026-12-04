@@ -38,14 +38,14 @@ src/styles/fonts/         Commit Mono subset woff2
 
 ## Versions to pin (exact, respecting the 2-day `minimumReleaseAge`)
 
-| Package                                | Pin                                                                                                            |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `@ui-sdk/solid` + `@ui-sdk/core`       | `0.1.0-beta.24` (eligible from Dec 5 ~11:00 UTC), else `beta.23`; same for both, record in ui-library-decision |
-| `tailwindcss` + `@tailwindcss/vite`    | `4.3.5`                                                                                                        |
-| `cn`                                   | `0.5.2`                                                                                                        |
-| `@lucide/solid`                        | `1.87.0` (from Dec 5), else `1.86.0`                                                                           |
-| `@fontsource-variable/instrument-sans` | `5.3.0`                                                                                                        |
-| `@fontsource/commit-mono`              | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)                                            |
+| Package                                | Pin                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `@ui-sdk/solid` + `@ui-sdk/core`       | `0.1.0-beta.24` (pinned 2026-12-05; exempt from the 2-day rule while in beta) |
+| `tailwindcss` + `@tailwindcss/vite`    | `4.3.5`                                                                       |
+| `cn`                                   | `0.5.2`                                                                       |
+| `@lucide/solid`                        | `1.87.0` (from Dec 5), else `1.86.0`                                          |
+| `@fontsource-variable/instrument-sans` | `5.3.0`                                                                       |
+| `@fontsource/commit-mono`              | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)           |
 
 Command shape: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only).
 
@@ -113,17 +113,6 @@ Note: NavLink wraps the router's `<A>`, which would break the "ui imports no rou
 
 No separate throwaway round: brand and accent are set, radius starts at 8px and gets tuned with the workbench switch once there are real components (Button, Input, Card-like surfaces) to judge it on. Density works the same way if it comes up.
 
-## Later
-
-- Screenshot regression (Vitest browser mode) once the look is settled.
-- `cn build` Vite plugin if bundle size matters.
-- Font optimisation pass once the Commit Mono and Instrument Sans alternates are chosen (`typography-decision.md`, "Optimisation pass").
-- Extract to `packages/ui` when the trigger above hits.
-
 ## Open
 
-- Final radius (8, 9 or 10 px), judged on real components.
-- Score tint values: first values pass 3:1 against the track in both themes; still to judge with the colour-blindness switch on the workbench.
-- `cv05/06/09/10`, `ss04` for Commit Mono (the workbench Address component is a good place to judge).
-- NavLink: outside `components/ui` or polymorphic.
-- Branch/PR flow: suggestion is one short-lived branch per PR above (`feat/ui-foundation`, `feat/ui-basics`, …), squash merge, the partner reviews visuals on the deployed preview or a screenshot.
+Open items are tracked in `docs/open-tasks.md`.
