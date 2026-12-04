@@ -8,6 +8,7 @@
 // calls, and API routes alike — and runs inside the request-event scope, so
 // getRequestEvent() and the session helpers work here exactly as in
 // application code.
+
 import type { StartMiddleware } from "@solidjs/vite-plugin";
 import { createAPIHandler } from "filesystem-routing/api";
 import routes from "virtual:file-routes";

@@ -12,9 +12,10 @@
 // Never put secrets in it. (The virtual:solid-env/server import is also the
 // server-only boundary: pulling this module into client code fails the
 // build, naming the importer.)
+
+import { createCookie } from "@remix-run/cookie";
 import { getRequestEvent } from "@solidjs/web";
 import type { RequestEvent, ResponseStub } from "@solidjs/web";
-import { createCookie } from "@remix-run/cookie";
 import { env } from "virtual:solid-env/server";
 
 /** Augment with whatever the app stores; keep it small (cookies cap at ~4KB). */

@@ -1,8 +1,9 @@
 import { fileURLToPath } from "node:url";
-import { fileRoutes } from "filesystem-routing/vite";
-import { defineConfig, lazyPlugins } from "vite-plus";
+
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
+import { fileRoutes } from "filesystem-routing/vite";
+import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
   // Turnkey streaming SSR: no index.html and no entry files — the plugin

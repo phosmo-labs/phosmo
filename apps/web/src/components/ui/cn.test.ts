@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { cn } from "./cn";
 
 // The formatter sorts the arguments of `cn(...)` (sortTailwindcss), so compare

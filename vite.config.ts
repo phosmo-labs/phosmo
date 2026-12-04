@@ -6,6 +6,9 @@ export default defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
+    // Groups: Node built-ins, packages, internal, relative, styles; A-Z within
+    // each. Side-effect imports (CSS) keep their place.
+    sortImports: true,
     // Tailwind v4 has no config file: class sorting reads the CSS entry (path
     // relative to this file) and also sorts the arguments of `cn(...)`.
     sortTailwindcss: {

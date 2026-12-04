@@ -1,6 +1,7 @@
-import type { ParentProps } from "solid-js";
-import { getRequestEvent, HydrationScript } from "@solidjs/web";
 import instrumentSans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
+import { getRequestEvent, HydrationScript } from "@solidjs/web";
+import type { ParentProps } from "solid-js";
+
 import { themeFromCookieHeader } from "./lib/theme";
 
 // The document shell (the index.html replacement), picked up by the
