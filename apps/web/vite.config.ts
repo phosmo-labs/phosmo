@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   // Turnkey streaming SSR: no index.html and no entry files — the plugin
@@ -33,6 +34,7 @@ export default defineConfig({
     // `httpMethods` also scans route modules for GET/POST/... exports (API
     // routes); handler modules never enter the client bundle.
     fileRoutes({ httpMethods: true, types: true }),
+    tailwindcss(),
   ]),
   server: {
     port: 3000,
@@ -49,7 +51,7 @@ export default defineConfig({
         test: {
           name: "client",
           environment: "jsdom",
-          include: ["src/**/*.test.tsx"],
+          include: ["src/**/*.test.tsx", "src/components/**/*.test.ts"],
         },
       },
       {

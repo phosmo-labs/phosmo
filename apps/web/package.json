@@ -18,7 +18,10 @@
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.4",
+    "@tailwindcss/vite": "4.3.5",
+    "cn": "0.5.2",
     "solid-js": "2.0.4",
+    "tailwindcss": "4.3.5",
     "valibot": "1.5.0"
   },
   "devDependencies": {
