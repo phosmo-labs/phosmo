@@ -17,6 +17,20 @@ export const route = {
   },
 } satisfies RouteDefinition;
 
+// Dev only. Vite replaces import.meta.env.DEV with false in production builds.
+// Decide here at module level, not with `{import.meta.env.DEV && …}` in JSX:
+// Solid wraps JSX conditions in a memo, which keeps the dead branch in the bundle.
+const WorkbenchLink = import.meta.env.DEV
+  ? () => (
+      <a
+        href={paths.dev.ui()}
+        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
+      >
+        UI Workbench
+      </a>
+    )
+  : () => null;
+
 export default function Home() {
   // Server-function reads: the signed-in user comes off the session cookie
   // (see src/server/session.ts); the user list feeds the sign-in form.
@@ -70,13 +84,7 @@ export default function Home() {
       >
         Learn Solid
       </a>
-      {/*Temporary Link for UI Workbench during development*/}
-      <a
-        href={paths.dev.ui()}
-        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
-      >
-        UI Workbench
-      </a>
+      <WorkbenchLink />
     </main>
   );
 }

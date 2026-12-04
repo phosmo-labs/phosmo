@@ -49,6 +49,7 @@ The wrapper's public API:
 
 ## Gotchas
 
+- Dev-only UI: decide at module level (`const X = import.meta.env.DEV ? () => <…/> : () => null`). Inside JSX, `{import.meta.env.DEV && …}` is wrapped in a memo and ships in the production bundle.
 - `ref` is reserved on components: name a prop that carries a colour or element something else.
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
