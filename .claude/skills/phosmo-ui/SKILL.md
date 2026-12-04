@@ -1,0 +1,55 @@
+---
+name: phosmo-ui
+description: Phosmo's UI rules for apps/web: the components/ui wrappers over ui-sdk, design tokens, Tailwind class conventions and the /dev/ui workbench. Use when building, styling or reviewing a UI component, a page's markup or a design token.
+---
+
+<!-- Hand-written, not synced: grows with every correction from review. -->
+
+# Phosmo UI
+
+Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid from the `solid-2.0` skills, never from memory.
+
+## Where things live
+
+- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `cn.ts` is the only class helper.
+- `apps/web/src/styles/`: `tokens.css` (scales and semantic tokens), `theme.css` (dark/light), `fonts.css`, `base.css`, entry `app.css`.
+- App components built from the wrappers (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/<area>/`, outside `ui`.
+- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*` and `@lucide/solid`; `components/ui` imports only from itself and `src/styles`. Pages import `components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
+
+## Building a component
+
+Four sources, each for one thing:
+
+1. **Behaviour**: ui-sdk docs (ui-sdk.dev/docs/solid).
+2. **Structure**: `../solid-ui-reference/src/components/ui/<name>.tsx` (parts, `data-slot`s, state selectors). Read its `AGENTS.md` translation table; never copy files.
+3. **Visual baseline**: shadcn/ui.
+4. **Look**: Phosmo tokens only.
+
+The wrapper's public API:
+
+- Phosmo prop names (`open`/`onOpenChange`, `value`/`onValueChange`, `disabled`, `size`, `variant`); no ui-sdk type in the public props.
+- Variants are typed objects joined with `cn`: `const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`. A `class` prop merges last: `cn(base, variants[props.variant], props.class)`.
+
+## Styling
+
+- **Semantic tokens only**: `bg`, `surface`, `surface-2`, `surface-hover`, `surface-active`, `border`, `border-strong`, `text`, `text-muted`, `text-disabled`, `accent*`, `focus-ring`, `danger*`, `price-up/down*`, `score-*`, `overlay` (e.g. `bg-surface`, `text-text-muted`, `border-border`). The scales (`--accent-1…12`, `--neutral-1…12`) have no utilities on purpose; a missing shade becomes a new semantic token in `tokens.css`, matched in Figma ("Phosmo / Product").
+- **Full class names in source**: Tailwind generates a utility, and emits its theme variable, only for complete class names it finds. Map props to literal classes (`{ sm: "text-sm", lg: "text-lg" }`); `` `text-${size}` `` and `var(--radius-lg)` in a style silently render nothing.
+- Sizes: Tailwind's names (`text-xs`…`text-5xl`, `rounded-xs`…`rounded-2xl`, `shadow-xs`…`shadow-xl`, `z-dropdown`…`z-tooltip`, `duration-fast/normal/slow`). Radius derives from `--radius`; pills and avatars use `rounded-full`.
+- Theme: tokens switch by themselves (`light-dark()`), so a component needs `dark:` only for a real structural difference.
+- Numbers (amounts, scores, prices) use Instrument Sans with `tabular-nums`. `font-mono` (Commit Mono) is for addresses, hashes, contracts and code.
+- Focus: the global `:focus-visible` ring from `base.css`; add an offset or inset variant only when the ring is clipped.
+
+## Done for a component
+
+- Shown on `/dev/ui` with every variant × state (default, hover, active, focus-visible, disabled, loading, error), checked side by side in dark and light.
+- Visual review: centering, cursors (grab/grabbing on drag handles), focus ring, scroll lock and scrollbar gutter, mobile safe areas, touch drag, layering with toasts and dialogs, contrast values on the workbench.
+- Tests: keyboard, focus and ARIA in jsdom; overlays (focus trap, scroll lock, pointer) in Vitest browser mode.
+- `vp run ready` passes and the browser console shows no Solid `[CODE]` warning.
+- A correction from review lands in `tokens.css` or this skill, so the next component starts from it.
+
+## Gotchas
+
+- `ref` is reserved on components: name a prop that carries a colour or element something else.
+- Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
+- The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
+- A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.
