@@ -11,12 +11,17 @@ export const route = {
 
 export default function NotFound() {
   return (
-    <main>
+    <main class="px-4 py-12 text-center">
       <Title>Not Found - Solid App</Title>
-      <h1>Page Not Found</h1>
+      <h1 class="mb-4 text-3xl font-semibold">Page Not Found</h1>
       <p>
         Visit{" "}
-        <a href="https://docs.solidjs.com" target="_blank" rel="noreferrer">
+        <a
+          href="https://docs.solidjs.com"
+          target="_blank"
+          rel="noreferrer"
+          class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
+        >
           docs.solidjs.com
         </a>{" "}
         to learn how to build Solid apps.

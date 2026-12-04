@@ -23,6 +23,7 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 - Server work goes in `"use server"` functions, wrapped in `query()` for reads and `formAction()` for form writes (both `@solidjs/router`); other mutations use `action()` from `solid-js` (see the `solid-2.0` skill). A module that must never reach the browser starts with `import "server-only"`, so the build fails if client code imports it.
 - Declare every environment variable in `env.ts`: `server` keys are validated when the server boots, `VITE_` `client` keys are baked into the bundle at build time and are public.
 - `file-routes.d.ts` and `solid-env.d.ts` are generated on every dev run and build: commit them, edit neither.
+- UI: read the `phosmo-ui` skill (`.claude/skills/phosmo-ui`) before building or styling a component or page. Wrappers live in `src/components/ui/`, tokens and theme in `src/styles/`, the dev-only workbench at `/dev/ui`.
 - The users, session and counter code is the create-solid demo, kept as a reference until real pages replace it. `TEMPLATE.md` is the template's README, with deployment recipes.
 
 ## Done

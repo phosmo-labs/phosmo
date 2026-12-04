@@ -3,7 +3,11 @@ import { Loading } from "solid-js";
 // Typed client env, validated and baked in at build time (see env.ts).
 import { env } from "virtual:solid-env/client";
 import { paths, Router } from "./router";
-import "./App.css";
+import "./styles/app.css";
+
+// Demo navigation, styled with tokens until real pages replace it.
+const navLink =
+  "rounded-md px-3 py-1.5 text-sm font-semibold text-text-muted transition-colors duration-fast hover:bg-surface-hover hover:text-text aria-[current=page]:text-text";
 
 export default function App() {
   return (
@@ -11,11 +15,17 @@ export default function App() {
       {(props) => (
         <>
           <Title>{env.VITE_APP_NAME}</Title>
-          <nav class="site-nav">
-            <a href={paths()}>Home</a>
-            <a href={paths.users()}>Users</a>
+          <nav class="flex justify-center gap-1 border-b border-border bg-surface p-3">
+            <a href={paths()} class={navLink}>
+              Home
+            </a>
+            <a href={paths.users()} class={navLink}>
+              Users
+            </a>
           </nav>
-          <Loading fallback={<main>Loading…</main>}>{props.children}</Loading>
+          <Loading fallback={<main class="p-12 text-center">Loading…</main>}>
+            {props.children}
+          </Loading>
         </>
       )}
     </Router>

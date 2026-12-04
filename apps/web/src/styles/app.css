@@ -1,0 +1,6 @@
+/* CSS entry, imported once in src/App.tsx. */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./theme.css";
+@import "./fonts.css";
+@import "./base.css";
