@@ -35,7 +35,4 @@ Kobalte 2.0 stable. Timothy contributed Accordion and Breadcrumbs to the solid2 
 
 ## Open items
 
-- Record the exact ui-sdk version that gets pinned.
-- Re-run Lighthouse performance and SEO on a production build (the spike likely measured the dev server).
-- Test SSR on the Cloudflare Workers deploy once the minimal start-mode app exists.
-- Add ui-sdk's own docs to the official-resources list used by the Solid 2 agent skill.
+Open items are tracked in `docs/open-tasks.md`. Pinned: `@ui-sdk/solid` and `@ui-sdk/core` `0.1.0-beta.24` (2026-12-05), exempt from the two-day release age in `bunfig.toml` while ui-sdk is in beta. Its docs reach agents through the synced `ui-sdk` skill.
