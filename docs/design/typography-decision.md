@@ -92,6 +92,14 @@ Use **Route A** while the feature set is still being tested, and switch to **Rou
 - **Instrument Sans:** Fontsource variable build, latin only, 244 glyphs, until the official file with the sets is chosen. Final subset size not measured yet.
 - `font-display: swap`. Preload only Instrument Sans. Load Instrument Serif only on pages that use it.
 
+### Optimisation pass (after the alternates are chosen)
+
+The shipped files are deliberately not final: each one keeps the room needed to try alternates. Once the open items below settle the `cv`/`ss` choice for a font, do a final pass on that font:
+
+- **Commit Mono** (now: 560 glyphs for 97 characters, about 11.7 KB per weight). Most glyphs are the alternates kept for evaluation (`cv05`, `cv06`, `cv09`, `cv10`, `ss04`). Bake in the chosen alternates (Route B), subset with `calt,ccmp` only, drop the `font-feature-settings` from `--font-mono`, and re-check the character set: printable ASCII plus `·` and `…` may be more than addresses and hashes need, but code snippets need all of it.
+- **Instrument Sans** (now: the Fontsource latin file, weight axis only, 244 glyphs, 30,092 B). Switch to the official file, subset it to latin with only the chosen `ss` sets plus `ccmp,locl,liga,pnum,tnum` (never drop `tnum`). Keep the `wdth` axis only if a screen uses a narrow width; otherwise pin it with `fontTools.varLib.instancer`, which saves bytes. Narrow the weight range to the weights in use (now 400–700).
+- For both: record the exact command and the before and after sizes in `apps/web/src/styles/fonts/README.md`, check the result on `/dev/ui` in both themes, and check that the subset still covers every character the UI renders.
+
 ## Why not the others
 
 - **UI font:** Inter, Geist Sans, Manrope, Plus Jakarta Sans, Schibsted Grotesk, Figtree and Onest all had tabular figures but were less close to the wordmark than Instrument Sans. DM Sans and Hanken Grotesk lacked tabular figures in the tested builds.

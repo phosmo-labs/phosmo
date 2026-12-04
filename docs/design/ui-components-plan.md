@@ -77,16 +77,18 @@ One commit per step, `vp run ready` green after each. Stop after each step that 
 
 ### PR 2…n — one PR per component group
 
+Which components get built, and which are skipped or left for later, is decided in `ui-component-inventory.md` (with the ui-sdk part and solid-ui file for each); the table below is the order.
+
 Order: Basics → Forms → Overlays → Navigation → Disclosure → Data → (Composites). Overlays come before Navigation because the wallet menu, network filter, score tooltip and commit sheet all depend on them.
 
 | Group      | Components (from the screens)                                                                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Basics     | Button (primary/secondary/ghost/danger, sm/md/lg, loading), IconButton, Badge, ChainBadge, Spinner, Skeleton, Separator, Kbd (if needed)                                                   |
+| Basics     | Button (primary/secondary/ghost/danger, sm/md/lg, loading), IconButton, Badge, ChainBadge, Spinner, Skeleton, Separator, Card, Alert                                                       |
 | Forms      | Field (label/description/error), Input, AmountInput (tabular, max button, token suffix), Textarea, Checkbox, RadioGroup, SegmentedControl (stepped options e.g. MON split), Switch, Select |
 | Overlays   | Dialog, Drawer/Sheet (mobile commit sheet), Popover, Tooltip (score info, hover + tap), DropdownMenu (wallet menu, network filter), Toast                                                  |
 | Navigation | Tabs (Presale/Quick), NavLink, BottomTabBar (mobile), Pagination or "load more"                                                                                                            |
 | Disclosure | Collapsible, Accordion (mobile seed sections)                                                                                                                                              |
-| Data       | Progress (raise bar), ScoreBar, Table, Avatar + AvatarStack ("and N more"), Address (mono, truncation with `…`, copy), Amount/Price (up/down), Countdown, EmptyState                       |
+| Data       | Progress (raise bar), ScoreBar (ui-sdk meter), Table, Avatar + AvatarStack ("and N more"), Address (mono, truncation with `…`, copy), Amount/Price (up/down), Countdown, EmptyState        |
 | Composites | SeedCard, CommitBox, ScoreBreakdown — **app components** in `src/components/seed/…`, built from `components/ui`. Build them with the pages.                                                |
 
 Note: NavLink wraps the router's `<A>`, which would break the "ui imports no router" rule. Either keep NavLink outside `components/ui` (e.g. `src/components/nav/`), or give the ui part a polymorphic `as`/render prop. Decide when Navigation comes up.
@@ -115,6 +117,7 @@ No separate throwaway round: brand and accent are set, radius starts at 8px and 
 
 - Screenshot regression (Vitest browser mode) once the look is settled.
 - `cn build` Vite plugin if bundle size matters.
+- Font optimisation pass once the Commit Mono and Instrument Sans alternates are chosen (`typography-decision.md`, "Optimisation pass").
 - Extract to `packages/ui` when the trigger above hits.
 
 ## Open

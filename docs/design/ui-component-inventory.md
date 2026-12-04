@@ -1,0 +1,79 @@
+# UI component inventory
+
+Status: 2026-12-04, checked against `@ui-sdk/solid` 0.1.0-beta.23 (its `dist/*.d.ts`) and the `solid-ui-reference` repo (`src/components/ui`). Decides which wrappers get built, so no work goes into components no screen needs. The screens are in `app-structure.md`; the build order is in `ui-components-plan.md`.
+
+An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cost of building "everything" is work: each wrapper needs tests, a `/dev/ui` section with every state, a dark and light check and upkeep through ui-sdk betas. Hence: build what a screen needs, list what a planned feature will need as **later**, and skip the rest. A skipped component costs one PR when a screen first needs it.
+
+## Build
+
+`part` is the `@ui-sdk/solid/<part>` import; `plain` means Solid and Tailwind only. "solid-ui" names the reference file to read for structure.
+
+| Group      | Component                                                       | Part                | solid-ui              | Used by                                        |
+| ---------- | --------------------------------------------------------------- | ------------------- | --------------------- | ---------------------------------------------- |
+| Basics     | Button (primary, secondary, ghost, danger; sm, md, lg; loading) | `button`            | `button`              | everywhere                                     |
+| Basics     | IconButton                                                      | `button`            | `button` (icon sizes) | copy, info, close, menus                       |
+| Basics     | Badge                                                           | plain               | `badge`               | seed states, status chips                      |
+| Basics     | ChainBadge                                                      | plain (Web3 Icons)  | –                     | cards, seed page, filter                       |
+| Basics     | Spinner                                                         | plain               | `spinner`             | loading buttons, pending tx                    |
+| Basics     | Skeleton                                                        | plain               | `skeleton`            | streaming SSR placeholders                     |
+| Basics     | Separator                                                       | `separator`         | `separator`           | lists, menus                                   |
+| Basics     | Card                                                            | plain               | `card`                | the base surface of SeedCard, CommitBox, stats |
+| Basics     | Alert                                                           | plain               | `alert`               | failed, refund-only, wrong network, geo-block  |
+| Forms      | Field (label, description, error)                               | `field`, `label`    | `field`, `label`      | every form                                     |
+| Forms      | Input                                                           | `input`             | `input`               | search, handle, Create                         |
+| Forms      | AmountInput (tabular, max, token suffix)                        | `input`             | `input-group`         | CommitBox, Create                              |
+| Forms      | Textarea                                                        | `textarea`          | `textarea`            | seed text, profile                             |
+| Forms      | Checkbox                                                        | `checkbox`          | `checkbox`            | terms, Create options                          |
+| Forms      | RadioGroup                                                      | `radio`             | `radio-group`         | Create: launch type, chain                     |
+| Forms      | SegmentedControl                                                | `segmented-control` | –                     | MON split steps, Discover status chips         |
+| Forms      | Switch                                                          | `switch`            | `switch`              | settings                                       |
+| Forms      | Select                                                          | `select`            | `select`              | Discover sort                                  |
+| Overlays   | Dialog                                                          | `dialog`            | `dialog`              | wallet connect, confirmations                  |
+| Overlays   | Drawer                                                          | `drawer`            | `drawer`              | mobile commit sheet                            |
+| Overlays   | Popover                                                         | `popover`           | `popover`             | score breakdown on tap                         |
+| Overlays   | Tooltip                                                         | `tooltip`           | `tooltip`             | score info icon (hover and tap)                |
+| Overlays   | DropdownMenu                                                    | `menu`              | `dropdown-menu`       | wallet menu, network filter                    |
+| Overlays   | Toast                                                           | `toast`             | `toast`               | tx submitted, confirmed, failed                |
+| Navigation | Tabs                                                            | `tabs`              | `tabs`                | Presale/Quick, seed sections                   |
+| Navigation | NavLink                                                         | plain (router)      | –                     | header nav (lives outside `ui`, see the plan)  |
+| Navigation | BottomTabBar                                                    | plain               | –                     | mobile nav                                     |
+| Disclosure | Collapsible                                                     | `collapsible`       | `collapsible`         | "and N more" founders                          |
+| Disclosure | Accordion                                                       | `accordion`         | `accordion`           | mobile seed sections                           |
+| Data       | Progress                                                        | `progress`          | `progress`            | raise bar                                      |
+| Data       | ScoreBar                                                        | `meter`             | –                     | score in cards and on the seed page            |
+| Data       | Table                                                           | plain               | `table`               | activity, Portfolio                            |
+| Data       | Avatar, AvatarStack                                             | `avatar`            | `avatar`              | founders, profiles                             |
+| Data       | Address (mono, `…` truncation, copy)                            | plain               | –                     | contracts, wallets, tx hashes                  |
+| Data       | Amount, Price (up/down)                                         | plain               | –                     | stats, cards, Portfolio                        |
+| Data       | Countdown                                                       | plain               | –                     | time left, vesting                             |
+| Data       | EmptyState                                                      | plain               | `empty`               | empty lists                                    |
+
+Notes:
+
+- **ScoreBar is a meter, not a progress bar.** A score is a reading within a range, so ui-sdk's `meter` gives the right role; `progress` is for the raise, which moves toward a goal.
+- **AmountInput does not use `number-input`.** ui-sdk's NumberInput holds a JS `number` (`value?: number | null`), which can't carry 18-decimal token amounts. AmountInput is an Input that keeps a decimal string, parsed to a bigint at the edge.
+- **Kbd is dropped** from Basics: no screen shows shortcuts.
+- **Card and Alert are added** to Basics: the plan's Composites and seed states need them.
+
+## Later (build when the screen arrives)
+
+| Component                         | Part                          | For                                             |
+| --------------------------------- | ----------------------------- | ----------------------------------------------- |
+| Search (Combobox or Autocomplete) | `combobox` / `autocomplete`   | search by name, ticker, handle                  |
+| DatePicker, TimeInput             | `date-picker`, `time-input`   | Create, if a presale gets a start time          |
+| FileInput (maybe ImageCropper)    | `file-input`, `image-cropper` | seed and profile images                         |
+| HoverCard                         | `hover-card`                  | founder preview, if wanted                      |
+| Pagination                        | `pagination`                  | only if "load more" isn't enough                |
+| AlertDialog                       | `alert-dialog`                | a destructive confirmation, if one comes up     |
+| ScrollArea                        | `scroll-area`                 | only if native scrolling looks wrong in a panel |
+
+## Skip
+
+- **Chat and AI** (solid-ui only): `attachment`, `bubble`, `message`, `message-scroller`, `questionnaire`, `trace`, `code-block`, `delta-bar`, `marker`; ui-sdk `agent`.
+- **Desktop-app patterns**: `menubar`, `context-menu`, `navigation-menu`, `sidebar`, `resizable`, `toolbar`, `command`, `shortcuts`.
+- **Inputs with no use case**: `color`, `color-picker`, `calendar` (unless DatePicker needs it), `rating`, `slider`, `token-input`, `otp-input`, `password-input` (no email login), `date-input`, `number-input` (see AmountInput), `native-select`, `input-otp`.
+- **Layout and display with no screen**: `carousel`, `aspect-ratio`, `tree`, `timeline`, `waterfall`, `item`, `button-group`, `toggle-group`, `direction` (no RTL).
+- **Duplicates**: solid-ui `sheet` (Drawer covers it), `sonner` (Toast covers it), `toggle` (SegmentedControl covers the chips).
+- **ui-sdk infrastructure**, used through the parts above, not wrapped on its own: `primitive`, `overlays`, `popup`, `listbox`, `trigger-menu`, `async-options`, `observe`, `gesture`, `history`, `preferences`, `text-match`, `image`.
+
+A skipped component comes back when a screen needs it: move it to Build and give it a PR.

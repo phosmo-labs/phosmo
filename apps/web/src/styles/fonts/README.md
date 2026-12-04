@@ -17,3 +17,6 @@ Same for 500. Run from `apps/web` (fontTools 4.x with `brotli`).
 
 Instrument Sans is not copied: `src/styles/fonts.css` loads the latin
 variable file straight from `@fontsource-variable/instrument-sans`.
+
+These files are not final. Once the alternates are chosen, both fonts get an
+optimisation pass: see "Optimisation pass" in `docs/design/typography-decision.md`.
