@@ -87,5 +87,9 @@ export default defineConfig({
   },
   run: {
     cache: true,
+    tasks: {
+      // Never cached: a replayed run can't delete files the packages dropped.
+      "skills:sync": { command: "bun scripts/sync-skills.ts", cache: false },
+    },
   },
 });
