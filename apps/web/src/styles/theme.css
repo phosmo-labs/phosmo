@@ -1,0 +1,40 @@
+/*
+ * Theme switching. Every colour token is `light-dark(…)`, so the theme is
+ * just the `color-scheme` of an element and its subtree:
+ *
+ * - no `data-theme` on <html>: follow the system (`prefers-color-scheme`);
+ * - `data-theme="dark" | "light"` on <html>: the choice stored in the
+ *   `theme` cookie, rendered by src/Document.tsx on the server (no flash,
+ *   no script);
+ * - `data-theme` on any other element switches that subtree (the /dev/ui
+ *   side-by-side view).
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/*
+ * `dark:` follows the nearest theme: an element inside [data-theme=dark] up
+ * to the next nested [data-theme], or anywhere when nothing is set and the
+ * system is dark. Prefer semantic tokens: they switch on their own, so
+ * `dark:` should be rare.
+ */
+@custom-variant dark {
+  @scope ([data-theme="dark"]) to (:scope [data-theme]) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    @scope (:root:not([data-theme])) to (:scope [data-theme]) {
+      @slot;
+    }
+  }
+}

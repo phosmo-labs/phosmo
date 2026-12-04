@@ -51,7 +51,7 @@ export default defineConfig({
         test: {
           name: "client",
           environment: "jsdom",
-          include: ["src/**/*.test.tsx", "src/components/**/*.test.ts"],
+          include: ["src/**/*.test.tsx", "src/components/**/*.test.ts", "src/lib/**/*.test.ts"],
         },
       },
       {
