@@ -34,6 +34,49 @@ export default defineConfig({
         jsPlugins: ["eslint-plugin-solid"],
         rules: solidV2.rules,
       },
+      {
+        // UI boundary: only src/components/ui wraps ui-sdk and Lucide, so a
+        // switch to Kobalte or a move to packages/ui stays inside that folder.
+        files: ["apps/web/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: ["@ui-sdk/**", "@lucide/solid", "@lucide/solid/**"],
+                  message: "Import the wrapper from src/components/ui instead.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        // Inside src/components/ui: ui-sdk and Lucide are allowed, but the
+        // folder stays self-contained (no router, routes, lib, server or app state).
+        files: ["apps/web/src/components/ui/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: [
+                    "@solidjs/router",
+                    "**/routes/**",
+                    "**/lib/**",
+                    "**/server/**",
+                    "**/router",
+                  ],
+                  message:
+                    "src/components/ui imports only from itself and src/styles (no router, routes, lib, server or app state).",
+                },
+              ],
+            },
+          ],
+        },
+      },
     ],
   },
   test: {
