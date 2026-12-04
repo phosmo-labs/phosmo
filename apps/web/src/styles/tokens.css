@@ -5,7 +5,7 @@
  *    OKLCH scale built around E1 blue (#0587F0 = step 9 in both themes);
  *    `neutral` carries the same hue (252°) at low chroma. Steps follow the
  *    Radix convention: 1–2 app backgrounds, 3–5 component backgrounds
- *    (rest / hover / pressed), 6–8 borders, 9–10 solid fills, 11 low-contrast
+ *    (rest / hover / pressed), 6–8 borders, 9 the brand colour (10 its hover), 11 low-contrast
  *    text, 12 high-contrast text. Small status scales use steps 3 / 9 / 11.
  *    Every value is `light-dark(light, dark)`: the theme is the element's
  *    `color-scheme` (set in theme.css), so a subtree can switch theme too.
@@ -35,6 +35,14 @@
   --accent-11: light-dark(oklch(52% 0.156 252), oklch(78% 0.115 252));
   --accent-12: light-dark(oklch(32% 0.096 252), oklch(93% 0.035 252));
 
+  /* Solid fills under white text (buttons). #0587F0 (step 9) gives white
+     only 3.67:1, so fills use a darker E1 at the same hue: 4.88:1 at rest,
+     darker on hover and press, in both themes. Step 9 stays the brand
+     colour for the focus ring and highlights. Decided 2026-12-04. */
+  --accent-solid: oklch(55% 0.165 252);
+  --accent-solid-hover: oklch(53% 0.159 252);
+  --accent-solid-pressed: oklch(50% 0.15 252);
+
   /* Neutral tinted with the accent hue. */
   --neutral-1: light-dark(oklch(99.3% 0.002 252), oklch(16.5% 0.002 252));
   --neutral-2: light-dark(oklch(97.5% 0.003 252), oklch(19.5% 0.004 252));
@@ -43,7 +51,7 @@
   --neutral-5: light-dark(oklch(90% 0.007 252), oklch(29.5% 0.008 252));
   --neutral-6: light-dark(oklch(87% 0.008 252), oklch(33% 0.01 252));
   --neutral-7: light-dark(oklch(82.5% 0.01 252), oklch(38.5% 0.012 252));
-  --neutral-8: light-dark(oklch(74.5% 0.012 252), oklch(47% 0.014 252));
+  --neutral-8: light-dark(oklch(64% 0.012 252), oklch(52% 0.017 252));
   --neutral-9: light-dark(oklch(59% 0.015 252), oklch(58% 0.018 252));
   --neutral-10: light-dark(oklch(55.5% 0.015 252), oklch(62.5% 0.018 252));
   --neutral-11: light-dark(oklch(47% 0.014 252), oklch(75.5% 0.017 252));
@@ -52,7 +60,7 @@
   /* Price up / down (proposal colours at step 9), danger. */
   --up-3: light-dark(oklch(95.5% 0.044 141.9), oklch(26% 0.077 141.9));
   --up-9: light-dark(oklch(76.5% 0.22 141.9), oklch(76.5% 0.22 141.9));
-  --up-11: light-dark(oklch(53% 0.178 141.9), oklch(76.5% 0.22 141.9));
+  --up-11: light-dark(oklch(51% 0.171 141.9), oklch(76.5% 0.22 141.9));
   --down-3: light-dark(oklch(95.5% 0.023 8), oklch(26% 0.079 8));
   --down-9: light-dark(oklch(66.4% 0.225 8), oklch(66.4% 0.225 8));
   --down-11: light-dark(oklch(56% 0.224 8), oklch(70% 0.199 8));
@@ -63,9 +71,9 @@
   /* Score bar fills. Weak / Fair / Strong differ in lightness, not only
      hue, since lists show no word. First values: tune on /dev/ui with a
      colour-blindness check. */
-  --score-weak: light-dark(oklch(45% 0.17 27), oklch(52% 0.17 27));
-  --score-fair: light-dark(oklch(66% 0.143 70), oklch(70% 0.152 70));
-  --score-strong: light-dark(oklch(56% 0.162 148), oklch(84% 0.2 145));
+  --score-weak: light-dark(oklch(44% 0.17 27), oklch(60% 0.17 27));
+  --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
+  --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
 }
 
 @theme static {
@@ -85,9 +93,9 @@
   --color-text-disabled: var(--neutral-9);
 
   /* Accent (product UI only; dynamic logo colours never appear here) */
-  --color-accent: var(--accent-9);
-  --color-accent-hover: var(--accent-10);
-  --color-accent-pressed: var(--accent-11);
+  --color-accent: var(--accent-solid);
+  --color-accent-hover: var(--accent-solid-hover);
+  --color-accent-pressed: var(--accent-solid-pressed);
   --color-accent-fg: oklch(100% 0 0);
   --color-accent-subtle: var(--accent-3);
   --color-accent-text: var(--accent-11);

@@ -51,7 +51,8 @@ const pairs: { group: string; items: Pair[] }[] = [
   {
     group: "On fills",
     items: [
-      { fg: "accent-fg", bg: "accent", min: 4.5, note: "3:1 is enough for ≥ 18.5px bold" },
+      { fg: "accent-fg", bg: "accent", min: 4.5 },
+      { fg: "accent-fg", bg: "accent-pressed", min: 4.5 },
       { fg: "accent-fg", bg: "accent-hover", min: 4.5 },
       { fg: "accent-text", bg: "accent-subtle", min: 4.5 },
       { fg: "danger-fg", bg: "danger", min: 4.5 },

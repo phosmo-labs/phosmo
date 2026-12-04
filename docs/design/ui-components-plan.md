@@ -12,6 +12,7 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
   - **Extraction trigger:** a second consumer (docs site, another app) or the boundary leaking despite the lint rule. Then: move `components/ui` + `styles` to `packages/ui` (`@phosmo/ui`, source exports, Solid as peer dep) and do the four wiring steps above.
 - **Fonts:** Instrument Sans (UI, tabular figures), Commit Mono cv02+cv03 (addresses/hashes/code only), Instrument Serif optional for hero. Self-hosted, Route A subset for Commit Mono.
 - **Colour:** product accent E1 `#0587F0`, fixed. Neutral scale tinted with the accent hue. OKLCH, 12 steps. No raw hex in code. Price up `#4CD33F` / down `#FC3F79` (proposal). Chain colours only in chain badges. Brand materials (chrome, iridescent) never inside the product UI.
+- **Accent fills (decided 2026-12-04):** white text on `#0587F0` is only 3.67:1, so solid fills under white text (buttons) use a darker E1 at the same hue, `oklch(55% 0.165 252)` (~`#0072CD`, 4.88:1), going darker on hover and press. `#0587F0` stays scale step 9: focus ring, highlights, brand moments.
 - **Token names already exist** as Figma variables ("Phosmo / Product" in "Phosmo — Logo exploration"): `accent`, `accent-hover`, `accent-pressed`, `accent-fg`, `bg`, `surface`, `surface-2`, `border`, `text`, `text-muted`, `price-up`, `price-down`. Read them with the Figma MCP (`get_variable_defs`) and keep code and Figma in sync.
 - **Dark and light:** both, equal priority (app-structure). Build dark first per component, but a component isn't done until light passes too.
 - **Icons:** `@lucide/solid` behind `src/components/ui/icons`, Web3 Icons for chain/wallet logos.
@@ -119,7 +120,7 @@ No separate throwaway round: brand and accent are set, radius starts at 8px and 
 ## Open
 
 - Final radius (8, 9 or 10 px), judged on real components.
-- Score tint values (done when they pass the colour-blind check on the workbench).
+- Score tint values: first values pass 3:1 against the track in both themes; still to judge with the colour-blindness switch on the workbench.
 - `cv05/06/09/10`, `ss04` for Commit Mono (the workbench Address component is a good place to judge).
 - NavLink: outside `components/ui` or polymorphic.
 - Branch/PR flow: suggestion is one short-lived branch per PR above (`feat/ui-foundation`, `feat/ui-basics`, …), squash merge, the partner reviews visuals on the deployed preview or a screenshot.
