@@ -1,0 +1,187 @@
+/*
+ * Design tokens. Two layers:
+ *
+ * 1. Scales: plain custom properties, no utilities. `accent` is a 12-step
+ *    OKLCH scale built around E1 blue (#0587F0 = step 9 in both themes);
+ *    `neutral` carries the same hue (252°) at low chroma. Steps follow the
+ *    Radix convention: 1–2 app backgrounds, 3–5 component backgrounds
+ *    (rest / hover / pressed), 6–8 borders, 9–10 solid fills, 11 low-contrast
+ *    text, 12 high-contrast text. Small status scales use steps 3 / 9 / 11.
+ *    Every value is `light-dark(light, dark)`: the theme is the element's
+ *    `color-scheme` (set in theme.css), so a subtree can switch theme too.
+ *    Only this file and the /dev/ui workbench read the scales.
+ *
+ * 2. Semantic tokens in `@theme`: the only names components use
+ *    (`bg-surface`, `text-text-muted`, `border-border`, …). Names match the
+ *    Figma variables in "Phosmo / Product".
+ */
+
+:root {
+  /* Base radius: the scale in @theme derives from it. 8px for now; 9 and
+     10px are the alternatives (switch on /dev/ui). */
+  --radius: 0.5rem;
+
+  /* Accent: E1 blue. */
+  --accent-1: light-dark(oklch(99.3% 0.003 252), oklch(17.5% 0.018 252));
+  --accent-2: light-dark(oklch(98% 0.01 252), oklch(20.5% 0.028 252));
+  --accent-3: light-dark(oklch(95.5% 0.022 252), oklch(25.5% 0.055 252));
+  --accent-4: light-dark(oklch(92.5% 0.037 252), oklch(29.5% 0.077 252));
+  --accent-5: light-dark(oklch(89% 0.055 252), oklch(33.5% 0.092 252));
+  --accent-6: light-dark(oklch(85% 0.07 252), oklch(38% 0.103 252));
+  --accent-7: light-dark(oklch(79% 0.088 252), oklch(44% 0.114 252));
+  --accent-8: light-dark(oklch(72% 0.114 252), oklch(52% 0.133 252));
+  --accent-9: light-dark(oklch(62% 0.184 252), oklch(62% 0.184 252));
+  --accent-10: light-dark(oklch(57% 0.171 252), oklch(66% 0.184 252));
+  --accent-11: light-dark(oklch(52% 0.156 252), oklch(78% 0.115 252));
+  --accent-12: light-dark(oklch(32% 0.096 252), oklch(93% 0.035 252));
+
+  /* Neutral tinted with the accent hue. */
+  --neutral-1: light-dark(oklch(99.3% 0.002 252), oklch(16.5% 0.002 252));
+  --neutral-2: light-dark(oklch(97.5% 0.003 252), oklch(19.5% 0.004 252));
+  --neutral-3: light-dark(oklch(95% 0.005 252), oklch(23.5% 0.006 252));
+  --neutral-4: light-dark(oklch(92.5% 0.006 252), oklch(26.5% 0.007 252));
+  --neutral-5: light-dark(oklch(90% 0.007 252), oklch(29.5% 0.008 252));
+  --neutral-6: light-dark(oklch(87% 0.008 252), oklch(33% 0.01 252));
+  --neutral-7: light-dark(oklch(82.5% 0.01 252), oklch(38.5% 0.012 252));
+  --neutral-8: light-dark(oklch(74.5% 0.012 252), oklch(47% 0.014 252));
+  --neutral-9: light-dark(oklch(59% 0.015 252), oklch(58% 0.018 252));
+  --neutral-10: light-dark(oklch(55.5% 0.015 252), oklch(62.5% 0.018 252));
+  --neutral-11: light-dark(oklch(47% 0.014 252), oklch(75.5% 0.017 252));
+  --neutral-12: light-dark(oklch(21.5% 0.01 252), oklch(94% 0.012 252));
+
+  /* Price up / down (proposal colours at step 9), danger. */
+  --up-3: light-dark(oklch(95.5% 0.044 141.9), oklch(26% 0.077 141.9));
+  --up-9: light-dark(oklch(76.5% 0.22 141.9), oklch(76.5% 0.22 141.9));
+  --up-11: light-dark(oklch(53% 0.178 141.9), oklch(76.5% 0.22 141.9));
+  --down-3: light-dark(oklch(95.5% 0.023 8), oklch(26% 0.079 8));
+  --down-9: light-dark(oklch(66.4% 0.225 8), oklch(66.4% 0.225 8));
+  --down-11: light-dark(oklch(56% 0.224 8), oklch(70% 0.199 8));
+  --danger-3: light-dark(oklch(95.5% 0.022 27), oklch(26% 0.07 27));
+  --danger-9: light-dark(oklch(58% 0.2 27), oklch(58% 0.2 27));
+  --danger-11: light-dark(oklch(53% 0.2 27), oklch(72% 0.174 27));
+
+  /* Score bar fills. Weak / Fair / Strong differ in lightness, not only
+     hue, since lists show no word. First values: tune on /dev/ui with a
+     colour-blindness check. */
+  --score-weak: light-dark(oklch(45% 0.17 27), oklch(52% 0.17 27));
+  --score-fair: light-dark(oklch(66% 0.143 70), oklch(70% 0.152 70));
+  --score-strong: light-dark(oklch(56% 0.162 148), oklch(84% 0.2 145));
+}
+
+@theme static {
+  /* No Tailwind palette: only the names below exist. */
+  --color-*: initial;
+
+  /* Surfaces and text */
+  --color-bg: var(--neutral-1);
+  --color-surface: var(--neutral-2);
+  --color-surface-2: var(--neutral-3);
+  --color-surface-hover: var(--neutral-4);
+  --color-surface-active: var(--neutral-5);
+  --color-border: var(--neutral-6);
+  --color-border-strong: var(--neutral-8);
+  --color-text: var(--neutral-12);
+  --color-text-muted: var(--neutral-11);
+  --color-text-disabled: var(--neutral-9);
+
+  /* Accent (product UI only; dynamic logo colours never appear here) */
+  --color-accent: var(--accent-9);
+  --color-accent-hover: var(--accent-10);
+  --color-accent-pressed: var(--accent-11);
+  --color-accent-fg: oklch(100% 0 0);
+  --color-accent-subtle: var(--accent-3);
+  --color-accent-text: var(--accent-11);
+  --color-focus-ring: var(--accent-8);
+
+  /* Prices, danger */
+  --color-price-up: var(--up-11);
+  --color-price-up-subtle: var(--up-3);
+  --color-price-down: var(--down-11);
+  --color-price-down-subtle: var(--down-3);
+  --color-danger: var(--danger-9);
+  --color-danger-fg: oklch(100% 0 0);
+  --color-danger-subtle: var(--danger-3);
+  --color-danger-text: var(--danger-11);
+
+  /* Score bar */
+  --color-score-track: var(--neutral-4);
+  --color-score-weak: var(--score-weak);
+  --color-score-fair: var(--score-fair);
+  --color-score-strong: var(--score-strong);
+
+  /* Scrim behind dialogs and sheets */
+  --color-overlay: oklch(0% 0 0 / 50%);
+}
+
+@theme inline {
+  /* Radius derives from --radius (shadcn pattern). Inline so a change of
+     --radius on any element (the workbench switch) reaches every use.
+     Pills and avatars use `rounded-full`, which stays fully round. */
+  --radius-*: initial;
+  --radius-xs: calc(var(--radius) - 6px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+@theme {
+  /* Type ramp: Tailwind's own size names (so `cn` merges them correctly),
+     sized for a dense data UI. Tracking tightens from 2xl up. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-3xl--letter-spacing: -0.015em;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 3.25rem;
+  --text-5xl--letter-spacing: -0.02em;
+
+  /* Elevation: shadows are stronger in dark, where they read less. */
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 2px light-dark(oklch(0% 0 0 / 5%), oklch(0% 0 0 / 30%));
+  --shadow-sm:
+    0 1px 3px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 40%)),
+    0 1px 2px -1px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 40%));
+  --shadow-md:
+    0 4px 8px -2px light-dark(oklch(0% 0 0 / 10%), oklch(0% 0 0 / 45%)),
+    0 2px 4px -2px light-dark(oklch(0% 0 0 / 6%), oklch(0% 0 0 / 30%));
+  --shadow-lg:
+    0 12px 24px -6px light-dark(oklch(0% 0 0 / 12%), oklch(0% 0 0 / 50%)),
+    0 4px 8px -4px light-dark(oklch(0% 0 0 / 6%), oklch(0% 0 0 / 30%));
+  --shadow-xl:
+    0 24px 48px -12px light-dark(oklch(0% 0 0 / 18%), oklch(0% 0 0 / 60%)),
+    0 8px 16px -8px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 35%));
+
+  /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
+  --z-index-dropdown: 10;
+  --z-index-sticky: 20;
+  --z-index-overlay: 30;
+  --z-index-dialog: 40;
+  --z-index-toast: 50;
+  --z-index-tooltip: 60;
+
+  /* Motion. base.css sets the durations to ~0 under reduced motion. */
+  --transition-duration-fast: 120ms;
+  --transition-duration-normal: 200ms;
+  --transition-duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
