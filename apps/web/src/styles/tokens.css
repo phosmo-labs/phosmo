@@ -91,7 +91,8 @@
   --color-accent-fg: oklch(100% 0 0);
   --color-accent-subtle: var(--accent-3);
   --color-accent-text: var(--accent-11);
-  --color-focus-ring: var(--accent-8);
+  --color-focus-ring: var(--accent-9);
+  --color-selection: var(--accent-5);
 
   /* Prices, danger */
   --color-price-up: var(--up-11);
@@ -127,6 +128,14 @@
 }
 
 @theme {
+  /* Fonts (docs/design/typography-decision.md). Commit Mono only for
+     addresses, hashes, contracts and code: never amounts, scores or prices.
+     Its square dots (cv03) and alternate g (cv02) come with `font-mono`. */
+  --font-*: initial;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono--font-feature-settings: "cv02", "cv03";
+
   /* Type ramp: Tailwind's own size names (so `cn` merges them correctly),
      sized for a dense data UI. Tracking tightens from 2xl up. */
   --text-*: initial;

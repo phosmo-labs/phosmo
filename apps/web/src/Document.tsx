@@ -1,5 +1,6 @@
 import type { ParentProps } from "solid-js";
 import { getRequestEvent, HydrationScript } from "@solidjs/web";
+import instrumentSans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import { themeFromCookieHeader } from "./lib/theme";
 
 // The document shell (the index.html replacement), picked up by the
@@ -20,6 +21,8 @@ export default function Document(props: ParentProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content={theme ?? "light dark"} />
         <link rel="icon" href="/favicon.ico" />
+        {/* Same URL as the @font-face in src/styles/fonts.css. */}
+        <link rel="preload" href={instrumentSans} as="font" type="font/woff2" crossorigin="" />
         <title>Solid App</title>
         <HydrationScript />
       </head>

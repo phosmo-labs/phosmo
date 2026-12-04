@@ -17,10 +17,19 @@ export default function UsersLayout(props: ParentProps) {
   const users = createMemo(() => getUsers());
 
   return (
-    <main>
-      <h1>Users</h1>
-      <nav class="users-nav" aria-label="Users">
-        <For each={users()}>{(user) => <a href={paths.users(user.id)}>{user.name}</a>}</For>
+    <main class="px-4 py-12 text-center">
+      <h1 class="mb-4 text-3xl font-semibold">Users</h1>
+      <nav class="mb-8 flex flex-wrap justify-center gap-1.5" aria-label="Users">
+        <For each={users()}>
+          {(user) => (
+            <a
+              href={paths.users(user.id)}
+              class="rounded-md px-3 py-1.5 text-accent-text transition-colors duration-fast hover:bg-accent-subtle aria-[current=page]:bg-accent-subtle"
+            >
+              {user.name}
+            </a>
+          )}
+        </For>
       </nav>
       {props.children}
     </main>

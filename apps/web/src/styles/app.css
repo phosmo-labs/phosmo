@@ -1,5 +1,6 @@
-/* CSS entry for the app, imported once in src/App.tsx. Tokens, theme and base
-   layer are added as separate files and imported here. */
+/* CSS entry, imported once in src/App.tsx. */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./theme.css";
+@import "./fonts.css";
+@import "./base.css";
