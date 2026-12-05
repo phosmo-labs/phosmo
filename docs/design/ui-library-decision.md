@@ -22,7 +22,7 @@ Use **ui-sdk** (`@ui-sdk/solid`, repo `vercel-labs/ui`, docs ui-sdk.dev/docs/sol
 - Styling: Tailwind v4 in the wrappers, design tokens in the theme, plain CSS for animations and complex selectors. Class merging with the `cn` package only; variants as plain objects (no cva). Agent-built, human-reviewed.
 - Per component, the agent rebuilds from: ui-sdk docs (behavior), solid-ui (Tailwind structure and scaffolding, reference only, via the `phosmo-labs/solid-ui-reference` repo, see `tech/solid-ui-reference-plan.md`), our tokens (look). shadcn/ui is the visual baseline for what "right" looks like.
 - Every component gets a visual review by eye (compared on the Drawer, 2026-11-29): centering, cursors (grab and grabbing on drag handles), focus ring, scroll lock and scrollbar overlap, mobile safe areas, touch dragging, light and dark, layering with toasts and dialogs.
-- Icons: `@lucide/solid` for UI icons behind a local icons module; Web3 Icons for chain and wallet logos.
+- Icons: `@lucide/solid` for UI icons, imported per icon; Web3 Icons for chain and wallet logos, wrapped as components in `src/lib/web3-icons.tsx`.
 - Note issues as they appear in real screens. If one comes from ui-sdk, report it upstream and check whether Kobalte handles the same case.
 
 ## Why not solid-ui directly

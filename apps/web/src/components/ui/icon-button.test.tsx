@@ -1,8 +1,8 @@
+import Copy from "@lucide/solid/icons/copy";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { IconButton } from "./icon-button";
-import { Copy } from "./icons";
 
 describe("<IconButton />", () => {
   test("is named by its label and keeps the icon out of the name", () => {

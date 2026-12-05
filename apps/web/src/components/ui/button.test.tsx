@@ -102,6 +102,9 @@ describe("<Button />", () => {
     const link = screen.getByRole("button", { name: "Terms" });
     expect(link).toHaveClass("h-auto", "px-0");
     expect(link).not.toHaveClass("h-12", "px-5");
-    expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("border-border-strong");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass(
+      "border-border-strong",
+      "bg-surface",
+    );
   });
 });

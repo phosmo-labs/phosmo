@@ -1,14 +1,17 @@
 // Basics demos for /dev/ui. Imported only by the dev-only workbench page, so
 // production builds drop it with the page.
 
+import Copy from "@lucide/solid/icons/copy";
+import Info from "@lucide/solid/icons/info";
+import Plus from "@lucide/solid/icons/plus";
+import X from "@lucide/solid/icons/x";
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 
 import { Button, type ButtonSize, type ButtonVariant } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
-import { Copy, Info, networkMonad, Plus, X } from "~/components/ui/icons";
 import { Spinner } from "~/components/ui/spinner";
-import { Web3Icon } from "~/components/ui/web3-icon";
+import { NetworkMonad } from "~/lib/web3-icons";
 
 const variants: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger", "link"];
 const iconVariants = variants.filter((variant) => variant !== "link");
@@ -119,11 +122,16 @@ export function Basics() {
         </div>
       </Demo>
 
-      <Demo title="Web3Icon" hint="Branded logos from web3icons, rendered as images.">
+      <Demo
+        title="Web3 icons"
+        hint="Branded logos keep their colours; mono ones take the text colour (here text-muted and accent-text)."
+      >
         <div class="flex items-center gap-4">
-          <Web3Icon svg={networkMonad} label="Monad" class="size-4" />
-          <Web3Icon svg={networkMonad} label="Monad" />
-          <Web3Icon svg={networkMonad} label="Monad" class="size-8" />
+          <NetworkMonad label="Monad" class="size-4" />
+          <NetworkMonad label="Monad" />
+          <NetworkMonad label="Monad" class="size-8" />
+          <NetworkMonad variant="mono" class="size-5 text-text-muted" />
+          <NetworkMonad variant="mono" class="size-8 text-accent-text" />
         </div>
       </Demo>
 

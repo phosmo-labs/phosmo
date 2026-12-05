@@ -11,11 +11,11 @@ Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid 
 
 ## Where things live
 
-- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `~/lib/cn` is the only class helper. `icons.ts` re-exports the icons in use.
+- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `~/lib/cn` is the only class helper.
 - `apps/web/src/components/workbench/<group>.tsx`: the `/dev/ui` demos per component group (`basics.tsx`, …), listed in `componentGroups` in `routes/dev/ui.tsx`. Only that dev-only page imports them, so production drops them.
 - `apps/web/src/styles/`: `tokens.css` (scales and semantic tokens), `theme.css` (dark/light), `fonts.css`, `base.css`, entry `app.css`.
 - App components built from the wrappers (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/<area>/`, outside `ui`.
-- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*`, `@lucide/solid` and `@web3icons/*`; `components/ui` imports only from itself, `src/styles` and `~/lib/cn`. Pages import `~/components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
+- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*`, and only `lib/web3-icons.tsx` imports `@web3icons/*`; `components/ui` imports only from itself, `src/styles`, `~/lib/cn` and `~/lib/web3-icons`. Pages import `~/components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
 
 ## Building a component
 
@@ -38,7 +38,7 @@ The wrapper's public API:
 - **Semantic tokens only**: `bg`, `surface`, `surface-2`, `surface-hover`, `surface-active`, `border`, `border-strong`, `text`, `text-muted`, `text-disabled`, `accent*`, `focus-ring`, `danger*`, `price-up/down*`, `score-*`, `overlay` (e.g. `bg-surface`, `text-text-muted`, `border-border`). The scales (`--accent-1…12`, `--neutral-1…12`) have no utilities on purpose; a missing shade becomes a new semantic token in `tokens.css`, matched in Figma ("Phosmo / Product").
 - **Full class names in source**: Tailwind generates a utility, and emits its theme variable, only for complete class names it finds. Map props to literal classes (`{ sm: "text-sm", lg: "text-lg" }`); `` `text-${size}` `` and `var(--radius-lg)` in a style silently render nothing.
 - Sizes: Tailwind's names (`text-xs`…`text-5xl`, `rounded-xs`…`rounded-2xl`, `shadow-xs`…`shadow-xl`, `z-dropdown`…`z-tooltip`, `duration-fast/normal/slow`). Radius derives from `--radius`; pills and avatars use `rounded-full`.
-- Icons: import from `~/components/ui/icons`. A new icon is one more line there, from its own module (`@lucide/solid/icons/<name>`, `@web3icons/core/svgs/<kind>/branded/<name>.svg.js`), never from a package root, which pulls in every icon. Lucide icons are components; web3icons are SVG strings for `<Web3Icon svg={…} label="…" />`. An icon-only control is an `IconButton` with a `label`.
+- Icons, used directly with no wrapper: Lucide per icon, `import Copy from "@lucide/solid/icons/copy"` (the package root is a barrel that dev loads in full, ~2,500 modules; lint points there). Chain, wallet and token logos are components in `~/lib/web3-icons` (`<NetworkMonad class="size-5" />`, `variant="mono"` for `currentColor`); a missing logo is one more `/* @__PURE__ */ web3Icon(…)` line there, from its own `@web3icons/core/svgs/…` module. Icons are decorative unless given an `aria-label` (Lucide) or `label` (web3). An icon-only control is an `IconButton` with a `label`.
 - Theme: tokens switch by themselves (`light-dark()`), so a component needs `dark:` only for a real structural difference.
 - Numbers (amounts, scores, prices) use Instrument Sans with `tabular-nums`. `font-mono` (Commit Mono) is for addresses, hashes, contracts and code.
 - Focus: the global `:focus-visible` ring from `base.css`; add an offset or inset variant only when the ring is clipped.

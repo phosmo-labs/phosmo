@@ -1,8 +1,7 @@
+import LoaderCircle from "@lucide/solid/icons/loader-circle";
 import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
-
-import { LoaderCircle } from "./icons";
 
 export type SpinnerProps = {
   /** What screen readers hear. Ignored when `aria-hidden` is set. */

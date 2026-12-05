@@ -35,7 +35,7 @@ const variants = {
   secondary:
     "bg-surface-2 text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   outline:
-    "border border-border-strong text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "border border-border-strong bg-surface text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   ghost:
     "text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   danger:

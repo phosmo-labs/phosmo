@@ -15,7 +15,7 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 - **Accent fills (decided 2026-12-04):** white text on `#0587F0` is only 3.67:1, so solid fills under white text (buttons) use a darker E1 at the same hue, `oklch(55% 0.165 252)` (~`#0072CD`, 4.88:1), going darker on hover and press. `#0587F0` stays scale step 9: focus ring, highlights, brand moments.
 - **Token names already exist** as Figma variables ("Phosmo / Product" in "Phosmo — Logo exploration"): `accent`, `accent-hover`, `accent-pressed`, `accent-fg`, `bg`, `surface`, `surface-2`, `border`, `text`, `text-muted`, `price-up`, `price-down`. Read them with the Figma MCP (`get_variable_defs`) and keep code and Figma in sync.
 - **Dark and light:** both, equal priority (app-structure). Build dark first per component, but a component isn't done until light passes too.
-- **Icons:** `@lucide/solid` behind `src/components/ui/icons`, Web3 Icons for chain/wallet logos.
+- **Icons:** `@lucide/solid` used directly, one module per icon (`@lucide/solid/icons/<name>`). Chain and wallet logos from `@web3icons/core` (it has no Solid package) as Lucide-like components in `src/lib/web3-icons.tsx`.
 - **Class helper: `cn` only** (npm `cn`, shadcn-ui/cn, MIT, zero dependencies; drop-in replacement for clsx + tailwind-merge, Tailwind v4). No clsx, no tailwind-merge, no cva/tailwind-variants: variants are plain typed objects in the wrapper (`const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`), joined with `cn`.
 - **Radius:** one base variable, starting at **8px (`0.5rem`)**. shadcn's default is 10px (`0.625rem`); 9px (`0.5625rem`) and 10px are the alternatives. Not critical up front, since it's a single value to change later.
 
@@ -31,7 +31,7 @@ src/styles/fonts/         Commit Mono subset woff2
 
 **Boundary rules (keep it extractable):**
 
-- Only `src/components/ui/**` may import `@ui-sdk/*` and `@lucide/solid`. Enforce with oxlint `no-restricted-imports` in the root `vite.config.ts` (rule for `apps/web/**`, an override turning it off for `apps/web/src/components/ui/**`). Check that Vite+'s oxlint supports it; if not, a small test that greps imports.
+- Only `src/components/ui/**` may import `@ui-sdk/*`, and only `src/lib/web3-icons.tsx` may import `@web3icons/*`. Lucide imports use the per-icon path. All enforced with oxlint `no-restricted-imports` in the root `vite.config.ts`.
 - `src/components/ui` imports only from itself, `src/styles` and `~/lib/cn`: no routes, router, other `lib`, server code or app state.
 - Pages and app components import `~/components/ui/<name>` (`~/` is `src/`, set in `apps/web/tsconfig.json`), never deep into a component's internals.
 - App components (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/seed/…` etc., not in `ui`.

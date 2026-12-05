@@ -1,6 +1,21 @@
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig } from "vite-plus";
 
+// Import rules for apps/web, shared by the lint overrides below.
+const uiSdk = {
+  group: ["@ui-sdk/**"],
+  message: "Import the wrapper from ~/components/ui instead.",
+};
+const lucideRoot = {
+  // The root is a barrel over ~2,500 modules that dev loads in full.
+  group: ["@lucide/solid", "@lucide/solid/icons"],
+  message: "Import one icon from its own module: @lucide/solid/icons/<name>.",
+};
+const web3icons = {
+  group: ["@web3icons/**"],
+  message: "Use the logo components in ~/lib/web3-icons (add one there if it's missing).",
+};
+
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
@@ -42,17 +57,34 @@ export default defineConfig({
         rules: solidV2.rules,
       },
       {
-        // UI boundary: only src/components/ui wraps ui-sdk, Lucide and web3icons,
-        // so a switch to Kobalte or a move to packages/ui stays inside that folder.
+        // ui-sdk only inside src/components/ui, so a switch to Kobalte or a
+        // move to packages/ui stays inside that folder.
         files: ["apps/web/**"],
+        rules: { "no-restricted-imports": ["error", { patterns: [uiSdk, lucideRoot, web3icons] }] },
+      },
+      {
+        // src/components/ui wraps ui-sdk and stays self-contained: from lib
+        // only cn and the web3 icons, which move with it.
+        files: ["apps/web/src/components/ui/**"],
         rules: {
           "no-restricted-imports": [
             "error",
             {
               patterns: [
+                lucideRoot,
+                web3icons,
                 {
-                  group: ["@ui-sdk/**", "@lucide/solid", "@lucide/solid/**", "@web3icons/**"],
-                  message: "Import the wrapper from src/components/ui instead.",
+                  group: [
+                    "@solidjs/router",
+                    "**/routes/**",
+                    "**/lib/**",
+                    "!~/lib/cn",
+                    "!~/lib/web3-icons",
+                    "**/server/**",
+                    "**/router",
+                  ],
+                  message:
+                    "src/components/ui imports only from itself, src/styles, ~/lib/cn and ~/lib/web3-icons (no router, routes, other lib, server or app state).",
                 },
               ],
             },
@@ -60,30 +92,8 @@ export default defineConfig({
         },
       },
       {
-        // Inside src/components/ui: those packages are allowed, but the folder
-        // stays self-contained: from lib only cn, which moves with it.
-        files: ["apps/web/src/components/ui/**"],
-        rules: {
-          "no-restricted-imports": [
-            "error",
-            {
-              patterns: [
-                {
-                  group: [
-                    "@solidjs/router",
-                    "**/routes/**",
-                    "**/lib/**",
-                    "!~/lib/cn",
-                    "**/server/**",
-                    "**/router",
-                  ],
-                  message:
-                    "src/components/ui imports only from itself, src/styles and ~/lib/cn (no router, routes, other lib, server or app state).",
-                },
-              ],
-            },
-          ],
-        },
+        files: ["apps/web/src/lib/web3-icons.tsx"],
+        rules: { "no-restricted-imports": ["error", { patterns: [uiSdk, lucideRoot] }] },
       },
     ],
   },
