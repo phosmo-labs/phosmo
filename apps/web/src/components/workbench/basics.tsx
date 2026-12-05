@@ -1,15 +1,34 @@
 // Basics demos for /dev/ui. Imported only by the dev-only workbench page, so
 // production builds drop it with the page.
 
+import CircleAlert from "@lucide/solid/icons/circle-exclamation-point";
+import Clock from "@lucide/solid/icons/clock";
 import Copy from "@lucide/solid/icons/copy";
+import Ellipsis from "@lucide/solid/icons/ellipsis";
 import Info from "@lucide/solid/icons/info";
 import Plus from "@lucide/solid/icons/plus";
+import TriangleAlert from "@lucide/solid/icons/triangle-exclamation-point";
+import Users from "@lucide/solid/icons/users";
 import X from "@lucide/solid/icons/x";
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
 import { Button, type ButtonSize, type ButtonVariant } from "~/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { ChainBadge } from "~/components/ui/chain-badge";
 import { IconButton } from "~/components/ui/icon-button";
+import { Separator } from "~/components/ui/separator";
+import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
 import { NetworkMonad } from "~/lib/web3-icons";
 
@@ -132,6 +151,126 @@ export function Basics() {
           <NetworkMonad label="Monad" class="size-8" />
           <NetworkMonad variant="mono" class="size-5 text-text-muted" />
           <NetworkMonad variant="mono" class="size-8 text-accent-text" />
+        </div>
+      </Demo>
+
+      <Demo title="Badge" hint="Seed states: upcoming, live, launched, failed, refund-only.">
+        <div class="flex flex-wrap items-center gap-2">
+          <Badge>Upcoming</Badge>
+          <Badge variant="accent">
+            <Clock />
+            Live
+          </Badge>
+          <Badge variant="success">Launched</Badge>
+          <Badge variant="danger">Failed</Badge>
+          <Badge variant="outline">Refund only</Badge>
+        </div>
+      </Demo>
+
+      <Demo
+        title="ChainBadge"
+        hint="With its name, and logo-only for dense lists (named for screen readers)."
+      >
+        <div class="flex items-center gap-2">
+          <ChainBadge chain="monad" />
+          <ChainBadge chain="monad" iconOnly />
+        </div>
+      </Demo>
+
+      <Demo title="Separator">
+        <div class="flex w-80 flex-col gap-3 text-sm">
+          <span>Raised 412 of 500 MON</span>
+          <Separator />
+          <div class="flex h-5 items-center gap-3 text-text-muted">
+            <span>82 backers</span>
+            <Separator orientation="vertical" />
+            <span>3 founders</span>
+            <Separator orientation="vertical" decorative />
+            <span>2d left</span>
+          </div>
+        </div>
+      </Demo>
+
+      <Demo title="Card" hint="md and sm; the right one is a loading seed card made of Skeletons.">
+        <div class="flex flex-wrap items-start gap-4">
+          <Card class="w-80">
+            <CardHeader>
+              <CardTitle>Glowcap</CardTitle>
+              <CardDescription>$GLOW · by @mira and 2 more</CardDescription>
+              <CardAction>
+                <IconButton label="More" variant="ghost" size="sm">
+                  <Ellipsis />
+                </IconButton>
+              </CardAction>
+            </CardHeader>
+            <CardContent class="flex items-center gap-2">
+              <Badge variant="accent">Live</Badge>
+              <ChainBadge chain="monad" />
+              <span class="ml-auto flex items-center gap-1 text-text-muted tabular-nums">
+                <Users class="size-4" />
+                82
+              </span>
+            </CardContent>
+            <CardFooter>
+              <span class="text-text-muted tabular-nums">412 / 500 MON</span>
+              <Button size="sm" class="ml-auto">
+                Commit
+              </Button>
+            </CardFooter>
+          </Card>
+
+          <Card size="sm" class="w-64">
+            <CardHeader>
+              <CardTitle>Total raised</CardTitle>
+            </CardHeader>
+            <CardContent class="text-2xl font-semibold tabular-nums">12,480 MON</CardContent>
+          </Card>
+
+          <Card class="w-80" aria-busy="true">
+            <CardHeader>
+              <Skeleton class="h-5 w-32" />
+              <Skeleton class="h-4 w-48" />
+            </CardHeader>
+            <CardContent class="flex items-center gap-2">
+              <Skeleton class="h-6 w-14 rounded-full" />
+              <Skeleton class="h-6 w-20 rounded-full" />
+            </CardContent>
+            <CardFooter>
+              <Skeleton class="h-4 w-24" />
+              <Skeleton class="ml-auto h-8 w-20 rounded-lg" />
+            </CardFooter>
+          </Card>
+        </div>
+      </Demo>
+
+      <Demo
+        title="Alert"
+        hint="Not announced by default; `announce` for alerts that appear after an action."
+      >
+        <div class="flex max-w-xl flex-col gap-3">
+          <Alert>
+            <Info />
+            <AlertTitle>Commitments lock at go-live</AlertTitle>
+            <AlertDescription>You can withdraw until the presale starts.</AlertDescription>
+          </Alert>
+          <Alert variant="accent">
+            <TriangleAlert />
+            <AlertTitle>Wrong network</AlertTitle>
+            <AlertDescription>
+              This seed is on Monad. Switch your wallet to commit.
+            </AlertDescription>
+          </Alert>
+          <Alert variant="danger">
+            <CircleAlert />
+            <AlertTitle>This seed failed</AlertTitle>
+            <AlertDescription>
+              It didn't reach its goal. Your 25 MON can be refunded.
+            </AlertDescription>
+          </Alert>
+          <Alert>
+            <AlertTitle>No icon</AlertTitle>
+            <AlertDescription>Title and description without a leading icon.</AlertDescription>
+          </Alert>
         </div>
       </Demo>
 

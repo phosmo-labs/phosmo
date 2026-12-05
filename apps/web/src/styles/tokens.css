@@ -113,6 +113,9 @@
   --color-price-up-subtle: var(--up-3);
   --color-price-down: var(--down-11);
   --color-price-down-subtle: var(--down-3);
+  /* Success shares the up scale with prices, under its own name. */
+  --color-success: var(--up-11);
+  --color-success-subtle: var(--up-3);
   --color-danger: var(--danger-9);
   --color-danger-hover: var(--danger-solid-hover);
   --color-danger-pressed: var(--danger-solid-pressed);
