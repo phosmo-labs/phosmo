@@ -60,7 +60,9 @@ The wrapper's public API:
   - Shared looks live in `components/ui/popup.tsx`: `floating` and `floatingMotion` for popups beside a trigger (scale and fade from `--transform-origin`), `item` for Select and Menu rows, `sheet` for bottom sheets.
   - **Sheets**: Dialog, Menu and Select default to `presentation="auto"`, a bottom sheet on a small touch screen; the `sheet:` variant (`tokens.css`) styles that state and a bottom Drawer alike. Check one on desktop with `presentation="sheet"`. ui-sdk owns a sheet's `translate` and the Drawer backdrop's opacity: animate neither. A popup that scrolls gets no `::after`, which would add to its scroll height.
   - Tooltip: a few words of plain text. Touch has no hover, so a tip that matters there is a `toggleable` info button or a Popover. A disabled trigger renders `<Button disabled focusableWhenDisabled>`, so it keeps focus and its tip.
-  - Toast: `toast()`, `toast.success`, `toast.promise` from anywhere; the one `<Toaster />` sits in `App.tsx`.
+  - Toast: `toast()`, `toast.success`, `toast.promise` from `components/ui/toast` (solid-sonner) anywhere; the one `<Toaster />` sits in `App.tsx`, in a persistent top-layer wrapper so it shows above modals. `toast-sdk.tsx` is ui-sdk's toast, imported only by `/dev/ui` for comparison.
+  - A trigger keeps its hover fill while its popup is open (`data-open:` on the Button variants and the Select trigger), so it reads as the popup's source. Tooltip triggers get no state attributes and stay as they are.
+  - An X in a corner is an `IconButton` (square), never a Button holding an icon.
 
 ## Done for a component
 
@@ -79,6 +81,7 @@ The wrapper's public API:
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
 - Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. Call `flush()` from `solid-js` after each event before asserting: Solid 2 batches updates. Type with `fireEvent.input(el, { target: { value } })` (setting `el.value` first hides the change from ui-sdk), and submit with `form.requestSubmit()`, which runs validation; a bare `submit` event doesn't. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
 - `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
+- A Solid library that ships source under the `solid` export condition (solid-sonner) goes in `ssr.noExternal` in `apps/web/vite.config.ts`, or SSR loads its browser build and throws "Client-only API called on the server side".
 - ui-sdk links some ARIA after it mounts (a menu group's label): find it with `await screen.findByRole(...)`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
 - A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.

@@ -1,92 +1,67 @@
-import CircleCheck from "@lucide/solid/icons/circle-check";
-import CircleX from "@lucide/solid/icons/circle-x";
-import Info from "@lucide/solid/icons/info";
-import TriangleExclamationPoint from "@lucide/solid/icons/triangle-exclamation-point";
-import type { ComponentProps } from "@solidjs/web";
-import {
-  ToastAction as SdkToastAction,
-  ToastClose as SdkToastClose,
-  ToastDescription as SdkToastDescription,
-  ToastRegion as SdkToastRegion,
-  ToastTitle as SdkToastTitle,
-  Toast as SdkToast,
-} from "@ui-sdk/solid/toast";
-import { Match, omit, Show, Switch } from "solid-js";
+import { bindPersistentLayer } from "@ui-sdk/core";
+import { onSettled } from "solid-js";
+import { Toaster as SonnerToaster } from "solid-sonner";
 
-import { cn } from "~/lib/cn";
-
-import { asButton } from "./popup";
-import { Spinner } from "./spinner";
-
-// A short note after something happened, like a transaction confirming.
+// A short note after something happened, like a transaction confirming:
 // `toast("Committed")`, `toast.success`, `.error`, `.loading`, or
-// `toast.promise(tx, { loading, success, error })` from anywhere; the one
-// Toaster in App.tsx shows them, newest in front.
+// `toast.promise(tx, { loading, success, error })` from anywhere. The one
+// <Toaster /> in App.tsx shows them. Built on solid-sonner; toast-sdk.tsx is
+// ui-sdk's version, kept on /dev/ui for comparison.
 
-export { toast } from "@ui-sdk/solid/toast";
+export { toast } from "solid-sonner";
 
-export type ToasterProps = Omit<
-  ComponentProps<typeof SdkToastRegion>,
-  "class" | "children" | "side" | "align"
-> & { class?: string };
+// Sonner styles itself with a stylesheet it adds at runtime, after ours, so
+// these overrides are `!important`. Its colours come from the variables in `style`.
+const classNames = {
+  toast: "gap-3! font-sans! text-sm! shadow-lg select-none",
+  title: "font-medium!",
+  description: "text-text-muted!",
+  actionButton:
+    "h-7! rounded-md! border! border-border-button! bg-surface! px-2.5! text-sm! font-medium! text-text! hover:bg-surface-hover! focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-focus-ring!",
+  cancelButton:
+    "h-7! rounded-md! bg-transparent! px-2! text-sm! font-medium! text-text-muted! hover:text-text! focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-focus-ring!",
+  success: "[&_[data-icon]]:text-success",
+  error: "[&_[data-icon]]:text-danger-text",
+  info: "[&_[data-icon]]:text-accent-text",
+  loading: "[&_[data-icon]]:text-text-muted",
+};
 
-// The stack from ui-sdk's toast docs: collapsed, each toast behind the front
-// one peeks out --spacing(2) and shrinks 5%; hovered or focused, it fans out.
-const toastClass =
-  "absolute inset-x-0 bottom-0 z-[calc(100-var(--toast-index))] flex h-(--toast-height) items-start gap-3 overflow-hidden rounded-xl border border-border bg-surface p-4 text-text shadow-lg transition-[translate,scale,opacity,height] duration-slow ease-out outline-none select-none [--y:calc(var(--toast-index)*-1*--spacing(2))] [scale:calc(1-var(--toast-index)*0.05)] [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] not-data-expanded:not-data-front:h-(--toast-front-height) data-ending-style:opacity-0 data-expanded:[--y:calc(-1*(var(--toast-offset)+var(--toast-index)*--spacing(2)))] data-expanded:[scale:1] data-starting-style:transition-none data-starting-style:not-data-front:opacity-0 data-starting-style:data-front:[--y:100%] data-swiping:transition-none";
+const colours = {
+  "--normal-bg": "var(--color-surface)",
+  "--normal-border": "var(--color-border)",
+  "--normal-text": "var(--color-text)",
+  "--border-radius": "var(--radius-xl)",
+};
 
-/** The region that shows the toasts: once, in App.tsx. Bottom right; across a phone's width. */
-export function Toaster(props: ToasterProps) {
-  const rest = omit(props, "class");
+/** Shows the toasts, bottom right; across a phone's width. Once, in App.tsx. */
+export function Toaster() {
+  let layer: HTMLDivElement | undefined;
+  // Sonner renders in the page, so an open modal dialog would cover it and
+  // make it inert. A persistent top-layer wrapper keeps it above every modal
+  // and its buttons pressable (ui-sdk core docs, "Overlays From Other Code").
+  onSettled(() => {
+    if (!layer) return;
+    layer.showPopover();
+    const release = bindPersistentLayer(layer);
+    return () => {
+      release();
+      layer?.hidePopover();
+    };
+  });
   return (
-    <SdkToastRegion
-      {...rest}
-      side="bottom"
-      align="end"
-      class={cn(
-        "fixed inset-auto end-4 bottom-[max(--spacing(4),env(safe-area-inset-bottom))] m-0 h-(--toast-front-height) w-[min(24rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 transition-[height] duration-slow ease-out outline-none data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*--spacing(2))]",
-        props.class,
-      )}
+    <div
+      ref={(el) => (layer = el)}
+      popover="manual"
+      class="inset-auto m-0 size-0 overflow-visible border-0 bg-transparent p-0"
     >
-      {(t) => (
-        <SdkToast class={toastClass}>
-          <Switch>
-            <Match when={t.type === "success"}>
-              <CircleCheck aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-success" />
-            </Match>
-            <Match when={t.type === "error"}>
-              <CircleX aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-danger-text" />
-            </Match>
-            <Match when={t.type === "warning"}>
-              <TriangleExclamationPoint aria-hidden="true" class="mt-0.5 size-4 shrink-0" />
-            </Match>
-            <Match when={t.type === "info"}>
-              <Info aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-accent-text" />
-            </Match>
-            <Match when={t.type === "loading"}>
-              <Spinner aria-hidden="true" class="mt-0.5 text-text-muted" />
-            </Match>
-          </Switch>
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <SdkToastTitle class="text-sm font-medium" />
-            <SdkToastDescription class="text-sm text-text-muted" />
-          </div>
-          <Show when={t.action}>
-            <SdkToastAction class="-my-1.5" render={asButton({ variant: "outline", size: "sm" })} />
-          </Show>
-          <Show when={t.cancel}>
-            {(cancel) => (
-              <SdkToastClose
-                class="-my-1.5"
-                action={(event, details) => t.cancel?.onCancel?.(event, details)}
-                render={asButton({ variant: "ghost", size: "sm" })}
-              >
-                {cancel().label}
-              </SdkToastClose>
-            )}
-          </Show>
-        </SdkToast>
-      )}
-    </SdkToastRegion>
+      <SonnerToaster
+        position="bottom-right"
+        offset={16}
+        mobileOffset={{ bottom: "max(16px, env(safe-area-inset-bottom))", left: 16, right: 16 }}
+        gap={8}
+        style={colours}
+        toastOptions={{ classNames }}
+      />
+    </div>
   );
 }

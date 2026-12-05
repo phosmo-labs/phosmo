@@ -17,6 +17,10 @@ Done means: each item below is decided, the decision lives in `tokens.css`, a co
 - **Disabled look.** Now 50 % opacity. Alternative: `text-disabled` on a neutral fill, which reads the same on every variant.
 - **Secondary.** Now a filled neutral with no border. Compare with the outline variant once both are on the page, and keep the two clearly different.
 
+## Overlays
+
+- **Backdrop.** Dialogs and sheets now dim the page (`bg-overlay`, 50 % black). Alternative: blur it as well, `backdrop-blur-sm` or so with a lighter dim. Blur costs paint on low-end phones while a sheet is dragged, so try it on a real phone. Applies to `backdrop` in `components/ui/popup.tsx` and the sheet dim (`--sheet-backdrop`) together.
+
 ## Everywhere
 
 - **Radius.** 8, 9 or 10 px, judged with Button, Input and Card together (also in `open-tasks.md`).

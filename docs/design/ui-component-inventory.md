@@ -34,7 +34,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Overlays   | Popover                                                         | `popover`           | `popover`             | score breakdown on tap                         |
 | Overlays   | Tooltip                                                         | `tooltip`           | `tooltip`             | score info icon (hover and tap)                |
 | Overlays   | Menu                                                            | `menu`              | `dropdown-menu`       | wallet menu, network filter                    |
-| Overlays   | Toast                                                           | `toast`             | `toast`               | tx submitted, confirmed, failed                |
+| Overlays   | Toast                                                           | solid-sonner        | `sonner`              | tx submitted, confirmed, failed                |
 | Navigation | Tabs                                                            | `tabs`              | `tabs`                | Presale/Quick, seed sections                   |
 | Navigation | NavLink                                                         | plain (router)      | –                     | header nav (lives outside `ui`, see the plan)  |
 | Navigation | BottomTabBar                                                    | plain               | –                     | mobile nav                                     |
@@ -57,6 +57,7 @@ Notes:
 - **Card and Alert are added** to Basics: the plan's Composites and seed states need them.
 - **Label is added** to Forms: a checkbox or radio with only a line of text needs a label that dims with its disabled control; a plain `<label>` doesn't.
 - **AmountInput takes "," as the point**: a decimal keypad types the locale's separator, which is "," in much of Europe.
+- **Toast uses solid-sonner**, not ui-sdk's `toast`: its stack and motion look smoother. ui-sdk's version stays on `/dev/ui` (`toast-sdk.tsx`) for comparison and leaves production bundles. Sonner renders outside the top layer, so `Toaster` wraps it in a persistent top-layer element (`bindPersistentLayer`) to stay above modals.
 - **Menu keeps ui-sdk's name**, not solid-ui's DropdownMenu, so its docs read straight onto the wrapper. No submenus or shortcuts yet: no screen has one.
 - **Popups become sheets on phones**: Dialog, Menu and Select default to `presentation="auto"`, a bottom sheet on a small touch screen, with the Drawer's look (`sheet` in `popup.tsx`). Popover stays a popover unless a use passes `presentation`. The commit sheet can be a Dialog that turns into a sheet, or a Drawer when it needs snap points.
 
@@ -78,7 +79,7 @@ Notes:
 - **Desktop-app patterns**: `menubar`, `context-menu`, `navigation-menu`, `sidebar`, `resizable`, `toolbar`, `command`, `shortcuts`.
 - **Inputs with no use case**: `color`, `color-picker`, `calendar` (unless DatePicker needs it), `rating`, `slider`, `token-input`, `otp-input`, `password-input` (no email login), `date-input`, `number-input` (see AmountInput), `native-select`, `input-otp`.
 - **Layout and display with no screen**: `carousel`, `aspect-ratio`, `tree`, `timeline`, `waterfall`, `item`, `button-group`, `toggle-group`, `direction` (no RTL).
-- **Duplicates**: solid-ui `sheet` (Drawer covers it), `sonner` (Toast covers it), `toggle` (SegmentedControl covers the chips).
+- **Duplicates**: solid-ui `sheet` (Drawer covers it), `toggle` (SegmentedControl covers the chips).
 - **ui-sdk infrastructure**, used through the parts above, not wrapped on its own: `primitive`, `overlays`, `popup`, `listbox`, `trigger-menu`, `async-options`, `observe`, `gesture`, `history`, `preferences`, `text-match`, `image`.
 
 A skipped component comes back when a screen needs it: move it to Build and give it a PR.

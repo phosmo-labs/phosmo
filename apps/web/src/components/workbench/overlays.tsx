@@ -60,6 +60,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { toast } from "~/components/ui/toast";
+import { SdkToaster, sdkToast } from "~/components/ui/toast-sdk";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 
 import { Demo } from "./demo";
@@ -78,6 +79,7 @@ const score = [
   { label: "Holder spread", value: "3 / 10" },
 ];
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const confirmTx = () => wait(2000).then(() => "0x8f2…c41d");
 
 function DialogDemos() {
   return (
@@ -361,68 +363,106 @@ function MenuDemos() {
   );
 }
 
+// Both toasts take the same calls, apart from the action's handler name.
+const toastSamples = [
+  {
+    label: "Default",
+    show: () => toast("Seed saved as draft"),
+    sdk: () => sdkToast("Seed saved as draft"),
+  },
+  {
+    label: "Success",
+    show: () => toast.success("Committed 100 MON", { description: "Fernweh · 42% funded" }),
+    sdk: () => sdkToast.success("Committed 100 MON", { description: "Fernweh · 42% funded" }),
+  },
+  {
+    label: "Error",
+    show: () =>
+      toast.error("Transaction failed", { description: "The wallet rejected the request." }),
+    sdk: () =>
+      sdkToast.error("Transaction failed", { description: "The wallet rejected the request." }),
+  },
+  {
+    label: "Info",
+    show: () => toast.info("A new seed launched on Monad"),
+    sdk: () => sdkToast.info("A new seed launched on Monad"),
+  },
+  {
+    label: "Warning",
+    show: () => toast.warning("Wrong network"),
+    sdk: () => sdkToast.warning("Wrong network"),
+  },
+  {
+    label: "Transaction",
+    show: () =>
+      toast.promise(confirmTx, {
+        loading: "Waiting for confirmation…",
+        success: (hash) => ({
+          message: "Transaction confirmed",
+          description: hash,
+          action: { label: "View", onClick: () => {} },
+        }),
+        error: "Transaction failed",
+      }),
+    sdk: () =>
+      sdkToast.promise(confirmTx, {
+        loading: "Waiting for confirmation…",
+        success: (hash) => ({
+          title: "Transaction confirmed",
+          description: hash,
+          action: { label: "View", onAction: () => {} },
+        }),
+        error: "Transaction failed",
+      }),
+  },
+  {
+    label: "With actions",
+    show: () =>
+      toast("Commitment withdrawn", {
+        action: { label: "Undo", onClick: () => toast.success("Commitment restored") },
+        cancel: { label: "Dismiss", onClick: () => {} },
+      }),
+    sdk: () =>
+      sdkToast("Commitment withdrawn", {
+        action: { label: "Undo", onAction: () => sdkToast.success("Commitment restored") },
+        cancel: { label: "Dismiss" },
+      }),
+  },
+];
+
 function ToastDemos() {
-  const confirm = () => wait(2000).then(() => "0x8f2…c41d");
   return (
-    <Demo
-      title="Toast"
-      hint="Hover or focus the stack to fan it out; swipe one away. F6 moves focus to the newest."
-    >
-      <div class="flex flex-wrap gap-3">
-        <Button variant="outline" onClick={() => toast("Seed saved as draft")}>
-          Default
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            toast.success("Committed 100 MON", { description: "Fernweh · 42% funded" })
-          }
-        >
-          Success
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            toast.error("Transaction failed", { description: "The wallet rejected the request." })
-          }
-        >
-          Error
-        </Button>
-        <Button variant="outline" onClick={() => toast.info("A new seed launched on Monad")}>
-          Info
-        </Button>
-        <Button variant="outline" onClick={() => toast.warning("Wrong network")}>
-          Warning
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            toast.promise(confirm, {
-              loading: "Waiting for confirmation…",
-              success: (hash) => ({
-                title: "Transaction confirmed",
-                description: hash,
-                action: { label: "View", onAction: () => {} },
-              }),
-              error: "Transaction failed",
-            })
-          }
-        >
-          Transaction
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            toast("Commitment withdrawn", {
-              action: { label: "Undo", onAction: () => toast.success("Commitment restored") },
-              cancel: { label: "Dismiss" },
-            })
-          }
-        >
-          With actions
-        </Button>
-      </div>
-    </Demo>
+    <>
+      <Demo
+        title="Toast (solid-sonner, the app's)"
+        hint="Bottom right. Hover the stack to fan it out; swipe one away; Alt+T focuses it."
+      >
+        <div class="flex flex-wrap gap-3">
+          <For each={toastSamples}>
+            {(sample) => (
+              <Button variant="outline" onClick={sample.show}>
+                {sample.label}
+              </Button>
+            )}
+          </For>
+        </div>
+      </Demo>
+      <Demo
+        title="Toast (ui-sdk, for comparison)"
+        hint="Bottom left, only on this page. F6 focuses it."
+      >
+        <div class="flex flex-wrap gap-3">
+          <For each={toastSamples}>
+            {(sample) => (
+              <Button variant="outline" onClick={sample.sdk}>
+                {sample.label}
+              </Button>
+            )}
+          </For>
+        </div>
+        <SdkToaster class="start-4 end-auto" />
+      </Demo>
+    </>
   );
 }
 

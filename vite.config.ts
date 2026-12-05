@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 
 // Import rules for apps/web, shared by the lint overrides below.
 const uiSdk = {
-  group: ["@ui-sdk/**"],
+  group: ["@ui-sdk/**", "solid-sonner"],
   message: "Import the wrapper from ~/components/ui instead.",
 };
 const lucideRoot = {
@@ -57,8 +57,8 @@ export default defineConfig({
         rules: solidV2.rules,
       },
       {
-        // ui-sdk only inside src/components/ui, so a switch to Kobalte or a
-        // move to packages/ui stays inside that folder.
+        // ui-sdk (and solid-sonner) only inside src/components/ui, so a switch
+        // to Kobalte or a move to packages/ui stays inside that folder.
         files: ["apps/web/**"],
         rules: { "no-restricted-imports": ["error", { patterns: [uiSdk, lucideRoot, web3icons] }] },
       },
