@@ -32,6 +32,8 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
 import { NetworkMonad } from "~/lib/web3-icons";
 
+import { Demo } from "./demo";
+
 const variants: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger", "link"];
 const iconVariants = variants.filter((variant) => variant !== "link");
 const icons: { label: string; icon: () => JSX.Element }[] = [
@@ -43,16 +45,6 @@ const icons: { label: string; icon: () => JSX.Element }[] = [
 const sizes: ButtonSize[] = ["sm", "md", "lg"];
 const iconSamples = sizes.map((size, i) => ({ size, ...icons[i] }));
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-function Demo(props: { title: string; hint?: string; children: JSX.Element }) {
-  return (
-    <div class="flex flex-col gap-2">
-      <h3 class="text-sm font-semibold text-text-muted">{props.title}</h3>
-      {props.hint && <p class="text-xs text-text-muted">{props.hint}</p>}
-      {props.children}
-    </div>
-  );
-}
 
 export function Basics() {
   return (

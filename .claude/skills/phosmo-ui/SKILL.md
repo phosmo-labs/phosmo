@@ -35,7 +35,7 @@ The wrapper's public API:
 
 ## Styling
 
-- **Semantic tokens only**: `bg`, `surface`, `surface-2`, `surface-hover`, `surface-active`, `skeleton`, `border`, `border-button`, `border-strong`, `text`, `text-muted`, `text-disabled`, `accent*`, `focus-ring`, `danger*`, `success*`, `price-up/down*`, `score-*`, `overlay` (e.g. `bg-surface`, `text-text-muted`, `border-border`). The scales (`--accent-1…12`, `--neutral-1…12`) have no utilities on purpose; a missing shade becomes a new semantic token in `tokens.css`, matched in Figma ("Phosmo / Product").
+- **Semantic tokens only**: `bg`, `surface`, `surface-2`, `surface-hover`, `surface-active`, `surface-raised`, `skeleton`, `border`, `border-button`, `border-strong`, `text`, `text-muted`, `text-disabled`, `accent*`, `focus-ring`, `danger*`, `success*`, `price-up/down*`, `score-*`, `overlay` (e.g. `bg-surface`, `text-text-muted`, `border-border`). The scales (`--accent-1…12`, `--neutral-1…12`) have no utilities on purpose; a missing shade becomes a new semantic token in `tokens.css`, matched in Figma ("Phosmo / Product").
 - **Full class names in source**: Tailwind generates a utility, and emits its theme variable, only for complete class names it finds. Map props to literal classes (`{ sm: "text-sm", lg: "text-lg" }`); `` `text-${size}` `` and `var(--radius-lg)` in a style silently render nothing.
 - Sizes: Tailwind's names (`text-xs`…`text-5xl`, `rounded-xs`…`rounded-2xl`, `shadow-xs`…`shadow-xl`, `z-dropdown`…`z-tooltip`, `duration-fast/normal/slow`). Radius derives from `--radius`; pills and avatars use `rounded-full`.
 - **Nested corners**: outer radius = inner radius + the gap between them, so the corners look concentric. A component bakes this in only as a default where its corner content is known (Card: `rounded-lg` button + `--card-spacing`); when a corner holds something else (a flush image, a pill, plain text), judge it by eye and override with a `rounded-*` class. Something button-shaped in a card's corner, like a loading Skeleton, pulls out with `my-(--card-pull) mr-(--card-pull)` as buttons do.
@@ -47,6 +47,11 @@ The wrapper's public API:
 - Theme: tokens switch by themselves (`light-dark()`), so a component needs `dark:` only for a real structural difference.
 - Numbers (amounts, scores, prices) use Instrument Sans with `tabular-nums`. `font-mono` (Commit Mono) is for addresses, hashes, contracts and code.
 - Focus: the global `:focus-visible` ring from `base.css`; add an offset or inset variant only when the ring is clipped.
+- **Forms**:
+  - Every control sits in a `Field`: its `FieldLabel` names the control, `FieldDescription` and `FieldError` describe it. Vertical (label above) for text, selects and groups; `orientation="horizontal"` with the control first and a `FieldContent` beside it for a checkbox, radio with a description or switch (switch last). A checkbox or radio with only a line of text goes in a `Label`.
+  - Text-like controls share `controlBase` and `controlSizes` from `input.tsx` (sm/md/lg match the button heights). Inputs keep `border-strong`, since their edge needs 3:1. Touch screens get 16px text, because iOS zooms into smaller inputs on focus.
+  - Errors use native constraints (`required`, `pattern`) and show after a submit attempt; an error from code is `invalid` on the Field plus `<FieldError match>`.
+  - Token amounts are decimal strings in `AmountInput`, never JS numbers; parse to a bigint where they leave the UI.
 
 ## Done for a component
 
@@ -63,7 +68,7 @@ The wrapper's public API:
 - A live region announces on every page load: a static banner (Alert) or badge gets no `role="alert"`/`"status"`; only something that appears after an action does (`<Alert announce>`).
 - `ref` is reserved on components: name a prop that carries a colour or element something else.
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
-- Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
+- Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. Call `flush()` from `solid-js` after each event before asserting: Solid 2 batches updates. Type with `fireEvent.input(el, { target: { value } })` (setting `el.value` first hides the change from ui-sdk), and submit with `form.requestSubmit()`, which runs validation; a bare `submit` event doesn't. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
 - `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
 - A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.

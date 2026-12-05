@@ -89,6 +89,9 @@
   --color-surface-2: var(--neutral-3);
   --color-surface-hover: var(--neutral-4);
   --color-surface-active: var(--neutral-5);
+  /* Lifted off the surface around it: the segmented control's indicator.
+     Lighter than the surface in both themes. */
+  --color-surface-raised: light-dark(var(--neutral-1), var(--neutral-5));
   /* Two steps above surface: one step left the pulse so few shades that it
      stepped visibly instead of fading. */
   --color-skeleton: var(--neutral-5);
