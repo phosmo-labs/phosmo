@@ -9,14 +9,18 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
+import { focusHalo, focusHaloWithin } from "./focus";
+
 export type ControlSize = "sm" | "md" | "lg";
 
 // The box every text-like control shares: Input, InputGroup, Textarea and the
 // Select trigger. Inputs keep border-strong: their edge is the only cue to
 // where to type, so it needs 3:1. Touch screens get 16px text, below which
 // iOS zooms into the page on focus.
-export const controlBase =
-  "w-full min-w-0 rounded-lg border border-border-strong bg-surface text-text transition-colors duration-fast ease-out placeholder:text-text-muted aria-invalid:border-danger data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:bg-surface-2 pointer-coarse:text-[1rem]";
+export const controlBase = cn(
+  focusHalo,
+  "w-full min-w-0 rounded-lg border border-border-strong bg-surface text-text transition-colors duration-fast ease-out placeholder:text-text-muted aria-invalid:border-danger data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:bg-surface-2 pointer-coarse:text-[1rem]",
+);
 
 export const controlSizes = {
   sm: "h-8 px-2.5 text-sm",
@@ -24,9 +28,14 @@ export const controlSizes = {
   lg: "h-12 px-4 text-lg",
 } satisfies Record<ControlSize, string>;
 
+// type="search" gets a clear button from WebKit and Blink; InputClear is ours,
+// styled and also cleared by Escape, so the native one stays hidden.
+const noNativeClear =
+  "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none";
+
 // Inside an InputGroup the group draws the box and the focus ring.
 const inGroup =
-  "in-data-[slot=input-group]:h-full in-data-[slot=input-group]:rounded-none in-data-[slot=input-group]:border-0 in-data-[slot=input-group]:bg-transparent in-data-[slot=input-group]:px-0 in-data-[slot=input-group]:[font-size:inherit] in-data-[slot=input-group]:outline-none";
+  "in-data-[slot=input-group]:h-full in-data-[slot=input-group]:rounded-none in-data-[slot=input-group]:border-0 in-data-[slot=input-group]:bg-transparent in-data-[slot=input-group]:px-0 in-data-[slot=input-group]:[font-size:inherit] in-data-[slot=input-group]:outline-none in-data-[slot=input-group]:focus-visible:outline-none";
 
 export type InputProps = Omit<ComponentProps<typeof SdkInput>, "class" | "size"> & {
   /** Ignored inside an InputGroup, which sets the size. */
@@ -40,7 +49,7 @@ export function Input(props: InputProps) {
     <SdkInput
       {...rest}
       data-size={props.size ?? "md"}
-      class={cn(controlBase, controlSizes[props.size ?? "md"], inGroup, props.class)}
+      class={cn(controlBase, controlSizes[props.size ?? "md"], noNativeClear, inGroup, props.class)}
     />
   );
 }
@@ -60,7 +69,8 @@ export function InputGroup(props: InputGroupProps) {
       class={cn(
         controlBase,
         controlSizes[props.size ?? "md"],
-        "flex cursor-text items-center gap-2 has-aria-invalid:border-danger has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus-ring",
+        focusHaloWithin,
+        "flex cursor-text items-center gap-2 has-aria-invalid:border-danger",
         props.class,
       )}
     />

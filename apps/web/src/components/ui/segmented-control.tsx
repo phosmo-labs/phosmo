@@ -42,7 +42,9 @@ export function SegmentedControl(props: SegmentedControlProps) {
         props.class,
       )}
     >
-      <SdkSegmentedControlIndicator class="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-md bg-surface-raised shadow-xs transition-[left,width] duration-normal ease-out not-data-visible:hidden" />
+      {/* Moved with translate, which the compositor animates; left would
+          lay the page out again on every frame. */}
+      <SdkSegmentedControlIndicator class="absolute top-0 left-0 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) translate-x-(--segmented-control-indicator-left) translate-y-(--segmented-control-indicator-top) rounded-md bg-surface-raised shadow-xs transition-[translate,width] duration-normal ease-out not-data-visible:hidden" />
       {props.children}
     </SdkSegmentedControl>
   );

@@ -10,6 +10,8 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
+import { focusHalo } from "./focus";
+
 export type CheckboxProps = Omit<ComponentProps<typeof SdkCheckbox>, "class" | "children"> & {
   class?: string;
 };
@@ -24,6 +26,7 @@ export function Checkbox(props: CheckboxProps) {
     <SdkCheckbox
       {...rest}
       class={cn(
+        focusHalo,
         // after: widens the touch target without moving the layout.
         "group/checkbox relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border-strong bg-surface text-accent-fg transition-colors duration-fast ease-out group-data-[orientation=horizontal]/field:mt-0.5 after:absolute after:-inset-2 aria-invalid:border-danger data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50 data-indeterminate:border-accent data-indeterminate:bg-accent",
         props.class,

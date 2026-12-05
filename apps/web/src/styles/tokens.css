@@ -112,6 +112,9 @@
   --color-accent-subtle: var(--accent-3);
   --color-accent-text: var(--accent-11);
   --color-focus-ring: var(--accent-9);
+  /* The soft ring around a focused field. Too faint for 3:1 on its own, so
+     it always comes with a border in focus-ring (or danger) colour. */
+  --color-focus-halo: color-mix(in oklab, var(--color-focus-ring) 50%, transparent);
   --color-selection: var(--accent-5);
 
   /* Prices, danger */
@@ -128,6 +131,7 @@
   --color-danger-fg: oklch(100% 0 0);
   --color-danger-subtle: var(--danger-3);
   --color-danger-text: var(--danger-11);
+  --color-danger-halo: color-mix(in oklab, var(--color-danger) 40%, transparent);
 
   /* Score bar */
   --color-score-track: var(--neutral-4);
@@ -218,4 +222,14 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+
+  /* Focus fades in rather than popping. Only the colour moves: outline width
+     and offset snap to whole pixels, so animating them steps visibly. */
+  --animate-focus: focus-in var(--transition-duration-normal) var(--ease-out);
+
+  @keyframes focus-in {
+    from {
+      outline-color: transparent;
+    }
+  }
 }
