@@ -57,7 +57,12 @@ export function Toaster() {
       <SonnerToaster
         position="bottom-right"
         offset={16}
-        mobileOffset={{ bottom: "max(16px, env(safe-area-inset-bottom))", left: 16, right: 16 }}
+        mobileOffset={{
+          // Above the BottomTabBar while it shows (base.css).
+          bottom: "max(calc(var(--bottom-bar-offset, 0px) + 16px), env(safe-area-inset-bottom))",
+          left: 16,
+          right: 16,
+        }}
         gap={8}
         style={colours}
         toastOptions={{ classNames }}

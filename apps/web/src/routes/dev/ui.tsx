@@ -12,6 +12,7 @@ import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { Basics } from "~/components/workbench/basics";
 import { Data } from "~/components/workbench/data";
 import { Forms } from "~/components/workbench/forms";
+import { Navigation } from "~/components/workbench/navigation";
 import { Overlays } from "~/components/workbench/overlays";
 import { cn } from "~/lib/cn";
 import { applyTheme, themeFromCookieHeader, type Theme, type ThemePreference } from "~/lib/theme";
@@ -127,7 +128,7 @@ const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
   { name: "Basics", demo: Basics },
   { name: "Forms", demo: Forms },
   { name: "Overlays", demo: Overlays },
-  { name: "Navigation" },
+  { name: "Navigation", demo: Navigation },
   { name: "Disclosure" },
   { name: "Data", demo: Data },
 ];
