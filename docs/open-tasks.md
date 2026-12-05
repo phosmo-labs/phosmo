@@ -8,6 +8,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 ## UI
 
+- **Style pass**: one look review across all components (button weight, press feedback, disabled look, …). After the Data group. → `design/style-pass.md`
 - **Final radius** (8, 9 or 10 px). When Button, Input and Card exist on `/dev/ui`. → `design/ui-components-plan.md`
 - **NavLink**: outside `components/ui`, or polymorphic with an `as`/render prop. When the Navigation group starts. → `design/ui-components-plan.md`
 - **Screenshot regression** (Vitest browser mode). Once the look is settled. → `design/ui-components-plan.md`
