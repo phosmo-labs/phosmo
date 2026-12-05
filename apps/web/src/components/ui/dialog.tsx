@@ -46,9 +46,11 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
   closeLabel?: string;
 };
 
-// Text sits --dialog-inset from the edge; buttons in the corners (the X, the
-// footer) sit --dialog-spacing from both edges, and the radius is theirs plus
-// that gap. With a footer, the bottom padding shrinks to that gap too.
+// The X belongs to the dialog itself: it sits --dialog-spacing from the
+// corner, and the radius is its own plus that gap. Everything else, footer
+// buttons included, is content and lines up at --dialog-inset, like a field.
+// As a sheet, the footer closes it off at the bottom of the screen and moves
+// out to --dialog-spacing too.
 export function DialogContent(props: DialogContentProps) {
   const rest = omit(props, "class", "children", "showClose", "closeLabel");
   return (
@@ -57,12 +59,12 @@ export function DialogContent(props: DialogContentProps) {
       <SdkDialogContent
         {...rest}
         class={cn(
-          "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) pb-(--dialog-bottom) text-text shadow-xl outline-none [--dialog-bottom:var(--dialog-inset)] [--dialog-inset:--spacing(6)] [--dialog-pull:calc(var(--dialog-spacing)-var(--dialog-inset))] [--dialog-spacing:--spacing(4)] has-[>[data-slot=dialog-footer]]:[--dialog-bottom:var(--dialog-spacing)]",
+          "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-pull:calc(var(--dialog-spacing)-var(--dialog-inset))] [--dialog-spacing:--spacing(4)]",
           "not-sheet:transition-[opacity,scale] not-sheet:duration-normal not-sheet:ease-out not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0",
           // ui-sdk places a sheet by its top, so the centring comes off.
           "sheet:inset-auto sheet:my-0 sheet:pt-0",
           sheet,
-          "sheet:pb-[calc(var(--dialog-bottom)+env(safe-area-inset-bottom))]",
+          "sheet:pb-[calc(var(--dialog-inset)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=dialog-footer]]:pb-[calc(var(--dialog-spacing)+env(safe-area-inset-bottom))]",
           props.class,
         )}
       >
@@ -102,7 +104,7 @@ export function DialogFooter(props: ComponentProps<"div">) {
       data-slot="dialog-footer"
       {...rest}
       class={cn(
-        "mx-(--dialog-pull) flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 in-sheet:mx-(--dialog-pull) sm:flex-row sm:justify-end",
         props.class,
       )}
     />

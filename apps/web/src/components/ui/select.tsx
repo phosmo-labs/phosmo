@@ -46,7 +46,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       class={cn(
         controlBase,
         controlSizes[props.size ?? "md"],
-        "flex cursor-pointer items-center justify-between gap-2 text-left not-data-disabled:hover:bg-surface-hover data-open:bg-surface-hover data-placeholder:text-text-muted",
+        "flex cursor-pointer items-center justify-between gap-2 text-left not-data-disabled:hover:bg-surface-hover data-placeholder:text-text-muted popup-open:bg-surface-hover",
         props.class,
       )}
     >

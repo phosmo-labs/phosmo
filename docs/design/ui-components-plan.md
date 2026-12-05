@@ -71,7 +71,7 @@ One commit per step, `vp run ready` green after each. Stop after each step that 
 3. **Theme switching without a flash under SSR**: `data-theme="dark|light"` on `<html>`, `@custom-variant dark` on that attribute (in `theme.css`). The theme comes from a cookie that `Document.tsx` reads on the server, with `prefers-color-scheme` as the default when no cookie is set. No localStorage script. Check how `Document` gets at the request (`getRequestEvent` or similar, see the skills).
 4. **Fonts + base layer, demo cleanup**:
    - `@font-face` in `theme.css`: Instrument Sans variable latin (fontsource), Commit Mono subset per typography-decision Route A in `src/styles/fonts`; `font-synthesis: none`; `tabular-nums` for numbers; preload Instrument Sans in `Document.tsx`.
-   - `base.css`: body bg/text from tokens, a global `:focus-visible` ring token, `prefers-reduced-motion` turns motion tokens to ~0, selection colour, `scrollbar-gutter: stable` (helps with the scroll-lock jump).
+   - `base.css`: body bg/text from tokens, a global `:focus-visible` ring token, `prefers-reduced-motion` turns motion tokens to ~0, selection colour, the scroll lock's gutter dropped for padding, so overlays reach the window edge without a layout jump.
    - Delete `App.css`; restyle the demo nav with tokens (keep the demo routes until real pages replace them, per AGENTS.md).
 5. **`/dev/ui` workbench** (see below): token swatches with contrast values, theme and radius toggles, empty component sections.
 6. **Boundary lint rule** (see Layout).

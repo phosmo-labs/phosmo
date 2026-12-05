@@ -238,3 +238,8 @@
    (`presentation` "sheet", or "auto" on a phone). One look for all of them,
    in `sheet` from components/ui/popup.tsx. */
 @custom-variant sheet (&:is([data-presentation="sheet"], [data-slot="drawer-content"][data-side="bottom"]));
+
+/* The trigger of a popup open beside it: a Menu, Popover or Select. Dialog and
+   Drawer triggers get no aria-expanded, and a popup shown as a sheet sits at
+   the bottom of the screen, away from its trigger. */
+@custom-variant popup-open (&[aria-expanded="true"]:not(:root:has([data-presentation="sheet"][data-open]) *));

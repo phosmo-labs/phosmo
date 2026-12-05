@@ -23,8 +23,13 @@ export const floatingMotion =
 // A bottom sheet (the `sheet:` variant in tokens.css): the Drawer, and Dialog,
 // Select, Menu or Popover with `presentation` "sheet", or "auto" on a phone.
 // The grip (a ::before) shows it can be swiped down; ui-sdk places and moves it.
+// - Centred on a whole pixel: ui-sdk gives the sheet its own layer, and text
+//   on a layer at a half pixel blurs.
+// - The first two shadows are more sheet, borders and all, below its edge:
+//   pulled up past open, it stretches before springing back. A shadow adds no
+//   scroll height, which an ::after would in a sheet that scrolls.
 export const sheet =
-  "sheet:relative sheet:mx-auto sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-xl sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']";
+  "sheet:relative sheet:mr-auto sheet:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-[0_6rem_0_-1px_var(--color-surface),0_6rem_0_var(--color-border),var(--shadow-xl)] sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']";
 
 // A row in a Select or Menu. Taller in a sheet, where a finger picks it.
 export const item =

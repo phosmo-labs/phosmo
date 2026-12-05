@@ -29,19 +29,19 @@ export type ButtonProps = Omit<
 const base =
   "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-fast ease-out select-none data-disabled:cursor-not-allowed data-disabled:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
 
-// data-open: the trigger of an open Menu, Popover or Dialog keeps its hover
-// look, so it reads as the source of the popup.
+// popup-open (tokens.css): the trigger of a Menu, Popover or Select open beside
+// it keeps its hover look, so it reads as the popup's source.
 const variants = {
   primary:
-    "bg-accent text-accent-fg data-open:bg-accent-hover not-data-disabled:hover:bg-accent-hover not-data-disabled:active:bg-accent-pressed",
+    "bg-accent text-accent-fg popup-open:bg-accent-hover not-data-disabled:hover:bg-accent-hover not-data-disabled:active:bg-accent-pressed",
   secondary:
-    "bg-surface-2 text-text data-open:bg-surface-hover not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "bg-surface-2 text-text popup-open:bg-surface-hover not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   outline:
-    "border border-border-button bg-surface text-text data-open:bg-surface-hover not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   ghost:
-    "text-text data-open:bg-surface-hover not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "text-text popup-open:bg-surface-hover not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   danger:
-    "bg-danger text-danger-fg data-open:bg-danger-hover not-data-disabled:hover:bg-danger-hover not-data-disabled:active:bg-danger-pressed",
+    "bg-danger text-danger-fg popup-open:bg-danger-hover not-data-disabled:hover:bg-danger-hover not-data-disabled:active:bg-danger-pressed",
   // Text only: no height or padding, so it sits inline with text.
   link: "h-auto px-0 text-accent-text underline-offset-4 not-data-disabled:hover:underline",
 } satisfies Record<ButtonVariant, string>;

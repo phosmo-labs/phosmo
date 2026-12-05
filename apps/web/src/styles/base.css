@@ -12,8 +12,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
-    /* Keeps the layout still when a dialog's scroll lock hides the scrollbar. */
-    scrollbar-gutter: stable;
+    /* ui-sdk's scroll lock keeps the scrollbar's gutter, which leaves a strip
+       beside full-screen overlays. Drop the gutter and pad by the width it
+       sets while locked, so the page still doesn't move. */
+    scrollbar-gutter: auto !important;
+    padding-right: var(--scrollbar-width, 0px);
   }
 
   body {
