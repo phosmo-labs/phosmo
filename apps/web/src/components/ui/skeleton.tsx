@@ -14,7 +14,7 @@ export function Skeleton(props: ComponentProps<"div">) {
       data-slot="skeleton"
       aria-hidden="true"
       {...rest}
-      class={cn("animate-pulse rounded-md bg-surface-2", props.class)}
+      class={cn("animate-pulse rounded-md bg-skeleton", props.class)}
     />
   );
 }

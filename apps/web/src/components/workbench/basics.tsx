@@ -191,6 +191,23 @@ export function Basics() {
         </div>
       </Demo>
 
+      <Demo title="Skeleton" hint="On the page background: a loading list of backers.">
+        <ul class="flex w-80 flex-col gap-4" aria-busy="true" aria-label="Backers">
+          <For each={[0, 1, 2]}>
+            {() => (
+              <li class="flex items-center gap-3">
+                <Skeleton class="size-8 shrink-0 rounded-full" />
+                <div class="flex flex-1 flex-col gap-1.5">
+                  <Skeleton class="h-4 w-28" />
+                  <Skeleton class="h-3 w-16" />
+                </div>
+                <Skeleton class="h-4 w-14" />
+              </li>
+            )}
+          </For>
+        </ul>
+      </Demo>
+
       <Demo title="Card" hint="md and sm; the right one is a loading seed card made of Skeletons.">
         <div class="flex flex-wrap items-start gap-4">
           <Card class="w-80">
@@ -237,7 +254,7 @@ export function Basics() {
             </CardContent>
             <CardFooter>
               <Skeleton class="h-4 w-24" />
-              <Skeleton class="ml-auto h-8 w-20 rounded-lg" />
+              <Skeleton class="my-(--card-pull) mr-(--card-pull) ml-auto h-8 w-20 rounded-lg" />
             </CardFooter>
           </Card>
         </div>

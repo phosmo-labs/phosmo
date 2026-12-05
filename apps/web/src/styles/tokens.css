@@ -89,6 +89,9 @@
   --color-surface-2: var(--neutral-3);
   --color-surface-hover: var(--neutral-4);
   --color-surface-active: var(--neutral-5);
+  /* Two steps above surface: one step left the pulse so few shades that it
+     stepped visibly instead of fading. */
+  --color-skeleton: var(--neutral-5);
   --color-border: var(--neutral-6);
   --color-border-strong: var(--neutral-8);
   /* Outline buttons: between border and border-strong. Their label names the
