@@ -22,6 +22,10 @@ Done means: each item below is decided, the decision lives in `tokens.css`, a co
 - **Backdrop.** Dialogs and sheets now dim the page (`bg-overlay`, 50 % black). Alternative: blur it as well, `backdrop-blur-sm` or so with a lighter dim. Blur costs paint on low-end phones while a sheet is dragged, so try it on a real phone. Applies to `backdrop` in `components/ui/popup.tsx` and the sheet dim (`--sheet-backdrop`) together.
 - **Side drawers.** Left and right drawers are square, full height, with a border only on the inner side, so that border just stops at the top and bottom of the screen. Alternative: inset them a little and round the inner corners, with the border running along the top and bottom too. `DrawerContent` in `components/ui/drawer.tsx`.
 
+## Data
+
+- **Avatar without a picture.** A gradient from the address, with initials when there's a name, or a mirrored 4 × 4 square pattern in three shades of the address's hue (`look="squares"`, no initials). Squares tell wallets apart better, which helps spot a lookalike address; the gradient is calmer in stacks and tables and carries initials. Compare with the switch in the Avatar demo on `/dev/ui`, then keep one and drop `look`. `components/ui/avatar.tsx`.
+
 ## Everywhere
 
 - **Radius.** 8, 9 or 10 px, judged with Button, Input and Card together (also in `open-tasks.md`).

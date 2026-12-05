@@ -1,4 +1,5 @@
-import type { ComponentProps } from "@solidjs/web";
+import Info from "@lucide/solid/icons/info";
+import type { ComponentProps, JSX } from "@solidjs/web";
 import {
   TooltipContent as SdkTooltipContent,
   TooltipTrigger as SdkTooltipTrigger,
@@ -47,5 +48,42 @@ export function TooltipContent(props: TooltipContentProps) {
         props.class,
       )}
     />
+  );
+}
+
+export type InfoTipProps = {
+  /** What screen readers hear for the icon, like "About the score". */
+  label: string;
+  /** The tip. */
+  children: JSX.Element;
+  side?: TooltipContentProps["side"];
+  class?: string;
+};
+
+/**
+ * An info icon that shows a tip on hover, focus or a tap. It looks like a
+ * plain icon, not a button: pressing it does nothing else. It stays a real
+ * button underneath so keyboard and touch reach the tip.
+ */
+export function InfoTip(props: InfoTipProps) {
+  return (
+    <SdkTooltip delay={400} toggleable>
+      <SdkTooltipTrigger
+        render={(part) => (
+          <button
+            {...part}
+            type="button"
+            aria-label={props.label}
+            class={cn(
+              "inline-flex size-6 shrink-0 cursor-help items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:text-text [&_svg]:size-4",
+              props.class,
+            )}
+          >
+            <Info aria-hidden="true" />
+          </button>
+        )}
+      />
+      <TooltipContent side={props.side}>{props.children}</TooltipContent>
+    </SdkTooltip>
   );
 }

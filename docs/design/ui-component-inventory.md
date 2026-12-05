@@ -60,6 +60,11 @@ Notes:
 - **Toast uses solid-sonner**, not ui-sdk's `toast`: its stack and motion look smoother. ui-sdk's version stays on `/dev/ui` (`toast-sdk.tsx`) for comparison and leaves production bundles. Sonner renders outside the top layer, so `Toaster` wraps it in a persistent top-layer element (`bindPersistentLayer`) to stay above modals.
 - **Menu keeps ui-sdk's name**, not solid-ui's DropdownMenu, so its docs read straight onto the wrapper. No submenus or shortcuts yet: no screen has one.
 - **Sheets on phones are a per-use choice**: `presentation` decides it for each popup, so nothing is locked in. The defaults: Dialog is `"auto"` (ui-sdk's own default is not), a bottom sheet on a small touch screen, with the Drawer's look (`sheet` in `popup.tsx`), within thumb reach for a task like committing. Menu, Select and Popover keep ui-sdk's default and stay beside their trigger, as native menus on iOS and Android do. A use where the other choice fits better passes `presentation`: `"auto"` for a long list, `"dialog"` for a quick Dialog. The commit sheet can be a Dialog that turns into a sheet, or a Drawer when it needs snap points or the `pointer` driver.
+- **Data formatting lives in `components/ui/format.ts`**, inside the UI folder so it moves with the components. One locale (en-US) for now. Amounts are cut to 4 fraction digits (1 when compact) and never rounded up; dust reads "<0.0001". Prices round to 4 significant digits. Amounts stay `bigint` until shown.
+- **Countdown shows the two largest units** ("3d 4h", "12m 30s"), ticking each minute and each second in the last hour. The full date shows in its title once the browser knows the reader's time zone.
+- **Avatar without a picture** shows a gradient made from the address, stable across visits, with initials when there's a name (not at sm); a square pattern is the alternative the style pass decides on. AvatarStack shows `max` avatars, then "+N".
+- **Address** cuts in the middle (`0x71c4…2f00`) and copies with a toast. No explorer link yet: that needs each chain's explorer.
+- **Progress turns green at its goal** and caps at 100%; ScoreBar's Weak/Fair/Strong bands (below 40, below 70) are placeholders. Both are open tasks.
 
 ## Later (build when the screen arrives)
 

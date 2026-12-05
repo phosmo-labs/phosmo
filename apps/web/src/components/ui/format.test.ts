@@ -1,0 +1,76 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import {
+  formatAmount,
+  formatChange,
+  formatDuration,
+  formatPrice,
+  nextTick,
+  toDecimal,
+} from "./format";
+
+const mon = (whole: string) => BigInt(whole) * 10n ** 18n;
+
+describe("toDecimal", () => {
+  test("keeps every digit of a bigint", () => {
+    expect(toDecimal(1_250_500_000_000_000_000_000n, 18)).toBe("1250.5");
+    expect(toDecimal(1n, 18)).toBe("0.000000000000000001");
+    expect(toDecimal(-15n, 1)).toBe("-1.5");
+    expect(toDecimal(0n, 18)).toBe("0");
+  });
+});
+
+describe("formatAmount", () => {
+  test("cuts extra digits instead of rounding up", () => {
+    expect(formatAmount(1_999_999_900_000_000_000n)).toBe("1.9999");
+    expect(formatAmount(mon("1250"))).toBe("1,250");
+  });
+
+  test("a tiny amount reads as less than the smallest step", () => {
+    expect(formatAmount(1n)).toBe("<0.0001");
+    expect(formatAmount(0n)).toBe("0");
+  });
+
+  test("compact for cards", () => {
+    expect(formatAmount(mon("1250000"), { compact: true })).toBe("1.2M");
+    expect(formatAmount("7290", { compact: true })).toBe("7.2K");
+  });
+});
+
+describe("formatPrice and formatChange", () => {
+  test("four significant digits", () => {
+    expect(formatPrice("0.000042137")).toBe("0.00004214");
+    expect(formatPrice(1234.56)).toBe("1,235");
+  });
+
+  test("signed percent", () => {
+    expect(formatChange(0.124)).toBe("+12.4%");
+    expect(formatChange(-0.031)).toBe("-3.1%");
+    expect(formatChange(0)).toBe("0%");
+  });
+});
+
+describe("formatDuration", () => {
+  const s = 1000;
+  const m = 60 * s;
+  const h = 60 * m;
+  const d = 24 * h;
+
+  test("the two largest units", () => {
+    expect(formatDuration(3 * d + 4 * h + 5 * m)).toBe("3d 4h");
+    expect(formatDuration(4 * h + 12 * m + 9 * s)).toBe("4h 12m");
+    expect(formatDuration(12 * m + 30 * s)).toBe("12m 30s");
+    expect(formatDuration(45 * s + 900)).toBe("45s");
+    expect(formatDuration(-5 * s)).toBe("0s");
+  });
+
+  test("spelled out for screen readers", () => {
+    expect(formatDuration(d + 2 * h, true)).toBe("1 day, 2 hours");
+  });
+
+  test("ticks each minute, then each second in the last hour", () => {
+    expect(nextTick(2 * h + 30 * s)).toBe(30 * s);
+    expect(nextTick(2 * h)).toBe(m);
+    expect(nextTick(10 * m + 250)).toBe(250);
+  });
+});
