@@ -59,7 +59,7 @@ Notes:
 - **AmountInput takes "," as the point**: a decimal keypad types the locale's separator, which is "," in much of Europe.
 - **Toast uses solid-sonner**, not ui-sdk's `toast`: its stack and motion look smoother. ui-sdk's version stays on `/dev/ui` (`toast-sdk.tsx`) for comparison and leaves production bundles. Sonner renders outside the top layer, so `Toaster` wraps it in a persistent top-layer element (`bindPersistentLayer`) to stay above modals.
 - **Menu keeps ui-sdk's name**, not solid-ui's DropdownMenu, so its docs read straight onto the wrapper. No submenus or shortcuts yet: no screen has one.
-- **Popups become sheets on phones**: Dialog, Menu and Select default to `presentation="auto"`, a bottom sheet on a small touch screen, with the Drawer's look (`sheet` in `popup.tsx`). Popover stays a popover unless a use passes `presentation`. The commit sheet can be a Dialog that turns into a sheet, or a Drawer when it needs snap points.
+- **Sheets on phones are a per-use choice**: `presentation` decides it for each popup, so nothing is locked in. The defaults: Dialog is `"auto"` (ui-sdk's own default is not), a bottom sheet on a small touch screen, with the Drawer's look (`sheet` in `popup.tsx`), within thumb reach for a task like committing. Menu, Select and Popover keep ui-sdk's default and stay beside their trigger, as native menus on iOS and Android do. A use where the other choice fits better passes `presentation`: `"auto"` for a long list, `"dialog"` for a quick Dialog. The commit sheet can be a Dialog that turns into a sheet, or a Drawer when it needs snap points or the `pointer` driver.
 
 ## Later (build when the screen arrives)
 

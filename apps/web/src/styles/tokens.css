@@ -243,3 +243,8 @@
    Drawer triggers get no aria-expanded, and a popup shown as a sheet sits at
    the bottom of the screen, away from its trigger. */
 @custom-variant popup-open (&[aria-expanded="true"]:not(:root:has([data-presentation="sheet"][data-open]) *));
+
+/* A control that can't be used now: disabled, or aria-disabled so it stays
+   pressable, like a button whose tooltip says why (ui-sdk Tooltip docs,
+   "Disabled Buttons"). */
+@custom-variant unavailable (&:is([data-disabled], [aria-disabled="true"]));

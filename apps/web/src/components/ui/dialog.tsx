@@ -49,8 +49,7 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
 // The X belongs to the dialog itself: it sits --dialog-spacing from the
 // corner, and the radius is its own plus that gap. Everything else, footer
 // buttons included, is content and lines up at --dialog-inset, like a field.
-// As a sheet, the footer closes it off at the bottom of the screen and moves
-// out to --dialog-spacing too.
+// As a sheet, the gap below a footer shrinks to --dialog-spacing.
 export function DialogContent(props: DialogContentProps) {
   const rest = omit(props, "class", "children", "showClose", "closeLabel");
   return (
@@ -59,7 +58,7 @@ export function DialogContent(props: DialogContentProps) {
       <SdkDialogContent
         {...rest}
         class={cn(
-          "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-pull:calc(var(--dialog-spacing)-var(--dialog-inset))] [--dialog-spacing:--spacing(4)]",
+          "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
           "not-sheet:transition-[opacity,scale] not-sheet:duration-normal not-sheet:ease-out not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0",
           // ui-sdk places a sheet by its top, so the centring comes off.
           "sheet:inset-auto sheet:my-0 sheet:pt-0",
@@ -103,10 +102,7 @@ export function DialogFooter(props: ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       {...rest}
-      class={cn(
-        "flex flex-col-reverse gap-2 in-sheet:mx-(--dialog-pull) sm:flex-row sm:justify-end",
-        props.class,
-      )}
+      class={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", props.class)}
     />
   );
 }

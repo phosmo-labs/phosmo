@@ -9,7 +9,6 @@ import {
   SelectTrigger as SdkSelectTrigger,
   SelectValue as SdkSelectValue,
   Select as SdkSelect,
-  type SelectProps,
 } from "@ui-sdk/solid/select";
 import { omit } from "solid-js";
 
@@ -24,13 +23,10 @@ import { floating, floatingMotion, item, sheet } from "./popup";
 
 /**
  * The root: `value`/`defaultValue`/`onValueChange`, `placeholder`, `name`.
- * `presentation` "auto" by default: on a phone the list is a bottom sheet.
+ * Beside its trigger on a phone too; `presentation="auto"` makes a long list
+ * a sheet there.
  */
-export function Select<T = string, Multiple extends boolean | undefined = false>(
-  props: SelectProps<T, Multiple>,
-) {
-  return <SdkSelect<T, Multiple> presentation="auto" {...props} />;
-}
+export const Select = SdkSelect;
 
 export type SelectTriggerProps = Omit<ComponentProps<typeof SdkSelectTrigger>, "class" | "size"> & {
   size?: ControlSize;

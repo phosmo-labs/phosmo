@@ -26,6 +26,7 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
+  DrawerHandle,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -52,6 +53,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
   Select,
   SelectContent,
@@ -77,6 +79,20 @@ const score = [
   { label: "Team tokens vested", value: "25 / 30" },
   { label: "Contract verified", value: "20 / 20" },
   { label: "Holder spread", value: "3 / 10" },
+];
+const commits = [
+  { who: "0x3a9…e1f0", amount: "250 MON", when: "2m ago" },
+  { who: "0xb71…44c2", amount: "1,000 MON", when: "6m ago" },
+  { who: "0x09d…a7b3", amount: "40 MON", when: "11m ago" },
+  { who: "0xe52…0c9d", amount: "500 MON", when: "18m ago" },
+  { who: "0x7f1…b2a8", amount: "75 MON", when: "25m ago" },
+  { who: "0xc4e…19f6", amount: "2,500 MON", when: "31m ago" },
+  { who: "0x5a0…d3e7", amount: "120 MON", when: "44m ago" },
+  { who: "0x2be…8f01", amount: "300 MON", when: "52m ago" },
+  { who: "0x91c…6a4d", amount: "60 MON", when: "1h ago" },
+  { who: "0xd08…c5b2", amount: "900 MON", when: "1h ago" },
+  { who: "0x6e3…07fa", amount: "15 MON", when: "2h ago" },
+  { who: "0xa17…e94c", amount: "1,800 MON", when: "3h ago" },
 ];
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const confirmTx = () => wait(2000).then(() => "0x8f2…c41d");
@@ -158,10 +174,26 @@ function DialogDemos() {
 }
 
 function DrawerDemos() {
+  // ui-sdk's "auto" driver moves a bottom sheet by native scrolling on a
+  // touch screen and with a spring otherwise; "pointer" always springs. The
+  // switch compares them on a phone (docs/open-tasks.md, "Sheet drag").
+  const [driver, setDriver] = createSignal<"auto" | "pointer">("auto");
   return (
-    <Demo title="Drawer" hint="Drag it toward its edge, press outside or Escape to close.">
+    <Demo
+      title="Drawer"
+      hint="Drag it toward its edge, press outside or Escape to close. Snap points rest at a third, two thirds and full; the handle steps through them. The switch picks how bottom drawers follow a finger: auto (ui-sdk's default) scrolls natively on a touch screen, pointer always uses a spring. Dialog sheets always use auto."
+    >
+      <SegmentedControl
+        aria-label="Bottom drawer driver"
+        size="sm"
+        value={driver()}
+        onValueChange={(value) => value && setDriver(value as "auto" | "pointer")}
+      >
+        <SegmentedControlItem value="auto">auto driver</SegmentedControlItem>
+        <SegmentedControlItem value="pointer">pointer driver</SegmentedControlItem>
+      </SegmentedControl>
       <div class="flex flex-wrap gap-3">
-        <Drawer>
+        <Drawer driver={driver()}>
           <DrawerTrigger>Commit sheet</DrawerTrigger>
           <DrawerContent>
             <DrawerHeader>
@@ -178,6 +210,30 @@ function DrawerDemos() {
                 Commit
               </DrawerClose>
             </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+
+        <Drawer driver={driver()} snapPoints={[0.33, 0.66, 1]} expandOnScroll>
+          <DrawerTrigger>Snap points</DrawerTrigger>
+          <DrawerContent class="h-[85dvh]">
+            <DrawerHandle />
+            <DrawerHeader>
+              <DrawerTitle>Recent commits</DrawerTitle>
+              <DrawerDescription>Fernweh · 42% funded</DrawerDescription>
+            </DrawerHeader>
+            <ul class="-mx-(--drawer-inset) min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--drawer-inset)">
+              <For each={commits}>
+                {(commit) => (
+                  <li class="flex items-center justify-between gap-3 border-b border-border py-3 text-sm last:border-b-0">
+                    <span class="font-mono">{commit.who}</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-medium tabular-nums">{commit.amount}</span>
+                      <span class="text-xs text-text-muted">{commit.when}</span>
+                    </span>
+                  </li>
+                )}
+              </For>
+            </ul>
           </DrawerContent>
         </Drawer>
 
@@ -230,11 +286,19 @@ function TooltipDemos() {
   return (
     <Demo
       title="Tooltip"
-      hint="Hover or Tab to a trigger. The info button is toggleable, so a tap shows it too."
+      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the info button, and Claim while it can't be used. Copy answers a tap with a toast instead."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Tooltip>
           <TooltipTrigger
+            onClick={() => {
+              // No clipboard API off a secure origin, like the dev server on a phone.
+              const copied = navigator.clipboard?.writeText("0x71c…9a2f") ?? Promise.reject();
+              copied.then(
+                () => toast("Address copied"),
+                () => toast.error("Couldn't copy the address"),
+              );
+            }}
             render={(part) => (
               <IconButton {...part} label="Copy address" variant="ghost" size="sm">
                 <Copy aria-hidden="true" />
@@ -258,10 +322,12 @@ function TooltipDemos() {
           </Tooltip>
         </span>
 
-        <Tooltip>
+        <Tooltip toggleable>
           <TooltipTrigger
             render={(part) => (
-              <Button {...part} variant="outline" disabled focusableWhenDisabled>
+              // aria-disabled, not disabled: a disabled button swallows the
+              // press that opens the tip. Claim's own action would check it.
+              <Button {...part} variant="outline" aria-disabled="true">
                 Claim
               </Button>
             )}
@@ -277,7 +343,10 @@ function MenuDemos() {
   const [shown, setShown] = createSignal(["Monad"]);
   const [sort, setSort] = createSignal("trending");
   return (
-    <Demo title="Menu" hint="Arrow keys move, typing jumps to an item; a sheet on a phone.">
+    <Demo
+      title="Menu"
+      hint='Arrow keys move, typing jumps to an item. Beside its trigger on a phone too; presentation="sheet" forces a sheet.'
+    >
       <div class="flex flex-wrap gap-3">
         <Menu onAction={(value) => toast(`Chose ${value}`)}>
           <MenuTrigger variant="secondary">

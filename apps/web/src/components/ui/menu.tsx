@@ -27,10 +27,11 @@ import { asButton, floating, floatingMotion, item, sheet, type TriggerStyle } fr
 
 export type MenuProps = ComponentProps<typeof SdkMenu>;
 
-/** `onAction`, `open`/`onOpenChange`; `presentation` "auto" by default, a sheet on a phone. */
-export function Menu(props: MenuProps) {
-  return <SdkMenu presentation="auto" {...props} />;
-}
+/**
+ * `onAction`, `open`/`onOpenChange`. Beside its trigger on a phone too, as
+ * native menus are; `presentation="auto"` makes a long one a sheet there.
+ */
+export const Menu = SdkMenu;
 
 export type MenuTriggerProps = Omit<ComponentProps<typeof SdkMenuTrigger>, "class"> &
   TriggerStyle & { class?: string };

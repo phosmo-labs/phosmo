@@ -4,6 +4,7 @@ import {
   DrawerClose as SdkDrawerClose,
   DrawerContent as SdkDrawerContent,
   DrawerDescription as SdkDrawerDescription,
+  DrawerHandle as SdkDrawerHandle,
   DrawerTitle as SdkDrawerTitle,
   DrawerTrigger as SdkDrawerTrigger,
   Drawer as SdkDrawer,
@@ -42,8 +43,9 @@ export type DrawerContentProps = Omit<ComponentProps<typeof SdkDrawerContent>, "
 // and look are set here. A bottom drawer takes the shared sheet look; a side
 // drawer is the full height of the screen, so only a top one is rounded. Each
 // carries a cover past its edge as a shadow, like the sheet (popup.tsx).
-// Content sits --drawer-inset from the edges; the footer closes the drawer off
-// and moves out to --drawer-spacing, as a Dialog's X does.
+// Content, footer buttons included, sits --drawer-inset from the sides, so
+// full-width buttons line up with the fields above them. Below a footer the
+// gap shrinks to --drawer-spacing: it closes the drawer off.
 export function DrawerContent(props: DrawerContentProps) {
   const rest = omit(props, "class");
   return (
@@ -52,16 +54,37 @@ export function DrawerContent(props: DrawerContentProps) {
       <SdkDrawerContent
         {...rest}
         class={cn(
-          "relative flex flex-col gap-4 border-border bg-surface px-(--drawer-inset) pb-(--drawer-bottom) text-text shadow-xl outline-none [--drawer-bottom:var(--drawer-inset)] [--drawer-inset:--spacing(6)] [--drawer-pull:calc(var(--drawer-spacing)-var(--drawer-inset))] [--drawer-spacing:--spacing(4)] has-[>[data-slot=drawer-footer]]:[--drawer-bottom:var(--drawer-spacing)]",
+          "relative flex flex-col gap-4 border-border bg-surface px-(--drawer-inset) pb-(--drawer-bottom) text-text shadow-xl outline-none [--drawer-bottom:var(--drawer-inset)] [--drawer-inset:--spacing(6)] [--drawer-spacing:--spacing(4)] has-[>[data-slot=drawer-footer]]:[--drawer-bottom:var(--drawer-spacing)]",
           "data-[side=top]:mr-auto data-[side=top]:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-[calc(var(--radius-lg)+var(--drawer-spacing))] data-[side=top]:border-x data-[side=top]:border-b data-[side=top]:pt-[max(var(--drawer-inset),env(safe-area-inset-top))] data-[side=top]:shadow-[0_-6rem_0_-1px_var(--color-surface),0_-6rem_0_var(--color-border),var(--shadow-xl)]",
           "data-[side=left]:h-full data-[side=left]:w-80 data-[side=left]:max-w-[85vw] data-[side=left]:border-r data-[side=left]:pt-(--drawer-inset) data-[side=left]:shadow-[-6rem_0_0_var(--color-surface),var(--shadow-xl)]",
           "data-[side=right]:h-full data-[side=right]:w-80 data-[side=right]:max-w-[85vw] data-[side=right]:border-l data-[side=right]:pt-(--drawer-inset) data-[side=right]:shadow-[6rem_0_0_var(--color-surface),var(--shadow-xl)]",
           sheet,
-          "sheet:pb-[calc(var(--drawer-bottom)+env(safe-area-inset-bottom))]",
+          "sheet:pb-[calc(var(--drawer-bottom)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=drawer-handle]]:before:hidden",
           props.class,
         )}
       />
     </>
+  );
+}
+
+/**
+ * The grip as a button, for a drawer with `snapPoints`: a press steps to the
+ * next one, arrow keys, Home and End pick one. First in DrawerContent; it
+ * takes the place of the sheet's plain grip.
+ */
+export function DrawerHandle(
+  props: Omit<ComponentProps<typeof SdkDrawerHandle>, "class"> & { class?: string },
+) {
+  const rest = omit(props, "class");
+  return (
+    <SdkDrawerHandle
+      aria-label="Resize"
+      {...rest}
+      class={cn(
+        "mx-auto -mb-1 flex h-5 w-16 shrink-0 cursor-grab items-center justify-center rounded-full outline-offset-0 before:h-1 before:w-10 before:rounded-full before:bg-border-strong before:transition-colors before:content-[''] hover:before:bg-text-muted active:cursor-grabbing",
+        props.class,
+      )}
+    />
   );
 }
 
@@ -79,7 +102,7 @@ export function DrawerFooter(props: ComponentProps<"div">) {
     <div
       data-slot="drawer-footer"
       {...rest}
-      class={cn("mx-(--drawer-pull) mt-auto flex flex-col-reverse gap-2", props.class)}
+      class={cn("mt-auto flex flex-col-reverse gap-2", props.class)}
     />
   );
 }

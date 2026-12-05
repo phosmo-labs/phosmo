@@ -8,6 +8,7 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
+  DrawerHandle,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -38,5 +39,27 @@ describe("<Drawer />", () => {
     flush();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(trigger).toHaveFocus();
+  });
+
+  // jsdom has no layout, so the snap points measure the same and merge; the
+  // stepping is checked on /dev/ui.
+  test("the handle is a named button that reports the snap point", () => {
+    render(() => (
+      <Drawer snapPoints={[0.33, 0.66, 1]} defaultOpen>
+        <DrawerContent>
+          <DrawerHandle />
+          <DrawerTitle>Recent commits</DrawerTitle>
+        </DrawerContent>
+      </Drawer>
+    ));
+    flush();
+    expect(screen.getByRole("dialog", { name: "Recent commits" })).toHaveAttribute(
+      "data-snap-point",
+      "0.33",
+    );
+    expect(screen.getByRole("button", { name: "Resize" })).toHaveAttribute(
+      "data-snap-point",
+      "0.33",
+    );
   });
 });
