@@ -12,6 +12,7 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 - `server-components`: `"use server"` functions that return markup, and their slots.
 - `agent-loops`: prove reactive code is quiet with `@solidjs/diagnostics` evidence; the dev server serves it at `/__solid/diagnostics`.
 - Beyond the skills, check the typings under `apps/web/node_modules/<pkg>` (the skills' `node_modules/...` paths resolve there), then https://v2.solidjs.com/llms.txt. Still unclear: ask before using the API.
+- For Solid and ui-sdk, the installed docs win over `ctx7`, Context7 and web search, which may describe another version: the synced skills, then `apps/web/node_modules/<pkg>` (`@ui-sdk/solid/docs/llms.txt` first for ui-sdk).
 - The Solid skills and `ui-sdk` in `.claude/skills/` are generated from the installed packages (`scripts/sync-skills.ts` lists them). After upgrading one of those packages, run `vp run skills:sync`.
 
 ## Structure

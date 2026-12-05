@@ -29,6 +29,8 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 
 Conventional Commits: `type: lowercase description` (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`). PR titles capitalise the description.
 
+Format with `vp fmt` before each commit, not after every edit.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web

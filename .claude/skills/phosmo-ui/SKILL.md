@@ -1,6 +1,6 @@
 ---
 name: phosmo-ui
-description: Phosmo's UI rules for apps/web: the components/ui wrappers over ui-sdk, design tokens, Tailwind class conventions and the /dev/ui workbench. Use when building, styling or reviewing a UI component, a page's markup or a design token.
+description: "Phosmo's UI rules for apps/web: the components/ui wrappers over ui-sdk, design tokens, Tailwind class conventions and the /dev/ui workbench. Use when building, styling or reviewing a UI component, a page's markup or a design token."
 ---
 
 <!-- Hand-written, not synced: grows with every correction from review. -->
