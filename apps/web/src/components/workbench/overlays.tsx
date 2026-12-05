@@ -3,11 +3,11 @@
 
 import Copy from "@lucide/solid/icons/copy";
 import ExternalLink from "@lucide/solid/icons/external-link";
-import Info from "@lucide/solid/icons/info";
 import LogOut from "@lucide/solid/icons/log-out";
 import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For } from "solid-js";
 
+import { copyToClipboard } from "~/components/ui/address";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import {
@@ -63,7 +63,7 @@ import {
 } from "~/components/ui/select";
 import { toast } from "~/components/ui/toast";
 import { SdkToaster, sdkToast } from "~/components/ui/toast-sdk";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
+import { InfoTip, Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 
 import { Demo } from "./demo";
 
@@ -286,19 +286,12 @@ function TooltipDemos() {
   return (
     <Demo
       title="Tooltip"
-      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the info button, and Claim while it can't be used. Copy answers a tap with a toast instead."
+      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the InfoTip, and Claim while it can't be used. Copy answers a tap with a toast instead."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Tooltip>
           <TooltipTrigger
-            onClick={() => {
-              // No clipboard API off a secure origin, like the dev server on a phone.
-              const copied = navigator.clipboard?.writeText("0x71c…9a2f") ?? Promise.reject();
-              copied.then(
-                () => toast("Address copied"),
-                () => toast.error("Couldn't copy the address"),
-              );
-            }}
+            onClick={() => copyToClipboard("0x71c…9a2f", "address")}
             render={(part) => (
               <IconButton {...part} label="Copy address" variant="ghost" size="sm">
                 <Copy aria-hidden="true" />
@@ -310,16 +303,9 @@ function TooltipDemos() {
 
         <span class="inline-flex items-center gap-1 text-sm text-text-muted">
           Score
-          <Tooltip toggleable>
-            <TooltipTrigger
-              render={(part) => (
-                <IconButton {...part} label="About the score" variant="ghost" size="sm">
-                  <Info aria-hidden="true" />
-                </IconButton>
-              )}
-            />
-            <TooltipContent>How well a seed protects its backers, from 0 to 100.</TooltipContent>
-          </Tooltip>
+          <InfoTip label="About the score">
+            How well a seed protects its backers, from 0 to 100.
+          </InfoTip>
         </span>
 
         <Tooltip toggleable>

@@ -1,0 +1,67 @@
+import type { ComponentProps } from "@solidjs/web";
+import {
+  MeterIndicator as SdkMeterIndicator,
+  MeterTrack as SdkMeterTrack,
+  Meter as SdkMeter,
+} from "@ui-sdk/solid/meter";
+import { omit, Show } from "solid-js";
+
+import { cn } from "~/lib/cn";
+
+// A seed's score, 0 to 100, as one bar tinted by level (app-structure.md,
+// "Score look"). A reading, not a task, so it is a ui-sdk Meter. In a card it
+// is the bar alone beside an info button; on the seed page `showLevel` adds the
+// word and number.
+
+export type ScoreLevel = "weak" | "fair" | "strong";
+
+// Placeholder bands until the score method fixes them (docs/open-tasks.md).
+export function scoreLevel(score: number): ScoreLevel {
+  if (score < 40) return "weak";
+  if (score < 70) return "fair";
+  return "strong";
+}
+
+const words = { weak: "Weak", fair: "Fair", strong: "Strong" } satisfies Record<ScoreLevel, string>;
+
+const fills = {
+  weak: "bg-score-weak",
+  fair: "bg-score-fair",
+  strong: "bg-score-strong",
+} satisfies Record<ScoreLevel, string>;
+
+export type ScoreBarProps = Omit<
+  ComponentProps<typeof SdkMeter>,
+  "class" | "value" | "min" | "max" | "format" | "children"
+> & {
+  value: number;
+  /** The word and "82 / 100" beside the bar, for the seed page. */
+  showLevel?: boolean;
+  class?: string;
+};
+
+/** Named "Score" unless `aria-label` says otherwise; screen readers hear "82 of 100, Strong". */
+export function ScoreBar(props: ScoreBarProps) {
+  const rest = omit(props, "class", "value", "showLevel");
+  const level = () => scoreLevel(props.value);
+  return (
+    <SdkMeter
+      aria-label="Score"
+      {...rest}
+      value={props.value}
+      getValueLabel={(value) => `${value} of 100, ${words[scoreLevel(value)]}`}
+      data-level={level()}
+      class={cn("flex items-center gap-3", props.class)}
+    >
+      <SdkMeterTrack class="h-2 min-w-12 flex-1 overflow-hidden rounded-full bg-score-track">
+        <SdkMeterIndicator class={cn("h-full rounded-full", fills[level()])} />
+      </SdkMeterTrack>
+      <Show when={props.showLevel}>
+        <span aria-hidden="true" class="shrink-0 text-sm whitespace-nowrap">
+          <span class="font-medium">{words[level()]}</span>
+          <span class="text-text-muted tabular-nums"> {props.value} / 100</span>
+        </span>
+      </Show>
+    </SdkMeter>
+  );
+}

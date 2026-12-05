@@ -10,6 +10,7 @@ import { getRequestEvent, httpStatus, isServer, JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
 import { Basics } from "~/components/workbench/basics";
+import { Data } from "~/components/workbench/data";
 import { Forms } from "~/components/workbench/forms";
 import { Overlays } from "~/components/workbench/overlays";
 import { cn } from "~/lib/cn";
@@ -128,7 +129,7 @@ const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
   { name: "Overlays", demo: Overlays },
   { name: "Navigation" },
   { name: "Disclosure" },
-  { name: "Data" },
+  { name: "Data", demo: Data },
 ];
 
 type Vision = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";

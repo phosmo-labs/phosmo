@@ -133,8 +133,10 @@
   --color-danger-text: var(--danger-11);
   --color-danger-halo: color-mix(in oklab, var(--color-danger) 40%, transparent);
 
+  /* The empty part of a bar: Progress, and the score bar. */
+  --color-track: var(--neutral-4);
   /* Score bar */
-  --color-score-track: var(--neutral-4);
+  --color-score-track: var(--color-track);
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
