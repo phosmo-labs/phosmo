@@ -1,0 +1,37 @@
+# Open tasks
+
+The one list of what is still open: decisions to make and work to do. Each line says what, when it's due (a trigger, not a date) and where the detail lives. The decision docs keep the reasoning and the how-to; this file keeps the list.
+
+- **Adding:** a new open item goes here, not into an "Open" section of a doc.
+- **Closing:** delete the line in the PR that settles it, and record the outcome in the doc it points to.
+- **Issues:** when someone takes an item on, or it needs discussion between both of us, open a GitHub issue and link it from the line.
+
+## UI
+
+- **Style pass**: one look review across all components (button weight, press feedback, disabled look, …). After the Data group. → `design/style-pass.md`
+- **Final radius** (8, 9 or 10 px). When Button, Input and Card exist on `/dev/ui`. → `design/ui-components-plan.md`
+- **NavLink**: outside `components/ui`, or polymorphic with an `as`/render prop. When the Navigation group starts. → `design/ui-components-plan.md`
+- **Screenshot regression** (Vitest browser mode). Once the look is settled. → `design/ui-components-plan.md`
+- **`cn build` Vite plugin.** Only if bundle size matters. → `design/ui-components-plan.md`
+- **Extract `components/ui` to `packages/ui`.** When a second consumer appears or the lint boundary leaks. → `design/ui-components-plan.md`, "Already settled"
+- **Later components** (search, date and time, image upload, hover card, pagination, alert dialog, scroll area). When their screen is built. → `design/ui-component-inventory.md`
+
+## Fonts
+
+- **Instrument Sans stylistic sets**: evaluate `ss03`, `ss04`, `ss05`, `ss08`, `ss09`, `ss10`, `ss12` on real screens (tickers, headings, numerals, `$`), using the official file. → `design/typography-decision.md`, "Instrument Sans alternates"
+- **Instrument Sans in dense tables** at 12–13 px: if it feels wide, use the `wdth` axis. With the Table component. → `design/typography-decision.md`
+- **Commit Mono alternates**: decide `cv05`, `cv06`, `cv09`, `cv10`, `ss04`. With the Address component. → `design/typography-decision.md`, "Commit Mono features"
+- **Commit Mono vs JetBrains Mono** on a real seed page (12–13 px, dark, muted text). When the seed page exists. → `design/typography-decision.md`
+- **Font optimisation pass**: strip both fonts to what's used. After the alternates above are chosen. → `design/typography-decision.md`, "Optimisation pass"
+- **Instrument Serif**: use it at all? Try it on the hero first. → `design/typography-decision.md`
+
+## Product
+
+- **Seed/sprout wording**: keep it or not. Judge in real screens. → `design/app-structure.md`
+- **Hero** content, and how far the Y2K-material style goes. → `design/app-structure.md`
+- **Networks after Monad**, and the commit currency on them (each chain's native token instead of MON). → `design/app-structure.md`
+
+## Platform
+
+- **Lighthouse** performance and SEO on a production build (the ui-sdk spike likely measured the dev server). → `design/ui-library-decision.md`
+- **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`

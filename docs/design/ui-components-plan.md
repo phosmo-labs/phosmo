@@ -15,7 +15,7 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 - **Accent fills (decided 2026-12-04):** white text on `#0587F0` is only 3.67:1, so solid fills under white text (buttons) use a darker E1 at the same hue, `oklch(55% 0.165 252)` (~`#0072CD`, 4.88:1), going darker on hover and press. `#0587F0` stays scale step 9: focus ring, highlights, brand moments.
 - **Token names already exist** as Figma variables ("Phosmo / Product" in "Phosmo — Logo exploration"): `accent`, `accent-hover`, `accent-pressed`, `accent-fg`, `bg`, `surface`, `surface-2`, `border`, `text`, `text-muted`, `price-up`, `price-down`. Read them with the Figma MCP (`get_variable_defs`) and keep code and Figma in sync.
 - **Dark and light:** both, equal priority (app-structure). Build dark first per component, but a component isn't done until light passes too.
-- **Icons:** `@lucide/solid` behind `src/components/ui/icons`, Web3 Icons for chain/wallet logos.
+- **Icons:** `@lucide/solid` used directly, one module per icon (`@lucide/solid/icons/<name>`). Chain and wallet logos from `@web3icons/core` (it has no Solid package) as Lucide-like components in `src/lib/web3-icons.tsx`.
 - **Class helper: `cn` only** (npm `cn`, shadcn-ui/cn, MIT, zero dependencies; drop-in replacement for clsx + tailwind-merge, Tailwind v4). No clsx, no tailwind-merge, no cva/tailwind-variants: variants are plain typed objects in the wrapper (`const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`), joined with `cn`.
 - **Radius:** one base variable, starting at **8px (`0.5rem`)**. shadcn's default is 10px (`0.625rem`); 9px (`0.5625rem`) and 10px are the alternatives. Not critical up front, since it's a single value to change later.
 
@@ -23,29 +23,31 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 
 ```
 src/components/ui/        button.tsx, dialog.tsx, … (+ *.test.tsx next to each)
-src/components/ui/cn.ts   the one cn everything uses
-src/components/ui/icons/  re-exports the Lucide icons in use
+src/lib/cn.ts             the one cn everything uses (moves with ui on extraction)
+src/lib/web3-icons.tsx    chain, wallet, token and exchange logos as components (Lucide is used directly)
+src/components/workbench/ the /dev/ui demos, one file per group
 src/styles/               app.css (entry), theme.css, tokens.css, base.css
 src/styles/fonts/         Commit Mono subset woff2
 ```
 
 **Boundary rules (keep it extractable):**
 
-- Only `src/components/ui/**` may import `@ui-sdk/*` and `@lucide/solid`. Enforce with oxlint `no-restricted-imports` in the root `vite.config.ts` (rule for `apps/web/**`, an override turning it off for `apps/web/src/components/ui/**`). Check that Vite+'s oxlint supports it; if not, a small test that greps imports.
-- `src/components/ui` imports only from itself and `src/styles`: no routes, router, `lib`, server code or app state.
-- Pages and app components import `~/components/ui/<name>` (or the existing alias), never deep into a component's internals.
+- Only `src/components/ui/**` may import `@ui-sdk/*`, and only `src/lib/web3-icons.tsx` may import `@web3icons/*`. Lucide imports use the per-icon path. All enforced with oxlint `no-restricted-imports` in the root `vite.config.ts`.
+- `src/components/ui` imports only from itself, `src/styles` and `~/lib/cn`: no routes, router, other `lib`, server code or app state.
+- Pages and app components import `~/components/ui/<name>` (`~/` is `src/`, set in `apps/web/tsconfig.json`), never deep into a component's internals.
 - App components (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/seed/…` etc., not in `ui`.
 
 ## Versions to pin (exact, respecting the 2-day `minimumReleaseAge`)
 
-| Package                                | Pin                                                                                                            |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `@ui-sdk/solid` + `@ui-sdk/core`       | `0.1.0-beta.24` (eligible from Dec 5 ~11:00 UTC), else `beta.23`; same for both, record in ui-library-decision |
-| `tailwindcss` + `@tailwindcss/vite`    | `4.3.5`                                                                                                        |
-| `cn`                                   | `0.5.2`                                                                                                        |
-| `@lucide/solid`                        | `1.87.0` (from Dec 5), else `1.86.0`                                                                           |
-| `@fontsource-variable/instrument-sans` | `5.3.0`                                                                                                        |
-| `@fontsource/commit-mono`              | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)                                            |
+| Package                                | Pin                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `@ui-sdk/solid` + `@ui-sdk/core`       | `0.1.0-beta.24` (pinned 2026-12-05; exempt from the 2-day rule while in beta) |
+| `tailwindcss` + `@tailwindcss/vite`    | `4.3.5`                                                                       |
+| `cn`                                   | `0.5.2`                                                                       |
+| `@lucide/solid`                        | `1.86.0` (1.87.0 once two days old)                                           |
+| `@web3icons/core`                      | `4.0.62` (chain, wallet and token logos as SVG strings)                       |
+| `@fontsource-variable/instrument-sans` | `5.3.0`                                                                       |
+| `@fontsource/commit-mono`              | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)           |
 
 Command shape: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only).
 
@@ -77,16 +79,18 @@ One commit per step, `vp run ready` green after each. Stop after each step that 
 
 ### PR 2…n — one PR per component group
 
+Which components get built, and which are skipped or left for later, is decided in `ui-component-inventory.md` (with the ui-sdk part and solid-ui file for each); the table below is the order.
+
 Order: Basics → Forms → Overlays → Navigation → Disclosure → Data → (Composites). Overlays come before Navigation because the wallet menu, network filter, score tooltip and commit sheet all depend on them.
 
 | Group      | Components (from the screens)                                                                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Basics     | Button (primary/secondary/ghost/danger, sm/md/lg, loading), IconButton, Badge, ChainBadge, Spinner, Skeleton, Separator, Kbd (if needed)                                                   |
+| Basics     | Button (primary/secondary/ghost/danger, sm/md/lg, loading), IconButton, Badge, ChainBadge, Spinner, Skeleton, Separator, Card, Alert                                                       |
 | Forms      | Field (label/description/error), Input, AmountInput (tabular, max button, token suffix), Textarea, Checkbox, RadioGroup, SegmentedControl (stepped options e.g. MON split), Switch, Select |
 | Overlays   | Dialog, Drawer/Sheet (mobile commit sheet), Popover, Tooltip (score info, hover + tap), DropdownMenu (wallet menu, network filter), Toast                                                  |
 | Navigation | Tabs (Presale/Quick), NavLink, BottomTabBar (mobile), Pagination or "load more"                                                                                                            |
 | Disclosure | Collapsible, Accordion (mobile seed sections)                                                                                                                                              |
-| Data       | Progress (raise bar), ScoreBar, Table, Avatar + AvatarStack ("and N more"), Address (mono, truncation with `…`, copy), Amount/Price (up/down), Countdown, EmptyState                       |
+| Data       | Progress (raise bar), ScoreBar (ui-sdk meter), Table, Avatar + AvatarStack ("and N more"), Address (mono, truncation with `…`, copy), Amount/Price (up/down), Countdown, EmptyState        |
 | Composites | SeedCard, CommitBox, ScoreBreakdown — **app components** in `src/components/seed/…`, built from `components/ui`. Build them with the pages.                                                |
 
 Note: NavLink wraps the router's `<A>`, which would break the "ui imports no router" rule. Either keep NavLink outside `components/ui` (e.g. `src/components/nav/`), or give the ui part a polymorphic `as`/render prop. Decide when Navigation comes up.
@@ -111,16 +115,6 @@ Note: NavLink wraps the router's `<A>`, which would break the "ui imports no rou
 
 No separate throwaway round: brand and accent are set, radius starts at 8px and gets tuned with the workbench switch once there are real components (Button, Input, Card-like surfaces) to judge it on. Density works the same way if it comes up.
 
-## Later
-
-- Screenshot regression (Vitest browser mode) once the look is settled.
-- `cn build` Vite plugin if bundle size matters.
-- Extract to `packages/ui` when the trigger above hits.
-
 ## Open
 
-- Final radius (8, 9 or 10 px), judged on real components.
-- Score tint values: first values pass 3:1 against the track in both themes; still to judge with the colour-blindness switch on the workbench.
-- `cv05/06/09/10`, `ss04` for Commit Mono (the workbench Address component is a good place to judge).
-- NavLink: outside `components/ui` or polymorphic.
-- Branch/PR flow: suggestion is one short-lived branch per PR above (`feat/ui-foundation`, `feat/ui-basics`, …), squash merge, the partner reviews visuals on the deployed preview or a screenshot.
+Open items are tracked in `docs/open-tasks.md`.

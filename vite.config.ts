@@ -1,11 +1,29 @@
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig } from "vite-plus";
 
+// Import rules for apps/web, shared by the lint overrides below.
+const uiSdk = {
+  group: ["@ui-sdk/**"],
+  message: "Import the wrapper from ~/components/ui instead.",
+};
+const lucideRoot = {
+  // The root is a barrel over ~2,500 modules that dev loads in full.
+  group: ["@lucide/solid", "@lucide/solid/icons"],
+  message: "Import one icon from its own module: @lucide/solid/icons/<name>.",
+};
+const web3icons = {
+  group: ["@web3icons/**"],
+  message: "Use the logo components in ~/lib/web3-icons (add one there if it's missing).",
+};
+
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
   fmt: {
+    // Groups: Node built-ins, packages, internal, relative, styles; A-Z within
+    // each. Side-effect imports (CSS) keep their place.
+    sortImports: true,
     // Tailwind v4 has no config file: class sorting reads the CSS entry (path
     // relative to this file) and also sorts the arguments of `cn(...)`.
     sortTailwindcss: {
@@ -19,6 +37,9 @@ export default defineConfig({
       // Byte-for-byte copies of package skills (scripts/sync-skills.ts), plus the
       // hand-written phosmo-ui skill, which is Markdown kept as written.
       ".claude/skills/**",
+      // Symlink to .claude/skills for agents that read .agents/skills.
+      ".agents/skills",
+      ".agents/skills/**",
     ],
   },
   lint: {
@@ -36,17 +57,34 @@ export default defineConfig({
         rules: solidV2.rules,
       },
       {
-        // UI boundary: only src/components/ui wraps ui-sdk and Lucide, so a
-        // switch to Kobalte or a move to packages/ui stays inside that folder.
+        // ui-sdk only inside src/components/ui, so a switch to Kobalte or a
+        // move to packages/ui stays inside that folder.
         files: ["apps/web/**"],
+        rules: { "no-restricted-imports": ["error", { patterns: [uiSdk, lucideRoot, web3icons] }] },
+      },
+      {
+        // src/components/ui wraps ui-sdk and stays self-contained: from lib
+        // only cn and the web3 icons, which move with it.
+        files: ["apps/web/src/components/ui/**"],
         rules: {
           "no-restricted-imports": [
             "error",
             {
               patterns: [
+                lucideRoot,
+                web3icons,
                 {
-                  group: ["@ui-sdk/**", "@lucide/solid", "@lucide/solid/**"],
-                  message: "Import the wrapper from src/components/ui instead.",
+                  group: [
+                    "@solidjs/router",
+                    "**/routes/**",
+                    "**/lib/**",
+                    "!~/lib/cn",
+                    "!~/lib/web3-icons",
+                    "**/server/**",
+                    "**/router",
+                  ],
+                  message:
+                    "src/components/ui imports only from itself, src/styles, ~/lib/cn and ~/lib/web3-icons (no router, routes, other lib, server or app state).",
                 },
               ],
             },
@@ -54,24 +92,18 @@ export default defineConfig({
         },
       },
       {
-        // Inside src/components/ui: ui-sdk and Lucide are allowed, but the
-        // folder stays self-contained (no router, routes, lib, server or app state).
-        files: ["apps/web/src/components/ui/**"],
+        files: ["apps/web/src/lib/web3-icons.tsx"],
         rules: {
           "no-restricted-imports": [
             "error",
             {
               patterns: [
+                uiSdk,
+                lucideRoot,
                 {
-                  group: [
-                    "@solidjs/router",
-                    "**/routes/**",
-                    "**/lib/**",
-                    "**/server/**",
-                    "**/router",
-                  ],
+                  group: ["@web3icons/**", "!@web3icons/core/svgs/**"],
                   message:
-                    "src/components/ui imports only from itself and src/styles (no router, routes, lib, server or app state).",
+                    "Import each logo's own module: @web3icons/core/svgs/<kind>/<variant>/<name>.svg.js (the root is a barrel over every logo).",
                 },
               ],
             },
@@ -87,5 +119,9 @@ export default defineConfig({
   },
   run: {
     cache: true,
+    tasks: {
+      // Never cached: a replayed run can't delete files the packages dropped.
+      "skills:sync": { command: "bun scripts/sync-skills.ts", cache: false },
+    },
   },
 });

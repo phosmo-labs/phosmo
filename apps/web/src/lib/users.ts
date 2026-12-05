@@ -3,10 +3,11 @@
 // compiler turns each into a typed fetch against the /_server endpoint.
 // query() caches reads per key; formAction() binds a write to a <form>, and
 // the router revalidates queries after any server function call settles.
+
 import { formAction, query } from "@solidjs/router";
 
-import { findUser, listUsers, updateUser } from "../server/db";
-import { clearSession, getSession, setSession } from "../server/session";
+import { findUser, listUsers, updateUser } from "~/server/db";
+import { clearSession, getSession, setSession } from "~/server/session";
 
 export const getUsers = query(async () => {
   "use server";

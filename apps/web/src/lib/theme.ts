@@ -1,5 +1,6 @@
 // The colour theme: "dark" or "light" when the user picked one (stored in a
 // cookie so the server renders it, see src/Document.tsx), "system" otherwise.
+
 import { parseCookieHeader, serializeCookie } from "@solidjs/web";
 
 export type Theme = "dark" | "light";

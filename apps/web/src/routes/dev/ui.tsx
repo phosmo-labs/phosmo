@@ -3,20 +3,16 @@
 // group as the components land. In a production build this route is the 404
 // page, and the workbench code is dropped (checked by grepping dist/client
 // for "phosmo-workbench").
+
 import { Title } from "@solidjs/meta";
 import type { RouteDefinition } from "@solidjs/router";
+import { getRequestEvent, httpStatus, isServer, JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
-import { getRequestEvent, httpStatus, isServer, JSX } from "@solidjs/web";
-
-import { cn } from "../../components/ui/cn";
-import {
-  applyTheme,
-  themeFromCookieHeader,
-  type Theme,
-  type ThemePreference,
-} from "../../lib/theme";
-import NotFound from "../[...404]";
+import { Basics } from "~/components/workbench/basics";
+import { cn } from "~/lib/cn";
+import { applyTheme, themeFromCookieHeader, type Theme, type ThemePreference } from "~/lib/theme";
+import NotFound from "~/routes/[...404]";
 
 export const route = {
   preload: () => {
@@ -42,6 +38,8 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "text", bg: "surface", min: 4.5 },
       { fg: "text-muted", bg: "bg", min: 4.5 },
       { fg: "text-muted", bg: "surface", min: 4.5 },
+      { fg: "text", bg: "surface-2", min: 4.5 },
+      { fg: "text", bg: "surface-active", min: 4.5 },
       { fg: "text-muted", bg: "surface-2", min: 4.5 },
       { fg: "text-disabled", bg: "bg", note: "disabled: no minimum" },
       { fg: "accent-text", bg: "bg", min: 4.5 },
@@ -55,7 +53,12 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "accent-fg", bg: "accent-pressed", min: 4.5 },
       { fg: "accent-fg", bg: "accent-hover", min: 4.5 },
       { fg: "accent-text", bg: "accent-subtle", min: 4.5 },
+      { fg: "text-muted", bg: "accent-subtle", min: 4.5 },
       { fg: "danger-fg", bg: "danger", min: 4.5 },
+      { fg: "danger-text", bg: "danger-subtle", min: 4.5 },
+      { fg: "success", bg: "success-subtle", min: 4.5 },
+      { fg: "danger-fg", bg: "danger-hover", min: 4.5 },
+      { fg: "danger-fg", bg: "danger-pressed", min: 4.5 },
     ],
   },
   {
@@ -72,6 +75,7 @@ const pairs: { group: string; items: Pair[] }[] = [
     items: [
       { fg: "focus-ring", bg: "bg", min: 3 },
       { fg: "border-strong", bg: "bg", min: 3, note: "input borders" },
+      { fg: "border-button", bg: "bg", note: "labelled buttons: no minimum" },
       { fg: "border", bg: "bg", note: "dividers: no minimum" },
       { fg: "score-weak", bg: "score-track", min: 3 },
       { fg: "score-fair", bg: "score-track", min: 3 },
@@ -110,7 +114,14 @@ const sizes = {
   "4xl": "text-4xl",
   "5xl": "text-5xl",
 };
-const componentGroups = ["Basics", "Forms", "Overlays", "Navigation", "Disclosure", "Data"];
+const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
+  { name: "Basics", demo: Basics },
+  { name: "Forms" },
+  { name: "Overlays" },
+  { name: "Navigation" },
+  { name: "Disclosure" },
+  { name: "Data" },
+];
 
 type Vision = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
 // Machado et al. (2009), severity 1, applied in linear RGB.
@@ -326,9 +337,9 @@ function Choices<T extends string>(props: {
   );
 }
 
-function Section(props: { title: string; children: JSX.Element }) {
+function Section(props: { title: string; id?: string; children: JSX.Element }) {
   return (
-    <section class="flex flex-col gap-3">
+    <section id={props.id} class="flex flex-col gap-3">
       <h2 class="text-lg font-semibold">{props.title}</h2>
       {props.children}
     </section>
@@ -476,11 +487,14 @@ function Panel(props: { version: number; label?: string }) {
       </Section>
 
       <For each={componentGroups}>
-        {(group) => (
-          <Section title={group}>
-            <p class="text-sm text-text-disabled">No components yet.</p>
-          </Section>
-        )}
+        {(group) => {
+          const Demo = group.demo;
+          return (
+            <Section title={group.name} id={group.name.toLowerCase()}>
+              {Demo ? <Demo /> : <p class="text-sm text-text-disabled">No components yet.</p>}
+            </Section>
+          );
+        }}
       </For>
     </main>
   );

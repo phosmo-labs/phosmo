@@ -12,8 +12,7 @@
   "scripts": {
     "ready": "vp run skills:sync --check && vp check && vp run -r test && vp run -r build",
     "dev": "vp run @phosmo/web#dev",
-    "prepare": "vp config",
-    "skills:sync": "bun scripts/sync-skills.ts"
+    "prepare": "vp config"
   },
   "devDependencies": {
     "@types/bun": "1.4.5",

@@ -2,7 +2,7 @@ import { Title } from "@solidjs/meta";
 import { type RouteDefinition, type RouteProps } from "@solidjs/router";
 import { Show, createMemo, isPending } from "solid-js";
 
-import { getCurrentUser, getUser, renameUser } from "../../lib/users";
+import { getCurrentUser, getUser, renameUser } from "~/lib/users";
 
 // The preload starts these fetches as navigation begins — and it doubles as
 // the page's single-flight manifest: after the rename mutation, the server

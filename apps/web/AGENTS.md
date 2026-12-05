@@ -12,18 +12,19 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 - `server-components`: `"use server"` functions that return markup, and their slots.
 - `agent-loops`: prove reactive code is quiet with `@solidjs/diagnostics` evidence; the dev server serves it at `/__solid/diagnostics`.
 - Beyond the skills, check the typings under `apps/web/node_modules/<pkg>` (the skills' `node_modules/...` paths resolve there), then https://v2.solidjs.com/llms.txt. Still unclear: ask before using the API.
-- The skills in `.claude/skills/` are generated from the installed packages. After upgrading `solid-js`, `@solidjs/web` or `@solidjs/diagnostics`, run `vp run skills:sync`.
+- The Solid skills and `ui-sdk` in `.claude/skills/` are generated from the installed packages (`scripts/sync-skills.ts` lists them). After upgrading one of those packages, run `vp run skills:sync`.
 
 ## Structure
 
 - Routes are files in `src/routes/` (nested convention of `filesystem-routing`), handed to `@solidjs/router` in `src/router.ts`. `[id]` is a param, `[[id]]` optional, `[...rest]` a splat, `(group)/` adds no URL segment, `name.tsx` beside a `name/` folder is that folder's layout.
 - A route module exports `default` (the page), `route` (`preload`, run as navigation starts) and/or `GET`/`POST`/... (an API route, served by `createAPIHandler` in `src/middleware.ts`).
+- Imports: `~/` is `src/` (`paths` in `tsconfig.json`, read by Vite through `resolve.tsconfigPaths`). Use `~/…` across folders and `./…` only within one folder.
 - Build links from the typed `paths` exported by `src/router.ts`.
 - `src/Document.tsx` is the HTML shell, `src/App.tsx` the root layout.
 - Server work goes in `"use server"` functions, wrapped in `query()` for reads and `formAction()` for form writes (both `@solidjs/router`); other mutations use `action()` from `solid-js` (see the `solid-2.0` skill). A module that must never reach the browser starts with `import "server-only"`, so the build fails if client code imports it.
 - Declare every environment variable in `env.ts`: `server` keys are validated when the server boots, `VITE_` `client` keys are baked into the bundle at build time and are public.
 - `file-routes.d.ts` and `solid-env.d.ts` are generated on every dev run and build: commit them, edit neither.
-- UI: read the `phosmo-ui` skill (`.claude/skills/phosmo-ui`) before building or styling a component or page. Wrappers live in `src/components/ui/`, tokens and theme in `src/styles/`, the dev-only workbench at `/dev/ui`.
+- UI: read the `phosmo-ui` skill before building or styling a component or page, and the `ui-sdk` skill for component behaviour. Wrappers live in `src/components/ui/`, tokens and theme in `src/styles/`, the dev-only workbench at `/dev/ui`.
 - The users, session and counter code is the create-solid demo, kept as a reference until real pages replace it. `TEMPLATE.md` is the template's README, with deployment recipes.
 
 ## Done

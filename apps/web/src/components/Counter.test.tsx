@@ -1,5 +1,5 @@
-import { render, fireEvent } from "@solidjs/testing-library";
 import { captureArtifact, expectNoDiagnostics, expectRerunBudget } from "@solidjs/diagnostics";
+import { render, fireEvent } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, test } from "vite-plus/test";
 

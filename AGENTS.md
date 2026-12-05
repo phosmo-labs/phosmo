@@ -5,13 +5,15 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 ## Layout
 
 - `apps/web/`: SolidJS 2.0 app, start mode with streaming SSR. Read `apps/web/AGENTS.md` before working there.
+- `docs/`: design decisions in `docs/design/`, and `docs/open-tasks.md`, the one list of open decisions and work. A new open item goes there, not into a doc.
 - Planned, not set up yet: `contracts/` (Foundry and Solady, own toolchain; top level because it is not a deployed app; holds only its `LICENSE.txt` so far), `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
 
 ## Toolchain
 
 - Run everything through `vp`. Bun is the package manager underneath (`vp install`, `vp add`); the dev tooling runs on Node 26.14.0 from `.node-version`; the production server runs on Bun (`start`), with `start:node` as the Node fallback.
-- Repo scripts in `scripts/` run on Bun (`bun scripts/<name>.ts`, exposed as `vp run <name>` scripts), not `vpx`: write them with Bun APIs (`Bun.file`, `Bun.write`, `Bun.Glob`). The root `tsconfig.json` covers only root files and carries the Bun types.
+- Repo scripts in `scripts/` run on Bun (`bun scripts/<name>.ts`, exposed through `vp run <name>`), not `vpx`: write them with Bun APIs (`Bun.file`, `Bun.write`, `Bun.Glob`). The root `tsconfig.json` covers only root files and carries the Bun types. `run.cache` is on for scripts too, and a cache hit replays output without running the script: a script that writes or deletes files becomes a `run.tasks` entry with `cache: false` in the root `vite.config.ts`.
 - Lint, format and type-check settings live only in the root `vite.config.ts`. Put package-specific rules in its `lint.overrides` / `fmt.overrides`: `vp check` ignores `lint` and `fmt` blocks in package configs.
+- The formatter sorts imports (`fmt.sortImports`). It moves a comment that touches an import along with that import: leave a blank line between a file's header comment and its first import.
 - `vp test` at the root runs each app's own Vitest config through `test.projects`.
 - Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling takes `-w` instead of `--filter`. `bunfig.toml` enforces exact saves and a two-day minimum release age.
 - `vp run` starts scripts in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them.

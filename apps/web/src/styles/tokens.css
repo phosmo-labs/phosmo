@@ -67,6 +67,9 @@
   --danger-3: light-dark(oklch(95.5% 0.022 27), oklch(26% 0.07 27));
   --danger-9: light-dark(oklch(58% 0.2 27), oklch(58% 0.2 27));
   --danger-11: light-dark(oklch(53% 0.2 27), oklch(72% 0.174 27));
+  /* Solid danger fills go darker on hover and press, like the accent fills. */
+  --danger-solid-hover: oklch(54% 0.19 27);
+  --danger-solid-pressed: oklch(50% 0.175 27);
 
   /* Score bar fills. Weak / Fair / Strong differ in lightness, not only
      hue, since lists show no word. First values: tune on /dev/ui with a
@@ -86,8 +89,14 @@
   --color-surface-2: var(--neutral-3);
   --color-surface-hover: var(--neutral-4);
   --color-surface-active: var(--neutral-5);
+  /* Two steps above surface: one step left the pulse so few shades that it
+     stepped visibly instead of fading. */
+  --color-skeleton: var(--neutral-5);
   --color-border: var(--neutral-6);
   --color-border-strong: var(--neutral-8);
+  /* Outline buttons: between border and border-strong. Their label names the
+     control, so the edge needs no 3:1; inputs keep border-strong. */
+  --color-border-button: var(--neutral-7);
   --color-text: var(--neutral-12);
   --color-text-muted: var(--neutral-11);
   --color-text-disabled: var(--neutral-9);
@@ -107,7 +116,12 @@
   --color-price-up-subtle: var(--up-3);
   --color-price-down: var(--down-11);
   --color-price-down-subtle: var(--down-3);
+  /* Success shares the up scale with prices, under its own name. */
+  --color-success: var(--up-11);
+  --color-success-subtle: var(--up-3);
   --color-danger: var(--danger-9);
+  --color-danger-hover: var(--danger-solid-hover);
+  --color-danger-pressed: var(--danger-solid-pressed);
   --color-danger-fg: oklch(100% 0 0);
   --color-danger-subtle: var(--danger-3);
   --color-danger-text: var(--danger-11);

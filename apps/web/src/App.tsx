@@ -2,8 +2,10 @@ import { Title } from "@solidjs/meta";
 import { Loading } from "solid-js";
 // Typed client env, validated and baked in at build time (see env.ts).
 import { env } from "virtual:solid-env/client";
+
 import { paths, Router } from "./router";
-import "./styles/app.css";
+
+import "~/styles/app.css";
 
 // Demo navigation, styled with tokens until real pages replace it.
 const navLink =

@@ -12,6 +12,8 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
+    // `~/` is src/. Vite and Vitest read this too (resolve.tsconfigPaths).
+    "paths": { "~/*": ["./src/*"] },
 
     // Type Checking & Safety
     "strict": true,

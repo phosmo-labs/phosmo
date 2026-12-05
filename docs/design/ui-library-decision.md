@@ -22,7 +22,7 @@ Use **ui-sdk** (`@ui-sdk/solid`, repo `vercel-labs/ui`, docs ui-sdk.dev/docs/sol
 - Styling: Tailwind v4 in the wrappers, design tokens in the theme, plain CSS for animations and complex selectors. Class merging with the `cn` package only; variants as plain objects (no cva). Agent-built, human-reviewed.
 - Per component, the agent rebuilds from: ui-sdk docs (behavior), solid-ui (Tailwind structure and scaffolding, reference only, via the `phosmo-labs/solid-ui-reference` repo, see `tech/solid-ui-reference-plan.md`), our tokens (look). shadcn/ui is the visual baseline for what "right" looks like.
 - Every component gets a visual review by eye (compared on the Drawer, 2026-11-29): centering, cursors (grab and grabbing on drag handles), focus ring, scroll lock and scrollbar overlap, mobile safe areas, touch dragging, light and dark, layering with toasts and dialogs.
-- Icons: `@lucide/solid` for UI icons behind a local icons module; Web3 Icons for chain and wallet logos.
+- Icons: `@lucide/solid` for UI icons, imported per icon; Web3 Icons for chain and wallet logos, wrapped as components in `src/lib/web3-icons.tsx`.
 - Note issues as they appear in real screens. If one comes from ui-sdk, report it upstream and check whether Kobalte handles the same case.
 
 ## Why not solid-ui directly
@@ -35,7 +35,4 @@ Kobalte 2.0 stable. Timothy contributed Accordion and Breadcrumbs to the solid2 
 
 ## Open items
 
-- Record the exact ui-sdk version that gets pinned.
-- Re-run Lighthouse performance and SEO on a production build (the spike likely measured the dev server).
-- Test SSR on the Cloudflare Workers deploy once the minimal start-mode app exists.
-- Add ui-sdk's own docs to the official-resources list used by the Solid 2 agent skill.
+Open items are tracked in `docs/open-tasks.md`. Pinned: `@ui-sdk/solid` and `@ui-sdk/core` `0.1.0-beta.24` (2026-12-05), exempt from the two-day release age in `bunfig.toml` while ui-sdk is in beta. Its docs reach agents through the synced `ui-sdk` skill.

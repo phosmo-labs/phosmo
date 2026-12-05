@@ -11,16 +11,17 @@ Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid 
 
 ## Where things live
 
-- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `cn.ts` is the only class helper.
+- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `~/lib/cn` is the only class helper.
+- `apps/web/src/components/workbench/<group>.tsx`: the `/dev/ui` demos per component group (`basics.tsx`, …), listed in `componentGroups` in `routes/dev/ui.tsx`. Only that dev-only page imports them, so production drops them.
 - `apps/web/src/styles/`: `tokens.css` (scales and semantic tokens), `theme.css` (dark/light), `fonts.css`, `base.css`, entry `app.css`.
 - App components built from the wrappers (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/<area>/`, outside `ui`.
-- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*` and `@lucide/solid`; `components/ui` imports only from itself and `src/styles`. Pages import `components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
+- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*`, and only `lib/web3-icons.tsx` imports `@web3icons/*`; `components/ui` imports only from itself, `src/styles`, `~/lib/cn` and `~/lib/web3-icons`. Pages import `~/components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
 
 ## Building a component
 
 Four sources, each for one thing:
 
-1. **Behaviour**: ui-sdk docs (ui-sdk.dev/docs/solid).
+1. **Behaviour**: the `ui-sdk` skill and the installed docs it points to (`apps/web/node_modules/@ui-sdk/solid/docs/llms.txt` first).
 2. **Structure**: `../solid-ui-reference/src/components/ui/<name>.tsx` (parts, `data-slot`s, state selectors). Read its `AGENTS.md` translation table; never copy files.
 3. **Visual baseline**: shadcn/ui.
 4. **Look**: Phosmo tokens only.
@@ -28,13 +29,21 @@ Four sources, each for one thing:
 The wrapper's public API:
 
 - Phosmo prop names (`open`/`onOpenChange`, `value`/`onValueChange`, `disabled`, `size`, `variant`); no ui-sdk type in the public props.
+- Busy state: an `onClick` that returns a Promise makes a ui-sdk Button pending by itself (`data-pending`, `aria-busy`). A `loading` prop covers busy from outside (a form submit): it sets `disabled` + `focusableWhenDisabled`, so focus stays. Style both with `in-data-pending:` / `in-data-loading:`, and keep the label in the accessible name (`opacity-0`, never `invisible`).
+- State styles go on ui-sdk's attributes (`data-disabled`, `data-pending`, `data-open`, …); guard hover and active with `not-data-disabled:`.
 - Variants are typed objects joined with `cn`: `const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`. A `class` prop merges last: `cn(base, variants[props.variant], props.class)`.
 
 ## Styling
 
-- **Semantic tokens only**: `bg`, `surface`, `surface-2`, `surface-hover`, `surface-active`, `border`, `border-strong`, `text`, `text-muted`, `text-disabled`, `accent*`, `focus-ring`, `danger*`, `price-up/down*`, `score-*`, `overlay` (e.g. `bg-surface`, `text-text-muted`, `border-border`). The scales (`--accent-1…12`, `--neutral-1…12`) have no utilities on purpose; a missing shade becomes a new semantic token in `tokens.css`, matched in Figma ("Phosmo / Product").
+- **Semantic tokens only**: `bg`, `surface`, `surface-2`, `surface-hover`, `surface-active`, `skeleton`, `border`, `border-button`, `border-strong`, `text`, `text-muted`, `text-disabled`, `accent*`, `focus-ring`, `danger*`, `success*`, `price-up/down*`, `score-*`, `overlay` (e.g. `bg-surface`, `text-text-muted`, `border-border`). The scales (`--accent-1…12`, `--neutral-1…12`) have no utilities on purpose; a missing shade becomes a new semantic token in `tokens.css`, matched in Figma ("Phosmo / Product").
 - **Full class names in source**: Tailwind generates a utility, and emits its theme variable, only for complete class names it finds. Map props to literal classes (`{ sm: "text-sm", lg: "text-lg" }`); `` `text-${size}` `` and `var(--radius-lg)` in a style silently render nothing.
 - Sizes: Tailwind's names (`text-xs`…`text-5xl`, `rounded-xs`…`rounded-2xl`, `shadow-xs`…`shadow-xl`, `z-dropdown`…`z-tooltip`, `duration-fast/normal/slow`). Radius derives from `--radius`; pills and avatars use `rounded-full`.
+- **Nested corners**: outer radius = inner radius + the gap between them, so the corners look concentric. A component bakes this in only as a default where its corner content is known (Card: `rounded-lg` button + `--card-spacing`); when a corner holds something else (a flush image, a pill, plain text), judge it by eye and override with a `rounded-*` class. Something button-shaped in a card's corner, like a loading Skeleton, pulls out with `my-(--card-pull) mr-(--card-pull)` as buttons do.
+- **Icons** stay tree-shaken as long as each one is a static import of its own module; lint rejects the package roots.
+  - Lucide, used directly: `import Copy from "@lucide/solid/icons/copy"` (the root is a barrel that dev loads in full, ~2,500 modules).
+  - Logos (chains, wallets, tokens, exchanges) are components in `~/lib/web3-icons`: `<NetworkMonad class="size-5" />`. A missing logo is a few lines there, as its header says: one import per variant module that exists on disk (not every logo has `mono` or `background`), exported through `/* @__PURE__ */ web3Icon(…)`. `variant` is then typed to what was passed; `mono` paints `currentColor`.
+  - A map from a string to icons (ChainBadge's `chains`) bundles every icon in it wherever it is used: list only what the feature shows. A lookup by computed name (`icons[name]` on a namespace import, `import()` of a built path) keeps every icon it could reach.
+  - Icons are decorative unless given an `aria-label` (Lucide) or `label` (logos). An icon-only control is an `IconButton` with a `label`.
 - Theme: tokens switch by themselves (`light-dark()`), so a component needs `dark:` only for a real structural difference.
 - Numbers (amounts, scores, prices) use Instrument Sans with `tabular-nums`. `font-mono` (Commit Mono) is for addresses, hashes, contracts and code.
 - Focus: the global `:focus-visible` ring from `base.css`; add an offset or inset variant only when the ring is clipped.
@@ -50,7 +59,11 @@ The wrapper's public API:
 ## Gotchas
 
 - Dev-only UI: decide at module level (`const X = import.meta.env.DEV ? () => <…/> : () => null`). Inside JSX, `{import.meta.env.DEV && …}` is wrapped in a memo and ships in the production bundle.
+- Lucide renamed some icons (`circle-alert` is now `circle-exclamation-point`). The per-icon path has types only for current names: look the name up in `apps/web/node_modules/@lucide/solid/dist/types/icons/`.
+- A live region announces on every page load: a static banner (Alert) or badge gets no `role="alert"`/`"status"`; only something that appears after an action does (`<Alert announce>`).
 - `ref` is reserved on components: name a prop that carries a colour or element something else.
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
+- Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
+- `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
 - A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.
