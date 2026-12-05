@@ -1,5 +1,5 @@
 {
-  // Install "oxc" exteinsion in vscode
+  // Install "oxc" exteinsion in zed
   "languages": {
     "JavaScript": {
       "language_servers": ["!eslint", "..."],
