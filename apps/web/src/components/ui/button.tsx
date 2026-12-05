@@ -2,7 +2,8 @@ import type { ComponentProps, JSX } from "@solidjs/web";
 import { Button as SdkButton } from "@ui-sdk/solid/button";
 import { omit } from "solid-js";
 
-import { cn } from "./cn";
+import { cn } from "~/lib/cn";
+
 import { Spinner } from "./spinner";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";

@@ -2,7 +2,7 @@ import instrumentSans from "@fontsource-variable/instrument-sans/files/instrumen
 import { getRequestEvent, HydrationScript } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 
-import { themeFromCookieHeader } from "./lib/theme";
+import { themeFromCookieHeader } from "~/lib/theme";
 
 // The document shell (the index.html replacement), picked up by the
 // src/Document.* convention; it must render the full <html> and ships no

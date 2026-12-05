@@ -23,7 +23,7 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 
 ```
 src/components/ui/        button.tsx, dialog.tsx, … (+ *.test.tsx next to each)
-src/components/ui/cn.ts   the one cn everything uses
+src/lib/cn.ts             the one cn everything uses (moves with ui on extraction)
 src/components/ui/icons/  re-exports the Lucide icons in use
 src/styles/               app.css (entry), theme.css, tokens.css, base.css
 src/styles/fonts/         Commit Mono subset woff2
@@ -32,8 +32,8 @@ src/styles/fonts/         Commit Mono subset woff2
 **Boundary rules (keep it extractable):**
 
 - Only `src/components/ui/**` may import `@ui-sdk/*` and `@lucide/solid`. Enforce with oxlint `no-restricted-imports` in the root `vite.config.ts` (rule for `apps/web/**`, an override turning it off for `apps/web/src/components/ui/**`). Check that Vite+'s oxlint supports it; if not, a small test that greps imports.
-- `src/components/ui` imports only from itself and `src/styles`: no routes, router, `lib`, server code or app state.
-- Pages and app components import `~/components/ui/<name>` (or the existing alias), never deep into a component's internals.
+- `src/components/ui` imports only from itself, `src/styles` and `~/lib/cn`: no routes, router, other `lib`, server code or app state.
+- Pages and app components import `~/components/ui/<name>` (`~/` is `src/`, set in `apps/web/tsconfig.json`), never deep into a component's internals.
 - App components (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/seed/…` etc., not in `ui`.
 
 ## Versions to pin (exact, respecting the 2-day `minimumReleaseAge`)

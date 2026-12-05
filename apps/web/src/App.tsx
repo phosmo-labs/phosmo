@@ -5,7 +5,7 @@ import { env } from "virtual:solid-env/client";
 
 import { paths, Router } from "./router";
 
-import "./styles/app.css";
+import "~/styles/app.css";
 
 // Demo navigation, styled with tokens until real pages replace it.
 const navLink =

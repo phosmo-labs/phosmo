@@ -6,6 +6,8 @@ import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
+  // `~/` imports, defined once in tsconfig.json.
+  resolve: { tsconfigPaths: true },
   // Turnkey streaming SSR: no index.html and no entry files — the plugin
   // generates the entries around src/App.tsx, wrapped in src/Document.tsx.
   // `vite build` emits client assets to dist/client and the request handler

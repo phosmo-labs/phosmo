@@ -18,6 +18,7 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 
 - Routes are files in `src/routes/` (nested convention of `filesystem-routing`), handed to `@solidjs/router` in `src/router.ts`. `[id]` is a param, `[[id]]` optional, `[...rest]` a splat, `(group)/` adds no URL segment, `name.tsx` beside a `name/` folder is that folder's layout.
 - A route module exports `default` (the page), `route` (`preload`, run as navigation starts) and/or `GET`/`POST`/... (an API route, served by `createAPIHandler` in `src/middleware.ts`).
+- Imports: `~/` is `src/` (`paths` in `tsconfig.json`, read by Vite through `resolve.tsconfigPaths`). Use `~/…` across folders and `./…` only within one folder.
 - Build links from the typed `paths` exported by `src/router.ts`.
 - `src/Document.tsx` is the HTML shell, `src/App.tsx` the root layout.
 - Server work goes in `"use server"` functions, wrapped in `query()` for reads and `formAction()` for form writes (both `@solidjs/router`); other mutations use `action()` from `solid-js` (see the `solid-2.0` skill). A module that must never reach the browser starts with `import "server-only"`, so the build fails if client code imports it.

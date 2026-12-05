@@ -42,8 +42,8 @@ export default defineConfig({
         rules: solidV2.rules,
       },
       {
-        // UI boundary: only src/components/ui wraps ui-sdk and Lucide, so a
-        // switch to Kobalte or a move to packages/ui stays inside that folder.
+        // UI boundary: only src/components/ui wraps ui-sdk, Lucide and web3icons,
+        // so a switch to Kobalte or a move to packages/ui stays inside that folder.
         files: ["apps/web/**"],
         rules: {
           "no-restricted-imports": [
@@ -51,7 +51,7 @@ export default defineConfig({
             {
               patterns: [
                 {
-                  group: ["@ui-sdk/**", "@lucide/solid", "@lucide/solid/**"],
+                  group: ["@ui-sdk/**", "@lucide/solid", "@lucide/solid/**", "@web3icons/**"],
                   message: "Import the wrapper from src/components/ui instead.",
                 },
               ],
@@ -60,8 +60,8 @@ export default defineConfig({
         },
       },
       {
-        // Inside src/components/ui: ui-sdk and Lucide are allowed, but the
-        // folder stays self-contained (no router, routes, lib, server or app state).
+        // Inside src/components/ui: those packages are allowed, but the folder
+        // stays self-contained: from lib only cn, which moves with it.
         files: ["apps/web/src/components/ui/**"],
         rules: {
           "no-restricted-imports": [
@@ -73,11 +73,12 @@ export default defineConfig({
                     "@solidjs/router",
                     "**/routes/**",
                     "**/lib/**",
+                    "!~/lib/cn",
                     "**/server/**",
                     "**/router",
                   ],
                   message:
-                    "src/components/ui imports only from itself and src/styles (no router, routes, lib, server or app state).",
+                    "src/components/ui imports only from itself, src/styles and ~/lib/cn (no router, routes, other lib, server or app state).",
                 },
               ],
             },

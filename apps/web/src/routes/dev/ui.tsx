@@ -9,15 +9,10 @@ import type { RouteDefinition } from "@solidjs/router";
 import { getRequestEvent, httpStatus, isServer, JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
-import { cn } from "../../components/ui/cn";
-import {
-  applyTheme,
-  themeFromCookieHeader,
-  type Theme,
-  type ThemePreference,
-} from "../../lib/theme";
-import { Basics } from "../../workbench/basics";
-import NotFound from "../[...404]";
+import { Basics } from "~/components/workbench/basics";
+import { cn } from "~/lib/cn";
+import { applyTheme, themeFromCookieHeader, type Theme, type ThemePreference } from "~/lib/theme";
+import NotFound from "~/routes/[...404]";
 
 export const route = {
   preload: () => {

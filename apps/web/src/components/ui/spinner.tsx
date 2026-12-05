@@ -4,7 +4,7 @@
 import type { ComponentProps } from "@solidjs/web";
 import { omit } from "solid-js";
 
-import { cn } from "./cn";
+import { cn } from "~/lib/cn";
 
 export type SpinnerProps = Omit<ComponentProps<"svg">, "role"> & {
   /** What screen readers hear. Ignored when `aria-hidden` is set. */

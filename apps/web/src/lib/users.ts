@@ -6,8 +6,8 @@
 
 import { formAction, query } from "@solidjs/router";
 
-import { findUser, listUsers, updateUser } from "../server/db";
-import { clearSession, getSession, setSession } from "../server/session";
+import { findUser, listUsers, updateUser } from "~/server/db";
+import { clearSession, getSession, setSession } from "~/server/session";
 
 export const getUsers = query(async () => {
   "use server";

@@ -3,8 +3,8 @@
 
 import { For } from "solid-js";
 
-import { Button, type ButtonSize, type ButtonVariant } from "../components/ui/button";
-import { Spinner } from "../components/ui/spinner";
+import { Button, type ButtonSize, type ButtonVariant } from "~/components/ui/button";
+import { Spinner } from "~/components/ui/spinner";
 
 const variants: ButtonVariant[] = ["primary", "secondary", "ghost", "danger"];
 const sizes: ButtonSize[] = ["sm", "md", "lg"];

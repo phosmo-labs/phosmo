@@ -11,11 +11,11 @@ Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid 
 
 ## Where things live
 
-- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `cn.ts` is the only class helper.
-- `apps/web/src/workbench/<group>.tsx`: the `/dev/ui` demos per component group (`basics.tsx`, …), listed in `componentGroups` in `routes/dev/ui.tsx`. Only that dev-only page imports them, so production drops them.
+- `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `~/lib/cn` is the only class helper. `icons.ts` re-exports the icons in use.
+- `apps/web/src/components/workbench/<group>.tsx`: the `/dev/ui` demos per component group (`basics.tsx`, …), listed in `componentGroups` in `routes/dev/ui.tsx`. Only that dev-only page imports them, so production drops them.
 - `apps/web/src/styles/`: `tokens.css` (scales and semantic tokens), `theme.css` (dark/light), `fonts.css`, `base.css`, entry `app.css`.
 - App components built from the wrappers (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/<area>/`, outside `ui`.
-- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*` and `@lucide/solid`; `components/ui` imports only from itself and `src/styles`. Pages import `components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
+- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*`, `@lucide/solid` and `@web3icons/*`; `components/ui` imports only from itself, `src/styles` and `~/lib/cn`. Pages import `~/components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
 
 ## Building a component
 
