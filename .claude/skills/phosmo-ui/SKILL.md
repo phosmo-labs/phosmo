@@ -55,6 +55,12 @@ The wrapper's public API:
   - Text-like controls share `controlBase` and `controlSizes` from `input.tsx` (sm/md/lg match the button heights). Inputs keep `border-strong`, since their edge needs 3:1. Touch screens get 16px text, because iOS zooms into smaller inputs on focus.
   - Errors use native constraints (`required`, `pattern`) and show after a submit attempt; an error from code is `invalid` on the Field plus `<FieldError match>`.
   - Token amounts are decimal strings in `AmountInput`, never JS numbers; parse to a bigint where they leave the UI.
+- **Overlays** (Dialog, Drawer, Popover, Tooltip, Menu, Toast, and Select's list) render in the browser's top layer: no portal, no `z-*`, the last one opened is on top. The `z-*` layers are for page elements like a sticky header.
+  - Triggers and Close parts are a Phosmo `Button` (`variant`, `size`; outline by default). Anything else goes through `render={(part) => <IconButton {...part} label="…">…</IconButton>}`; spread `part` first, it carries the behaviour. A wrapper passes through ARIA a part sets: never overwrite a prop with `undefined` (Button's `aria-busy` did).
+  - Shared looks live in `components/ui/popup.tsx`: `floating` and `floatingMotion` for popups beside a trigger (scale and fade from `--transform-origin`), `item` for Select and Menu rows, `sheet` for bottom sheets.
+  - **Sheets**: Dialog, Menu and Select default to `presentation="auto"`, a bottom sheet on a small touch screen; the `sheet:` variant (`tokens.css`) styles that state and a bottom Drawer alike. Check one on desktop with `presentation="sheet"`. ui-sdk owns a sheet's `translate` and the Drawer backdrop's opacity: animate neither. A popup that scrolls gets no `::after`, which would add to its scroll height.
+  - Tooltip: a few words of plain text. Touch has no hover, so a tip that matters there is a `toggleable` info button or a Popover. A disabled trigger renders `<Button disabled focusableWhenDisabled>`, so it keeps focus and its tip.
+  - Toast: `toast()`, `toast.success`, `toast.promise` from anywhere; the one `<Toaster />` sits in `App.tsx`.
 
 ## Done for a component
 
@@ -73,5 +79,6 @@ The wrapper's public API:
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
 - Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. Call `flush()` from `solid-js` after each event before asserting: Solid 2 batches updates. Type with `fireEvent.input(el, { target: { value } })` (setting `el.value` first hides the change from ui-sdk), and submit with `form.requestSubmit()`, which runs validation; a bare `submit` event doesn't. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
 - `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
+- ui-sdk links some ARIA after it mounts (a menu group's label): find it with `await screen.findByRole(...)`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
 - A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.

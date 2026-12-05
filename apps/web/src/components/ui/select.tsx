@@ -9,19 +9,28 @@ import {
   SelectTrigger as SdkSelectTrigger,
   SelectValue as SdkSelectValue,
   Select as SdkSelect,
+  type SelectProps,
 } from "@ui-sdk/solid/select";
 import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
 import { type ControlSize, controlBase, controlSizes } from "./input";
+import { floating, floatingMotion, item, sheet } from "./popup";
 
 // One choice from a list that opens in a popup, like the Discover sort.
 // Select > SelectTrigger > SelectValue, then SelectContent > SelectItem.
 // In a Field, the FieldLabel names the trigger.
 
-/** The root: `value`/`defaultValue`/`onValueChange`, `placeholder`, `name`. */
-export const Select = SdkSelect;
+/**
+ * The root: `value`/`defaultValue`/`onValueChange`, `placeholder`, `name`.
+ * `presentation` "auto" by default: on a phone the list is a bottom sheet.
+ */
+export function Select<T = string, Multiple extends boolean | undefined = false>(
+  props: SelectProps<T, Multiple>,
+) {
+  return <SdkSelect<T, Multiple> presentation="auto" {...props} />;
+}
 
 export type SelectTriggerProps = Omit<ComponentProps<typeof SdkSelectTrigger>, "class" | "size"> & {
   size?: ControlSize;
@@ -68,8 +77,11 @@ export function SelectContent(props: SelectContentProps) {
       {...rest}
       sideOffset={props.sideOffset ?? 4}
       class={cn(
-        // Items are rounded-md one spacing step in, so the corners nest.
-        "max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-[calc(var(--radius-md)+--spacing(1))] border border-border bg-surface p-1 text-text shadow-lg transition-[opacity,scale] duration-fast ease-out outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        floating,
+        floatingMotion,
+        "max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto p-1",
+        sheet,
+        "sheet:px-2",
         props.class,
       )}
     />
@@ -84,13 +96,7 @@ export type SelectItemProps = Omit<ComponentProps<typeof SdkSelectItem>, "class"
 export function SelectItem(props: SelectItemProps) {
   const rest = omit(props, "class", "children");
   return (
-    <SdkSelectItem
-      {...rest}
-      class={cn(
-        "relative flex h-9 cursor-pointer items-center gap-2 rounded-md pr-8 pl-2 text-base outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-surface-hover [&>svg]:size-4",
-        props.class,
-      )}
-    >
+    <SdkSelectItem {...rest} class={cn(item, "pr-8", props.class)}>
       <SdkSelectItemText class="truncate">{props.children}</SdkSelectItemText>
       <SdkSelectItemIndicator class="absolute right-2 flex items-center text-accent-text [&>svg]:size-4">
         <Check aria-hidden="true" />

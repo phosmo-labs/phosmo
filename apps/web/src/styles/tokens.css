@@ -233,3 +233,8 @@
     }
   }
 }
+
+/* A bottom sheet: a bottom Drawer, or a popup ui-sdk presents as a sheet
+   (`presentation` "sheet", or "auto" on a phone). One look for all of them,
+   in `sheet` from components/ui/popup.tsx. */
+@custom-variant sheet (&:is([data-presentation="sheet"], [data-slot="drawer-content"][data-side="bottom"]));

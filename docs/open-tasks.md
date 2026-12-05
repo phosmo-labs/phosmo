@@ -15,7 +15,9 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **`cn build` Vite plugin.** Only if bundle size matters. → `design/ui-components-plan.md`
 - **Extract `components/ui` to `packages/ui`.** When a second consumer appears or the lint boundary leaks. → `design/ui-components-plan.md`, "Already settled"
 - **Later components** (search, date and time, image upload, hover card, pagination, alert dialog, scroll area). When their screen is built. → `design/ui-component-inventory.md`
-- **Select on phones**: ui-sdk can present the list as a bottom sheet (`presentation="auto"`). Decide with the Drawer in Overlays, so both sheets look alike. → `design/ui-component-inventory.md`
+- **Overlay tests in a real browser** (Vitest browser mode): focus trap, scroll lock, swipe to dismiss and the sheets, which jsdom can't run. Before the commit sheet ships. → `design/ui-components-plan.md`
+- **Toasts above the BottomTabBar**: the Toaster sits at the bottom edge; lift it over the tab bar on phones. With the Navigation group. → `apps/web/src/components/ui/toast.tsx`
+- **Wallet logos**: the connect dialog needs MetaMask, Rabby and the others in `lib/web3-icons.tsx`. With the wallet connection. → `design/ui-component-inventory.md`
 - **Amount parsing**: AmountInput holds a decimal string; parse it to a bigint (viem's `parseUnits` or our own) when the CommitBox submits. With the contracts package. → `design/ui-component-inventory.md`
 
 ## Fonts

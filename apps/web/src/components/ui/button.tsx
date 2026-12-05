@@ -67,7 +67,7 @@ export function Button(props: ButtonProps) {
       {...rest}
       disabled={props.disabled || props.loading}
       focusableWhenDisabled={props.focusableWhenDisabled || props.loading}
-      aria-busy={props.loading ? "true" : undefined}
+      aria-busy={props.loading ? "true" : props["aria-busy"]}
       data-loading={props.loading ? "" : undefined}
       data-variant={props.variant ?? "primary"}
       data-size={props.size ?? "md"}

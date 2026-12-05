@@ -1,0 +1,440 @@
+// Overlays demos for /dev/ui. Imported only by the dev-only workbench page, so
+// production builds drop it with the page.
+
+import Copy from "@lucide/solid/icons/copy";
+import ExternalLink from "@lucide/solid/icons/external-link";
+import Info from "@lucide/solid/icons/info";
+import LogOut from "@lucide/solid/icons/log-out";
+import Wallet from "@lucide/solid/icons/wallet";
+import { createSignal, For } from "solid-js";
+
+import { AmountInput } from "~/components/ui/amount-input";
+import { Button } from "~/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "~/components/ui/drawer";
+import { Field, FieldLabel } from "~/components/ui/field";
+import { IconButton } from "~/components/ui/icon-button";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuItem,
+  MenuItemIcon,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "~/components/ui/menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { toast } from "~/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
+
+import { Demo } from "./demo";
+
+const wallets = ["MetaMask", "Rabby", "Phantom", "WalletConnect"];
+const networks = ["Monad", "Ethereum", "Base", "Arbitrum"];
+const sorts = [
+  { value: "trending", label: "Trending" },
+  { value: "newest", label: "Newest" },
+  { value: "ending", label: "Ending soon" },
+];
+const score = [
+  { label: "Liquidity locked", value: "40 / 40" },
+  { label: "Team tokens vested", value: "25 / 30" },
+  { label: "Contract verified", value: "20 / 20" },
+  { label: "Holder spread", value: "3 / 10" },
+];
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function DialogDemos() {
+  return (
+    <Demo
+      title="Dialog"
+      hint={
+        'Escape, the X or a press outside closes it, and focus returns to the trigger. presentation="auto" makes it a sheet on a phone; "sheet" forces it.'
+      }
+    >
+      <div class="flex flex-wrap gap-3">
+        <Dialog>
+          <DialogTrigger variant="primary">
+            <Wallet aria-hidden="true" class="size-4" />
+            Connect wallet
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Connect a wallet</DialogTitle>
+              <DialogDescription>Phosmo never holds your funds.</DialogDescription>
+            </DialogHeader>
+            <div class="flex flex-col gap-2">
+              <For each={wallets}>
+                {(wallet) => (
+                  <DialogClose variant="secondary" class="justify-start" value={wallet}>
+                    <Wallet aria-hidden="true" class="size-5 text-text-muted" />
+                    {wallet}
+                  </DialogClose>
+                )}
+              </For>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog>
+          <DialogTrigger>Commit</DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Commit to Fernweh</DialogTitle>
+              <DialogDescription>Refunded in full if the seed misses its target.</DialogDescription>
+            </DialogHeader>
+            <Field>
+              <FieldLabel>Amount</FieldLabel>
+              <AmountInput symbol="MON" max="1250.5" />
+            </Field>
+            <DialogFooter>
+              <DialogClose variant="ghost">Cancel</DialogClose>
+              <DialogClose
+                variant="primary"
+                action={() =>
+                  wait(1500).then(() => {
+                    toast.success("Committed 100 MON", { description: "Fernweh · 42% funded" });
+                  })
+                }
+              >
+                Commit
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog presentation="sheet">
+          <DialogTrigger>As a sheet</DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Connect a wallet</DialogTitle>
+              <DialogDescription>Swipe down or press outside to close.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose variant="primary">Done</DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </Demo>
+  );
+}
+
+function DrawerDemos() {
+  return (
+    <Demo title="Drawer" hint="Drag it toward its edge, press outside or Escape to close.">
+      <div class="flex flex-wrap gap-3">
+        <Drawer>
+          <DrawerTrigger>Commit sheet</DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Commit to Fernweh</DrawerTitle>
+              <DrawerDescription>Refunded in full if the seed misses its target.</DrawerDescription>
+            </DrawerHeader>
+            <Field>
+              <FieldLabel>Amount</FieldLabel>
+              <AmountInput symbol="MON" max="1250.5" />
+            </Field>
+            <DrawerFooter>
+              <DrawerClose variant="ghost">Cancel</DrawerClose>
+              <DrawerClose variant="primary" action={() => wait(1500)}>
+                Commit
+              </DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+
+        <Drawer side="right">
+          <DrawerTrigger>From the right</DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Filters</DrawerTitle>
+              <DrawerDescription>Narrow down the seeds.</DrawerDescription>
+            </DrawerHeader>
+            <DrawerFooter>
+              <DrawerClose variant="primary">Show 24 seeds</DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    </Demo>
+  );
+}
+
+function PopoverDemos() {
+  return (
+    <Demo title="Popover" hint="Opens on press, so touch works; Tab moves into it.">
+      <div>
+        <Popover>
+          <PopoverTrigger variant="ghost" size="sm">
+            Score 88
+          </PopoverTrigger>
+          <PopoverContent align="start">
+            <PopoverTitle>Strong</PopoverTitle>
+            <PopoverDescription>How this seed protects its backers.</PopoverDescription>
+            <dl class="mt-1 flex flex-col gap-1.5 text-sm">
+              <For each={score}>
+                {(row) => (
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-text-muted">{row.label}</dt>
+                    <dd class="font-medium tabular-nums">{row.value}</dd>
+                  </div>
+                )}
+              </For>
+            </dl>
+          </PopoverContent>
+        </Popover>
+      </div>
+    </Demo>
+  );
+}
+
+function TooltipDemos() {
+  return (
+    <Demo
+      title="Tooltip"
+      hint="Hover or Tab to a trigger. The info button is toggleable, so a tap shows it too."
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <Tooltip>
+          <TooltipTrigger
+            render={(part) => (
+              <IconButton {...part} label="Copy address" variant="ghost" size="sm">
+                <Copy aria-hidden="true" />
+              </IconButton>
+            )}
+          />
+          <TooltipContent>Copy address</TooltipContent>
+        </Tooltip>
+
+        <span class="inline-flex items-center gap-1 text-sm text-text-muted">
+          Score
+          <Tooltip toggleable>
+            <TooltipTrigger
+              render={(part) => (
+                <IconButton {...part} label="About the score" variant="ghost" size="sm">
+                  <Info aria-hidden="true" />
+                </IconButton>
+              )}
+            />
+            <TooltipContent>How well a seed protects its backers, from 0 to 100.</TooltipContent>
+          </Tooltip>
+        </span>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={(part) => (
+              <Button {...part} variant="outline" disabled focusableWhenDisabled>
+                Claim
+              </Button>
+            )}
+          />
+          <TooltipContent side="right">Claiming opens when the seed launches</TooltipContent>
+        </Tooltip>
+      </div>
+    </Demo>
+  );
+}
+
+function MenuDemos() {
+  const [shown, setShown] = createSignal(["Monad"]);
+  const [sort, setSort] = createSignal("trending");
+  return (
+    <Demo title="Menu" hint="Arrow keys move, typing jumps to an item; a sheet on a phone.">
+      <div class="flex flex-wrap gap-3">
+        <Menu onAction={(value) => toast(`Chose ${value}`)}>
+          <MenuTrigger variant="secondary">
+            <Wallet aria-hidden="true" class="size-4" />
+            <span class="font-mono">0x71c…9a2f</span>
+          </MenuTrigger>
+          <MenuContent align="end">
+            <MenuItem value="copy">
+              <MenuItemIcon>
+                <Copy />
+              </MenuItemIcon>
+              Copy address
+            </MenuItem>
+            <MenuItem value="explorer">
+              <MenuItemIcon>
+                <ExternalLink />
+              </MenuItemIcon>
+              View on explorer
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem value="disconnect" destructive>
+              <MenuItemIcon>
+                <LogOut />
+              </MenuItemIcon>
+              Disconnect
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+
+        <Menu>
+          <MenuTrigger>Networks ({shown().length})</MenuTrigger>
+          <MenuContent>
+            <MenuGroup>
+              <MenuLabel>Show seeds on</MenuLabel>
+              <For each={networks}>
+                {(network) => (
+                  <MenuCheckboxItem
+                    value={network}
+                    checked={shown().includes(network)}
+                    onCheckedChange={(checked) =>
+                      setShown((list) =>
+                        checked ? [...list, network] : list.filter((n) => n !== network),
+                      )
+                    }
+                  >
+                    {network}
+                  </MenuCheckboxItem>
+                )}
+              </For>
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuRadioGroup value={sort()} onValueChange={setSort}>
+              <MenuLabel>Sort by</MenuLabel>
+              <For each={sorts}>
+                {(option) => <MenuRadioItem value={option.value}>{option.label}</MenuRadioItem>}
+              </For>
+            </MenuRadioGroup>
+          </MenuContent>
+        </Menu>
+
+        <Menu presentation="sheet">
+          <MenuTrigger>As a sheet</MenuTrigger>
+          <MenuContent>
+            <MenuItem value="copy">Copy address</MenuItem>
+            <MenuItem value="disconnect" destructive>
+              Disconnect
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+
+        <Select defaultValue="trending" presentation="sheet">
+          <SelectTrigger aria-label="Sort seeds (sheet)" class="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <For each={sorts}>
+              {(option) => <SelectItem value={option.value}>{option.label}</SelectItem>}
+            </For>
+          </SelectContent>
+        </Select>
+      </div>
+    </Demo>
+  );
+}
+
+function ToastDemos() {
+  const confirm = () => wait(2000).then(() => "0x8f2…c41d");
+  return (
+    <Demo
+      title="Toast"
+      hint="Hover or focus the stack to fan it out; swipe one away. F6 moves focus to the newest."
+    >
+      <div class="flex flex-wrap gap-3">
+        <Button variant="outline" onClick={() => toast("Seed saved as draft")}>
+          Default
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            toast.success("Committed 100 MON", { description: "Fernweh · 42% funded" })
+          }
+        >
+          Success
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            toast.error("Transaction failed", { description: "The wallet rejected the request." })
+          }
+        >
+          Error
+        </Button>
+        <Button variant="outline" onClick={() => toast.info("A new seed launched on Monad")}>
+          Info
+        </Button>
+        <Button variant="outline" onClick={() => toast.warning("Wrong network")}>
+          Warning
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            toast.promise(confirm, {
+              loading: "Waiting for confirmation…",
+              success: (hash) => ({
+                title: "Transaction confirmed",
+                description: hash,
+                action: { label: "View", onAction: () => {} },
+              }),
+              error: "Transaction failed",
+            })
+          }
+        >
+          Transaction
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            toast("Commitment withdrawn", {
+              action: { label: "Undo", onAction: () => toast.success("Commitment restored") },
+              cancel: { label: "Dismiss" },
+            })
+          }
+        >
+          With actions
+        </Button>
+      </div>
+    </Demo>
+  );
+}
+
+export function Overlays() {
+  return (
+    <div class="flex flex-col gap-8">
+      <DialogDemos />
+      <DrawerDemos />
+      <PopoverDemos />
+      <TooltipDemos />
+      <MenuDemos />
+      <ToastDemos />
+    </div>
+  );
+}

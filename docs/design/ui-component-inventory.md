@@ -33,7 +33,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Overlays   | Drawer                                                          | `drawer`            | `drawer`              | mobile commit sheet                            |
 | Overlays   | Popover                                                         | `popover`           | `popover`             | score breakdown on tap                         |
 | Overlays   | Tooltip                                                         | `tooltip`           | `tooltip`             | score info icon (hover and tap)                |
-| Overlays   | DropdownMenu                                                    | `menu`              | `dropdown-menu`       | wallet menu, network filter                    |
+| Overlays   | Menu                                                            | `menu`              | `dropdown-menu`       | wallet menu, network filter                    |
 | Overlays   | Toast                                                           | `toast`             | `toast`               | tx submitted, confirmed, failed                |
 | Navigation | Tabs                                                            | `tabs`              | `tabs`                | Presale/Quick, seed sections                   |
 | Navigation | NavLink                                                         | plain (router)      | –                     | header nav (lives outside `ui`, see the plan)  |
@@ -57,6 +57,8 @@ Notes:
 - **Card and Alert are added** to Basics: the plan's Composites and seed states need them.
 - **Label is added** to Forms: a checkbox or radio with only a line of text needs a label that dims with its disabled control; a plain `<label>` doesn't.
 - **AmountInput takes "," as the point**: a decimal keypad types the locale's separator, which is "," in much of Europe.
+- **Menu keeps ui-sdk's name**, not solid-ui's DropdownMenu, so its docs read straight onto the wrapper. No submenus or shortcuts yet: no screen has one.
+- **Popups become sheets on phones**: Dialog, Menu and Select default to `presentation="auto"`, a bottom sheet on a small touch screen, with the Drawer's look (`sheet` in `popup.tsx`). Popover stays a popover unless a use passes `presentation`. The commit sheet can be a Dialog that turns into a sheet, or a Drawer when it needs snap points.
 
 ## Later (build when the screen arrives)
 
