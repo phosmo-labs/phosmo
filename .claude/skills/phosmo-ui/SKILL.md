@@ -12,6 +12,7 @@ Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid 
 ## Where things live
 
 - `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `cn.ts` is the only class helper.
+- `apps/web/src/workbench/<group>.tsx`: the `/dev/ui` demos per component group (`basics.tsx`, …), listed in `componentGroups` in `routes/dev/ui.tsx`. Only that dev-only page imports them, so production drops them.
 - `apps/web/src/styles/`: `tokens.css` (scales and semantic tokens), `theme.css` (dark/light), `fonts.css`, `base.css`, entry `app.css`.
 - App components built from the wrappers (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/<area>/`, outside `ui`.
 - **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*` and `@lucide/solid`; `components/ui` imports only from itself and `src/styles`. Pages import `components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
@@ -28,6 +29,8 @@ Four sources, each for one thing:
 The wrapper's public API:
 
 - Phosmo prop names (`open`/`onOpenChange`, `value`/`onValueChange`, `disabled`, `size`, `variant`); no ui-sdk type in the public props.
+- Busy state: an `onClick` that returns a Promise makes a ui-sdk Button pending by itself (`data-pending`, `aria-busy`). A `loading` prop covers busy from outside (a form submit): it sets `disabled` + `focusableWhenDisabled`, so focus stays. Style both with `in-data-pending:` / `in-data-loading:`, and keep the label in the accessible name (`opacity-0`, never `invisible`).
+- State styles go on ui-sdk's attributes (`data-disabled`, `data-pending`, `data-open`, …); guard hover and active with `not-data-disabled:`.
 - Variants are typed objects joined with `cn`: `const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`. A `class` prop merges last: `cn(base, variants[props.variant], props.class)`.
 
 ## Styling
@@ -52,5 +55,7 @@ The wrapper's public API:
 - Dev-only UI: decide at module level (`const X = import.meta.env.DEV ? () => <…/> : () => null`). Inside JSX, `{import.meta.env.DEV && …}` is wrapped in a memo and ships in the production bundle.
 - `ref` is reserved on components: name a prop that carries a colour or element something else.
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
+- Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
+- `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
 - A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.

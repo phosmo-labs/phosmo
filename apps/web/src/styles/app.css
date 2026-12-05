@@ -1,4 +1,6 @@
 /* CSS entry, imported once in src/App.tsx. */
+/* ui-sdk's layer first, so every other style wins over it. */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./theme.css";

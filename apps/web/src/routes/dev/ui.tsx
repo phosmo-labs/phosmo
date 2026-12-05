@@ -16,6 +16,7 @@ import {
   type Theme,
   type ThemePreference,
 } from "../../lib/theme";
+import { Basics } from "../../workbench/basics";
 import NotFound from "../[...404]";
 
 export const route = {
@@ -42,6 +43,8 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "text", bg: "surface", min: 4.5 },
       { fg: "text-muted", bg: "bg", min: 4.5 },
       { fg: "text-muted", bg: "surface", min: 4.5 },
+      { fg: "text", bg: "surface-2", min: 4.5 },
+      { fg: "text", bg: "surface-active", min: 4.5 },
       { fg: "text-muted", bg: "surface-2", min: 4.5 },
       { fg: "text-disabled", bg: "bg", note: "disabled: no minimum" },
       { fg: "accent-text", bg: "bg", min: 4.5 },
@@ -56,6 +59,8 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "accent-fg", bg: "accent-hover", min: 4.5 },
       { fg: "accent-text", bg: "accent-subtle", min: 4.5 },
       { fg: "danger-fg", bg: "danger", min: 4.5 },
+      { fg: "danger-fg", bg: "danger-hover", min: 4.5 },
+      { fg: "danger-fg", bg: "danger-pressed", min: 4.5 },
     ],
   },
   {
@@ -110,7 +115,14 @@ const sizes = {
   "4xl": "text-4xl",
   "5xl": "text-5xl",
 };
-const componentGroups = ["Basics", "Forms", "Overlays", "Navigation", "Disclosure", "Data"];
+const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
+  { name: "Basics", demo: Basics },
+  { name: "Forms" },
+  { name: "Overlays" },
+  { name: "Navigation" },
+  { name: "Disclosure" },
+  { name: "Data" },
+];
 
 type Vision = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
 // Machado et al. (2009), severity 1, applied in linear RGB.
@@ -326,9 +338,9 @@ function Choices<T extends string>(props: {
   );
 }
 
-function Section(props: { title: string; children: JSX.Element }) {
+function Section(props: { title: string; id?: string; children: JSX.Element }) {
   return (
-    <section class="flex flex-col gap-3">
+    <section id={props.id} class="flex flex-col gap-3">
       <h2 class="text-lg font-semibold">{props.title}</h2>
       {props.children}
     </section>
@@ -476,11 +488,14 @@ function Panel(props: { version: number; label?: string }) {
       </Section>
 
       <For each={componentGroups}>
-        {(group) => (
-          <Section title={group}>
-            <p class="text-sm text-text-disabled">No components yet.</p>
-          </Section>
-        )}
+        {(group) => {
+          const Demo = group.demo;
+          return (
+            <Section title={group.name} id={group.name.toLowerCase()}>
+              {Demo ? <Demo /> : <p class="text-sm text-text-disabled">No components yet.</p>}
+            </Section>
+          );
+        }}
       </For>
     </main>
   );
