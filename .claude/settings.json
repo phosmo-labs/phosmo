@@ -1,3 +1,6 @@
 {
-  "attribution": false
+  "attribution": false,
+  "env": {
+    "DISABLE_TELEMETRY": "1"
+  }
 }

@@ -25,15 +25,15 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 
 ## Commands
 
-| Command                                    | What it does                                                                |
-| ------------------------------------------ | --------------------------------------------------------------------------- |
-| `vp run dev`                               | Web app dev server on http://localhost:3000                                 |
-| `vp check`                                 | Format, lint and type-check the whole repo                                  |
-| `vp test`                                  | Every app's tests                                                           |
-| `vp run ready`                             | Everything CI should pass: skills in sync, check, all tests, all builds     |
-| `vp run skills:sync`                       | Refresh the Solid agent skills in `.claude/skills/` from installed packages |
-| `vp outdated -r`                           | Outdated packages across all workspaces                                     |
-| `vp add -E pkg@x.y.z --filter @phosmo/web` | Add a package to one workspace at an exact version (`-w` for the root)      |
+| Command                                    | What it does                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `vp run dev`                               | Web app dev server on http://localhost:3000                                     |
+| `vp check`                                 | Format, lint and type-check the whole repo                                      |
+| `vp test`                                  | Every app's tests                                                               |
+| `vp run ready`                             | Everything CI should pass: skills in sync, check, all tests, all builds         |
+| `vp run skills:sync`                       | Refresh the package agent skills in `.claude/skills/` from installed packages   |
+| `vp outdated -r`                           | Outdated packages across all workspaces                                         |
+| `vp add -E pkg@x.y.z --filter @phosmo/web` | Add a package to one workspace at an exact version (no `--filter` for the root) |
 
 ## Layout
 
@@ -50,7 +50,18 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 - **Bun, with Node where Vite+ needs it:** Bun installs packages, runs the repo scripts in `scripts/` and runs the production server. Vite+ always runs its dev tooling on Node, so Node is pinned too.
 - **Exact versions:** `package.json` pins exact versions and `bunfig.toml` keeps new ones exact, with a two-day minimum release age. Updates are deliberate.
 - **`contracts/` at the top level:** it is not a deployed app, has its own toolchain and licence, and reaches the web app only through `packages/abi`.
-- **Agent docs:** `AGENTS.md` files hold the instructions for coding agents (`CLAUDE.md` imports them). The Solid 2.0 skills in `.claude/skills/` are generated from the installed packages, so they match the pinned versions. `.agents/skills` links to the same folder for other agents (see [Windows](#windows) if the link shows up as a file).
+- **Agent docs:** `AGENTS.md` files hold the instructions for coding agents (`CLAUDE.md` imports them). The package skills in `.claude/skills/` (Solid 2.0, ui-sdk, Modern Web Guidance) are generated from the installed packages, so they match the pinned versions. `.agents/skills` links to the same folder for other agents (see [Windows](#windows) if the link shows up as a file).
+
+## Modern Web Guidance
+
+Agents look up HTML, CSS and browser-API patterns with Google's [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) before writing them. Every agent gets the same pinned version through the repo, with nothing to install per person:
+
+- **The tool:** `modern-web-guidance` is a root dev dependency. Its guides ship inside the package, so it runs offline: `vp exec modern-web-guidance search "light dismiss dialog"`, then `vp exec modern-web-guidance retrieve <id>`. Its README installs it with npx, which this repo blocks; don't use those steps.
+- **The skill:** `vp run skills:sync` copies its `SKILL.md` into `.claude/skills/modern-web-guidance/`, rewriting the npx commands to `vp exec`. The sync fails if an upgrade changes the text it rewrites; adjust the rewrite in `scripts/sync-skills.ts`.
+- **Browser support:** `.mwgrc` sets the Baseline target to `newly`, so guides drop fallbacks for Newly available features. When to use such a feature at all is the policy in `apps/web/AGENTS.md`: Widely available first, newer features as the exception.
+- **Experimental features:** Origin Trial and volatile features stay gated, and the agent asks before using one. A deliberate project-wide opt-in is `vp exec modern-web-guidance set-allow-origin-trials` (or `set-allow-volatile-features`), committed as a change to `.mwgrc`.
+- **Upgrading:** `vp add -D -E modern-web-guidance@<version>`, then `vp run skills:sync`, and commit both. Releases come out about weekly.
+- **Telemetry:** the CLI reports usage, including search queries, to Google unless `DISABLE_TELEMETRY=1` is set. `.claude/settings.json` sets it for Claude Code; set it in your shell profile for other agents.
 
 ## Licence
 
