@@ -22,6 +22,11 @@ Done means: each item below is decided, the decision lives in `tokens.css`, a co
 - **Backdrop.** Dialogs and sheets now dim the page (`bg-overlay`, 50 % black). Alternative: blur it as well, `backdrop-blur-sm` or so with a lighter dim. Blur costs paint on low-end phones while a sheet is dragged, so try it on a real phone. Applies to `backdrop` in `components/ui/popup.tsx` and the sheet dim (`--sheet-backdrop`) together.
 - **Side drawers.** Left and right drawers are square, full height, with a border only on the inner side, so that border just stops at the top and bottom of the screen. Alternative: inset them a little and round the inner corners, with the border running along the top and bottom too. `DrawerContent` in `components/ui/drawer.tsx`.
 
+## Navigation
+
+- **Tabs.** Two looks: an underline, and `variant="segmented"`, the filled switch of SegmentedControl. Pick which Presale/Quick uses on Discover. A long underline list scrolls sideways with no hint at its edge; a fade there would show there's more. `components/ui/tabs.tsx`.
+- **BottomTabBar.** A solid surface. It could blur what scrolls behind it, together with the backdrop decision above.
+
 ## Data
 
 - **Avatar without a picture.** A gradient from the address, with initials when there's a name, or a mirrored 4 × 4 square pattern in three shades of the address's hue (`look="squares"`, no initials). Squares tell wallets apart better, which helps spot a lookalike address; the gradient is calmer in stacks and tables and carries initials. Compare with the switch in the Avatar demo on `/dev/ui`, then keep one and drop `look`. `components/ui/avatar.tsx`.

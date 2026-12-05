@@ -93,7 +93,7 @@ Order: Basics → Forms → Overlays → Navigation → Disclosure → Data → 
 | Data       | Progress (raise bar), ScoreBar (ui-sdk meter), Table, Avatar + AvatarStack ("and N more"), Address (mono, truncation with `…`, copy), Amount/Price (up/down), Countdown, EmptyState        |
 | Composites | SeedCard, CommitBox, ScoreBreakdown — **app components** in `src/components/seed/…`, built from `components/ui`. Build them with the pages.                                                |
 
-Note: NavLink wraps the router's `<A>`, which would break the "ui imports no router" rule. Either keep NavLink outside `components/ui` (e.g. `src/components/nav/`), or give the ui part a polymorphic `as`/render prop. Decide when Navigation comes up.
+NavLink (decided with the Navigation group): the router has no link component. It claims plain `<a>` elements and sets `aria-current` and `data-active` itself, so NavLink is a styled `<a>` in `components/ui` and the "ui imports no router" rule holds.
 
 **Per component:**
 

@@ -10,14 +10,12 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 - **Style pass**: one look review across all components (button weight, press feedback, disabled look, …). After the last component group (Navigation and Disclosure are still to build). → `design/style-pass.md`
 - **Final radius** (8, 9 or 10 px). When Button, Input and Card exist on `/dev/ui`. → `design/ui-components-plan.md`
-- **NavLink**: outside `components/ui`, or polymorphic with an `as`/render prop. When the Navigation group starts. → `design/ui-components-plan.md`
 - **Screenshot regression** (Vitest browser mode). Once the look is settled. → `design/ui-components-plan.md`
 - **`cn build` Vite plugin.** Only if bundle size matters. → `design/ui-components-plan.md`
 - **Extract `components/ui` to `packages/ui`.** When a second consumer appears or the lint boundary leaks. → `design/ui-components-plan.md`, "Already settled"
 - **Later components** (search, date and time, image upload, hover card, pagination, alert dialog, scroll area). When their screen is built. → `design/ui-component-inventory.md`
 - **Overlay tests in a real browser** (Vitest browser mode): focus trap, scroll lock, swipe to dismiss and the sheets, which jsdom can't run. Before the commit sheet ships. → `design/ui-components-plan.md`
 - **Sheet driver**: ui-sdk's default, `auto`, moves a bottom sheet on a touch screen by native scrolling (`scroll-snap`); `pointer` is a spring that follows the finger. In Chrome's phone emulation `auto` stops about 20px past open and settles back only after release, while `pointer` stretches and springs back. On an iPhone both work: `auto` feels smoother and stretches as far as the finger goes, `pointer` stops. Only Drawer takes `driver`; Dialog sheets always use `auto`. Still to try on an Android phone; the switch in the Drawer demo on `/dev/ui` compares them. Before the commit sheet ships. → `apps/web/src/components/ui/drawer.tsx`
-- **Toasts above the BottomTabBar**: the Toaster sits at the bottom edge; lift it over the tab bar on phones. With the Navigation group. → `apps/web/src/components/ui/toast.tsx`
 - **Wallet logos**: the connect dialog needs MetaMask, Rabby and the others in `lib/web3-icons.tsx`. With the wallet connection. → `design/ui-component-inventory.md`
 - **Raise past its target**: can a presale raise more than its target? Progress caps at 100% for now; if it can, show the target as a marker and let the fill run on. With the contract rules. → `apps/web/src/components/ui/progress.tsx`
 - **Score levels**: where Weak, Fair and Strong start. ScoreBar uses below 40 and below 70 as placeholders. With the score method page. → `apps/web/src/components/ui/score-bar.tsx`

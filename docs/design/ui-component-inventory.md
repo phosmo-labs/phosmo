@@ -36,7 +36,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Overlays   | Menu                                                            | `menu`              | `dropdown-menu`       | wallet menu, network filter                    |
 | Overlays   | Toast                                                           | solid-sonner        | `sonner`              | tx submitted, confirmed, failed                |
 | Navigation | Tabs                                                            | `tabs`              | `tabs`                | Presale/Quick, seed sections                   |
-| Navigation | NavLink                                                         | plain (router)      | –                     | header nav (lives outside `ui`, see the plan)  |
+| Navigation | NavLink                                                         | plain `<a>`         | –                     | header nav                                     |
 | Navigation | BottomTabBar                                                    | plain               | –                     | mobile nav                                     |
 | Disclosure | Collapsible                                                     | `collapsible`       | `collapsible`         | "and N more" founders                          |
 | Disclosure | Accordion                                                       | `accordion`         | `accordion`           | mobile seed sections                           |
@@ -65,6 +65,9 @@ Notes:
 - **Avatar without a picture** shows a gradient made from the address, stable across visits, with initials when there's a name (not at sm); a square pattern is the alternative the style pass decides on. AvatarStack shows `max` avatars, then "+N".
 - **Address** cuts in the middle (`0x71c4…2f00`) and copies with a toast. No explorer link yet: that needs each chain's explorer.
 - **Progress turns green at its goal** and caps at 100%; ScoreBar's Weak/Fair/Strong bands (below 40, below 70) are placeholders. Both are open tasks.
+- **Links are plain `<a>`**: the router claims them and marks the current page (`aria-current="page"`) and the pages under it (`data-active`). NavLink and BottomTabBarItem only style that, so neither imports the router.
+- **BottomTabBar is links, not Tabs**: each item is a page. It shows below 768px and sets `--bottom-bar-offset` (`base.css`) while pinned, so toasts and later the sticky commit bar sit above it.
+- **Tabs are for sections of one page** (Presale/Quick, the seed sections), with an underline that follows the selection, or `variant="segmented"` for SegmentedControl's filled look; an underline list too long for the screen scrolls sideways. Pagination stays later: "load more" is a Button.
 
 ## Later (build when the screen arrives)
 
