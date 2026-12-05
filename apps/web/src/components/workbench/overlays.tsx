@@ -7,6 +7,7 @@ import LogOut from "@lucide/solid/icons/log-out";
 import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For } from "solid-js";
 
+import { copyToClipboard } from "~/components/ui/address";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import {
@@ -290,14 +291,7 @@ function TooltipDemos() {
       <div class="flex flex-wrap items-center gap-3">
         <Tooltip>
           <TooltipTrigger
-            onClick={() => {
-              // No clipboard API off a secure origin, like the dev server on a phone.
-              const copied = navigator.clipboard?.writeText("0x71c…9a2f") ?? Promise.reject();
-              copied.then(
-                () => toast("Address copied"),
-                () => toast.error("Couldn't copy the address"),
-              );
-            }}
+            onClick={() => copyToClipboard("0x71c…9a2f", "address")}
             render={(part) => (
               <IconButton {...part} label="Copy address" variant="ghost" size="sm">
                 <Copy aria-hidden="true" />
