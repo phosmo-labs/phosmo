@@ -24,4 +24,10 @@ describe("web3 icons", () => {
     expect(screen.queryByRole("img")).toBeNull();
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
   });
+
+  test("variant is typed to what the logo ships", () => {
+    // @ts-expect-error Monad ships no background variant.
+    render(() => <NetworkMonad variant="background" label="Monad" />);
+    expect(screen.getByRole("img", { name: "Monad" }).tagName).toBe("IMG");
+  });
 });

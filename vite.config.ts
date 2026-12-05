@@ -93,7 +93,22 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/lib/web3-icons.tsx"],
-        rules: { "no-restricted-imports": ["error", { patterns: [uiSdk, lucideRoot] }] },
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                uiSdk,
+                lucideRoot,
+                {
+                  group: ["@web3icons/**", "!@web3icons/core/svgs/**"],
+                  message:
+                    "Import each logo's own module: @web3icons/core/svgs/<kind>/<variant>/<name>.svg.js (the root is a barrel over every logo).",
+                },
+              ],
+            },
+          ],
+        },
       },
     ],
   },

@@ -1,11 +1,14 @@
-// Chain, wallet and token logos from @web3icons/core (MIT), as Solid
-// components used like Lucide icons: <NetworkMonad class="size-5" />.
+// Chain, wallet, token and exchange logos from @web3icons/core (MIT), as
+// Solid components used like Lucide icons: <NetworkMonad class="size-5" />.
 //
-// web3icons ships each logo as an SVG string, one module per logo. Import
-// those modules one by one (never the package root, a barrel over every
-// logo), and wrap each with /* @__PURE__ */ so builds drop unused ones.
-// Branded logos render as an <img>; mono ones paint currentColor through a
-// CSS mask. Neither needs innerHTML.
+// web3icons ships each logo as an SVG string, one module per logo and variant
+// (svgs/<networks|wallets|tokens|exchanges>/<branded|mono|background>/<name>.svg.js).
+// To add a logo: import its variant modules one by one (the package root is a
+// barrel over every logo), then export it through /* @__PURE__ */ web3Icon(…)
+// so builds drop it wherever it goes unused. Pass only the variants that exist
+// on disk: not every logo has mono or background, and `variant` is typed to
+// what was passed. Branded and background render as an <img>; mono paints
+// currentColor through a CSS mask. None needs innerHTML.
 
 import type { JSX } from "@solidjs/web";
 import monadBranded from "@web3icons/core/svgs/networks/branded/monad.svg.js";
@@ -13,26 +16,33 @@ import monadMono from "@web3icons/core/svgs/networks/mono/monad.svg.js";
 
 import { cn } from "./cn";
 
-export type Web3IconProps = {
-  /** Brand colours, or one colour from `currentColor`. */
-  variant?: "branded" | "mono";
+export type Web3IconVariant = "branded" | "mono" | "background";
+
+export type Web3IconProps<V extends Web3IconVariant = "branded"> = {
+  /** Brand colours (default), one colour from `currentColor`, or on a tile. */
+  variant?: V;
   /** What screen readers hear; without it the logo is decorative. */
   label?: string;
   class?: string;
 };
 
-export type Web3Icon = (props: Web3IconProps) => JSX.Element;
+// A logo component, typed to the variants it ships.
+export type Web3Icon<V extends Web3IconVariant = "branded"> = (
+  props: Web3IconProps<V | "branded">,
+) => JSX.Element;
 
 const dataUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
-function web3Icon(name: string, svg: { branded: string; mono: string }): Web3Icon {
-  const branded = dataUrl(svg.branded);
-  const mono = `url("${dataUrl(svg.mono)}")`;
+function web3Icon<S extends { branded: string } & Partial<Record<Web3IconVariant, string>>>(
+  name: string,
+  svg: S,
+): Web3Icon<keyof S & Web3IconVariant> {
+  const mono = svg.mono && `url("${dataUrl(svg.mono)}")`;
   return (props) => {
     const classes = () => cn("inline-block size-5 shrink-0", props.class);
     return (
       <>
-        {props.variant === "mono" ? (
+        {props.variant === "mono" && mono ? (
           <span
             role={props.label ? "img" : undefined}
             aria-label={props.label}
@@ -44,7 +54,7 @@ function web3Icon(name: string, svg: { branded: string; mono: string }): Web3Ico
           />
         ) : (
           <img
-            src={branded}
+            src={dataUrl(svg[props.variant ?? "branded"] ?? svg.branded)}
             alt={props.label ?? ""}
             data-slot="web3-icon"
             data-icon={name}

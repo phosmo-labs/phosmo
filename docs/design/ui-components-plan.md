@@ -24,7 +24,8 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 ```
 src/components/ui/        button.tsx, dialog.tsx, … (+ *.test.tsx next to each)
 src/lib/cn.ts             the one cn everything uses (moves with ui on extraction)
-src/components/ui/icons/  re-exports the Lucide icons in use
+src/lib/web3-icons.tsx    chain, wallet, token and exchange logos as components (Lucide is used directly)
+src/components/workbench/ the /dev/ui demos, one file per group
 src/styles/               app.css (entry), theme.css, tokens.css, base.css
 src/styles/fonts/         Commit Mono subset woff2
 ```
