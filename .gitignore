@@ -29,6 +29,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# Fallow cache and reports
+.fallow/
+
 # AI agent worktrees
 .claude/worktrees/
 .claude/settings.local.json

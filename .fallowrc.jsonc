@@ -1,0 +1,68 @@
+// Fallow: dead code, duplication, complexity and import cycles across the repo.
+// Findings are notes for the PR, not a gate: see "Fallow" in AGENTS.md.
+// Paths are relative to the repo root. After changing this file, check what
+// fallow sees with `vp exec fallow list --entry-points`.
+{
+  "$schema": "./node_modules/fallow/schema.json",
+
+  // The turnkey @solidjs/vite-plugin generates the client and server entries
+  // around these files, and filesystem-routing loads every route module. No
+  // built-in fallow plugin knows either, so declare them here.
+  "framework": [
+    {
+      "name": "phosmo-web",
+      "enablers": ["@solidjs/vite-plugin"],
+      "entryPoints": [
+        "apps/web/env.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/Document.tsx",
+        "apps/web/src/middleware.ts",
+        "apps/web/src/server-config.ts",
+        "apps/web/src/routes/**/*.{ts,tsx}",
+      ],
+      // Route modules export what the router reads, not what other files import.
+      "usedExports": [
+        {
+          "pattern": "apps/web/src/routes/**/*.{ts,tsx}",
+          "exports": [
+            "default",
+            "route",
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD",
+            "OPTIONS",
+          ],
+        },
+      ],
+    },
+  ],
+
+  "ignoreDependencies": [
+    // A marker module the Solid plugin resolves; it is not an npm package.
+    "server-only",
+    // CLIs that agents run through `vp exec`, never import.
+    "modern-web-guidance",
+    // Source of the font subsets committed in apps/web/src/styles/fonts.
+    "@fontsource/commit-mono",
+  ],
+
+  // Generated files: their shape is the generator's, not ours.
+  "ignorePatterns": ["apps/web/file-routes.d.ts", "apps/web/solid-env.d.ts"],
+
+  "overrides": [
+    {
+      // The UI wrappers export their prop and variant types as public API,
+      // whether or not a page imports them yet.
+      "files": ["apps/web/src/components/ui/**"],
+      "rules": { "unused-types": "off" },
+    },
+  ],
+
+  // Repeated arrange/act/assert blocks keep tests readable; don't report them.
+  "duplicates": {
+    "ignore": ["**/*.test.{ts,tsx}"],
+  },
+}

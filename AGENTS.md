@@ -19,6 +19,15 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 - `vp run` starts scripts in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them.
 - Done means `vp run ready` passes: skills in sync, `vp check`, every test and every build.
 
+## Fallow
+
+Fallow reports dead code, duplication, complexity and import cycles. Its findings are notes for the PR, not a gate: they never block work, and `vp run ready` does not run it.
+
+- Before opening a PR, run `vp run fallow:report` (for a stacked PR, `vp run fallow:report -- --base <base branch>`). Put its output, the findings for this branch, in the PR description under **Fallow**, in a sentence or a short list. `.fallow/report.md` holds the full report, with the whole repo's backlog.
+- Don't fix findings unless the user asks, or the finding is in code this change wrote and the fix is small and in scope. List the rest; don't run `fallow fix` on your own.
+- A false positive goes into `.fallowrc.jsonc` with a comment saying why, or gets an inline `// fallow-ignore-next-line <type> -- <reason>`. A new entry point (a file only a plugin or the router loads) goes into its `framework` entry. Then check with `vp exec fallow list --entry-points`.
+- The `fallow` skill has the commands. Run it as `vp exec fallow …`, with `--format json --quiet` when you parse the output.
+
 ## Licences
 
 - Everything outside `contracts/` is `AGPL-3.0-or-later`; `contracts/` is MIT, and every Solidity file there starts with `// SPDX-License-Identifier: MIT`.

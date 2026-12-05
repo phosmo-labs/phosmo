@@ -122,6 +122,8 @@ export default defineConfig({
     tasks: {
       // Never cached: a replayed run can't delete files the packages dropped.
       "skills:sync": { command: "bun scripts/sync-skills.ts", cache: false },
+      // Writes .fallow/report.md, which a cache hit would not recreate.
+      "fallow:report": { command: "bun scripts/fallow-report.ts", cache: false },
     },
   },
 });
