@@ -10,6 +10,7 @@ import { getRequestEvent, httpStatus, isServer, JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
 import { Basics } from "~/components/workbench/basics";
+import { Forms } from "~/components/workbench/forms";
 import { cn } from "~/lib/cn";
 import { applyTheme, themeFromCookieHeader, type Theme, type ThemePreference } from "~/lib/theme";
 import NotFound from "~/routes/[...404]";
@@ -41,6 +42,9 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "text", bg: "surface-2", min: 4.5 },
       { fg: "text", bg: "surface-active", min: 4.5 },
       { fg: "text-muted", bg: "surface-2", min: 4.5 },
+      { fg: "text", bg: "surface-raised", min: 4.5, note: "segmented control" },
+      { fg: "text", bg: "surface-hover", min: 4.5, note: "highlighted option" },
+      { fg: "danger-text", bg: "surface", min: 4.5, note: "field errors in a card" },
       { fg: "text-disabled", bg: "bg", note: "disabled: no minimum" },
       { fg: "accent-text", bg: "bg", min: 4.5 },
       { fg: "danger-text", bg: "bg", min: 4.5 },
@@ -74,7 +78,10 @@ const pairs: { group: string; items: Pair[] }[] = [
     group: "Non-text (3:1)",
     items: [
       { fg: "focus-ring", bg: "bg", min: 3 },
-      { fg: "border-strong", bg: "bg", min: 3, note: "input borders" },
+      { fg: "border-strong", bg: "bg", min: 3, note: "input borders, switch off" },
+      { fg: "border-strong", bg: "surface", min: 3, note: "inputs in a card" },
+      { fg: "danger", bg: "surface", min: 3, note: "invalid input border" },
+      { fg: "accent", bg: "surface", min: 3, note: "checked box, radio, switch" },
       { fg: "border-button", bg: "bg", note: "labelled buttons: no minimum" },
       { fg: "border", bg: "bg", note: "dividers: no minimum" },
       { fg: "score-weak", bg: "score-track", min: 3 },
@@ -116,7 +123,7 @@ const sizes = {
 };
 const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
   { name: "Basics", demo: Basics },
-  { name: "Forms" },
+  { name: "Forms", demo: Forms },
   { name: "Overlays" },
   { name: "Navigation" },
   { name: "Disclosure" },

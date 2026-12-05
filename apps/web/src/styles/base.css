@@ -30,9 +30,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The one focus rule: a crisp ring for buttons and other borderless
+     controls. Bordered fields restyle it as a halo (focusHalo in
+     components/ui/focus.ts) and keep this fade-in. */
   :focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
+    animation: var(--animate-focus);
   }
 
   ::selection {

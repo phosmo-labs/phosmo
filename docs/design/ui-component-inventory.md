@@ -20,6 +20,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Basics     | Card                                                            | plain               | `card`                | the base surface of SeedCard, CommitBox, stats |
 | Basics     | Alert                                                           | plain               | `alert`               | failed, refund-only, wrong network, geo-block  |
 | Forms      | Field (label, description, error)                               | `field`, `label`    | `field`, `label`      | every form                                     |
+| Forms      | Label (a control and its text)                                  | `label`             | `label`               | options without a description                  |
 | Forms      | Input                                                           | `input`             | `input`               | search, handle, Create                         |
 | Forms      | AmountInput (tabular, max, token suffix)                        | `input`             | `input-group`         | CommitBox, Create                              |
 | Forms      | Textarea                                                        | `textarea`          | `textarea`            | seed text, profile                             |
@@ -54,6 +55,8 @@ Notes:
 - **AmountInput does not use `number-input`.** ui-sdk's NumberInput holds a JS `number` (`value?: number | null`), which can't carry 18-decimal token amounts. AmountInput is an Input that keeps a decimal string, parsed to a bigint at the edge.
 - **Kbd is dropped** from Basics: no screen shows shortcuts.
 - **Card and Alert are added** to Basics: the plan's Composites and seed states need them.
+- **Label is added** to Forms: a checkbox or radio with only a line of text needs a label that dims with its disabled control; a plain `<label>` doesn't.
+- **AmountInput takes "," as the point**: a decimal keypad types the locale's separator, which is "," in much of Europe.
 
 ## Later (build when the screen arrives)
 
