@@ -1,0 +1,17 @@
+{
+  // Install "oxc" exteinsion in vscode
+  "languages": {
+    "JavaScript": {
+      "language_servers": ["!eslint", "..."],
+      "formatter": { "language_server": { "name": "oxfmt" } }
+    },
+    "TypeScript": {
+      "language_servers": ["!eslint", "..."],
+      "formatter": { "language_server": { "name": "oxfmt" } }
+    },
+    "TSX": {
+      "language_servers": ["!eslint", "..."],
+      "formatter": { "language_server": { "name": "oxfmt" } }
+    }
+  }
+}

@@ -22,6 +22,9 @@ export default defineConfig({
       // Byte-for-byte copies of package skills (scripts/sync-skills.ts), plus the
       // hand-written phosmo-ui skill, which is Markdown kept as written.
       ".claude/skills/**",
+      // Symlink to .claude/skills for agents that read .agents/skills.
+      ".agents/skills",
+      ".agents/skills/**",
     ],
   },
   lint: {
