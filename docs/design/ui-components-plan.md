@@ -43,7 +43,8 @@ src/styles/fonts/         Commit Mono subset woff2
 | `@ui-sdk/solid` + `@ui-sdk/core`       | `0.1.0-beta.24` (pinned 2026-12-05; exempt from the 2-day rule while in beta) |
 | `tailwindcss` + `@tailwindcss/vite`    | `4.3.5`                                                                       |
 | `cn`                                   | `0.5.2`                                                                       |
-| `@lucide/solid`                        | `1.87.0` (from Dec 5), else `1.86.0`                                          |
+| `@lucide/solid`                        | `1.86.0` (1.87.0 once two days old)                                           |
+| `@web3icons/core`                      | `4.0.62` (chain, wallet and token logos as SVG strings)                       |
 | `@fontsource-variable/instrument-sans` | `5.3.0`                                                                       |
 | `@fontsource/commit-mono`              | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)           |
 
