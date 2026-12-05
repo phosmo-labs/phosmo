@@ -89,4 +89,19 @@ describe("<Button />", () => {
     expect(button).toHaveClass("bg-danger", "h-8", "px-6");
     expect(button).not.toHaveClass("px-3");
   });
+
+  test("link drops the box and outline adds a border", () => {
+    render(() => (
+      <>
+        <Button variant="link" size="lg">
+          Terms
+        </Button>
+        <Button variant="outline">Cancel</Button>
+      </>
+    ));
+    const link = screen.getByRole("button", { name: "Terms" });
+    expect(link).toHaveClass("h-auto", "px-0");
+    expect(link).not.toHaveClass("h-12", "px-5");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("border-border-strong");
+  });
 });

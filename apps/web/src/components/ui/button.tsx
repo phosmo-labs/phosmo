@@ -6,7 +6,7 @@ import { cn } from "~/lib/cn";
 
 import { Spinner } from "./spinner";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = Omit<
@@ -34,10 +34,14 @@ const variants = {
     "bg-accent text-accent-fg not-data-disabled:hover:bg-accent-hover not-data-disabled:active:bg-accent-pressed",
   secondary:
     "bg-surface-2 text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+  outline:
+    "border border-border-strong text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   ghost:
     "text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
   danger:
     "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover not-data-disabled:active:bg-danger-pressed",
+  // Text only: no height or padding, so it sits inline with text.
+  link: "h-auto px-0 text-accent-text underline-offset-4 not-data-disabled:hover:underline",
 } satisfies Record<ButtonVariant, string>;
 
 const sizes = {
@@ -67,7 +71,7 @@ export function Button(props: ButtonProps) {
       data-loading={props.loading ? "" : undefined}
       data-variant={props.variant ?? "primary"}
       data-size={props.size ?? "md"}
-      class={cn(base, variants[props.variant ?? "primary"], sizes[props.size ?? "md"], props.class)}
+      class={cn(base, sizes[props.size ?? "md"], variants[props.variant ?? "primary"], props.class)}
       render={props.href ? (part) => <a {...part} href={props.href} /> : undefined}
     >
       {/* The label stays in the accessible name while the spinner shows, and
