@@ -13,7 +13,18 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 - `agent-loops`: prove reactive code is quiet with `@solidjs/diagnostics` evidence; the dev server serves it at `/__solid/diagnostics`.
 - Beyond the skills, check the typings under `apps/web/node_modules/<pkg>` (the skills' `node_modules/...` paths resolve there), then https://v2.solidjs.com/llms.txt. Still unclear: ask before using the API.
 - For Solid and ui-sdk, the installed docs win over `ctx7`, Context7 and web search, which may describe another version: the synced skills, then `apps/web/node_modules/<pkg>` (`@ui-sdk/solid/docs/llms.txt` first for ui-sdk).
-- The Solid skills and `ui-sdk` in `.claude/skills/` are generated from the installed packages (`scripts/sync-skills.ts` lists them). After upgrading one of those packages, run `vp run skills:sync`.
+- The Solid skills, `ui-sdk` and `modern-web-guidance` in `.claude/skills/` are generated from the installed packages (`scripts/sync-skills.ts` lists them). After upgrading one of those packages, run `vp run skills:sync`.
+
+## Browser support
+
+The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baseline": "newly"`, and the build targets `esnext`. That is how far the app may go, not how far it should go by default.
+
+- **Baseline Widely available is the rule.** Reach for it first, even when a newer feature would also work.
+- **Newly available is the exception.** Use such a feature only when it clearly beats the widely available way: it removes JavaScript, a dependency or a workaround, or it fixes accessibility or a real UX problem. It then needs no fallback or polyfill. Name the feature and the reason in your summary.
+- **Limited availability** (not yet in every major engine): only when the user asks for it, or as progressive enhancement the page works fine without. Feature-detect it (`@supports`, `"x" in obj`) and add no polyfill.
+- **Origin Trial and volatile features** are gated in `.mwgrc`. Never unlock them, edit `.mwgrc` or run its `set-*` commands; if one would help, say so and let the user decide.
+- **Look it up, don't remember it.** Before writing HTML, CSS or client-side JS for a UI pattern or browser API, run the `modern-web-guidance` skill: `vp exec modern-web-guidance search "<2–5 word query>"`, then `retrieve` the matching guide. Its guides show how and give each feature's Baseline status; this policy decides whether to use it.
+- **Phosmo's skills come first.** Its guides use plain HTML: for a component that `components/ui` wraps, ui-sdk owns behaviour (focus, dismissal, ARIA) and `phosmo-ui` owns styling. Take from a guide what fits inside them, and don't replace a ui-sdk part with a native element unless the user asks.
 
 ## Structure
 

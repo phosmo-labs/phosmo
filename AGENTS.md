@@ -15,7 +15,7 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 - Lint, format and type-check settings live only in the root `vite.config.ts`. Put package-specific rules in its `lint.overrides` / `fmt.overrides`: `vp check` ignores `lint` and `fmt` blocks in package configs.
 - The formatter sorts imports (`fmt.sortImports`). It moves a comment that touches an import along with that import: leave a blank line between a file's header comment and its first import.
 - `vp test` at the root runs each app's own Vitest config through `test.projects`.
-- Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling takes `-w` instead of `--filter`. `bunfig.toml` enforces exact saves and a two-day minimum release age.
+- Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling: run `vp add` at the root with no `--filter` (Bun has no `-w`). `bunfig.toml` enforces exact saves and a two-day minimum release age.
 - `vp run` starts scripts in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them.
 - Done means `vp run ready` passes: skills in sync, `vp check`, every test and every build.
 
