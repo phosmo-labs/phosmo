@@ -37,6 +37,24 @@ const mwgUsage = `## Running the CLI in Phosmo
 
 `;
 
+// The fallow skill is ~470 KB with its references, so copy only SKILL.md and point
+// its reference links at the installed package. Its install and onboarding
+// sections assume a fresh project; Phosmo's setup and policy replace them.
+const fallowReferences = "../../../node_modules/fallow/skills/fallow/references/";
+const fallowSetup = `## Prerequisites
+
+Fallow is set up in Phosmo: a pinned root dev dependency, configured in \`.fallowrc.jsonc\`. Run it as \`vp exec fallow …\` from the repo root; never install it globally or through a download-on-demand runner. The reference files this skill links to live in \`node_modules/fallow/skills/fallow/references/\`.
+
+`;
+const fallowPolicy = `## Phosmo policy
+
+- Findings are notes, not a gate. Don't fix them unless the user asks, or the finding is in code this change wrote and the fix is small and clearly in scope. Never run \`fallow fix\` without the user's go-ahead.
+- Before a PR, run \`vp run fallow:report\` and add its summary to the PR description (see "Fallow" in \`AGENTS.md\`).
+- Setup is done: don't offer or run \`fallow init\`, \`fallow agent install\`, hooks, Impact, telemetry or Fallow Cloud.
+- A false positive gets a config entry with a reason in \`.fallowrc.jsonc\`, or an inline \`// fallow-ignore-next-line <type> -- <reason>\`. Suggest it; don't silence findings to make the report shorter.
+
+`;
+
 const sources: Source[] = [
   ...["solid-js", "@solidjs/web", "@solidjs/diagnostics", "@ui-sdk/core"].map((pkg) => ({
     pkg,
@@ -51,6 +69,19 @@ const sources: Source[] = [
       { find: /npx -y modern-web-guidance@latest/g, replace: "vp exec modern-web-guidance" },
       { find: "directly with `npx`", replace: "through `vp exec`" },
       { find: /## Using npx \/ pnpx\n[\s\S]*?\n(?=## )/, replace: mwgUsage },
+    ],
+  },
+  {
+    pkg: "fallow",
+    from: `${root}/node_modules`,
+    skills: ["fallow"],
+    files: ["SKILL.md"],
+    rewrite: [
+      { find: /\]\(references\//g, replace: `](${fallowReferences}` },
+      { find: /## Prerequisites\n[\s\S]*?\n(?=## )/, replace: fallowSetup },
+      { find: /## Onboarding And Insight\n[\s\S]*?\n(?=## )/, replace: fallowPolicy },
+      // fallow-setup is not synced: the setup lives in .fallowrc.jsonc and AGENTS.md.
+      { find: /\nTo set up or modernize [^\n]*`fallow-setup` skill\.\n/, replace: "\n" },
     ],
   },
 ];
