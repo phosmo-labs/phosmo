@@ -3,6 +3,8 @@ import { Loading } from "solid-js";
 // Typed client env, validated and baked in at build time (see env.ts).
 import { env } from "virtual:solid-env/client";
 
+import { Toaster } from "~/components/ui/toast";
+
 import { paths, Router } from "./router";
 
 import "~/styles/app.css";
@@ -28,6 +30,7 @@ export default function App() {
           <Loading fallback={<main class="p-12 text-center">Loading…</main>}>
             {props.children}
           </Loading>
+          <Toaster />
         </>
       )}
     </Router>

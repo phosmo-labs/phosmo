@@ -6,6 +6,13 @@
       "runtimeExecutable": "vp",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "web (LAN)",
+      "runtimeExecutable": "vp",
+      "runtimeArgs": ["dev", "--host"],
+      "cwd": "apps/web",
+      "port": 3000
     }
   ]
 }

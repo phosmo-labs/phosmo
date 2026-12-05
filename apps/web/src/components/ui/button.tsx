@@ -27,21 +27,23 @@ export type ButtonProps = Omit<
 };
 
 const base =
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-fast ease-out select-none data-disabled:cursor-not-allowed data-disabled:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-fast ease-out select-none unavailable:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
 
+// popup-open (tokens.css): the trigger of a Menu, Popover or Select open beside
+// it keeps its hover look, so it reads as the popup's source.
 const variants = {
   primary:
-    "bg-accent text-accent-fg not-data-disabled:hover:bg-accent-hover not-data-disabled:active:bg-accent-pressed",
+    "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover not-unavailable:active:bg-accent-pressed",
   secondary:
-    "bg-surface-2 text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "bg-surface-2 text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover not-unavailable:active:bg-surface-active",
   outline:
-    "border border-border-button bg-surface text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover not-unavailable:active:bg-surface-active",
   ghost:
-    "text-text not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active",
+    "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover not-unavailable:active:bg-surface-active",
   danger:
-    "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover not-data-disabled:active:bg-danger-pressed",
+    "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover not-unavailable:active:bg-danger-pressed",
   // Text only: no height or padding, so it sits inline with text.
-  link: "h-auto px-0 text-accent-text underline-offset-4 not-data-disabled:hover:underline",
+  link: "h-auto px-0 text-accent-text underline-offset-4 not-unavailable:hover:underline",
 } satisfies Record<ButtonVariant, string>;
 
 const sizes = {
@@ -67,7 +69,7 @@ export function Button(props: ButtonProps) {
       {...rest}
       disabled={props.disabled || props.loading}
       focusableWhenDisabled={props.focusableWhenDisabled || props.loading}
-      aria-busy={props.loading ? "true" : undefined}
+      aria-busy={props.loading ? "true" : props["aria-busy"]}
       data-loading={props.loading ? "" : undefined}
       data-variant={props.variant ?? "primary"}
       data-size={props.size ?? "md"}

@@ -1,0 +1,42 @@
+// What the overlays share. Every one renders in the browser's top layer, so
+// none needs a portal or a z-index: the last one opened is on top.
+
+import { Button, type ButtonSize, type ButtonVariant } from "./button";
+
+export type TriggerStyle = { variant?: ButtonVariant; size?: ButtonSize };
+
+/** A trigger's default element: a Phosmo Button. A `render` prop replaces it. */
+export const asButton = (style: TriggerStyle) => (part: Record<string, unknown>) => (
+  <Button {...part} variant={style.variant ?? "outline"} size={style.size} />
+);
+
+// A popup beside its trigger: Select, Menu, Popover, Tooltip. Items inside
+// are rounded-md one spacing step in, so the corners nest.
+export const floating =
+  "rounded-[calc(var(--radius-md)+--spacing(1))] border border-border bg-surface text-text shadow-lg outline-none";
+
+// Grows out of its trigger. A popup shown as a sheet moves itself, so it
+// skips this.
+export const floatingMotion =
+  "not-sheet:origin-(--transform-origin) not-sheet:transition-[opacity,scale] not-sheet:duration-fast not-sheet:ease-out not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0 not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0";
+
+// A bottom sheet (the `sheet:` variant in tokens.css): the Drawer, and Dialog,
+// Select, Menu or Popover with `presentation` "sheet", or "auto" on a phone.
+// The grip (a ::before) shows it can be swiped down; ui-sdk places and moves it.
+// - Centred on a whole pixel: ui-sdk gives the sheet its own layer, and text
+//   on a layer at a half pixel blurs.
+// - The first two shadows are more sheet, borders and all, below its edge:
+//   pulled up past open, it stretches before springing back. A shadow adds no
+//   scroll height, which an ::after would in a sheet that scrolls.
+export const sheet =
+  "sheet:relative sheet:mr-auto sheet:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-[0_6rem_0_-1px_var(--color-surface),0_6rem_0_var(--color-border),var(--shadow-xl)] sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']";
+
+// A row in a Select or Menu. Taller in a sheet, where a finger picks it.
+export const item =
+  "relative flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-base outline-none select-none in-sheet:h-11 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-surface-hover [&_svg]:size-4 [&_svg]:shrink-0";
+
+// Dims the page behind a modal Dialog or Drawer. The Drawer sets the opacity
+// itself as it is dragged, so only the Dialog fades it.
+export const backdrop = "fixed inset-0 bg-overlay";
+export const backdropFade =
+  "transition-opacity duration-normal ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";

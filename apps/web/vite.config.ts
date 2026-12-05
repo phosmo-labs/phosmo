@@ -42,6 +42,9 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  // solid-sonner ships Solid source under the "solid" export condition; the
+  // server must compile it too, or SSR loads its browser build and throws.
+  ssr: { noExternal: ["solid-sonner"] },
   test: {
     globals: false,
     setupFiles: ["./vitest-setup.ts"],

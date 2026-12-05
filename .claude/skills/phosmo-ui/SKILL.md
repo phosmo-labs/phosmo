@@ -30,7 +30,7 @@ The wrapper's public API:
 
 - Phosmo prop names (`open`/`onOpenChange`, `value`/`onValueChange`, `disabled`, `size`, `variant`); no ui-sdk type in the public props.
 - Busy state: an `onClick` that returns a Promise makes a ui-sdk Button pending by itself (`data-pending`, `aria-busy`). A `loading` prop covers busy from outside (a form submit): it sets `disabled` + `focusableWhenDisabled`, so focus stays. Style both with `in-data-pending:` / `in-data-loading:`, and keep the label in the accessible name (`opacity-0`, never `invisible`).
-- State styles go on ui-sdk's attributes (`data-disabled`, `data-pending`, `data-open`, …); guard hover and active with `not-data-disabled:`.
+- State styles go on ui-sdk's attributes (`data-disabled`, `data-pending`, `data-open`, …); guard hover and active with `not-unavailable:` (`tokens.css`: `data-disabled` or `aria-disabled="true"`).
 - Variants are typed objects joined with `cn`: `const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`. A `class` prop merges last: `cn(base, variants[props.variant], props.class)`.
 
 ## Styling
@@ -55,6 +55,15 @@ The wrapper's public API:
   - Text-like controls share `controlBase` and `controlSizes` from `input.tsx` (sm/md/lg match the button heights). Inputs keep `border-strong`, since their edge needs 3:1. Touch screens get 16px text, because iOS zooms into smaller inputs on focus.
   - Errors use native constraints (`required`, `pattern`) and show after a submit attempt; an error from code is `invalid` on the Field plus `<FieldError match>`.
   - Token amounts are decimal strings in `AmountInput`, never JS numbers; parse to a bigint where they leave the UI.
+- **Overlays** (Dialog, Drawer, Popover, Tooltip, Menu, Toast, and Select's list) render in the browser's top layer: no portal, no `z-*`, the last one opened is on top. The `z-*` layers are for page elements like a sticky header.
+  - Triggers and Close parts are a Phosmo `Button` (`variant`, `size`; outline by default). Anything else goes through `render={(part) => <IconButton {...part} label="…">…</IconButton>}`; spread `part` first, it carries the behaviour. A wrapper passes through ARIA a part sets: never overwrite a prop with `undefined` (Button's `aria-busy` did).
+  - Shared looks live in `components/ui/popup.tsx`: `floating` and `floatingMotion` for popups beside a trigger (scale and fade from `--transform-origin`), `item` for Select and Menu rows, `sheet` for bottom sheets.
+  - **Sheets**: a per-use choice through `presentation`. Dialog defaults to `"auto"`, a bottom sheet on a small touch screen; Menu, Select and Popover stay beside their trigger, as native menus do. Override the default where the other fits better, like `"auto"` for a long list. The `sheet:` variant (`tokens.css`) styles that state and a bottom Drawer alike. Check one on desktop with `presentation="sheet"`. ui-sdk owns a sheet's `translate` and the Drawer backdrop's opacity: animate neither. ui-sdk puts a sheet on its own layer, where text at a half pixel blurs: centre it with `round()`, never `mx-auto`. Pulled past open, a sheet stretches off its edge: the cover there is a shadow, not an `::after`, which would add to a scrolling popup's scroll height. A Drawer with `snapPoints` puts a `DrawerHandle` first: the grip becomes a button that steps through them.
+  - Tooltip: a few words of plain text. Touch has no hover, so a tip that matters there is a `toggleable` info button or a Popover. A trigger that can't be used yet and says why gets `aria-disabled="true"`, not `disabled` (which swallows the press), plus `toggleable`, and its own action checks the state. An action button (copy) answers a tap with a toast, not its tip.
+  - Toast: `toast()`, `toast.success`, `toast.promise` from `components/ui/toast` (solid-sonner) anywhere; the one `<Toaster />` sits in `App.tsx`, in a persistent top-layer wrapper so it shows above modals. `toast-sdk.tsx` is ui-sdk's toast, imported only by `/dev/ui` for comparison.
+  - A trigger keeps its hover fill while a popup opens beside it (`popup-open:` in `tokens.css`, on the Button variants and the Select trigger), so it reads as the popup's source. Not for a Dialog, a Drawer or a popup shown as a sheet: they sit away from the trigger. Not `data-open:`, which Dialog and Drawer triggers get too.
+  - An X in a corner is an `IconButton` (square), never a Button holding an icon. It belongs to the overlay and lines up with the corner (`--dialog-spacing`); everything else is content and lines up with the text and fields (`--dialog-inset`). Footer buttons are content too, so full-width ones line up with the field above; only the gap below a Drawer's or a sheet's footer shrinks to the container's spacing (`--drawer-spacing`, `--dialog-spacing`).
+  - Side drawers are square: they span the screen's height. The page's scrollbar gutter is dropped while a modal is open (`base.css`), so full-screen overlays reach the window's edge.
 
 ## Done for a component
 
@@ -73,5 +82,7 @@ The wrapper's public API:
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
 - Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. Call `flush()` from `solid-js` after each event before asserting: Solid 2 batches updates. Type with `fireEvent.input(el, { target: { value } })` (setting `el.value` first hides the change from ui-sdk), and submit with `form.requestSubmit()`, which runs validation; a bare `submit` event doesn't. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
 - `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
+- A Solid library that ships source under the `solid` export condition (solid-sonner) goes in `ssr.noExternal` in `apps/web/vite.config.ts`, or SSR loads its browser build and throws "Client-only API called on the server side".
+- ui-sdk links some ARIA after it mounts (a menu group's label): find it with `await screen.findByRole(...)`.
 - The formatter sorts the arguments of `cn(...)`, test files included: assert on class sets, not strings.
 - A ui-sdk bug: note it, report upstream, check Kobalte for the same case; switch a single component to Kobalte only for a blocking a11y/keyboard bug or an API break the wrapper cannot absorb.
