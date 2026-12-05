@@ -103,7 +103,7 @@ describe("<Button />", () => {
     expect(link).toHaveClass("h-auto", "px-0");
     expect(link).not.toHaveClass("h-12", "px-5");
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass(
-      "border-border-strong",
+      "border-border-button",
       "bg-surface",
     );
   });

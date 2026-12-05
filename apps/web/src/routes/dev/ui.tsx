@@ -72,6 +72,7 @@ const pairs: { group: string; items: Pair[] }[] = [
     items: [
       { fg: "focus-ring", bg: "bg", min: 3 },
       { fg: "border-strong", bg: "bg", min: 3, note: "input borders" },
+      { fg: "border-button", bg: "bg", note: "labelled buttons: no minimum" },
       { fg: "border", bg: "bg", note: "dividers: no minimum" },
       { fg: "score-weak", bg: "score-track", min: 3 },
       { fg: "score-fair", bg: "score-track", min: 3 },

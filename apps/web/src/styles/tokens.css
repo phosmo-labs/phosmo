@@ -91,6 +91,9 @@
   --color-surface-active: var(--neutral-5);
   --color-border: var(--neutral-6);
   --color-border-strong: var(--neutral-8);
+  /* Outline buttons: between border and border-strong. Their label names the
+     control, so the edge needs no 3:1; inputs keep border-strong. */
+  --color-border-button: var(--neutral-7);
   --color-text: var(--neutral-12);
   --color-text-muted: var(--neutral-11);
   --color-text-disabled: var(--neutral-9);
