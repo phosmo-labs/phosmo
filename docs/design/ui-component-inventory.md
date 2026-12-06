@@ -53,7 +53,7 @@ Notes:
 
 - **ScoreBar is a meter, not a progress bar.** A score is a reading within a range, so ui-sdk's `meter` gives the right role; `progress` is for the raise, which moves toward a goal.
 - **AmountInput does not use `number-input`.** ui-sdk's NumberInput holds a JS `number` (`value?: number | null`), which can't carry 18-decimal token amounts. AmountInput is an Input that keeps a decimal string, parsed to a bigint at the edge.
-- **Kbd is dropped** from Basics: no screen shows shortcuts.
+- **Kbd moves to later**: no screen shows shortcuts yet, but keyboard shortcuts and a site-wide command palette are planned (see Later). Whether search lives in the palette, in its own field or both is decided with the search screen.
 - **Card and Alert are added** to Basics: the plan's Composites and seed states need them.
 - **Label is added** to Forms: a checkbox or radio with only a line of text needs a label that dims with its disabled control; a plain `<label>` doesn't.
 - **AmountInput takes "," as the point**: a decimal keypad types the locale's separator, which is "," in much of Europe.
@@ -72,20 +72,22 @@ Notes:
 
 ## Later (build when the screen arrives)
 
-| Component                         | Part                          | For                                             |
-| --------------------------------- | ----------------------------- | ----------------------------------------------- |
-| Search (Combobox or Autocomplete) | `combobox` / `autocomplete`   | search by name, ticker, handle                  |
-| DatePicker, TimeInput             | `date-picker`, `time-input`   | Create, if a presale gets a start time          |
-| FileInput (maybe ImageCropper)    | `file-input`, `image-cropper` | seed and profile images                         |
-| HoverCard                         | `hover-card`                  | founder preview, if wanted                      |
-| Pagination                        | `pagination`                  | only if "load more" isn't enough                |
-| AlertDialog                       | `alert-dialog`                | a destructive confirmation, if one comes up     |
-| ScrollArea                        | `scroll-area`                 | only if native scrolling looks wrong in a panel |
+| Component                         | Part                          | For                                                                                             |
+| --------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| Search (Combobox or Autocomplete) | `combobox` / `autocomplete`   | search by name, ticker, handle                                                                  |
+| DatePicker, TimeInput             | `date-picker`, `time-input`   | Create, if a presale gets a start time                                                          |
+| FileInput (maybe ImageCropper)    | `file-input`, `image-cropper` | seed and profile images                                                                         |
+| HoverCard                         | `hover-card`                  | founder preview, if wanted                                                                      |
+| Pagination                        | `pagination`                  | only if "load more" isn't enough                                                                |
+| AlertDialog                       | `alert-dialog`                | a destructive confirmation, if one comes up                                                     |
+| ScrollArea                        | `scroll-area`                 | only if native scrolling looks wrong in a panel                                                 |
+| Kbd, keyboard shortcuts           | plain, `shortcuts`            | shortcuts like the palette on `mod+k`, shown in menus and tooltips                              |
+| CommandPalette                    | `command` in a Dialog         | site-wide on `mod+k`: go to a page, find a seed, run an action (connect, switch network, theme) |
 
 ## Skip
 
 - **Chat and AI** (solid-ui only): `attachment`, `bubble`, `message`, `message-scroller`, `questionnaire`, `trace`, `code-block`, `delta-bar`, `marker`; ui-sdk `agent`.
-- **Desktop-app patterns**: `menubar`, `context-menu`, `navigation-menu`, `sidebar`, `resizable`, `toolbar`, `command`, `shortcuts`.
+- **Desktop-app patterns**: `menubar`, `context-menu`, `navigation-menu`, `sidebar`, `resizable`, `toolbar`.
 - **Inputs with no use case**: `color`, `color-picker`, `calendar` (unless DatePicker needs it), `rating`, `slider`, `token-input`, `otp-input`, `password-input` (no email login), `date-input`, `number-input` (see AmountInput), `native-select`, `input-otp`.
 - **Layout and display with no screen**: `carousel`, `aspect-ratio`, `tree`, `timeline`, `waterfall`, `item`, `button-group`, `toggle-group`, `direction` (no RTL).
 - **Duplicates**: solid-ui `sheet` (Drawer covers it), `toggle` (SegmentedControl covers the chips).
