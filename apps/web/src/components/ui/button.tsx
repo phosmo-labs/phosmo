@@ -43,8 +43,9 @@ const variants = {
   outline:
     "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
   ghost: "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+  // The focus ring turns danger too, like an invalid field's.
   danger:
-    "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover",
+    "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover focus-visible:outline-danger",
   // Text only: no height or padding, so it sits inline with text.
   link: "h-auto px-0 text-accent-text underline-offset-4 not-unavailable:hover:underline",
 } satisfies Record<ButtonVariant, string>;
