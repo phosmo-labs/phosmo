@@ -46,7 +46,9 @@ export const item =
   "relative flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-base outline-none select-none in-sheet:h-11 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-surface-hover [&_svg]:size-4 [&_svg]:shrink-0";
 
 // Dims the page behind a modal Dialog or Drawer. The Drawer sets the opacity
-// itself as it is dragged, so only the Dialog fades it.
-export const backdrop = "fixed inset-0 bg-overlay";
+// itself as it is dragged, so only the Dialog fades it. Style pass candidate
+// (`blurred:`): blur it under a lighter dim; sheet popups match in base.css.
+export const backdrop =
+  "fixed inset-0 bg-overlay blurred:bg-[oklch(0%_0_0/30%)] blurred:backdrop-blur-(--overlay-blur)";
 export const backdropFade =
   "transition-opacity duration-normal ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";

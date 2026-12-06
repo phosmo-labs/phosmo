@@ -219,12 +219,14 @@ function Workbench() {
   const [radius, setRadius] = createSignal("0.5rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
   const [sheets, setSheets] = createSignal<"edge" | "detached">("edge");
+  const [backdrop, setBackdrop] = createSignal<"dim" | "blur">("dim");
   const [vision, setVision] = createSignal<Vision>("none");
   const [version, setVersion] = createSignal(0);
 
   // The radius and motion switches act on <html>; undo them when leaving.
   onSettled(() => () => {
     delete document.documentElement.dataset.sheets;
+    delete document.documentElement.dataset.backdrop;
     const root = document.documentElement.style;
     root.removeProperty("--radius");
     for (const speed of ["fast", "normal", "slow"]) {
@@ -246,6 +248,12 @@ function Workbench() {
     if (next === "detached") document.documentElement.dataset.sheets = next;
     else delete document.documentElement.dataset.sheets;
     setSheets(next);
+  };
+  // Style pass: the page behind a modal dimmed, or blurred under a lighter dim.
+  const pickBackdrop = (next: "dim" | "blur") => {
+    if (next === "blur") document.documentElement.dataset.backdrop = next;
+    else delete document.documentElement.dataset.backdrop;
+    setBackdrop(next);
   };
   const pickMotion = (reduced: boolean) => {
     const root = document.documentElement.style;
@@ -295,6 +303,12 @@ function Workbench() {
           options={["edge", "detached"] as const}
           value={sheets()}
           onChange={pickSheets}
+        />
+        <Choices
+          label="Backdrop"
+          options={["dim", "blur"] as const}
+          value={backdrop()}
+          onChange={pickBackdrop}
         />
         <Choices
           label="Motion"

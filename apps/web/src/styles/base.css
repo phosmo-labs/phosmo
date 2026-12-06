@@ -65,4 +65,11 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Style pass candidate (`blurred:` in tokens.css): a Menu, Select or Popover
+     shown as a sheet has no Backdrop part; ui-sdk dims its viewport's
+     ::backdrop, so the blur goes there. */
+  :root[data-backdrop="blur"] [data-slot$="-viewport"]::backdrop {
+    backdrop-filter: blur(var(--overlay-blur));
+  }
 }

@@ -119,7 +119,7 @@ function DialogDemos() {
             <div class="flex flex-col gap-2">
               <For each={wallets}>
                 {(wallet) => (
-                  <DialogClose variant="secondary" class="justify-start" value={wallet}>
+                  <DialogClose variant="secondary" class="justify-start shadow-xs" value={wallet}>
                     <Wallet aria-hidden="true" class="size-5 text-text-muted" />
                     {wallet}
                   </DialogClose>

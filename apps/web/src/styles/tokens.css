@@ -24,6 +24,9 @@
   /* How far a detached sheet or drawer floats off its edge (style pass). */
   --sheet-gap: 0.5rem;
 
+  /* How much a blurred backdrop blurs the page (style pass). */
+  --overlay-blur: 3px;
+
   /* Accent: E1 blue. */
   --accent-1: light-dark(oklch(99.3% 0.003 252), oklch(17.5% 0.018 252));
   --accent-2: light-dark(oklch(98% 0.01 252), oklch(20.5% 0.028 252));
@@ -260,6 +263,11 @@
    float --sheet-gap off their edge, rounded all round. On while <html> has
    data-sheets="detached", the /dev/ui switch. */
 @custom-variant detached (:root[data-sheets="detached"] &);
+
+/* Style pass candidate (docs/design/style-pass.md): the page behind a modal
+   blurs under a lighter dim. On while <html> has data-backdrop="blur", the
+   /dev/ui switch. */
+@custom-variant blurred (:root[data-backdrop="blur"] &);
 
 /* The trigger of a popup open beside it: a Menu, Popover or Select. Dialog and
    Drawer triggers get no aria-expanded, and a popup shown as a sheet sits at
