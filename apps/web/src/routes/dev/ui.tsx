@@ -253,7 +253,7 @@ function Workbench() {
     else document.documentElement.dataset.sheets = next;
     setSheets(next);
   };
-  // Style pass: the page behind a modal blurred under a light dim, or only dimmed.
+  // The backdrop as it is, or as with reduced transparency: only dimmed.
   const pickBackdrop = (next: "blur" | "dim") => {
     if (next === "dim") document.documentElement.dataset.backdrop = next;
     else delete document.documentElement.dataset.backdrop;

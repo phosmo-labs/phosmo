@@ -57,8 +57,9 @@ export const item =
   "relative flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-base outline-none select-none in-sheet:h-11 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-surface-hover not-data-disabled:active:bg-surface-active [&_svg]:size-4 [&_svg]:shrink-0";
 
 // Dims and blurs the page behind a modal Dialog or Drawer. The Drawer sets the
-// opacity itself as it is dragged, so only the Dialog fades it. Sheet popups
-// blur in base.css. `dim-only:` is the style pass alternative without the blur.
+// opacity itself as it is dragged, so only the Dialog fades it. A Menu,
+// Select or Popover sheet keeps ui-sdk's lighter dim, unblurred. `dim-only:`
+// (tokens.css) drops the blur for less transparency.
 // Safari (iOS): a backdrop-filter that changes while the opacity fades makes
 // Safari paint the full dim and blur from the end of that change until the
 // backdrop is removed. So the blur never changes on the way out: it fades

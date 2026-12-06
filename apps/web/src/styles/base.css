@@ -65,17 +65,4 @@
       scroll-behavior: auto !important;
     }
   }
-
-  /* A Menu, Select or Popover shown as a sheet has no Backdrop part; ui-sdk
-     dims its viewport's ::backdrop, so the blur goes there. A Dialog's or
-     Drawer's viewport is left out: its Backdrop part blurs already, and a
-     second blur under a fading one stutters and lingers until the viewport
-     closes. Off for the style pass alternative (`dim-only:` in tokens.css). */
-  :root:not([data-backdrop="dim"])
-    [data-slot$="-viewport"]:not(
-      [data-slot="dialog-viewport"],
-      [data-slot="drawer-viewport"]
-    )::backdrop {
-    backdrop-filter: blur(var(--overlay-blur));
-  }
 }

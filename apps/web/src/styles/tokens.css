@@ -24,7 +24,7 @@
   /* How far a detached sheet or drawer floats off its edge (style pass). */
   --sheet-gap: 0.5rem;
 
-  /* How much the backdrop behind a modal blurs the page: the least that still
+  /* How much the backdrop behind a Dialog or Drawer blurs the page: the least that still
      reads as blur, since it repaints while a sheet moves. */
   --overlay-blur: 4px;
 
@@ -148,7 +148,9 @@
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
 
-  /* Scrim behind dialogs and sheets, over the --overlay-blur */
+  /* Scrim behind a Dialog or Drawer, over the --overlay-blur. A Menu, Select
+     or Popover sheet keeps ui-sdk's 20 % without blur (--sheet-backdrop
+     unset): a quick pick from a control, so the page stays readable. */
   --color-overlay: oklch(0% 0 0 / 30%);
 
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
@@ -288,10 +290,17 @@
 @custom-variant detached (&:not([data-sheet-look="edge"], :root[data-sheets="edge"] :not([data-sheet-look])));
 @custom-variant anchored (&:is([data-sheet-look="anchored"], :root[data-sheets="anchored"] :not([data-sheet-look])));
 
-/* Style pass alternative (docs/design/style-pass.md): the page behind a modal
-   only dimmed, at 50 %, without the blur. On while <html> has
-   data-backdrop="dim", the /dev/ui switch. */
-@custom-variant dim-only (:root[data-backdrop="dim"] &);
+/* The page behind a Dialog or Drawer only dimmed, at 50 %, without the
+   blur: for people who ask for less transparency (where the browser reports
+   it), and while <html> has data-backdrop="dim", the /dev/ui switch. */
+@custom-variant dim-only {
+  @media (prefers-reduced-transparency: reduce) {
+    @slot;
+  }
+  &:where(:root[data-backdrop="dim"] *) {
+    @slot;
+  }
+}
 
 /* The trigger of a popup open beside it: a Menu, Popover or Select. Dialog and
    Drawer triggers get no aria-expanded, and a popup shown as a sheet sits at
