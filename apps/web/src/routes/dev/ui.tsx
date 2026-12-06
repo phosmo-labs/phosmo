@@ -11,6 +11,7 @@ import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
 import { Basics } from "~/components/workbench/basics";
 import { Data } from "~/components/workbench/data";
+import { Disclosure } from "~/components/workbench/disclosure";
 import { Forms } from "~/components/workbench/forms";
 import { Navigation } from "~/components/workbench/navigation";
 import { Overlays } from "~/components/workbench/overlays";
@@ -129,7 +130,7 @@ const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
   { name: "Forms", demo: Forms },
   { name: "Overlays", demo: Overlays },
   { name: "Navigation", demo: Navigation },
-  { name: "Disclosure" },
+  { name: "Disclosure", demo: Disclosure },
   { name: "Data", demo: Data },
 ];
 

@@ -64,7 +64,7 @@ export default defineConfig({
       },
       {
         // src/components/ui wraps ui-sdk and stays self-contained: from lib
-        // only cn and the web3 icons, which move with it.
+        // only cn, the formatting and the web3 icons, which move with it.
         files: ["apps/web/src/components/ui/**"],
         rules: {
           "no-restricted-imports": [
@@ -79,12 +79,13 @@ export default defineConfig({
                     "**/routes/**",
                     "**/lib/**",
                     "!~/lib/cn",
+                    "!~/lib/format",
                     "!~/lib/web3-icons",
                     "**/server/**",
                     "**/router",
                   ],
                   message:
-                    "src/components/ui imports only from itself, src/styles, ~/lib/cn and ~/lib/web3-icons (no router, routes, other lib, server or app state).",
+                    "src/components/ui imports only from itself, src/styles, ~/lib/cn, ~/lib/format and ~/lib/web3-icons (no router, routes, other lib, server or app state).",
                 },
               ],
             },

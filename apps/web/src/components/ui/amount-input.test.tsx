@@ -54,4 +54,15 @@ describe("<AmountInput />", () => {
     expect(screen.getByRole("textbox", { name: "Amount" })).toHaveValue("1250.5");
     expect(onValueChange).toHaveBeenLastCalledWith("1250.5");
   });
+
+  test("builds a logo symbol once", () => {
+    let built = 0;
+    const Logo = () => {
+      built++;
+      return <span>MON</span>;
+    };
+    render(() => <AmountInput aria-label="Amount" symbol={<Logo />} />);
+    expect(built).toBe(1);
+    expect(screen.getByText("MON")).toBeInTheDocument();
+  });
 });
