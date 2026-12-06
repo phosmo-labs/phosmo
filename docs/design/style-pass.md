@@ -4,23 +4,10 @@ One review of the look across all components, once Basics through Data are on `/
 
 Done means: each item below is decided, the decision lives in `tokens.css`, a component's variant classes or the `phosmo-ui` skill, and the item is deleted from this file.
 
-## Buttons
-
-- **Font weight.** The larger sizes feel light at `font-medium` (500). Options: `lg` at `font-semibold` (600), `md` a little heavier than now. Instrument Sans is variable (400–700), so in-between weights like `font-[550]` are possible. Judge with real labels ("Commit", "Switch to Monad") in both themes, since text on a dark fill looks heavier than on a light one.
-- **Press feedback.** A physical click while the pointer is down. Options to try on the workbench:
-  - Shrink from all sides: `active:scale-[0.97]` (0.96–0.98), centred.
-  - Move down: `active:translate-y-px`, optionally with the shadow shrinking, as if the button sinks.
-  - Both together, or only the darker pressed fill as now.
-
-  For any of them: `transform` doesn't move the layout; keep it to `duration-fast`; skip it on disabled, loading and pending buttons (`not-data-disabled:`, `not-data-pending:`); and leave it out under reduced motion (`motion-safe:`). Use the same effect on everything pressable (IconButton, Toggle, SegmentedControl, menu triggers).
-
-- **Disabled look.** Now 50 % opacity. Alternative: `text-disabled` on a neutral fill, which reads the same on every variant.
-- **Secondary.** Now a filled neutral with no border. Compare with the outline variant once both are on the page, and keep the two clearly different.
-
 ## Overlays
 
 - **Backdrop.** Dialogs and sheets now dim the page (`bg-overlay`, 50 % black). Alternative: blur it as well, `backdrop-blur-sm` or so with a lighter dim. Blur costs paint on low-end phones while a sheet is dragged, so try it on a real phone. Applies to `backdrop` in `components/ui/popup.tsx` and the sheet dim (`--sheet-backdrop`) together.
-- **Side drawers.** Left and right drawers are square, full height, with a border only on the inner side, so that border just stops at the top and bottom of the screen. Alternative: inset them a little and round the inner corners, with the border running along the top and bottom too. `DrawerContent` in `components/ui/drawer.tsx`.
+- **Sheets on their edge, or detached.** Now a bottom sheet sits on the bottom edge and a side drawer spans the screen's height, square, with a border only on its inner side. Alternative: every sheet and drawer floats `--sheet-gap` (8px) off its edges, rounded and bordered all round, like a card. Pulled past open, a detached sheet lifts off with a gap under it, which reads better than the stretch an edge sheet needs to hide that gap. It also settles the old side-drawer question (a border that stops at the screen's top and bottom). Compare with the Sheets switch on `/dev/ui` (`detached:` in `tokens.css`, `sheet` in `components/ui/popup.tsx`, `DrawerContent` in `components/ui/drawer.tsx`), on a phone too, then keep one look and drop the variant.
 
 ## Navigation
 

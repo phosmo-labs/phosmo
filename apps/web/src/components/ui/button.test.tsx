@@ -107,4 +107,37 @@ describe("<Button />", () => {
       "bg-surface",
     );
   });
+
+  test('a press sinks by default; press="fill" only darkens the fill', () => {
+    render(() => (
+      <>
+        <Button>Commit</Button>
+        <Button press="fill">Claim</Button>
+      </>
+    ));
+    const sink = screen.getByRole("button", { name: "Commit" });
+    expect(sink).toHaveAttribute("data-press", "sink");
+    expect(sink).toHaveClass("motion-safe:not-unavailable:not-data-pending:active:translate-y-px");
+    const fill = screen.getByRole("button", { name: "Claim" });
+    expect(fill).toHaveAttribute("data-press", "fill");
+    expect(fill).toHaveClass("not-unavailable:active:bg-accent-pressed");
+    expect(fill.className).not.toContain("translate-y-px");
+  });
+
+  test("an edge and highlight by default; flat drops them", () => {
+    render(() => (
+      <>
+        <Button variant="secondary">Share</Button>
+        <Button variant="secondary" flat>
+          Watch
+        </Button>
+      </>
+    ));
+    const edged = screen.getByRole("button", { name: "Share" });
+    expect(edged).not.toHaveAttribute("data-flat");
+    expect(edged.className).toContain("shadow-[inset_0_0_0_1px");
+    const flat = screen.getByRole("button", { name: "Watch" });
+    expect(flat).toHaveAttribute("data-flat");
+    expect(flat.className).not.toContain("shadow-");
+  });
 });

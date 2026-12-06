@@ -39,6 +39,17 @@ export type DrawerContentProps = Omit<ComponentProps<typeof SdkDrawerContent>, "
   class?: string;
 };
 
+// Style pass candidate (`detached:`, see `sheet` in popup.tsx): every side
+// floats --sheet-gap off the screen's edges, rounded and bordered all round,
+// with no cover past its edge.
+const detachedSides = [
+  "detached:rounded-2xl detached:border detached:shadow-xl",
+  "detached:sheet:pb-[max(var(--drawer-bottom),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))]",
+  "detached:data-[side=top]:mt-(--sheet-gap) detached:data-[side=top]:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:data-[side=top]:w-[calc(100%_-_2*var(--sheet-gap))] detached:data-[side=top]:pt-[max(var(--drawer-inset),calc(env(safe-area-inset-top)_-_var(--sheet-gap)))]",
+  "detached:data-[side=left]:m-(--sheet-gap) detached:data-[side=left]:h-[calc(100%_-_2*var(--sheet-gap))]",
+  "detached:data-[side=right]:m-(--sheet-gap) detached:data-[side=right]:h-[calc(100%_-_2*var(--sheet-gap))]",
+].join(" ");
+
 // ui-sdk positions the sheet and slides it with `translate`; only its size
 // and look are set here. A bottom drawer takes the shared sheet look; a side
 // drawer is the full height of the screen, so only a top one is rounded. Each
@@ -60,6 +71,7 @@ export function DrawerContent(props: DrawerContentProps) {
           "data-[side=right]:h-full data-[side=right]:w-80 data-[side=right]:max-w-[85vw] data-[side=right]:border-l data-[side=right]:pt-(--drawer-inset) data-[side=right]:shadow-[6rem_0_0_var(--color-surface),var(--shadow-xl)]",
           sheet,
           "sheet:pb-[calc(var(--drawer-bottom)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=drawer-handle]]:before:hidden",
+          detachedSides,
           props.class,
         )}
       />

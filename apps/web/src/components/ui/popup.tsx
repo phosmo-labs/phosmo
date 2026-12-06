@@ -20,6 +20,14 @@ export const floating =
 export const floatingMotion =
   "not-sheet:origin-(--transform-origin) not-sheet:transition-[opacity,scale] not-sheet:duration-fast not-sheet:ease-out not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0 not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0";
 
+// Style pass candidate, behind the `detached:` switch on /dev/ui: the sheet
+// floats --sheet-gap off the bottom and sides, rounded and bordered all round,
+// with no cover below. Pulled up, it lifts off with a gap under it. The home
+// indicator's inset goes inside, less the gap. The scroll-snap driver places
+// the sheet with an inline `top`, where only a margin above it moves it.
+const detachedSheet =
+  "detached:sheet:mb-(--sheet-gap) detached:sheet:data-[driver=scroll-snap]:-mt-(--sheet-gap) detached:sheet:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:sheet:w-[calc(100%_-_2*var(--sheet-gap))] detached:sheet:rounded-2xl detached:sheet:border detached:sheet:pb-[max(--spacing(4),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))] detached:sheet:shadow-xl";
+
 // A bottom sheet (the `sheet:` variant in tokens.css): the Drawer, and Dialog,
 // Select, Menu or Popover with `presentation` "sheet", or "auto" on a phone.
 // The grip (a ::before) shows it can be swiped down; ui-sdk places and moves it.
@@ -28,8 +36,10 @@ export const floatingMotion =
 // - The first two shadows are more sheet, borders and all, below its edge:
 //   pulled up past open, it stretches before springing back. A shadow adds no
 //   scroll height, which an ::after would in a sheet that scrolls.
-export const sheet =
-  "sheet:relative sheet:mr-auto sheet:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-[0_6rem_0_-1px_var(--color-surface),0_6rem_0_var(--color-border),var(--shadow-xl)] sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']";
+export const sheet = [
+  "sheet:relative sheet:mr-auto sheet:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-[0_6rem_0_-1px_var(--color-surface),0_6rem_0_var(--color-border),var(--shadow-xl)] sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']",
+  detachedSheet,
+].join(" ");
 
 // A row in a Select or Menu. Taller in a sheet, where a finger picks it.
 export const item =

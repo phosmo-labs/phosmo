@@ -21,6 +21,9 @@
      10px are the alternatives (switch on /dev/ui). */
   --radius: 0.5rem;
 
+  /* How far a detached sheet or drawer floats off its edge (style pass). */
+  --sheet-gap: 0.5rem;
+
   /* Accent: E1 blue. */
   --accent-1: light-dark(oklch(99.3% 0.003 252), oklch(17.5% 0.018 252));
   --accent-2: light-dark(oklch(98% 0.01 252), oklch(20.5% 0.028 252));
@@ -240,6 +243,11 @@
    (`presentation` "sheet", or "auto" on a phone). One look for all of them,
    in `sheet` from components/ui/popup.tsx. */
 @custom-variant sheet (&:is([data-presentation="sheet"], [data-slot="drawer-content"][data-side="bottom"]));
+
+/* Style pass candidate (docs/design/style-pass.md): sheets and drawers that
+   float --sheet-gap off their edge, rounded all round. On while <html> has
+   data-sheets="detached", the /dev/ui switch. */
+@custom-variant detached (:root[data-sheets="detached"] &);
 
 /* The trigger of a popup open beside it: a Menu, Popover or Select. Dialog and
    Drawer triggers get no aria-expanded, and a popup shown as a sheet sits at

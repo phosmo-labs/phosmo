@@ -218,11 +218,13 @@ function Workbench() {
   const [sideBySide, setSideBySide] = createSignal(false);
   const [radius, setRadius] = createSignal("0.5rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
+  const [sheets, setSheets] = createSignal<"edge" | "detached">("edge");
   const [vision, setVision] = createSignal<Vision>("none");
   const [version, setVersion] = createSignal(0);
 
   // The radius and motion switches act on <html>; undo them when leaving.
   onSettled(() => () => {
+    delete document.documentElement.dataset.sheets;
     const root = document.documentElement.style;
     root.removeProperty("--radius");
     for (const speed of ["fast", "normal", "slow"]) {
@@ -238,6 +240,12 @@ function Workbench() {
   const pickRadius = (next: string) => {
     document.documentElement.style.setProperty("--radius", next);
     setRadius(next);
+  };
+  // Style pass: sheets and drawers on their edge, or floating off it.
+  const pickSheets = (next: "edge" | "detached") => {
+    if (next === "detached") document.documentElement.dataset.sheets = next;
+    else delete document.documentElement.dataset.sheets;
+    setSheets(next);
   };
   const pickMotion = (reduced: boolean) => {
     const root = document.documentElement.style;
@@ -281,6 +289,12 @@ function Workbench() {
           labels={{ "0.5rem": "8px", "0.5625rem": "9px", "0.625rem": "10px" }}
           value={radius()}
           onChange={pickRadius}
+        />
+        <Choices
+          label="Sheets"
+          options={["edge", "detached"] as const}
+          value={sheets()}
+          onChange={pickSheets}
         />
         <Choices
           label="Motion"
@@ -501,7 +515,7 @@ function Panel(props: { version: number; label?: string }) {
         {(group) => {
           const Demo = group.demo;
           return (
-            <Section title={group.name} id={group.name.toLowerCase()}>
+            <Section title={group.name} id={group.name.toLowerCase().replaceAll(" ", "-")}>
               {Demo ? <Demo /> : <p class="text-sm text-text-disabled">No components yet.</p>}
             </Section>
           );

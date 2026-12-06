@@ -73,9 +73,9 @@ export function Basics() {
 
       <Demo
         title="Button: states"
-        hint="Pending runs a 1.5 s action: the spinner replaces the label without changing the width."
+        hint='Pending runs a 1.5 s action: the spinner replaces the label without changing the width. A press sinks the button; press="fill" only darkens it, as reduced motion does. Flat drops the edge and highlight.'
       >
-        <div class="grid w-fit grid-cols-[auto_repeat(4,max-content)] items-center gap-x-4 gap-y-3">
+        <div class="grid w-fit grid-cols-[auto_repeat(6,max-content)] items-center gap-x-4 gap-y-3">
           <For each={variants}>
             {(variant) => (
               <>
@@ -95,6 +95,12 @@ export function Basics() {
                 </Button>
                 <Button variant={variant} href="#basics">
                   Link
+                </Button>
+                <Button variant={variant} press="fill">
+                  Fill press
+                </Button>
+                <Button variant={variant} flat>
+                  Flat
                 </Button>
               </>
             )}
