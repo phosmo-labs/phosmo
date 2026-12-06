@@ -3,8 +3,7 @@ import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
 import { Match, Show, Switch } from "solid-js";
 
 import { cn } from "~/lib/cn";
-
-import { formatChange, formatPrice } from "./format";
+import { formatChange, formatPrice } from "~/lib/format";
 
 // A token's unit price and how it moved. The change never relies on colour
 // alone: an arrow and a sign carry it too.

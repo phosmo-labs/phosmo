@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createInputController } from "@ui-sdk/solid/input";
-import { omit, Show } from "solid-js";
+import { children, omit, Show } from "solid-js";
 
 import { Button } from "./button";
 import { type ControlSize, Input, InputGroup, type InputProps, InputGroupText } from "./input";
@@ -41,6 +41,8 @@ export function AmountInput(props: AmountInputProps) {
     "placeholder",
   );
   const controller = createInputController();
+  // Resolved once, so a logo isn't built twice (see EmptyState).
+  const symbol = children(() => props.symbol);
   const valid = (value: string) => pattern(props.decimals ?? 18).test(value);
 
   return (
@@ -78,8 +80,8 @@ export function AmountInput(props: AmountInputProps) {
           </Button>
         )}
       </Show>
-      <Show when={props.symbol}>
-        <InputGroupText class="font-medium text-text">{props.symbol}</InputGroupText>
+      <Show when={symbol()}>
+        <InputGroupText class="font-medium text-text">{symbol()}</InputGroupText>
       </Show>
     </InputGroup>
   );

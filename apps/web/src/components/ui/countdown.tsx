@@ -1,8 +1,7 @@
 import { createSignal, onSettled, Show } from "solid-js";
 
 import { cn } from "~/lib/cn";
-
-import { formatDateTime, formatDuration, nextTick } from "./format";
+import { formatDateTime, formatDuration, nextTick } from "~/lib/format";
 
 // Time left until a moment, like a presale's end or a vesting step: the two
 // largest units ("3d 4h", "12m 30s"). It ticks each minute, and each second in

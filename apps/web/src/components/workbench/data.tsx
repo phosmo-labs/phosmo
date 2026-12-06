@@ -11,7 +11,6 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Countdown } from "~/components/ui/countdown";
 import { EmptyState } from "~/components/ui/empty-state";
-import { formatAmount } from "~/components/ui/format";
 import { Price, PriceChange } from "~/components/ui/price";
 import { Progress, ProgressLabel, ProgressValue } from "~/components/ui/progress";
 import { ScoreBar } from "~/components/ui/score-bar";
@@ -25,6 +24,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { InfoTip } from "~/components/ui/tooltip";
+import { formatAmount } from "~/lib/format";
 
 import { Demo } from "./demo";
 

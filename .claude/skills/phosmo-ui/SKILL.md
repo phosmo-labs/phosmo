@@ -14,8 +14,9 @@ Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid 
 - `apps/web/src/components/ui/<name>.tsx`: one wrapper per component, test beside it (`<name>.test.tsx`). `~/lib/cn` is the only class helper.
 - `apps/web/src/components/workbench/<group>.tsx`: the `/dev/ui` demos per component group (`basics.tsx`, …), listed in `componentGroups` in `routes/dev/ui.tsx`. Only that dev-only page imports them, so production drops them.
 - `apps/web/src/styles/`: `tokens.css` (scales and semantic tokens), `theme.css` (dark/light), `fonts.css`, `base.css`, entry `app.css`.
-- App components built from the wrappers (SeedCard, CommitBox, ScoreBreakdown) live in `src/components/<area>/`, outside `ui`.
-- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*`, and only `lib/web3-icons.tsx` imports `@web3icons/*`; `components/ui` imports only from itself, `src/styles`, `~/lib/cn` and `~/lib/web3-icons`. Pages import `~/components/ui/<name>`. A router-aware part (NavLink) lives outside `ui` or takes a render prop.
+- `components/ui` holds building blocks that know nothing of Phosmo's pages or data: BottomTabBar takes its items, ScoreBar a number. What knows the app lives in `src/components/<area>/`, outside `ui`: SeedCard, CommitBox, ScoreBreakdown, and the app's own nav (which pages, which icons) around BottomTabBar and NavLink.
+- `apps/web/src/lib/format.ts`: number and time formatting for `ui` and pages alike.
+- **Boundary** (oxlint `no-restricted-imports` in the root `vite.config.ts`): only `components/ui` imports `@ui-sdk/*`, and only `lib/web3-icons.tsx` imports `@web3icons/*`; `components/ui` imports only from itself, `src/styles`, `~/lib/cn`, `~/lib/format` and `~/lib/web3-icons`. Pages import `~/components/ui/<name>`. Links are plain `<a>` that the router marks itself, so `ui` never imports the router.
 
 ## Building a component
 
@@ -66,7 +67,10 @@ The wrapper's public API:
   - Side drawers are square: they span the screen's height. The page's scrollbar gutter is dropped while a modal is open (`base.css`), so full-screen overlays reach the window's edge.
 - **Navigation**: a link is a plain `<a href={paths…}>`; the router marks it, so style `aria-[current=page]:` for the exact page and `data-active:` for the section. `NavLink` (header) and `BottomTabBarItem` (phone) carry that look. Tabs are for sections of one page, never for pages: an underline list for a page's sections, `variant="segmented"` (SegmentedControl's look, still tabs with panels) for its main split.
   - Anything fixed to the bottom of a phone screen (a sticky commit bar, the page's last content) clears the BottomTabBar with `--bottom-bar-offset` (`base.css`); the Toaster already does.
-- **Data**: values on screen go through `components/ui/format.ts` (`formatAmount`, `formatPrice`, `formatChange`, `formatDuration`), or the `Amount`, `Price`, `PriceChange` and `Countdown` components that use it: one locale, so the server and the browser print the same text.
+- **Disclosure**: one panel that shows more ("and 2 more") is a `Collapsible`; a set of sections is an `Accordion`, one open at a time unless `multiple`. A closed panel isn't in the DOM, so nothing in it is found by search or by a test until it opens.
+  - `AccordionHeader` is an h3: pass `render` for the level that fits under the page's headings. The trigger's name is its text; the chevron is hidden.
+  - The height animates through `panelMotion` (`collapsible.tsx`) from the panel's measured height. Padding goes on an inner box, as `AccordionPanel` does, so the measured height includes it.
+- **Data**: values on screen go through `lib/format.ts` (`formatAmount`, `formatPrice`, `formatChange`, `formatDuration`), or the `Amount`, `Price`, `PriceChange` and `Countdown` components that use it: one locale, so the server and the browser print the same text.
   - Token amounts stay `bigint` until shown; never `Number()` one. An amount is cut, never rounded up, so a balance never reads as more than it is; a price rounds. The exact value goes in a `<data value>`.
   - Mono (`font-mono`) is for addresses, hashes and code only, through `Address`; amounts, scores and prices use the sans with `tabular-nums`.
   - Up and down never rely on colour alone: `PriceChange` adds an arrow and a sign.
@@ -90,6 +94,7 @@ The wrapper's public API:
 - `ref` is reserved on components: name a prop that carries a colour or element something else.
 - Enumerated ARIA attributes take strings: `aria-pressed={on ? "true" : "false"}`.
 - Tests query through `screen` (`screen.getByRole`), not a destructured `getByRole`, which trips `unbound-method`. Call `flush()` from `solid-js` after each event before asserting: Solid 2 batches updates. Type with `fireEvent.input(el, { target: { value } })` (setting `el.value` first hides the change from ui-sdk), and submit with `form.requestSubmit()`, which runs validation; a bare `submit` event doesn't. The setup (`apps/web/vitest-setup.ts`) turns on ui-sdk strict mode and fills the jsdom gaps overlays need.
+- Each read of a JSX prop (`icon`, `children`, a logo) builds it again. One read in a `<Show when>` and one in the slot builds it twice, and the second copy's hydration keys miss the server markup ("Hydration key miss"). Resolve it once, `const icon = children(() => props.icon)`, and use `icon()` in both; test it with a component that counts its builds.
 - `<For>` (keyed, the default) passes each item as a plain value, not an accessor. A `<Show>` function child gets an accessor, and calling it in the callback body (not in JSX) warns `STRICT_READ_UNTRACKED`.
 - A Solid library that ships source under the `solid` export condition (solid-sonner) goes in `ssr.noExternal` in `apps/web/vite.config.ts`, or SSR loads its browser build and throws "Client-only API called on the server side".
 - ui-sdk links some ARIA after it mounts (a menu group's label): find it with `await screen.findByRole(...)`.

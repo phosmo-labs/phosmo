@@ -8,7 +8,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 ## UI
 
-- **Style pass**: one look review across all components (button weight, press feedback, disabled look, …). After the last component group (Navigation and Disclosure are still to build). → `design/style-pass.md`
+- **Style pass**: one look review across all components (button weight, press feedback, disabled look, …). Now: every component group is on `/dev/ui`. → `design/style-pass.md`
 - **Final radius** (8, 9 or 10 px). When Button, Input and Card exist on `/dev/ui`. → `design/ui-components-plan.md`
 - **Screenshot regression** (Vitest browser mode). Once the look is settled. → `design/ui-components-plan.md`
 - **`cn build` Vite plugin.** Only if bundle size matters. → `design/ui-components-plan.md`
@@ -19,7 +19,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Wallet logos**: the connect dialog needs MetaMask, Rabby and the others in `lib/web3-icons.tsx`. With the wallet connection. → `design/ui-component-inventory.md`
 - **Raise past its target**: can a presale raise more than its target? Progress caps at 100% for now; if it can, show the target as a marker and let the fill run on. With the contract rules. → `apps/web/src/components/ui/progress.tsx`
 - **Score levels**: where Weak, Fair and Strong start. ScoreBar uses below 40 and below 70 as placeholders. With the score method page. → `apps/web/src/components/ui/score-bar.tsx`
-- **Time ago in activity rows** ("2m ago"): a small formatter next to `formatDuration`, ticking like Countdown. With the seed page's activity. → `apps/web/src/components/ui/format.ts`
+- **Time ago in activity rows** ("2m ago"): a small formatter next to `formatDuration`, ticking like Countdown. With the seed page's activity. → `apps/web/src/lib/format.ts`
 - **Explorer links for Address**: link a contract, wallet or transaction to the chain's explorer. With the chain config. → `apps/web/src/components/ui/address.tsx`
 - **Amount parsing**: AmountInput holds a decimal string; parse it to a bigint (viem's `parseUnits` or our own) when the CommitBox submits. With the contracts package. → `design/ui-component-inventory.md`
 

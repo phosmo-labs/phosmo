@@ -1,8 +1,7 @@
 import { Show } from "solid-js";
 
 import { cn } from "~/lib/cn";
-
-import { type AmountFormat, formatAmount, toDecimal } from "./format";
+import { type AmountFormat, formatAmount, toDecimal } from "~/lib/format";
 
 // A token amount, like a commitment or a raise: a bigint in base units (or a
 // decimal string), cut to a few fraction digits and never rounded up. The

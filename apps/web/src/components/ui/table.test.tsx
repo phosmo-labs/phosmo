@@ -39,4 +39,15 @@ describe("<EmptyState />", () => {
     expect(screen.getByText("No commitments yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Discover seeds" })).toBeInTheDocument();
   });
+
+  test("builds its icon once, so hydration finds the server's", () => {
+    let built = 0;
+    const Icon = () => {
+      built++;
+      return <svg data-testid="icon" />;
+    };
+    render(() => <EmptyState icon={<Icon />} title="No commitments yet" />);
+    expect(built).toBe(1);
+    expect(screen.getByTestId("icon").parentElement).toHaveAttribute("aria-hidden", "true");
+  });
 });

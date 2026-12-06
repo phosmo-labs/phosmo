@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
-import { omit, Show } from "solid-js";
+import { children, omit, Show } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
@@ -17,6 +17,11 @@ export type EmptyStateProps = Omit<ComponentProps<"div">, "title"> & {
 
 export function EmptyState(props: EmptyStateProps) {
   const rest = omit(props, "class", "icon", "title", "description", "children");
+  // Resolved once: Show's check and the slot below would each build a JSX prop
+  // again, and the copies' hydration keys miss the server's.
+  const icon = children(() => props.icon);
+  const description = children(() => props.description);
+  const actions = children(() => props.children);
   return (
     <div
       data-slot="empty-state"
@@ -26,22 +31,22 @@ export function EmptyState(props: EmptyStateProps) {
         props.class,
       )}
     >
-      <Show when={props.icon}>
+      <Show when={icon()}>
         <div
           aria-hidden="true"
           class="flex size-10 items-center justify-center rounded-lg bg-surface-2 text-text-muted [&>svg]:size-5"
         >
-          {props.icon}
+          {icon()}
         </div>
       </Show>
       <div class="flex max-w-sm flex-col items-center gap-1.5">
         <p class="font-medium">{props.title}</p>
-        <Show when={props.description}>
-          <p class="text-sm text-text-muted">{props.description}</p>
+        <Show when={description()}>
+          <p class="text-sm text-text-muted">{description()}</p>
         </Show>
       </div>
-      <Show when={props.children}>
-        <div class="flex flex-wrap items-center justify-center gap-2">{props.children}</div>
+      <Show when={actions()}>
+        <div class="flex flex-wrap items-center justify-center gap-2">{actions()}</div>
       </Show>
     </div>
   );
