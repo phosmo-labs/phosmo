@@ -135,9 +135,9 @@ describe("<Button />", () => {
     ));
     const edged = screen.getByRole("button", { name: "Share" });
     expect(edged).not.toHaveAttribute("data-flat");
-    expect(edged.className).toContain("shadow-[inset_0_0_0_1px");
+    expect(edged.className).toContain("edge-neutral");
     const flat = screen.getByRole("button", { name: "Watch" });
     expect(flat).toHaveAttribute("data-flat");
-    expect(flat.className).not.toContain("shadow-");
+    expect(flat.className).not.toMatch(/\bedge-neutral\b/);
   });
 });

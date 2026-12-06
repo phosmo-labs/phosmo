@@ -49,24 +49,13 @@ const variants = {
   link: "h-auto px-0 text-accent-text underline-offset-4 not-unavailable:hover:underline",
 } satisfies Record<ButtonVariant, string>;
 
-// The edge: a faint ring on every side over a light line inside the top. The
-// ring covers the top row and the line shows on the row below, so the top
-// reads as the button's edge, never the page. In dark the top row takes more
-// black, or the line shows through and looks 2px tall. Outline's border is its
-// edge, so it only takes the line: in light it matches the near-white fill and
-// shows once hover darkens it; in dark it would read as a thicker border, so it
-// only shows on hover, press and while its popup is open. It sinks with the
-// button on press.
+// The edge and its highlight (utilities.css).
 const edges = {
-  primary:
-    "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1),inset_0_2px_0_rgb(255_255_255/0.2)] dark:shadow-[inset_0_1px_0_rgb(0_0_0/0.25),inset_0_0_0_1px_rgb(0_0_0/0.15),inset_0_2px_0_rgb(255_255_255/0.2)]",
-  secondary:
-    "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06),inset_0_2px_0_rgb(255_255_255/0.7)] dark:shadow-[inset_0_1px_0_rgb(0_0_0/0.35),inset_0_0_0_1px_rgb(0_0_0/0.12),inset_0_2px_0_rgb(255_255_255/0.06)]",
-  outline:
-    "shadow-[inset_0_1px_0_rgb(255_255_255/0.7)] dark:shadow-none dark:popup-open:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:not-unavailable:hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] dark:not-unavailable:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]",
+  primary: "edge",
+  secondary: "edge-neutral",
+  outline: "edge-outline",
   ghost: "",
-  danger:
-    "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1),inset_0_2px_0_rgb(255_255_255/0.2)] dark:shadow-[inset_0_1px_0_rgb(0_0_0/0.25),inset_0_0_0_1px_rgb(0_0_0/0.15),inset_0_2px_0_rgb(255_255_255/0.2)]",
+  danger: "edge",
   link: "",
 } satisfies Record<ButtonVariant, string>;
 

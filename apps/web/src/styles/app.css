@@ -3,6 +3,7 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./utilities.css";
 @import "./theme.css";
 @import "./fonts.css";
 @import "./base.css";
