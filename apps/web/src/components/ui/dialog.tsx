@@ -8,6 +8,7 @@ import {
   DialogTitle as SdkDialogTitle,
   DialogTrigger as SdkDialogTrigger,
   Dialog as SdkDialog,
+  createDialogController,
 } from "@ui-sdk/solid/dialog";
 import { omit, Show } from "solid-js";
 
@@ -15,18 +16,26 @@ import { cn } from "~/lib/cn";
 
 import { IconButton } from "./icon-button";
 import { asButton, backdrop, backdropFade, sheet, type TriggerStyle } from "./popup";
+import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix"; // swipe-close-fix
 
 // A focused task over the page, like connecting a wallet. Dialog >
 // DialogTrigger + DialogContent > DialogHeader (DialogTitle, DialogDescription),
 // the body, DialogFooter (DialogClose buttons). On a phone it is a bottom sheet.
 
-export { createDialogController } from "@ui-sdk/solid/dialog";
+export { createDialogController };
+
+const SwipeCloseFix = swipeCloseFix(createDialogController); // swipe-close-fix
 
 export type DialogProps = ComponentProps<typeof SdkDialog>;
 
 /** `open`/`defaultOpen`/`onOpenChange`; `presentation` "auto" by default. */
 export function Dialog(props: DialogProps) {
-  return <SdkDialog presentation="auto" {...props} />;
+  // swipe-close-fix: without it, `return <SdkDialog presentation="auto" {...props} />;`.
+  return (
+    <SwipeCloseFix controller={props.controller} dismissible={props.dismissible}>
+      {(controller) => <SdkDialog presentation="auto" {...props} controller={controller()} />}
+    </SwipeCloseFix>
+  );
 }
 
 export type DialogTriggerProps = Omit<ComponentProps<typeof SdkDialogTrigger>, "class"> &
@@ -52,11 +61,13 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
 // As a sheet, the gap below a footer shrinks to --dialog-spacing.
 export function DialogContent(props: DialogContentProps) {
   const rest = omit(props, "class", "children", "showClose", "closeLabel");
+  const swipeClose = swipeCloseRef(); // swipe-close-fix
   return (
     <>
       <SdkDialogBackdrop class={cn(backdrop, backdropFade)} />
       <SdkDialogContent
         {...rest}
+        ref={[swipeClose, props.ref]} // swipe-close-fix: without it, no ref here
         class={cn(
           "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
           "not-sheet:transition-[opacity,scale] not-sheet:duration-normal not-sheet:ease-out not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0",
@@ -64,6 +75,8 @@ export function DialogContent(props: DialogContentProps) {
           "sheet:inset-auto sheet:my-0 sheet:pt-0",
           sheet,
           "sheet:pb-[calc(var(--dialog-inset)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=dialog-footer]]:pb-[calc(var(--dialog-spacing)+env(safe-area-inset-bottom))]",
+          // Style pass candidate: detached, the bottom matches the sides (drawer.tsx).
+          "detached:sheet:pb-[max(var(--dialog-inset),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))]",
           props.class,
         )}
       >

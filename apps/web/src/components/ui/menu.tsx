@@ -76,7 +76,7 @@ export function MenuItem(props: ItemProps<typeof SdkMenuItem>) {
       {...rest}
       class={cn(
         item,
-        "data-destructive:text-danger-text data-destructive:data-highlighted:bg-danger-subtle",
+        "data-destructive:text-danger-text data-destructive:not-data-disabled:active:bg-danger-subtle data-destructive:data-highlighted:bg-danger-subtle",
         props.class,
       )}
     />

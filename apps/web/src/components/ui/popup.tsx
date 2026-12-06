@@ -42,13 +42,24 @@ export const sheet = [
 ].join(" ");
 
 // A row in a Select or Menu. Taller in a sheet, where a finger picks it.
+// ui-sdk highlights a row under the mouse or keyboard focus, not under a
+// finger, so a press fills it too: a tap shows what was picked.
 export const item =
-  "relative flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-base outline-none select-none in-sheet:h-11 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-surface-hover [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-base outline-none select-none in-sheet:h-11 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-surface-hover not-data-disabled:active:bg-surface-active [&_svg]:size-4 [&_svg]:shrink-0";
 
-// Dims the page behind a modal Dialog or Drawer. The Drawer sets the opacity
-// itself as it is dragged, so only the Dialog fades it. Style pass candidate
-// (`blurred:`): blur it under a lighter dim; sheet popups match in base.css.
+// Dims and blurs the page behind a modal Dialog or Drawer. The Drawer sets the
+// opacity itself as it is dragged, so only the Dialog fades it. Sheet popups
+// blur in base.css. `dim-only:` is the style pass alternative without the blur.
+// Safari (iOS): a backdrop-filter that changes while the opacity fades makes
+// Safari paint the full dim and blur from the end of that change until the
+// backdrop is removed. So the blur never changes on the way out: it fades
+// with the dim.
+// WORKAROUND for a ui-sdk bug (0.1.0-beta.24): when a sheet's exit ends,
+// ui-sdk cancels the fade and clears the inline opacity before it removes
+// the backdrop, and Safari paints one frame at full dim in between.
+// `data-closed:opacity-0` covers only that frame: the fade animation and the
+// inline opacity both outrank it. Remove it once ui-sdk fixes this.
 export const backdrop =
-  "fixed inset-0 bg-overlay blurred:bg-[oklch(0%_0_0/30%)] blurred:backdrop-blur-(--overlay-blur)";
+  "data-closed:opacity-0 fixed inset-0 bg-overlay backdrop-blur-(--overlay-blur) dim-only:bg-[oklch(0%_0_0/50%)] dim-only:backdrop-blur-none";
 export const backdropFade =
   "transition-opacity duration-normal ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";

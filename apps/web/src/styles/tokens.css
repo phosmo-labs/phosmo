@@ -24,8 +24,9 @@
   /* How far a detached sheet or drawer floats off its edge (style pass). */
   --sheet-gap: 0.5rem;
 
-  /* How much a blurred backdrop blurs the page (style pass). */
-  --overlay-blur: 3px;
+  /* How much the backdrop behind a modal blurs the page: the least that still
+     reads as blur, since it repaints while a sheet moves. */
+  --overlay-blur: 4px;
 
   /* Accent: E1 blue. */
   --accent-1: light-dark(oklch(99.3% 0.003 252), oklch(17.5% 0.018 252));
@@ -147,8 +148,8 @@
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
 
-  /* Scrim behind dialogs and sheets */
-  --color-overlay: oklch(0% 0 0 / 50%);
+  /* Scrim behind dialogs and sheets, over the --overlay-blur */
+  --color-overlay: oklch(0% 0 0 / 30%);
 
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
      and a light line. "edge" for the colour fills, "edge-neutral" for the
@@ -254,6 +255,25 @@
   }
 }
 
+/* Reduced motion: the system setting, or <html data-motion="reduced">, the
+   /dev/ui switch, which can't turn on the media query. :where() keeps
+   Tailwind's own specificity. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where(:root[data-motion="reduced"], :root[data-motion="reduced"] *) {
+    @slot;
+  }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:not(:root[data-motion="reduced"], :root[data-motion="reduced"] *)) {
+      @slot;
+    }
+  }
+}
+
 /* A bottom sheet: a bottom Drawer, or a popup ui-sdk presents as a sheet
    (`presentation` "sheet", or "auto" on a phone). One look for all of them,
    in `sheet` from components/ui/popup.tsx. */
@@ -264,10 +284,10 @@
    data-sheets="detached", the /dev/ui switch. */
 @custom-variant detached (:root[data-sheets="detached"] &);
 
-/* Style pass candidate (docs/design/style-pass.md): the page behind a modal
-   blurs under a lighter dim. On while <html> has data-backdrop="blur", the
-   /dev/ui switch. */
-@custom-variant blurred (:root[data-backdrop="blur"] &);
+/* Style pass alternative (docs/design/style-pass.md): the page behind a modal
+   only dimmed, at 50 %, without the blur. On while <html> has
+   data-backdrop="dim", the /dev/ui switch. */
+@custom-variant dim-only (:root[data-backdrop="dim"] &);
 
 /* The trigger of a popup open beside it: a Menu, Popover or Select. Dialog and
    Drawer triggers get no aria-expanded, and a popup shown as a sheet sits at

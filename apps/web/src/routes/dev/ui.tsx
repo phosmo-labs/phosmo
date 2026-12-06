@@ -219,7 +219,7 @@ function Workbench() {
   const [radius, setRadius] = createSignal("0.5rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
   const [sheets, setSheets] = createSignal<"edge" | "detached">("edge");
-  const [backdrop, setBackdrop] = createSignal<"dim" | "blur">("dim");
+  const [backdrop, setBackdrop] = createSignal<"blur" | "dim">("blur");
   const [vision, setVision] = createSignal<Vision>("none");
   const [version, setVersion] = createSignal(0);
 
@@ -227,6 +227,7 @@ function Workbench() {
   onSettled(() => () => {
     delete document.documentElement.dataset.sheets;
     delete document.documentElement.dataset.backdrop;
+    delete document.documentElement.dataset.motion;
     const root = document.documentElement.style;
     root.removeProperty("--radius");
     for (const speed of ["fast", "normal", "slow"]) {
@@ -249,13 +250,17 @@ function Workbench() {
     else delete document.documentElement.dataset.sheets;
     setSheets(next);
   };
-  // Style pass: the page behind a modal dimmed, or blurred under a lighter dim.
-  const pickBackdrop = (next: "dim" | "blur") => {
-    if (next === "blur") document.documentElement.dataset.backdrop = next;
+  // Style pass: the page behind a modal blurred under a light dim, or only dimmed.
+  const pickBackdrop = (next: "blur" | "dim") => {
+    if (next === "dim") document.documentElement.dataset.backdrop = next;
     else delete document.documentElement.dataset.backdrop;
     setBackdrop(next);
   };
+  // Durations go to 0 and `motion-reduce:` styles apply, as with the system
+  // setting; ui-sdk still reads the real media query.
   const pickMotion = (reduced: boolean) => {
+    if (reduced) document.documentElement.dataset.motion = "reduced";
+    else delete document.documentElement.dataset.motion;
     const root = document.documentElement.style;
     for (const speed of ["fast", "normal", "slow"]) {
       if (reduced) root.setProperty(`--transition-duration-${speed}`, "0ms");
@@ -306,7 +311,7 @@ function Workbench() {
         />
         <Choices
           label="Backdrop"
-          options={["dim", "blur"] as const}
+          options={["blur", "dim"] as const}
           value={backdrop()}
           onChange={pickBackdrop}
         />
