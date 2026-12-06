@@ -18,7 +18,15 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-import { asButton, floating, floatingMotion, item, sheet, type TriggerStyle } from "./popup";
+import {
+  asButton,
+  floating,
+  floatingMotion,
+  item,
+  sheet,
+  type SheetLook,
+  type TriggerStyle,
+} from "./popup";
 
 // Actions and settings from a button, like the wallet menu and the network
 // filter. Menu > MenuTrigger + MenuContent > MenuItem, MenuCheckboxItem,
@@ -44,13 +52,16 @@ export function MenuTrigger(props: MenuTriggerProps) {
 
 export type MenuContentProps = Omit<ComponentProps<typeof SdkMenuContent>, "class"> & {
   class?: string;
+  /** How it sits when shown as a sheet. */
+  sheetLook?: SheetLook;
 };
 
 export function MenuContent(props: MenuContentProps) {
-  const rest = omit(props, "class", "sideOffset");
+  const rest = omit(props, "class", "sideOffset", "sheetLook");
   return (
     <SdkMenuContent
       {...rest}
+      data-sheet-look={props.sheetLook}
       sideOffset={props.sideOffset ?? 4}
       class={cn(
         floating,

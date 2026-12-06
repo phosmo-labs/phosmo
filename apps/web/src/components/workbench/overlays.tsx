@@ -141,7 +141,6 @@ function DialogDemos() {
               <AmountInput symbol="MON" max="1250.5" />
             </Field>
             <DialogFooter>
-              <DialogClose variant="ghost">Cancel</DialogClose>
               <DialogClose
                 variant="primary"
                 action={() =>
@@ -152,6 +151,7 @@ function DialogDemos() {
               >
                 Commit
               </DialogClose>
+              <DialogClose variant="ghost">Cancel</DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -205,10 +205,10 @@ function DrawerDemos() {
               <AmountInput symbol="MON" max="1250.5" />
             </Field>
             <DrawerFooter>
-              <DrawerClose variant="ghost">Cancel</DrawerClose>
               <DrawerClose variant="primary" action={() => wait(1500)}>
                 Commit
               </DrawerClose>
+              <DrawerClose variant="ghost">Cancel</DrawerClose>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>

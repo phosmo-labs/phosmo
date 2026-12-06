@@ -279,10 +279,14 @@
    in `sheet` from components/ui/popup.tsx. */
 @custom-variant sheet (&:is([data-presentation="sheet"], [data-slot="drawer-content"][data-side="bottom"]));
 
-/* Style pass candidate (docs/design/style-pass.md): sheets and drawers that
-   float --sheet-gap off their edge, rounded all round. On while <html> has
-   data-sheets="detached", the /dev/ui switch. */
-@custom-variant detached (:root[data-sheets="detached"] &);
+/* How a sheet or drawer sits (`SheetLook` in components/ui/popup.tsx): its
+   own data-sheet-look, else the app's default on <html> (data-sheets, the
+   /dev/ui switch), else detached. The unstyled look is on its edge.
+   - detached: floats --sheet-gap off its edge, rounded all round.
+   - anchored: detached, with tighter corners on the side it comes from and
+     its other sides' padding there. */
+@custom-variant detached (&:not([data-sheet-look="edge"], :root[data-sheets="edge"] :not([data-sheet-look])));
+@custom-variant anchored (&:is([data-sheet-look="anchored"], :root[data-sheets="anchored"] :not([data-sheet-look])));
 
 /* Style pass alternative (docs/design/style-pass.md): the page behind a modal
    only dimmed, at 50 %, without the blur. On while <html> has

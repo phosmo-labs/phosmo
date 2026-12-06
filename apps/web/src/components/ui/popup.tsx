@@ -5,6 +5,13 @@ import { Button, type ButtonSize, type ButtonVariant } from "./button";
 
 export type TriggerStyle = { variant?: ButtonVariant; size?: ButtonSize };
 
+/**
+ * How a sheet or drawer sits: off its edge (`detached`, the app's default),
+ * the same with tighter corners on the side it comes from (`anchored`), or
+ * on its edge (`edge`). Unset, it takes the app's default.
+ */
+export type SheetLook = "detached" | "anchored" | "edge";
+
 /** A trigger's default element: a Phosmo Button. A `render` prop replaces it. */
 export const asButton = (style: TriggerStyle) => (part: Record<string, unknown>) => (
   <Button {...part} variant={style.variant ?? "outline"} size={style.size} />
@@ -20,13 +27,15 @@ export const floating =
 export const floatingMotion =
   "not-sheet:origin-(--transform-origin) not-sheet:transition-[opacity,scale] not-sheet:duration-fast not-sheet:ease-out not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0 not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0";
 
-// Style pass candidate, behind the `detached:` switch on /dev/ui: the sheet
-// floats --sheet-gap off the bottom and sides, rounded and bordered all round,
-// with no cover below. Pulled up, it lifts off with a gap under it. The home
-// indicator's inset goes inside, less the gap. The scroll-snap driver places
-// the sheet with an inline `top`, where only a margin above it moves it.
+// `detached:` (the default look, see SheetLook): the sheet floats --sheet-gap off the bottom and
+// sides, rounded and bordered all round, with no cover below. Pulled up, it
+// lifts off with a gap under it. The home indicator's inset goes inside, less
+// the gap. The scroll-snap driver places the sheet with an inline `top`, where
+// only a margin above it moves it. `anchored:` tightens
+// the bottom corners and pads the bottom like the top: the home indicator
+// sits in the gap and the sheet's bottom edge.
 const detachedSheet =
-  "detached:sheet:mb-(--sheet-gap) detached:sheet:data-[driver=scroll-snap]:-mt-(--sheet-gap) detached:sheet:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:sheet:w-[calc(100%_-_2*var(--sheet-gap))] detached:sheet:rounded-2xl detached:sheet:border detached:sheet:pb-[max(--spacing(4),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))] detached:sheet:shadow-xl";
+  "anchored:sheet:rounded-b-lg anchored:sheet:pb-4 detached:sheet:mb-(--sheet-gap) detached:sheet:data-[driver=scroll-snap]:-mt-(--sheet-gap) detached:sheet:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:sheet:w-[calc(100%_-_2*var(--sheet-gap))] detached:sheet:rounded-2xl detached:sheet:border detached:sheet:pb-[max(--spacing(4),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))] detached:sheet:shadow-xl";
 
 // A bottom sheet (the `sheet:` variant in tokens.css): the Drawer, and Dialog,
 // Select, Menu or Popover with `presentation` "sheet", or "auto" on a phone.

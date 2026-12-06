@@ -62,4 +62,19 @@ describe("<Drawer />", () => {
       "0.33",
     );
   });
+
+  test("sheetLook marks the sheet for its look", () => {
+    render(() => (
+      <Drawer defaultOpen>
+        <DrawerContent sheetLook="anchored">
+          <DrawerTitle>Commit to Fernweh</DrawerTitle>
+        </DrawerContent>
+      </Drawer>
+    ));
+    flush();
+    expect(screen.getByRole("dialog", { name: "Commit to Fernweh" })).toHaveAttribute(
+      "data-sheet-look",
+      "anchored",
+    );
+  });
 });

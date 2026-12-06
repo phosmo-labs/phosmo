@@ -15,7 +15,14 @@ import { omit, Show } from "solid-js";
 import { cn } from "~/lib/cn";
 
 import { IconButton } from "./icon-button";
-import { asButton, backdrop, backdropFade, sheet, type TriggerStyle } from "./popup";
+import {
+  asButton,
+  backdrop,
+  backdropFade,
+  sheet,
+  type SheetLook,
+  type TriggerStyle,
+} from "./popup";
 import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix"; // swipe-close-fix
 
 // A focused task over the page, like connecting a wallet. Dialog >
@@ -53,6 +60,8 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
   showClose?: boolean;
   /** What screen readers hear for the X. */
   closeLabel?: string;
+  /** How it sits when shown as a sheet. */
+  sheetLook?: SheetLook;
 };
 
 // The X belongs to the dialog itself: it sits --dialog-spacing from the
@@ -60,13 +69,14 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
 // buttons included, is content and lines up at --dialog-inset, like a field.
 // As a sheet, the gap below a footer shrinks to --dialog-spacing.
 export function DialogContent(props: DialogContentProps) {
-  const rest = omit(props, "class", "children", "showClose", "closeLabel");
+  const rest = omit(props, "class", "children", "showClose", "closeLabel", "sheetLook");
   const swipeClose = swipeCloseRef(); // swipe-close-fix
   return (
     <>
       <SdkDialogBackdrop class={cn(backdrop, backdropFade)} />
       <SdkDialogContent
         {...rest}
+        data-sheet-look={props.sheetLook}
         ref={[swipeClose, props.ref]} // swipe-close-fix: without it, no ref here
         class={cn(
           "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
@@ -75,8 +85,10 @@ export function DialogContent(props: DialogContentProps) {
           "sheet:inset-auto sheet:my-0 sheet:pt-0",
           sheet,
           "sheet:pb-[calc(var(--dialog-inset)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=dialog-footer]]:pb-[calc(var(--dialog-spacing)+env(safe-area-inset-bottom))]",
-          // Style pass candidate: detached, the bottom matches the sides (drawer.tsx).
+          // Detached, the bottom matches the sides; anchored, it's padded like
+          // an edge sheet, less the home indicator (drawer.tsx).
           "detached:sheet:pb-[max(var(--dialog-inset),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))]",
+          "anchored:sheet:pb-(--dialog-inset) anchored:sheet:has-[>[data-slot=dialog-footer]]:pb-(--dialog-spacing)",
           props.class,
         )}
       >
@@ -108,14 +120,17 @@ export function DialogHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** The buttons, primary last: side by side, stacked on a narrow screen with the primary on top. */
+/**
+ * The buttons, primary first, so Tab reaches it first: stacked on a narrow
+ * screen with the primary on top, side by side with it on the right.
+ */
 export function DialogFooter(props: ComponentProps<"div">) {
   const rest = omit(props, "class");
   return (
     <div
       data-slot="dialog-footer"
       {...rest}
-      class={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", props.class)}
+      class={cn("flex flex-col gap-2 sm:flex-row-reverse sm:justify-start", props.class)}
     />
   );
 }

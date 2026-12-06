@@ -23,10 +23,10 @@ function Commit(props: { onCommit?: () => Promise<void>; onOpenChange?: (open: b
           <DialogDescription>Refunded in full if the seed misses its target.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose variant="ghost">Cancel</DialogClose>
           <DialogClose variant="primary" action={props.onCommit}>
             Confirm
           </DialogClose>
+          <DialogClose variant="ghost">Cancel</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

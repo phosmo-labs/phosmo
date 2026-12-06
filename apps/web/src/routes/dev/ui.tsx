@@ -134,6 +134,8 @@ const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
   { name: "Data", demo: Data },
 ];
 
+type Sheets = "detached" | "anchored" | "edge";
+
 type Vision = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
 // Machado et al. (2009), severity 1, applied in linear RGB.
 const visionMatrices: Record<Exclude<Vision, "none">, string> = {
@@ -218,7 +220,7 @@ function Workbench() {
   const [sideBySide, setSideBySide] = createSignal(false);
   const [radius, setRadius] = createSignal("0.5rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
-  const [sheets, setSheets] = createSignal<"edge" | "detached">("edge");
+  const [sheets, setSheets] = createSignal<Sheets>("detached");
   const [backdrop, setBackdrop] = createSignal<"blur" | "dim">("blur");
   const [vision, setVision] = createSignal<Vision>("none");
   const [version, setVersion] = createSignal(0);
@@ -244,10 +246,11 @@ function Workbench() {
     document.documentElement.style.setProperty("--radius", next);
     setRadius(next);
   };
-  // Style pass: sheets and drawers on their edge, or floating off it.
-  const pickSheets = (next: "edge" | "detached") => {
-    if (next === "detached") document.documentElement.dataset.sheets = next;
-    else delete document.documentElement.dataset.sheets;
+  // Style pass: sheets and drawers floating off their edge, anchored to it
+  // with tighter corners there, or on it.
+  const pickSheets = (next: Sheets) => {
+    if (next === "detached") delete document.documentElement.dataset.sheets;
+    else document.documentElement.dataset.sheets = next;
     setSheets(next);
   };
   // Style pass: the page behind a modal blurred under a light dim, or only dimmed.
@@ -305,7 +308,7 @@ function Workbench() {
         />
         <Choices
           label="Sheets"
-          options={["edge", "detached"] as const}
+          options={["detached", "anchored", "edge"] as const}
           value={sheets()}
           onChange={pickSheets}
         />
