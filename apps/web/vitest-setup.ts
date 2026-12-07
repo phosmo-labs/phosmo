@@ -32,5 +32,11 @@ if (typeof document !== "undefined") {
     }),
   );
 
-  afterEach(cleanup);
+  // Test files share one document per worker (`isolate: false`), so remove
+  // what `cleanup` leaves behind: ui-sdk appends its announcers to <body>, and
+  // a later `queryByRole("alert")` would find one.
+  afterEach(() => {
+    cleanup();
+    for (const node of document.querySelectorAll("[data-ui-sdk-announcer]")) node.remove();
+  });
 }

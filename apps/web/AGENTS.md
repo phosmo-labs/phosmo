@@ -40,6 +40,16 @@ The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baselin
 - UI: read the `phosmo-ui` skill before building or styling a component or page, and the `ui-sdk` skill for component behaviour. Wrappers live in `src/components/ui/`, tokens and theme in `src/styles/`, the dev-only workbench at `/dev/ui`.
 - The users, session and counter code is the create-solid demo, kept as a reference until real pages replace it. `TEMPLATE.md` is the template's README, with deployment recipes.
 
+## Tests
+
+Test files share a worker and its jsdom (`isolate: false`), so module state, globals (stubbed ones and fake timers too), `localStorage`, `<html>` attributes and nodes outside the rendered container carry into the next file.
+
+A test that fails in the full run but passes alone (`vp test <file>`) points to such a leak:
+
+1. Reproduce it in one worker: `vp test --maxWorkers=1`. If that passes, run `vp test --maxWorkers=1 --sequence.shuffle` a few times; `--sequence.seed=<printed seed>` repeats an order.
+2. Confirm it: the same command plus `--isolate` passes.
+3. Find the leftover, which the assertion output often shows, and undo it where it is created: in that test file's `afterEach`, or in `vitest-setup.ts` when a library creates it. Keep `isolate: false`.
+
 ## Done
 
 `vp check` and `vp test` pass, and the changed pages render with no Solid `[CODE]` warning in the browser console.

@@ -47,6 +47,9 @@ export default defineConfig({
   ssr: { noExternal: ["solid-sonner"] },
   test: {
     globals: false,
+    // Workers are reused across test files, which about halves the run. State a
+    // test leaves behind can reach another file: see AGENTS.md, Tests.
+    isolate: false,
     setupFiles: ["./vitest-setup.ts"],
     // Two projects because they need different halves of the framework:
     // component tests run in a DOM against the browser build, server-runtime
