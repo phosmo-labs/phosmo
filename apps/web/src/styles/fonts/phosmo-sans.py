@@ -1,17 +1,22 @@
-"""Builds phosmo-sans.woff2: Zalando Sans with two changes.
+"""Builds phosmo-sans.woff2: Zalando Sans with two changes, cut to what the
+app uses.
 
 - The 1 (and the tabular 1, ¹, ½, ¼) has a 45° flag from the top of its stem,
   in place of a bar at three-quarter height that reads as a step.
 - Tabular figures keep the normal space. Zalando's swaps in a digit-wide one,
   which spreads the words in a table or before a token symbol.
+- Cut to weights 400–900 (the app uses 400–700), without the vertical-text
+  metrics: 29 KB instead of 38.
 
-Everything else is the Fontsource latin file, byte for byte. Run from
-apps/web (fontTools 4.x with brotli): python3 src/styles/fonts/phosmo-sans.py
+Everything else is the Fontsource latin file: every other glyph renders pixel
+for pixel the same at 400–900. Run from apps/web (fontTools 4.x with
+brotli): python3 src/styles/fonts/phosmo-sans.py
 """
 
 import math
 
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 SRC = "node_modules/@fontsource-variable/zalando-sans/files/zalando-sans-latin-wght-normal.woff2"
 OUT = "src/styles/fonts/phosmo-sans.woff2"
@@ -82,9 +87,22 @@ for lookup in font["GSUB"].table.LookupList.Lookup:
         if mapping and mapping.get("space") == "space.tf":
             del mapping["space"]
 
+# Rendering checks against the untouched file decided these cuts:
+# - The axis keeps 900 as its end. Ending it at 700 rescales the deltas, and
+#   rounding shifts the weights from 500 up.
+# - The glyph names stay: Chrome draws small text differently without them,
+#   though no outline changes.
+font = instancer.instantiateVariableFont(font, {"wght": (400, 900)})
+for table in ("vhea", "vmtx"):
+    del font[table]
+
+# The names, not the copyright notice (nameID 0), which the licence keeps.
 for rec in font["name"].names:
-    text = rec.toUnicode()
-    rec.string = text.replace("Zalando Sans", FAMILY).replace("ZalandoSans", FAMILY.replace(" ", ""))
+    if rec.nameID != 0:
+        text = rec.toUnicode()
+        rec.string = text.replace("Zalando Sans", FAMILY).replace(
+            "ZalandoSans", FAMILY.replace(" ", "")
+        )
 
 font.save(OUT)
 print(OUT)

@@ -4,7 +4,7 @@ Decided 2026-12-04 (Timothy); UI font changed 2026-12-07. Mono font to be confir
 
 ## Decision
 
-- **UI font: Phosmo Sans**, which is Zalando Sans with a changed 1 (see "Phosmo Sans" below). Variable, weights 400–700 in use, width fixed at 100. It replaced Instrument Sans, whose `C` and `c` close up too far and hurt readability. Picked on `/dev/ui` against Instrument Sans and Plus Jakarta Sans: Zalando Sans has an open `C`, keeps flat-cut terminals that echo the wordmark (set in Zalando Sans Expanded), and reads airiest at 12–15 px. The earlier worry that it would look like Zalando was dropped: the UI around it does not.
+- **UI font: Phosmo Sans**, which is Zalando Sans with a changed 1 (see "Phosmo Sans" below). Variable, weights 400–900 in the file (400–700 in use), width fixed at 100, upright only. It replaced Instrument Sans, whose `C` and `c` close up too far and hurt readability. Picked on `/dev/ui` against Instrument Sans and Plus Jakarta Sans: Zalando Sans has an open `C`, keeps flat-cut terminals that echo the wordmark (set in Zalando Sans Expanded), and reads airiest at 12–15 px. The earlier worry that it would look like Zalando was dropped: the UI around it does not.
 - **Mono font: Commit Mono**, with square dots (`cv03`) on. Used only for addresses, tx hashes, the contracts section, signature message previews and code/ABI snippets. Never for amounts, scores or prices (those use Phosmo Sans with tabular figures).
 - **Display accent (optional): Instrument Serif.** One weight only (Regular, plus Italic), no tabular figures. Large sizes only: hero headline, static pages (how it works, score method, risk), launch moments. Never in data, tables, forms, buttons or live numbers. Try it on the hero first, drop it if it does not clearly help. It was picked to pair with Instrument Sans: check it still pairs with Phosmo Sans.
 - **Wordmark: Zalando Sans Expanded Bold**, 17° slant, delivered as an **outlined SVG**. The Expanded font is never loaded in the app.
@@ -23,9 +23,13 @@ The Fontsource latin file of Zalando Sans (`@fontsource-variable/zalando-sans`),
 - **The 1** (with the tabular 1, `¹`, `½` and `¼`): Zalando's flag is a separate bar at three-quarter height, which reads as a step. It becomes a band of the same thickness from the top of the stem down to the left at 45°, to where the bar's tip was. The new points are computed from the old ones, so the flag follows every weight.
 - **Tabular figures keep the normal space.** Zalando's `tnum` also swaps the space for a digit-wide one (`space.tf`), which spreads the words in a table and before a token symbol, and `tabular-nums` sits on whole tables, `data` and `time` (`base.css`). So `tabular-nums` can stay on a whole cell or amount.
 
-Everything else is the Fontsource file unchanged: checked on 2026-12-07, every other glyph has the same outline and width at weights 200–900, and text without a 1 renders pixel for pixel the same at 11–48 px. The upstream licence reserves the name "Zalando", so the changed font is named Phosmo Sans. 38 KB.
+It is also cut to what the app uses: the weight axis starts at 400 (light weights dropped), and the vertical-text metrics (`vhea`, `vmtx`) are gone. 29 KB instead of 38.
 
-- **Build from the Fontsource file, not the official release.** A build from the official variable font (width pinned, weight narrowed to 400–700, subset to latin) had the same outlines and metrics, yet rendered 12, 14 and 16 px text a pixel row shorter and shifted weights 500–700 a little.
+Everything else is the Fontsource file unchanged: checked on 2026-12-07, every other glyph renders pixel for pixel the same at weights 400–900 and 11–48 px. The upstream licence reserves the name "Zalando", so the changed font is named Phosmo Sans; its copyright notice (nameID 0) stays Zalando's.
+
+- **Build from the Fontsource file, not the official release.** A build from the official variable font had the same outlines and metrics, yet rendered 12, 14 and 16 px text a pixel row shorter.
+- **Check every cut by rendering, not only by outlines.** Two cuts that keep the outlines still changed the rendering in Chrome: dropping the glyph names (`post` format 3, which `pyftsubset` and the subsetter do by default) changed small text (most likely the shorter text of the first build, which dropped them), and ending the weight axis at 700 rescales its deltas, so rounding shifts the weights from 500 up. Ending it at 900 keeps 400–900 exact.
+- **Italic:** not needed (decided 2026-12-07), so none is built. `font-synthesis: none` means italic text shows upright. If that changes: Fontsource ships `zalando-sans-latin-wght-italic.woff2`, and its 1 needs its own flag change.
 - **Features:** the Fontsource file has `calt`, `ccmp`, `dnom`, `frac`, `liga`, `locl`, `numr`, `pnum`, `rvrn`, `tnum`. The official release adds `aalt`, `case`, `ordn`, `sinf`, `subs`, `sups` and three stylistic sets: `ss01` (editorial quotes), `ss02` (struck-through figures), `ss03` (`←` `→` at cap height). Not used: arrows are Lucide icons, and the Fontsource file has no `←` `→` at all. No set changes the 1.
 
 ## Commit Mono features
@@ -69,7 +73,7 @@ Use **Route A** while the feature set is still being tested, and switch to **Rou
 ## Keeping the fonts light
 
 - Self-host, no Google CDN (privacy). Latin subset only.
-- **Phosmo Sans:** the Fontsource latin file with the changes above, weight axis 200–900 (400–700 in use), 283 glyphs, 38 KB.
+- **Phosmo Sans:** the Fontsource latin file with the changes above, weight axis 400–900 (400–700 in use), 283 glyphs, 29 KB.
 - `font-display: swap`. Preload only Phosmo Sans. Load Instrument Serif only on pages that use it.
 
 ### Optimisation pass (after the alternates are chosen)
@@ -77,7 +81,7 @@ Use **Route A** while the feature set is still being tested, and switch to **Rou
 The shipped files are deliberately not final: each one keeps the room needed to try alternates. Once the open items below settle the `cv`/`ss` choice for a font, do a final pass on that font:
 
 - **Commit Mono** (now: 560 glyphs for 97 characters, about 11.7 KB per weight). Most glyphs are the alternates kept for evaluation (`cv05`, `cv06`, `cv09`, `cv10`, `ss04`). Bake in the chosen alternates (Route B), subset with `calt,ccmp` only, drop the `font-feature-settings` from `--font-mono`, and re-check the character set: printable ASCII plus `·` and `…` may be more than addresses and hashes need, but code snippets need all of it.
-- **Phosmo Sans** (now: 283 glyphs, weight axis 200–900, 38,312 B). Narrowing the weight axis to 400–700 would save bytes, but did shift weights 500–700 when tried with `fontTools.varLib.instancer`: only do it if a pixel comparison with the current file comes out the same.
+- **Phosmo Sans** (done 2026-12-07: 283 glyphs, weight axis 400–900, 28,908 B, from 38,312). What is left is small: the `frac`/`numr`/`dnom` glyphs and the `mark` positioning for combining accents, each well under 1 KB. Any further cut needs the pixel comparison above.
 - For both: record the exact command and the before and after sizes in `apps/web/src/styles/fonts/README.md`, check the result on `/dev/ui` in both themes, and check that the subset still covers every character the UI renders.
 
 ## Why not the others
