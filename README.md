@@ -23,6 +23,17 @@ The agent skills live in `.claude/skills/`. `.agents/skills` is a symlink to tha
 
 If you cloned before turning symlinks on, `.agents/skills` is a small text file that holds the path `../.claude/skills` instead of a link to the folder. After the steps above, run `git checkout -- .agents` in the repo to replace it with the real link. Claude Code reads `.claude/skills/` directly, so it works either way.
 
+**Line endings.** We recommend turning `core.autocrlf` off for this repo. The repo uses LF (see `.editorconfig`), and Git for Windows often has the setting on, which checks files out with CRLF.
+
+- When you clone: add `-c core.autocrlf=false` to `git clone`.
+- In a clone you already have: commit or stash your changes first, because the last command overwrites tracked files. Then run these inside the repo:
+
+  ```bash
+  git config core.autocrlf false
+  git rm --cached -r -q .
+  git checkout HEAD -- .
+  ```
+
 ## Commands
 
 | Command                                    | What it does                                                                    |

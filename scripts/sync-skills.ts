@@ -94,6 +94,9 @@ const report = (message: string) => {
   stale++;
 };
 
+// Line endings alone are no change: with core.autocrlf, Git checks copies out as CRLF.
+const lf = (text: string) => text.replaceAll("\r\n", "\n");
+
 const rewriteSkill = (text: string, { pkg, rewrite = [] }: Source) => {
   for (const { find, replace } of rewrite) {
     const found =
@@ -118,7 +121,7 @@ for (const source of sources) {
   const dir = `${source.from}/${pkg}`;
   const { version } = await Bun.file(`${dir}/package.json`).json();
   for await (const skillFile of new Bun.Glob("*/SKILL.md").scan({ cwd: `${dir}/skills` })) {
-    const name = skillFile.slice(0, skillFile.indexOf("/"));
+    const [name] = skillFile.split(/[\\/]/); // Bun.Glob returns backslashes on Windows
     if (source.skills && !source.skills.includes(name)) continue;
     const skillDir = `${dir}/skills/${name}`;
     const target = `${to}/${name}`;
@@ -136,7 +139,7 @@ for (const source of sources) {
         copy = `${copy.slice(0, end)}\n${note}\n${copy.slice(end)}`;
       }
       const out = Bun.file(`${target}/${file}`);
-      if ((await out.exists()) && (await out.text()) === copy) continue;
+      if ((await out.exists()) && lf(await out.text()) === lf(copy)) continue;
       if (check) {
         report(`stale: .claude/skills/${name}/${file} (expected ${pkg}@${version})`);
         continue;
