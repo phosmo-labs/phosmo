@@ -58,8 +58,8 @@ export const item =
 
 // Dims and blurs the page behind a modal Dialog or Drawer. The Drawer sets the
 // opacity itself as it is dragged, so only the Dialog fades it. A Menu,
-// Select or Popover sheet keeps ui-sdk's lighter dim, unblurred. `dim-only:`
-// (tokens.css) drops the blur for less transparency.
+// Select or Popover sheet keeps ui-sdk's lighter dim, unblurred. With less
+// transparency (`transparency-reduce:`), the blur gives way to a 50 % dim.
 // Safari (iOS): a backdrop-filter that changes while the opacity fades makes
 // Safari paint the full dim and blur from the end of that change until the
 // backdrop is removed. So the blur never changes on the way out: it fades
@@ -70,6 +70,6 @@ export const item =
 // `data-closed:opacity-0` covers only that frame: the fade animation and the
 // inline opacity both outrank it. Remove it once ui-sdk fixes this.
 export const backdrop =
-  "data-closed:opacity-0 fixed inset-0 bg-overlay backdrop-blur-(--overlay-blur) dim-only:bg-[oklch(0%_0_0/50%)] dim-only:backdrop-blur-none";
+  "data-closed:opacity-0 fixed inset-0 bg-overlay backdrop-blur-(--overlay-blur) transparency-reduce:bg-[oklch(0%_0_0/50%)] transparency-reduce:backdrop-blur-none";
 export const backdropFade =
   "transition-opacity duration-normal ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";

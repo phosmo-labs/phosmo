@@ -225,11 +225,11 @@ export function Data() {
 }
 
 function AvatarDemos() {
-  const [look, setLook] = createSignal<AvatarLook>("gradient");
+  const [look, setLook] = createSignal<AvatarLook>("squares");
   return (
     <Demo
       title="Avatar and AvatarStack"
-      hint="A picture; without one, a gradient from the address with initials when there's a name (not at sm), or squares to compare: the style pass picks one. The last one's picture fails to load."
+      hint="A picture; without one, squares from the address, or a gradient from it with initials when there's a name (not at sm). The last one's picture fails to load."
     >
       <div class="flex flex-col gap-4">
         <SegmentedControl
@@ -238,8 +238,8 @@ function AvatarDemos() {
           value={look()}
           onValueChange={(value) => value && setLook(value as AvatarLook)}
         >
-          <SegmentedControlItem value="gradient">gradient</SegmentedControlItem>
           <SegmentedControlItem value="squares">squares</SegmentedControlItem>
+          <SegmentedControlItem value="gradient">gradient</SegmentedControlItem>
         </SegmentedControl>
         <For each={["sm", "md", "lg"] as const}>
           {(size) => (

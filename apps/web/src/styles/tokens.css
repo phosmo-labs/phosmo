@@ -27,6 +27,9 @@
   /* How much the backdrop behind a Dialog or Drawer blurs the page: the least that still
      reads as blur, since it repaints while a sheet moves. */
   --overlay-blur: 4px;
+  /* How much a bar over scrolling content (BottomTabBar) blurs it: enough
+     that text passing under it can't be read through its surface. */
+  --bar-blur: 12px;
 
   /* Accent: E1 blue. */
   --accent-1: light-dark(oklch(99.3% 0.003 252), oklch(17.5% 0.018 252));
@@ -290,14 +293,14 @@
 @custom-variant detached (&:not([data-sheet-look="edge"], :root[data-sheets="edge"] :not([data-sheet-look])));
 @custom-variant anchored (&:is([data-sheet-look="anchored"], :root[data-sheets="anchored"] :not([data-sheet-look])));
 
-/* The page behind a Dialog or Drawer only dimmed, at 50 %, without the
-   blur: for people who ask for less transparency (where the browser reports
-   it), and while <html> has data-backdrop="dim", the /dev/ui switch. */
-@custom-variant dim-only {
+/* For people who ask for less transparency (where the browser reports it),
+   and while <html> has data-transparency="reduced", the /dev/ui switch: no
+   blur, and solid or darker surfaces instead (the backdrop, BottomTabBar). */
+@custom-variant transparency-reduce {
   @media (prefers-reduced-transparency: reduce) {
     @slot;
   }
-  &:where(:root[data-backdrop="dim"] *) {
+  &:where(:root[data-transparency="reduced"] *) {
     @slot;
   }
 }

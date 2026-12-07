@@ -221,14 +221,14 @@ function Workbench() {
   const [radius, setRadius] = createSignal("0.5rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
   const [sheets, setSheets] = createSignal<Sheets>("detached");
-  const [backdrop, setBackdrop] = createSignal<"blur" | "dim">("blur");
+  const [transparency, setTransparency] = createSignal<"normal" | "reduced">("normal");
   const [vision, setVision] = createSignal<Vision>("none");
   const [version, setVersion] = createSignal(0);
 
   // The radius and motion switches act on <html>; undo them when leaving.
   onSettled(() => () => {
     delete document.documentElement.dataset.sheets;
-    delete document.documentElement.dataset.backdrop;
+    delete document.documentElement.dataset.transparency;
     delete document.documentElement.dataset.motion;
     const root = document.documentElement.style;
     root.removeProperty("--radius");
@@ -253,11 +253,11 @@ function Workbench() {
     else document.documentElement.dataset.sheets = next;
     setSheets(next);
   };
-  // The backdrop as it is, or as with reduced transparency: only dimmed.
-  const pickBackdrop = (next: "blur" | "dim") => {
-    if (next === "dim") document.documentElement.dataset.backdrop = next;
-    else delete document.documentElement.dataset.backdrop;
-    setBackdrop(next);
+  // `transparency-reduce:` styles apply, as with the system setting.
+  const pickTransparency = (next: "normal" | "reduced") => {
+    if (next === "reduced") document.documentElement.dataset.transparency = next;
+    else delete document.documentElement.dataset.transparency;
+    setTransparency(next);
   };
   // Durations go to 0 and `motion-reduce:` styles apply, as with the system
   // setting; ui-sdk still reads the real media query.
@@ -301,8 +301,14 @@ function Workbench() {
         />
         <Choices
           label="Radius"
-          options={["0.5rem", "0.5625rem", "0.625rem"] as const}
-          labels={{ "0.5rem": "8px", "0.5625rem": "9px", "0.625rem": "10px" }}
+          options={["0.5rem", "0.5625rem", "0.625rem", "0.6875rem", "0.75rem"] as const}
+          labels={{
+            "0.5rem": "8px",
+            "0.5625rem": "9px",
+            "0.625rem": "10px",
+            "0.6875rem": "11px",
+            "0.75rem": "12px",
+          }}
           value={radius()}
           onChange={pickRadius}
         />
@@ -313,10 +319,10 @@ function Workbench() {
           onChange={pickSheets}
         />
         <Choices
-          label="Backdrop"
-          options={["blur", "dim"] as const}
-          value={backdrop()}
-          onChange={pickBackdrop}
+          label="Transparency"
+          options={["normal", "reduced"] as const}
+          value={transparency()}
+          onChange={pickTransparency}
         />
         <Choices
           label="Motion"

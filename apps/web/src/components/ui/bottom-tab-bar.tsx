@@ -7,7 +7,8 @@ import { cn } from "~/lib/cn";
 // bottom edge. Each item is a page, so this is a <nav> of links (marked by the
 // router, like NavLink), not tabs. Hidden from 768px, where the header nav
 // takes over. While it shows, `--bottom-bar-offset` (base.css) is its height,
-// so toasts, a sticky commit bar or the page's end can clear it.
+// so toasts, a sticky commit bar or the page's end can clear it. The page
+// shows through it, blurred; with less transparency it's solid.
 
 export type BottomTabBarProps = ComponentProps<"nav"> & {
   /** Fixed to the bottom of a phone screen; off to show it in place, as on /dev/ui. */
@@ -24,7 +25,7 @@ export function BottomTabBar(props: BottomTabBarProps) {
       data-pinned={pinned() ? "" : undefined}
       {...rest}
       class={cn(
-        "grid auto-cols-fr grid-flow-col border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]",
+        "grid auto-cols-fr grid-flow-col border-t border-border bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-(--bar-blur) transparency-reduce:bg-surface transparency-reduce:backdrop-blur-none",
         pinned() && "fixed inset-x-0 bottom-0 z-sticky md:hidden",
         props.class,
       )}
