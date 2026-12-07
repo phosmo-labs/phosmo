@@ -35,3 +35,4 @@ dist-ssr
 # AI agent worktrees
 .claude/worktrees/
 .claude/settings.local.json
+.vitest/
