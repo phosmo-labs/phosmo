@@ -34,7 +34,7 @@
   --edge-line: var(--color-edge-neutral-line);
 }
 
-/* Outline: its border is its edge, so only the line, in the top row (light only). */
+/* Outline: its border is its edge, so only the line, in the top row. */
 @utility edge-outline {
   @apply edge-base;
   --edge-top: var(--color-edge-outline);

@@ -158,15 +158,17 @@
 
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
      and a light line. "edge" for the colour fills, "edge-neutral" for the
-     secondary, "edge-outline" for the outline's line, only in light: in dark
-     its border is already the light edge. */
+     secondary, "edge-outline" for the outline's line. In dark the outline's
+     line sits right under its lighter border, so it stays faint, hover or
+     not: any brighter and the two read as a 2px border, and an edge that
+     changes on hover makes the button seem to shrink. */
   --color-edge-top: light-dark(transparent, rgb(0 0 0 / 0.25));
   --color-edge-ring: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.15));
   --color-edge-line: rgb(255 255 255 / 0.2);
   --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
-  --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), transparent);
+  --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
 }
 
 @theme inline {
