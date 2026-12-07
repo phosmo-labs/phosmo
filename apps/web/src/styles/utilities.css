@@ -1,0 +1,101 @@
+/* Phosmo's own utilities, beside Tailwind's. */
+
+/*
+ * The edge of a raised Button: a top row, a faint ring on every side and a
+ * light line inside the top, as inset shadows, so the button never changes
+ * size. The ring covers the top row and the line shows on the row below, so
+ * the top reads as the button's edge and the line as 1px; in dark the top row
+ * takes more black, or the line shows through and looks 2px tall.
+ * Set on --tw-inset-shadow, so a drop shadow (shadow-xs) adds to it.
+ */
+@utility edge-base {
+  --tw-inset-shadow:
+    inset 0 1px 0 var(--edge-top, transparent), inset 0 0 0 1px var(--edge-ring, transparent),
+    inset 0 2px 0 var(--edge-line, transparent);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+/* Primary and danger. */
+@utility edge {
+  @apply edge-base;
+  --edge-top: var(--color-edge-top);
+  --edge-ring: var(--color-edge-ring);
+  --edge-line: var(--color-edge-line);
+}
+
+/* Secondary. */
+@utility edge-neutral {
+  @apply edge-base;
+  --edge-top: var(--color-edge-neutral-top);
+  --edge-ring: var(--color-edge-neutral-ring);
+  --edge-line: var(--color-edge-neutral-line);
+}
+
+/* Outline: its border is its edge, so only the line, in the top row. */
+@utility edge-outline {
+  @apply edge-base;
+  --edge-top: var(--color-edge-outline);
+  border-top-color: var(--color-edge-outline-border-top);
+}
+
+/*
+ * A row that scrolls sideways (an underline TabsList) fades out at each edge
+ * with more beyond it: its scrollbar is hidden, so the fade is the only hint.
+ * A mask, so it works on any background; a scroll-driven animation grows each
+ * fade as the row scrolls away from that end, with no fade when it all fits.
+ * Focus stops a fade's width short of the edge (scroll-padding).
+ */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-start-in {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes fade-end-out {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@utility scroll-fade-x {
+  --fade-size: 2rem;
+  /* Gradients and mask positions are physical: right to left flips them. */
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 /
+      var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end)
+      100% no-repeat no-clip;
+  animation:
+    fade-start-in linear both,
+    fade-end-out linear both;
+  animation-timeline: scroll(self inline);
+  animation-range:
+    0 var(--fade-size),
+    calc(100% - var(--fade-size)) 100%;
+  scroll-padding-inline: var(--fade-size);
+
+  &:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}

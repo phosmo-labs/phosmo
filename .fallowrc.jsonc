@@ -45,8 +45,10 @@
     "server-only",
     // CLIs that agents run through `vp exec`, never import.
     "modern-web-guidance",
-    // Source of the font subsets committed in apps/web/src/styles/fonts.
+    // Sources of the font files built in apps/web/src/styles/fonts: only the
+    // Python build scripts there read them.
     "@fontsource/commit-mono",
+    "@fontsource-variable/zalando-sans",
   ],
 
   // Generated files: their shape is the generator's, not ours.
@@ -58,6 +60,13 @@
       // whether or not a page imports them yet.
       "files": ["apps/web/src/components/ui/**"],
       "rules": { "unused-types": "off" },
+    },
+    {
+      // Fallow misses keyframes named in an @utility's `animation` (the
+      // fade-* ones in scroll-fade-x) and anchors the finding at line 1, where
+      // no ignore comment can sit above it.
+      "files": ["apps/web/src/styles/utilities.css"],
+      "rules": { "css-dead-surface": "off" },
     },
   ],
 

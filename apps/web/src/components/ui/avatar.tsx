@@ -8,9 +8,9 @@ import { For, Show } from "solid-js";
 import { cn } from "~/lib/cn";
 
 // A person or wallet: founders, profiles, backers. Without a picture it shows a
-// gradient made from the address, the same on every visit, with initials on
-// top when there is a name. `look="squares"` tries a mirrored square pattern
-// instead, to compare on /dev/ui until the style pass picks one.
+// mirrored square pattern made from the address, the same on every visit: it
+// tells lookalike addresses apart. `look="gradient"` shows a gradient from the
+// address instead, calmer, with initials on top when there is a name.
 
 export type AvatarSize = "sm" | "md" | "lg";
 
@@ -25,7 +25,7 @@ export type AvatarProps = {
   size?: AvatarSize;
   /** The name already shows beside it: hide the avatar from screen readers. */
   decorative?: boolean;
-  /** Without a picture: a gradient (default) or squares. Decided in the style pass. */
+  /** Without a picture: squares (default), or a gradient that carries initials. */
   look?: AvatarLook;
   class?: string;
 };
@@ -46,14 +46,19 @@ function hash(text: string) {
   return value >>> 0;
 }
 
-// Lightness low enough for white initials to keep 4.5:1.
+// Two hues 60 to 150 degrees apart, blended through the hues between them
+// (in oklch, so the middle stays vivid), in one of eight directions: two
+// addresses rarely look alike. Lightness low enough for white initials to
+// keep 4.5:1.
 export function avatarGradient(seed: string) {
-  const value = hash(seed.toLowerCase());
+  const text = seed.toLowerCase();
+  const value = hash(text);
+  const bits = hash(`${text}#gradient`);
   const from = value % 360;
-  const to = (from + 30 + ((value >>> 9) % 40)) % 360;
+  const to = (from + 60 + (bits % 91)) % 360;
+  const angle = ((bits >>> 8) % 8) * 45;
   return {
-    "--avatar-from": `oklch(54% 0.15 ${from})`,
-    "--avatar-to": `oklch(42% 0.15 ${to})`,
+    "background-image": `linear-gradient(in oklch ${angle}deg, oklch(54% 0.15 ${from}), oklch(42% 0.15 ${to}))`,
   };
 }
 
@@ -110,10 +115,10 @@ export function Avatar(props: AvatarProps) {
       <SdkAvatarFallback
         delay={props.src ? 600 : undefined}
         style={avatarGradient(seed())}
-        class="text-white relative flex size-full items-center justify-center bg-linear-135 from-(--avatar-from) to-(--avatar-to) font-semibold"
+        class="text-white relative flex size-full items-center justify-center font-semibold"
       >
         <Show
-          when={props.look === "squares"}
+          when={props.look !== "gradient"}
           fallback={
             <Show when={props.name && props.size !== "sm"}>
               <span aria-hidden="true">{initials(props.name ?? "")}</span>

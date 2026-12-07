@@ -6,10 +6,19 @@ import { Avatar, avatarGradient, avatarSquares, AvatarStack, initials } from "./
 const address = "0x71c4b2e19f3a8d0c6e55a2b9d1f04e7c3a9a2f00";
 
 describe("<Avatar />", () => {
-  test("without a picture: initials, and the name for screen readers", () => {
+  test("without a picture: squares by default, and the name for screen readers", () => {
     const { container } = render(() => <Avatar name="Sol Ortega" address={address} />);
-    expect(container).toHaveTextContent("SO");
+    expect(container.querySelectorAll("rect")).toHaveLength(16);
+    expect(container).not.toHaveTextContent("SO");
     expect(screen.getByText("Sol Ortega")).toHaveClass("sr-only");
+  });
+
+  test("the gradient look carries initials", () => {
+    const { container } = render(() => (
+      <Avatar name="Sol Ortega" address={address} look="gradient" />
+    ));
+    expect(container).toHaveTextContent("SO");
+    expect(container.querySelector("rect")).toBeNull();
   });
 
   test("decorative hides it from screen readers", () => {

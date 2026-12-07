@@ -17,7 +17,6 @@
       "name": "@phosmo/web",
       "version": "0.0.0",
       "dependencies": {
-        "@fontsource-variable/instrument-sans": "5.3.0",
         "@lucide/solid": "1.86.0",
         "@remix-run/cookie": "1.0.3",
         "@solidjs/meta": "2.0.0",
@@ -34,6 +33,7 @@
         "valibot": "1.5.0",
       },
       "devDependencies": {
+        "@fontsource-variable/zalando-sans": "5.3.0",
         "@fontsource/commit-mono": "5.3.0",
         "@solidjs/diagnostics": "2.0.4",
         "@solidjs/testing-library": "1.0.0-rc.2",
@@ -94,7 +94,7 @@
 
     "@fallow-cli/win32-x64-msvc": ["@fallow-cli/win32-x64-msvc@3.53.0", "", { "os": "win32", "cpu": "x64" }, "sha512-gVlFX8pTdKeF6tjVUJpmI/uo7NJ2c6xcnpk9P9GhJsAEGNOpnByJZBxqGfHEIDi/tvQsQ/bjtSmQAIFKuDvFsg=="],
 
-    "@fontsource-variable/instrument-sans": ["@fontsource-variable/instrument-sans@5.3.0", "", {}, "sha512-u4gKbDBTNFGkg997tfQn3eHOhHuquWUFTRT/rwzuKtrxX5P2ekfs2x+LgBPP4P32+cC+vUwF1Cr+IdRoPQbrGw=="],
+    "@fontsource-variable/zalando-sans": ["@fontsource-variable/zalando-sans@5.3.0", "", {}, "sha512-ySCeVBBL6XafXqu11wMcfKRXsMBMZ7E0HPUxHu0UmAgU2SoCgYF291SueBvUwsLg1GLzVizzEw180HyH0OUEbg=="],
 
     "@fontsource/commit-mono": ["@fontsource/commit-mono@5.3.0", "", {}, "sha512-Bs+zlEWHDgk/cCVWEMJJaA7LbBU3Ixi5Zums+SSwMKdm2N7RJ4P7jCJTwsMHRt5WFiXYB0tu0q9HMfkn0YsLsQ=="],
 

@@ -15,7 +15,7 @@ import { omit } from "solid-js";
 import { cn } from "~/lib/cn";
 
 import { type ControlSize, controlBase, controlSizes } from "./input";
-import { floating, floatingMotion, item, sheet } from "./popup";
+import { floating, floatingMotion, item, sheet, type SheetLook } from "./popup";
 
 // One choice from a list that opens in a popup, like the Discover sort.
 // Select > SelectTrigger > SelectValue, then SelectContent > SelectItem.
@@ -64,13 +64,16 @@ export function SelectValue(
 
 export type SelectContentProps = Omit<ComponentProps<typeof SdkSelectContent>, "class"> & {
   class?: string;
+  /** How it sits when shown as a sheet. */
+  sheetLook?: SheetLook;
 };
 
 export function SelectContent(props: SelectContentProps) {
-  const rest = omit(props, "class", "sideOffset");
+  const rest = omit(props, "class", "sideOffset", "sheetLook");
   return (
     <SdkSelectContent
       {...rest}
+      data-sheet-look={props.sheetLook}
       sideOffset={props.sideOffset ?? 4}
       class={cn(
         floating,

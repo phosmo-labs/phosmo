@@ -134,6 +134,8 @@ const componentGroups: { name: string; demo?: () => JSX.Element }[] = [
   { name: "Data", demo: Data },
 ];
 
+type Sheets = "detached" | "anchored" | "edge";
+
 type Vision = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
 // Machado et al. (2009), severity 1, applied in linear RGB.
 const visionMatrices: Record<Exclude<Vision, "none">, string> = {
@@ -216,13 +218,18 @@ function Workbench() {
   };
   const [theme, setTheme] = createSignal<ThemePreference>(initialTheme());
   const [sideBySide, setSideBySide] = createSignal(false);
-  const [radius, setRadius] = createSignal("0.5rem");
+  const [radius, setRadius] = createSignal("0.625rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
+  const [sheets, setSheets] = createSignal<Sheets>("detached");
+  const [transparency, setTransparency] = createSignal<"normal" | "reduced">("normal");
   const [vision, setVision] = createSignal<Vision>("none");
   const [version, setVersion] = createSignal(0);
 
   // The radius and motion switches act on <html>; undo them when leaving.
   onSettled(() => () => {
+    delete document.documentElement.dataset.sheets;
+    delete document.documentElement.dataset.transparency;
+    delete document.documentElement.dataset.motion;
     const root = document.documentElement.style;
     root.removeProperty("--radius");
     for (const speed of ["fast", "normal", "slow"]) {
@@ -239,7 +246,24 @@ function Workbench() {
     document.documentElement.style.setProperty("--radius", next);
     setRadius(next);
   };
+  // Style pass: sheets and drawers floating off their edge, anchored to it
+  // with tighter corners there, or on it.
+  const pickSheets = (next: Sheets) => {
+    if (next === "detached") delete document.documentElement.dataset.sheets;
+    else document.documentElement.dataset.sheets = next;
+    setSheets(next);
+  };
+  // `transparency-reduce:` styles apply, as with the system setting.
+  const pickTransparency = (next: "normal" | "reduced") => {
+    if (next === "reduced") document.documentElement.dataset.transparency = next;
+    else delete document.documentElement.dataset.transparency;
+    setTransparency(next);
+  };
+  // Durations go to 0 and `motion-reduce:` styles apply, as with the system
+  // setting; ui-sdk still reads the real media query.
   const pickMotion = (reduced: boolean) => {
+    if (reduced) document.documentElement.dataset.motion = "reduced";
+    else delete document.documentElement.dataset.motion;
     const root = document.documentElement.style;
     for (const speed of ["fast", "normal", "slow"]) {
       if (reduced) root.setProperty(`--transition-duration-${speed}`, "0ms");
@@ -277,10 +301,28 @@ function Workbench() {
         />
         <Choices
           label="Radius"
-          options={["0.5rem", "0.5625rem", "0.625rem"] as const}
-          labels={{ "0.5rem": "8px", "0.5625rem": "9px", "0.625rem": "10px" }}
+          options={["0.5rem", "0.5625rem", "0.625rem", "0.6875rem", "0.75rem"] as const}
+          labels={{
+            "0.5rem": "8px",
+            "0.5625rem": "9px",
+            "0.625rem": "10px",
+            "0.6875rem": "11px",
+            "0.75rem": "12px",
+          }}
           value={radius()}
           onChange={pickRadius}
+        />
+        <Choices
+          label="Sheets"
+          options={["detached", "anchored", "edge"] as const}
+          value={sheets()}
+          onChange={pickSheets}
+        />
+        <Choices
+          label="Transparency"
+          options={["normal", "reduced"] as const}
+          value={transparency()}
+          onChange={pickTransparency}
         />
         <Choices
           label="Motion"
@@ -501,7 +543,7 @@ function Panel(props: { version: number; label?: string }) {
         {(group) => {
           const Demo = group.demo;
           return (
-            <Section title={group.name} id={group.name.toLowerCase()}>
+            <Section title={group.name} id={group.name.toLowerCase().replaceAll(" ", "-")}>
               {Demo ? <Demo /> : <p class="text-sm text-text-disabled">No components yet.</p>}
             </Section>
           );

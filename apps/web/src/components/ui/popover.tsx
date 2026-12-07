@@ -11,7 +11,14 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-import { asButton, floating, floatingMotion, sheet, type TriggerStyle } from "./popup";
+import {
+  asButton,
+  floating,
+  floatingMotion,
+  sheet,
+  type SheetLook,
+  type TriggerStyle,
+} from "./popup";
 
 // Rich content beside its trigger that can hold controls, like the score
 // breakdown. Popover > PopoverTrigger + PopoverContent > PopoverTitle,
@@ -33,13 +40,16 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
 
 export type PopoverContentProps = Omit<ComponentProps<typeof SdkPopoverContent>, "class"> & {
   class?: string;
+  /** How it sits when shown as a sheet. */
+  sheetLook?: SheetLook;
 };
 
 export function PopoverContent(props: PopoverContentProps) {
-  const rest = omit(props, "class", "sideOffset");
+  const rest = omit(props, "class", "sideOffset", "sheetLook");
   return (
     <SdkPopoverContent
       {...rest}
+      data-sheet-look={props.sheetLook}
       sideOffset={props.sideOffset ?? 6}
       class={cn(
         floating,

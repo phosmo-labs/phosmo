@@ -12,11 +12,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
-    /* ui-sdk's scroll lock keeps the scrollbar's gutter, which leaves a strip
-       beside full-screen overlays. Drop the gutter and pad by the width it
-       sets while locked, so the page still doesn't move. */
-    scrollbar-gutter: auto !important;
-    padding-right: var(--scrollbar-width, 0px);
   }
 
   /* How much of a phone screen the pinned BottomTabBar covers, so toasts and

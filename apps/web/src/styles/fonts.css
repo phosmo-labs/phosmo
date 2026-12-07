@@ -1,18 +1,17 @@
 /*
  * Self-hosted fonts, latin only (docs/design/typography-decision.md).
- * Instrument Sans: Fontsource variable build, wght 400–700 (the Fontsource
- * build has no stylistic sets; the official file replaces it once the sets
- * are chosen). Preloaded in src/Document.tsx.
- * Commit Mono: Route A subset in ./fonts, 400 and 500.
+ * Phosmo Sans: Zalando Sans with a 45° flag on the 1, built from the
+ * Fontsource variable file by ./fonts/phosmo-sans.py. wght 400–900.
+ * Preloaded in src/Document.tsx.
+ * Commit Mono: 400 and 500, alternates baked in, built by ./fonts/commit-mono.py.
  */
 
 @font-face {
-  font-family: "Instrument Sans";
+  font-family: "Phosmo Sans";
   font-style: normal;
   font-display: swap;
-  font-weight: 400 700;
-  src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2")
-    format("woff2");
+  font-weight: 400 900;
+  src: url("./fonts/phosmo-sans.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;

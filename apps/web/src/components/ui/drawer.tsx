@@ -8,12 +8,14 @@ import {
   DrawerTitle as SdkDrawerTitle,
   DrawerTrigger as SdkDrawerTrigger,
   Drawer as SdkDrawer,
+  createDrawerController,
 } from "@ui-sdk/solid/drawer";
 import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-import { asButton, backdrop, sheet, type TriggerStyle } from "./popup";
+import { asButton, backdrop, sheet, type SheetLook, type TriggerStyle } from "./popup";
+import { swipeCloseRoot, swipeCloseRef } from "./swipe-close"; // swipe-close
 
 // A sheet from an edge that can be dragged away, like the commit sheet on a
 // phone. Drawer > DrawerTrigger + DrawerContent > DrawerHeader (DrawerTitle,
@@ -21,10 +23,21 @@ import { asButton, backdrop, sheet, type TriggerStyle } from "./popup";
 // that is a dialog on a wide screen and a sheet on a phone, use Dialog: it
 // becomes this sheet by itself.
 
-export { createDrawerController } from "@ui-sdk/solid/drawer";
+export { createDrawerController };
+
+const SwipeCloseRoot = swipeCloseRoot(createDrawerController); // swipe-close
+
+export type DrawerProps = ComponentProps<typeof SdkDrawer>;
 
 /** `open`/`onOpenChange`, `side` ("bottom" by default), `snapPoints`. */
-export const Drawer = SdkDrawer;
+export function Drawer(props: DrawerProps) {
+  // swipe-close: without it, `export const Drawer = SdkDrawer;`.
+  return (
+    <SwipeCloseRoot controller={props.controller} dismissible={props.dismissible}>
+      {(controller) => <SdkDrawer {...props} controller={controller()} />}
+    </SwipeCloseRoot>
+  );
+}
 
 export type DrawerTriggerProps = Omit<ComponentProps<typeof SdkDrawerTrigger>, "class"> &
   TriggerStyle & { class?: string };
@@ -37,7 +50,25 @@ export function DrawerTrigger(props: DrawerTriggerProps) {
 
 export type DrawerContentProps = Omit<ComponentProps<typeof SdkDrawerContent>, "class"> & {
   class?: string;
+  /** How it sits: off the screen's edges by default. */
+  sheetLook?: SheetLook;
 };
+
+// `detached:` (the default look, see SheetLook and `sheet` in popup.tsx): every side floats
+// --sheet-gap off the screen's edges, rounded and bordered all round, with no
+// cover past its edge. A floating card keeps its side inset at the bottom
+// too, footer or not, and stays clear of the home indicator. `anchored:`
+// tightens the corners on the side it comes from; a
+// bottom one is padded like an edge drawer, less the home indicator. A top
+// one keeps its padding, which clears the Dynamic Island.
+const detachedSides = [
+  "detached:rounded-2xl detached:border detached:shadow-xl",
+  "detached:sheet:pb-[max(var(--drawer-inset),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))]",
+  "detached:data-[side=top]:mt-(--sheet-gap) detached:data-[side=top]:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:data-[side=top]:w-[calc(100%_-_2*var(--sheet-gap))] detached:data-[side=top]:pt-[max(var(--drawer-inset),calc(env(safe-area-inset-top)_-_var(--sheet-gap)))]",
+  "detached:data-[side=left]:m-(--sheet-gap) detached:data-[side=left]:h-[calc(100%_-_2*var(--sheet-gap))]",
+  "detached:data-[side=right]:m-(--sheet-gap) detached:data-[side=right]:h-[calc(100%_-_2*var(--sheet-gap))]",
+  "anchored:sheet:pb-(--drawer-bottom) anchored:data-[side=top]:rounded-t-lg anchored:data-[side=left]:rounded-l-lg anchored:data-[side=right]:rounded-r-lg",
+].join(" ");
 
 // ui-sdk positions the sheet and slides it with `translate`; only its size
 // and look are set here. A bottom drawer takes the shared sheet look; a side
@@ -47,12 +78,15 @@ export type DrawerContentProps = Omit<ComponentProps<typeof SdkDrawerContent>, "
 // full-width buttons line up with the fields above them. Below a footer the
 // gap shrinks to --drawer-spacing: it closes the drawer off.
 export function DrawerContent(props: DrawerContentProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "sheetLook");
+  const swipeClose = swipeCloseRef(); // swipe-close
   return (
     <>
       <SdkDrawerBackdrop class={backdrop} />
       <SdkDrawerContent
         {...rest}
+        data-sheet-look={props.sheetLook}
+        ref={[swipeClose, props.ref]} // swipe-close: without it, no ref here
         class={cn(
           "relative flex flex-col gap-4 border-border bg-surface px-(--drawer-inset) pb-(--drawer-bottom) text-text shadow-xl outline-none [--drawer-bottom:var(--drawer-inset)] [--drawer-inset:--spacing(6)] [--drawer-spacing:--spacing(4)] has-[>[data-slot=drawer-footer]]:[--drawer-bottom:var(--drawer-spacing)]",
           "data-[side=top]:mr-auto data-[side=top]:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-[calc(var(--radius-lg)+var(--drawer-spacing))] data-[side=top]:border-x data-[side=top]:border-b data-[side=top]:pt-[max(var(--drawer-inset),env(safe-area-inset-top))] data-[side=top]:shadow-[0_-6rem_0_-1px_var(--color-surface),0_-6rem_0_var(--color-border),var(--shadow-xl)]",
@@ -60,6 +94,7 @@ export function DrawerContent(props: DrawerContentProps) {
           "data-[side=right]:h-full data-[side=right]:w-80 data-[side=right]:max-w-[85vw] data-[side=right]:border-l data-[side=right]:pt-(--drawer-inset) data-[side=right]:shadow-[6rem_0_0_var(--color-surface),var(--shadow-xl)]",
           sheet,
           "sheet:pb-[calc(var(--drawer-bottom)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=drawer-handle]]:before:hidden",
+          detachedSides,
           props.class,
         )}
       />
@@ -95,14 +130,14 @@ export function DrawerHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** The buttons, stacked full width with the primary on top: thumbs reach them. */
+/** The buttons, primary first: stacked full width, in the order Tab reaches them. */
 export function DrawerFooter(props: ComponentProps<"div">) {
   const rest = omit(props, "class");
   return (
     <div
       data-slot="drawer-footer"
       {...rest}
-      class={cn("mt-auto flex flex-col-reverse gap-2", props.class)}
+      class={cn("mt-auto flex flex-col gap-2", props.class)}
     />
   );
 }

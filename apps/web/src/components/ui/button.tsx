@@ -22,29 +22,75 @@ export type ButtonProps = Omit<
   loading?: boolean;
   /** Renders a link that looks like a button. */
   href?: string;
+  /** How a press shows: "sink" (default) moves it down a pixel, "fill" only darkens it. */
+  press?: ButtonPress;
+  /** The plain fill, without the edge and highlight. */
+  flat?: boolean;
   class?: string;
   children?: JSX.Element;
 };
 
 const base =
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-fast ease-out select-none unavailable:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-fast ease-out select-none unavailable:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
 
 // popup-open (tokens.css): the trigger of a Menu, Popover or Select open beside
 // it keeps its hover look, so it reads as the popup's source.
 const variants = {
   primary:
-    "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover not-unavailable:active:bg-accent-pressed",
+    "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover",
   secondary:
-    "bg-surface-2 text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover not-unavailable:active:bg-surface-active",
+    "bg-surface-2 text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
   outline:
-    "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover not-unavailable:active:bg-surface-active",
-  ghost:
-    "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover not-unavailable:active:bg-surface-active",
+    "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+  ghost: "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+  // The focus ring turns danger too, like an invalid field's.
   danger:
-    "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover not-unavailable:active:bg-danger-pressed",
+    "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover focus-visible:outline-danger",
   // Text only: no height or padding, so it sits inline with text.
   link: "h-auto px-0 text-accent-text underline-offset-4 not-unavailable:hover:underline",
 } satisfies Record<ButtonVariant, string>;
+
+// The edge and its highlight (utilities.css).
+const edges = {
+  primary: "edge",
+  secondary: "edge-neutral",
+  outline: "edge-outline",
+  // A hovered ghost looks like a secondary: same fill, same edge.
+  ghost:
+    "popup-open:edge-neutral not-unavailable:hover:edge-neutral not-unavailable:active:edge-neutral",
+  danger: "edge",
+  link: "",
+} satisfies Record<ButtonVariant, string>;
+
+export type ButtonPress = "sink" | "fill";
+
+// sink: the button drops a whole pixel (never blurry, unlike a scale) and
+// keeps the hover fill, which shows the press on touch, where there's no
+// hover. Under reduced motion it stays put and the fill darkens instead.
+// fill: no motion; the fill darkens. A link takes neither.
+const presses = {
+  sink: {
+    primary:
+      "motion-safe:not-unavailable:active:bg-accent-hover motion-reduce:not-unavailable:active:bg-accent-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    secondary:
+      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    outline:
+      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    ghost:
+      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    danger:
+      "motion-safe:not-unavailable:active:bg-danger-hover motion-reduce:not-unavailable:active:bg-danger-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    link: "",
+  },
+  fill: {
+    primary: "not-unavailable:active:bg-accent-pressed",
+    secondary: "not-unavailable:active:bg-surface-active",
+    outline: "not-unavailable:active:bg-surface-active",
+    ghost: "not-unavailable:active:bg-surface-active",
+    danger: "not-unavailable:active:bg-danger-pressed",
+    link: "",
+  },
+} satisfies Record<ButtonPress, Record<ButtonVariant, string>>;
 
 const sizes = {
   sm: "h-8 gap-1.5 px-3 text-sm",
@@ -59,6 +105,8 @@ export function Button(props: ButtonProps) {
     "size",
     "loading",
     "href",
+    "press",
+    "flat",
     "class",
     "children",
     "disabled",
@@ -73,7 +121,16 @@ export function Button(props: ButtonProps) {
       data-loading={props.loading ? "" : undefined}
       data-variant={props.variant ?? "primary"}
       data-size={props.size ?? "md"}
-      class={cn(base, sizes[props.size ?? "md"], variants[props.variant ?? "primary"], props.class)}
+      data-press={props.press ?? "sink"}
+      data-flat={props.flat ? "" : undefined}
+      class={cn(
+        base,
+        sizes[props.size ?? "md"],
+        variants[props.variant ?? "primary"],
+        !props.flat && edges[props.variant ?? "primary"],
+        presses[props.press ?? "sink"][props.variant ?? "primary"],
+        props.class,
+      )}
       render={props.href ? (part) => <a {...part} href={props.href} /> : undefined}
     >
       {/* The label stays in the accessible name while the spinner shows, and
