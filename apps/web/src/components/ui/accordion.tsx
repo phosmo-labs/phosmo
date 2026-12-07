@@ -16,17 +16,29 @@ import { panelMotion } from "./collapsible";
 // A set of sections that open and close, like a seed page's sections on a
 // phone. Accordion > AccordionItem (`value`) > AccordionHeader >
 // AccordionTrigger, then AccordionPanel. One open at a time unless `multiple`.
+// Rows split by lines, or with `variant="cards"`, each section a card. A row
+// fills under the mouse and under a finger, like a Menu item.
 
 export { createAccordionController } from "@ui-sdk/solid/accordion";
 
+export type AccordionVariant = "lines" | "cards";
+
 export type AccordionProps = Omit<ComponentProps<typeof SdkAccordion>, "class"> & {
+  /** lines: rows split by a line. cards: each section a card of its own. */
+  variant?: AccordionVariant;
   class?: string;
 };
 
 /** `value`/`defaultValue`/`onValueChange` (an array), `multiple`, `collapsible`. */
 export function Accordion(props: AccordionProps) {
-  const rest = omit(props, "class");
-  return <SdkAccordion {...rest} class={cn("flex w-full flex-col", props.class)} />;
+  const rest = omit(props, "class", "variant");
+  return (
+    <SdkAccordion
+      {...rest}
+      data-variant={props.variant ?? "lines"}
+      class={cn("group/accordion flex w-full flex-col data-[variant=cards]:gap-2", props.class)}
+    />
+  );
 }
 
 export type AccordionItemProps = Omit<ComponentProps<typeof SdkAccordionItem>, "class"> & {
@@ -36,7 +48,13 @@ export type AccordionItemProps = Omit<ComponentProps<typeof SdkAccordionItem>, "
 export function AccordionItem(props: AccordionItemProps) {
   const rest = omit(props, "class");
   return (
-    <SdkAccordionItem {...rest} class={cn("border-b border-border last:border-b-0", props.class)} />
+    <SdkAccordionItem
+      {...rest}
+      class={cn(
+        "border-b border-border group-data-[variant=cards]/accordion:overflow-hidden group-data-[variant=cards]/accordion:rounded-xl group-data-[variant=cards]/accordion:border group-data-[variant=cards]/accordion:bg-surface group-data-[variant=lines]/accordion:last:border-b-0",
+        props.class,
+      )}
+    />
   );
 }
 
@@ -58,14 +76,19 @@ export type AccordionTriggerProps = Omit<
   children?: JSX.Element;
 };
 
-/** The whole row: its text, then a chevron that turns as it opens. */
+/**
+ * The whole row: its text, then a chevron that turns as it opens. Between
+ * lines the fill reaches past the text, which stays in line with the page;
+ * in a card it spans the card's top.
+ */
 export function AccordionTrigger(props: AccordionTriggerProps) {
   const rest = omit(props, "class", "children");
   return (
     <SdkAccordionTrigger
       {...rest}
       class={cn(
-        "flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-3 text-left text-sm font-medium transition-colors duration-fast not-data-disabled:hover:text-text-muted data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-4 py-3 text-left text-sm font-medium transition-colors duration-fast not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "group-data-[variant=cards]/accordion:px-4 group-data-[variant=lines]/accordion:-mx-2 group-data-[variant=lines]/accordion:rounded-md group-data-[variant=lines]/accordion:px-2 group-data-[variant=cards]/accordion:focus-visible:outline-offset-[-2px]",
         props.class,
       )}
     >
@@ -91,7 +114,14 @@ export function AccordionPanel(props: AccordionPanelProps) {
   const rest = omit(props, "class", "children");
   return (
     <SdkAccordionPanel {...rest} class={cn("h-(--accordion-panel-height)", panelMotion)}>
-      <div class={cn("pb-4 text-sm text-text-muted", props.class)}>{props.children}</div>
+      <div
+        class={cn(
+          "pb-4 text-sm text-text-muted group-data-[variant=cards]/accordion:px-4",
+          props.class,
+        )}
+      >
+        {props.children}
+      </div>
     </SdkAccordionPanel>
   );
 }

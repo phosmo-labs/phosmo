@@ -9,10 +9,12 @@ import {
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
+  type AccordionVariant,
 } from "~/components/ui/accordion";
 import { Address } from "~/components/ui/address";
 import { Avatar } from "~/components/ui/avatar";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "~/components/ui/collapsible";
+import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 
 import { Demo } from "./demo";
 
@@ -58,6 +60,7 @@ function Founder(props: { founder: (typeof founders)[number] }) {
 
 export function Disclosure() {
   const [open, setOpen] = createSignal(false);
+  const [accordionVariant, setAccordionVariant] = createSignal<AccordionVariant>("lines");
   return (
     <div class="flex flex-col gap-8">
       <Demo
@@ -84,7 +87,16 @@ export function Disclosure() {
         hint="A seed page's sections on a phone: one open at a time, Tab between headers. The second allows several open and has a disabled item."
       >
         <div class="flex max-w-md flex-col gap-8">
-          <Accordion defaultValue={["score"]}>
+          <SegmentedControl
+            aria-label="Accordion variant"
+            size="sm"
+            value={accordionVariant()}
+            onValueChange={(value) => value && setAccordionVariant(value as AccordionVariant)}
+          >
+            <SegmentedControlItem value="lines">lines</SegmentedControlItem>
+            <SegmentedControlItem value="cards">cards</SegmentedControlItem>
+          </SegmentedControl>
+          <Accordion variant={accordionVariant()} defaultValue={["score"]}>
             <For each={sections}>
               {(section) => (
                 <AccordionItem value={section.value}>
@@ -96,7 +108,7 @@ export function Disclosure() {
               )}
             </For>
           </Accordion>
-          <Accordion multiple>
+          <Accordion variant={accordionVariant()} multiple>
             <For each={sections}>
               {(section) => (
                 <AccordionItem value={section.value} disabled={section.value === "vesting"}>

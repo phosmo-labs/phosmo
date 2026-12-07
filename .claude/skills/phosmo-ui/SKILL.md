@@ -74,6 +74,7 @@ The wrapper's public API:
   - A bar fixed over scrolling content, like the BottomTabBar, lets the page show through: an 80 % surface blurred by `--bar-blur` (12px), solid under `transparency-reduce:`.
 - **Disclosure**: one panel that shows more ("and 2 more") is a `Collapsible`; a set of sections is an `Accordion`, one open at a time unless `multiple`. A closed panel isn't in the DOM, so nothing in it is found by search or by a test until it opens.
   - `AccordionHeader` is an h3: pass `render` for the level that fits under the page's headings. The trigger's name is its text; the chevron is hidden.
+  - An Accordion's rows are split by lines (default), or with `variant="cards"` each section is a card, for a phone screen where they should read apart. A row fills on hover and press, like a Menu item; between lines the fill reaches past the text, which stays in line with the page.
   - The height animates through `panelMotion` (`collapsible.tsx`) from the panel's measured height. Padding goes on an inner box, as `AccordionPanel` does, so the measured height includes it.
 - **Data**: values on screen go through `lib/format.ts` (`formatAmount`, `formatPrice`, `formatChange`, `formatDuration`), or the `Amount`, `Price`, `PriceChange` and `Countdown` components that use it: one locale, so the server and the browser print the same text.
   - Token amounts stay `bigint` until shown; never `Number()` one. An amount is cut, never rounded up, so a balance never reads as more than it is; a price rounds. The exact value goes in a `<data value>`.
