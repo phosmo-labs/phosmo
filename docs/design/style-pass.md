@@ -6,7 +6,6 @@ Done means: each item below is decided, the decision lives in `tokens.css`, a co
 
 ## Navigation
 
-- **Tabs.** Two looks: an underline, and `variant="segmented"`, the filled switch of SegmentedControl. Pick which Presale/Quick uses on Discover. A long underline list scrolls sideways with no hint at its edge; a fade there would show there's more. `components/ui/tabs.tsx`.
 - **BottomTabBar.** A solid surface. It could blur what scrolls behind it, by `--overlay-blur` like a Dialog's backdrop.
 
 ## Disclosure

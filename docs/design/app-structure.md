@@ -23,7 +23,7 @@
 
 ## Pages
 
-- **Discover (home):** Presale and Quick tabs on the same page. Seed cards show raise bar, time left, score, founder count and chain. Public stats strip. No boosted or featured slots.
+- **Discover (home):** Presale and Quick tabs on the same page, as underline tabs: the status chips below are a SegmentedControl, and two filled switches would compete. Seed cards show raise bar, time left, score, founder count and chain. Public stats strip. No boosted or featured slots.
   - Sort options: new backers in the last 24h (default, counts backers rather than MON amount) and newest created.
   - **Hero:** shown only when no wallet is connected; with a wallet connected the page goes straight to the seeds. Kept compact, not a full-screen hero. Can be dynamic. Candidate style: the Y2K-material look, as a brand moment. Its role can grow if Phosmo expands beyond launching.
 - **Seed page (core):** raise bar, commit box, score with full breakdown, MON split, vesting, founders, contracts, activity. States: upcoming, live, launched, failed, refund-only. Keeps the same URL after launch.

@@ -39,3 +39,62 @@
   @apply edge-base;
   --edge-top: var(--color-edge-outline);
 }
+
+/*
+ * A row that scrolls sideways (an underline TabsList) fades out at each edge
+ * with more beyond it: its scrollbar is hidden, so the fade is the only hint.
+ * A mask, so it works on any background; a scroll-driven animation grows each
+ * fade as the row scrolls away from that end, with no fade when it all fits.
+ * Focus stops a fade's width short of the edge (scroll-padding).
+ */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-start-in {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes fade-end-out {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@utility scroll-fade-x {
+  --fade-size: 2rem;
+  /* Gradients and mask positions are physical: right to left flips them. */
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 /
+      var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end)
+      100% no-repeat no-clip;
+  animation:
+    fade-start-in linear both,
+    fade-end-out linear both;
+  animation-timeline: scroll(self inline);
+  animation-range:
+    0 var(--fade-size),
+    calc(100% - var(--fade-size)) 100%;
+  scroll-padding-inline: var(--fade-size);
+
+  &:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}

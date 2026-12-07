@@ -40,11 +40,12 @@ export type TabsListProps = Omit<ComponentProps<typeof SdkTabsList>, "class"> & 
 
 // underline: the line is an inset shadow and the indicator sits inside the
 // list, since a list that scrolls sideways clips anything below its edge.
+// With its scrollbar hidden, a fade marks an edge with more tabs beyond it.
 // segmented: SegmentedControl's look; until the indicator is placed (server
 // render, first frame), the selected tab draws its own fill.
 const lists = {
   underline:
-    "gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] *:data-[slot=tabs-tab]:h-10 *:data-[slot=tabs-tab]:px-3 *:data-[slot=tabs-tab]:focus-visible:outline-offset-[-2px]",
+    "scroll-fade-x gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] *:data-[slot=tabs-tab]:h-10 *:data-[slot=tabs-tab]:px-3 *:data-[slot=tabs-tab]:focus-visible:outline-offset-[-2px]",
   segmented:
     "w-fit items-center bg-surface-2 *:data-[slot=tabs-tab]:flex-1 [&:not(:has(>[data-visible]))>[data-selected]]:bg-surface-raised [&:not(:has(>[data-visible]))>[data-selected]]:shadow-xs",
 } satisfies Record<TabsVariant, string>;
