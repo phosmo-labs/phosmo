@@ -194,7 +194,7 @@
      addresses, hashes, contracts and code: never amounts, scores or prices.
      Its square dots (cv03) and alternate g (cv02) come with `font-mono`. */
   --font-*: initial;
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Phosmo Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-mono--font-feature-settings: "cv02", "cv03";
 

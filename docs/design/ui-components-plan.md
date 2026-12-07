@@ -10,7 +10,7 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 - **Location: inside `apps/web`, structured to be extractable** (decided 2026-12-04; briefly planned as `packages/ui`, reverted the same day). Components in `apps/web/src/components/ui/`, tokens and theme in `apps/web/src/styles/`. Tokens stay with the components: never split them across workspaces.
   - Why not a package yet: with one app, the only real gain is the hard boundary, and a lint rule gives most of it. The package wiring (Tailwind `@source`, Solid plugin compiling workspace `.tsx` in dev/SSR/build, test projects, lint overrides, peer deps) is the riskiest part of PR 1 on a young stack, and moving later is cheap if the folder stays self-contained.
   - **Extraction trigger:** a second consumer (docs site, another app) or the boundary leaking despite the lint rule. Then: move `components/ui` + `styles` to `packages/ui` (`@phosmo/ui`, source exports, Solid as peer dep) and do the four wiring steps above.
-- **Fonts:** Instrument Sans (UI, tabular figures), Commit Mono cv02+cv03 (addresses/hashes/code only), Instrument Serif optional for hero. Self-hosted, Route A subset for Commit Mono.
+- **Fonts:** Phosmo Sans, Zalando Sans with a changed 1 (UI, tabular figures; was Instrument Sans until 2026-12-07), Commit Mono cv02+cv03 (addresses/hashes/code only), Instrument Serif optional for hero. Self-hosted, Route A subset for Commit Mono.
 - **Colour:** product accent E1 `#0587F0`, fixed. Neutral scale tinted with the accent hue. OKLCH, 12 steps. No raw hex in code. Price up `#4CD33F` / down `#FC3F79` (proposal). Chain colours only in chain badges. Brand materials (chrome, iridescent) never inside the product UI.
 - **Accent fills (decided 2026-12-04):** white text on `#0587F0` is only 3.67:1, so solid fills under white text (buttons) use a darker E1 at the same hue, `oklch(55% 0.165 252)` (~`#0072CD`, 4.88:1), going darker on hover and press. `#0587F0` stays scale step 9: focus ring, highlights, brand moments.
 - **Token names already exist** as Figma variables ("Phosmo / Product" in "Phosmo — Logo exploration"): `accent`, `accent-hover`, `accent-pressed`, `accent-fg`, `bg`, `surface`, `surface-2`, `border`, `text`, `text-muted`, `price-up`, `price-down`. Read them with the Figma MCP (`get_variable_defs`) and keep code and Figma in sync.
@@ -39,15 +39,15 @@ src/styles/fonts/         Commit Mono subset woff2
 
 ## Versions to pin (exact, respecting the 2-day `minimumReleaseAge`)
 
-| Package                                | Pin                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| `@ui-sdk/solid` + `@ui-sdk/core`       | `0.1.0-beta.24` (pinned 2026-12-05; exempt from the 2-day rule while in beta) |
-| `tailwindcss` + `@tailwindcss/vite`    | `4.3.5`                                                                       |
-| `cn`                                   | `0.5.2`                                                                       |
-| `@lucide/solid`                        | `1.86.0` (1.87.0 once two days old)                                           |
-| `@web3icons/core`                      | `4.0.62` (chain, wallet and token logos as SVG strings)                       |
-| `@fontsource-variable/instrument-sans` | `5.3.0`                                                                       |
-| `@fontsource/commit-mono`              | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)           |
+| Package                             | Pin                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| `@ui-sdk/solid` + `@ui-sdk/core`    | `0.1.0-beta.24` (pinned 2026-12-05; exempt from the 2-day rule while in beta) |
+| `tailwindcss` + `@tailwindcss/vite` | `4.3.5`                                                                       |
+| `cn`                                | `0.5.2`                                                                       |
+| `@lucide/solid`                     | `1.86.0` (1.87.0 once two days old)                                           |
+| `@web3icons/core`                   | `4.0.62` (chain, wallet and token logos as SVG strings)                       |
+| `@fontsource-variable/zalando-sans` | `5.3.0` (dev; only the source of `phosmo-sans.woff2` in `src/styles/fonts`)   |
+| `@fontsource/commit-mono`           | `5.3.0` (dev; only the source for the subset in `src/styles/fonts`)           |
 
 Command shape: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only).
 

@@ -47,7 +47,7 @@ The wrapper's public API:
   - Icons are decorative unless given an `aria-label` (Lucide) or `label` (logos). An icon-only control is an `IconButton` with a `label`.
 - **Motion**: animate `translate`/`transform`, `opacity` and colours, which run smoothly. `left`/`top` lay the page out on every frame, so ui-sdk's position variables go into `translate-x-(…)`; outline width and offset snap to whole pixels and step visibly. A size that must follow its content (the segmented indicator's width) may animate on an absolutely positioned element.
 - Theme: tokens switch by themselves (`light-dark()`), so a component needs `dark:` only for a real structural difference.
-- Numbers (amounts, scores, prices) use Instrument Sans with `tabular-nums`. `font-mono` (Commit Mono) is for addresses, hashes, contracts and code.
+- Numbers (amounts, scores, prices) use Phosmo Sans with `tabular-nums`; its tabular figures keep the normal space, so `tabular-nums` can cover a whole cell, symbol and all. `font-mono` (Commit Mono) is for addresses, hashes, contracts and code.
 - **Focus**, two styles, both fading in with `animate-focus` (colour only: outline width and offset snap to whole pixels, so animating them stutters):
   - Bordered fields (inputs, textarea, select trigger, checkbox, radio) add `focusHalo` from `components/ui/focus.ts`: the border turns `focus-ring` and a soft `focus-halo` appears around it; invalid fields do it in `danger`. The halo alone is under 3:1, so it never goes on an element without a border.
   - Everything else (buttons, switch, segments, links) keeps the crisp 2px ring from `base.css`; add an offset or inset variant only when the ring is clipped.

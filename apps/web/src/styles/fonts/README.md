@@ -15,8 +15,20 @@ pyftsubset node_modules/@fontsource/commit-mono/files/commit-mono-latin-400-norm
 
 Same for 500. Run from `apps/web` (fontTools 4.x with `brotli`).
 
-Instrument Sans is not copied: `src/styles/fonts.css` loads the latin
-variable file straight from `@fontsource-variable/instrument-sans`.
+`phosmo-sans.woff2` is Zalando Sans (SIL OFL 1.1, see
+`LICENSE-zalando-sans.txt`): the latin variable file from
+`@fontsource-variable/zalando-sans` 5.3.0 with a 45° flag on the 1 and the
+normal space kept in tabular figures, renamed because the upstream licence
+reserves "Zalando". `phosmo-sans.py` builds it and says what it changes.
+Run from `apps/web` (fontTools 4.x with `brotli`):
 
-These files are not final. Once the alternates are chosen, both fonts get an
-optimisation pass: see "Optimisation pass" in `docs/design/typography-decision.md`.
+```bash
+python3 src/styles/fonts/phosmo-sans.py
+```
+
+Then check on `/dev/ui` that only the 1 looks different: "Phosmo Sans" in
+`docs/design/typography-decision.md`.
+
+The Commit Mono files are not final. Once its alternates are chosen, it gets
+an optimisation pass: see "Optimisation pass" in
+`docs/design/typography-decision.md`.

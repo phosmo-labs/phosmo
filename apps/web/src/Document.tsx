@@ -1,8 +1,8 @@
-import instrumentSans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import { getRequestEvent, HydrationScript } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 
 import { themeFromCookieHeader } from "~/lib/theme";
+import phosmoSans from "~/styles/fonts/phosmo-sans.woff2?url";
 
 // The document shell (the index.html replacement), picked up by the
 // src/Document.* convention; it must render the full <html> and ships no
@@ -23,7 +23,7 @@ export default function Document(props: ParentProps) {
         <meta name="color-scheme" content={theme ?? "light dark"} />
         <link rel="icon" href="/favicon.ico" />
         {/* Same URL as the @font-face in src/styles/fonts.css. */}
-        <link rel="preload" href={instrumentSans} as="font" type="font/woff2" crossorigin="" />
+        <link rel="preload" href={phosmoSans} as="font" type="font/woff2" crossorigin="" />
         <title>Solid App</title>
         <HydrationScript />
       </head>

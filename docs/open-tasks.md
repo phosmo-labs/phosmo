@@ -24,12 +24,11 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 ## Fonts
 
-- **Instrument Sans stylistic sets**: evaluate `ss03`, `ss04`, `ss05`, `ss08`, `ss09`, `ss10`, `ss12` on real screens (tickers, headings, numerals, `$`), using the official file. → `design/typography-decision.md`, "Instrument Sans alternates"
-- **Instrument Sans in dense tables** at 12–13 px: if it feels wide, use the `wdth` axis. With the Table component. → `design/typography-decision.md`
+- **Phosmo Sans in dense tables** at 12–13 px: if it feels wide, a narrower `wdth` needs a build from the official release, which renders small text differently (the Fontsource file pins the width). With the Table component. → `design/typography-decision.md`, "Phosmo Sans"
 - **Commit Mono alternates**: decide `cv05`, `cv06`, `cv09`, `cv10`, `ss04`. With the Address component. → `design/typography-decision.md`, "Commit Mono features"
 - **Commit Mono vs JetBrains Mono** on a real seed page (12–13 px, dark, muted text). When the seed page exists. → `design/typography-decision.md`
 - **Font optimisation pass**: strip both fonts to what's used. After the alternates above are chosen. → `design/typography-decision.md`, "Optimisation pass"
-- **Instrument Serif**: use it at all? Try it on the hero first. → `design/typography-decision.md`
+- **Instrument Serif**: use it at all, and does it pair with Phosmo Sans? Try it on the hero first. → `design/typography-decision.md`
 
 ## Product
 
