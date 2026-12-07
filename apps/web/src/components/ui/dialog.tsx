@@ -23,7 +23,7 @@ import {
   type SheetLook,
   type TriggerStyle,
 } from "./popup";
-import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix"; // swipe-close-fix
+import { swipeCloseRoot, swipeCloseRef } from "./swipe-close"; // swipe-close
 
 // A focused task over the page, like connecting a wallet. Dialog >
 // DialogTrigger + DialogContent > DialogHeader (DialogTitle, DialogDescription),
@@ -31,17 +31,17 @@ import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix"; // swipe-close
 
 export { createDialogController };
 
-const SwipeCloseFix = swipeCloseFix(createDialogController); // swipe-close-fix
+const SwipeCloseRoot = swipeCloseRoot(createDialogController); // swipe-close
 
 export type DialogProps = ComponentProps<typeof SdkDialog>;
 
 /** `open`/`defaultOpen`/`onOpenChange`; `presentation` "auto" by default. */
 export function Dialog(props: DialogProps) {
-  // swipe-close-fix: without it, `return <SdkDialog presentation="auto" {...props} />;`.
+  // swipe-close: without it, `return <SdkDialog presentation="auto" {...props} />;`.
   return (
-    <SwipeCloseFix controller={props.controller} dismissible={props.dismissible}>
+    <SwipeCloseRoot controller={props.controller} dismissible={props.dismissible}>
       {(controller) => <SdkDialog presentation="auto" {...props} controller={controller()} />}
-    </SwipeCloseFix>
+    </SwipeCloseRoot>
   );
 }
 
@@ -70,14 +70,14 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
 // As a sheet, the gap below a footer shrinks to --dialog-spacing.
 export function DialogContent(props: DialogContentProps) {
   const rest = omit(props, "class", "children", "showClose", "closeLabel", "sheetLook");
-  const swipeClose = swipeCloseRef(); // swipe-close-fix
+  const swipeClose = swipeCloseRef(); // swipe-close
   return (
     <>
       <SdkDialogBackdrop class={cn(backdrop, backdropFade)} />
       <SdkDialogContent
         {...rest}
         data-sheet-look={props.sheetLook}
-        ref={[swipeClose, props.ref]} // swipe-close-fix: without it, no ref here
+        ref={[swipeClose, props.ref]} // swipe-close: without it, no ref here
         class={cn(
           "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
           "not-sheet:transition-[opacity,scale] not-sheet:duration-normal not-sheet:ease-out not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0",

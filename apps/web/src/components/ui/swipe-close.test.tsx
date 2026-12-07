@@ -1,4 +1,4 @@
-// Tests for the workaround in swipe-close-fix.tsx (vercel-labs/ui#2005):
+// Tests for swipe-close.tsx (Phosmo's swipe-to-close, see its header):
 // delete this file with it. jsdom has no layout, so a fake
 // IntersectionObserver reports whether the sheet is on the screen.
 
@@ -6,7 +6,7 @@ import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix";
+import { swipeCloseRoot, swipeCloseRef } from "./swipe-close";
 
 let report: (onScreen: boolean) => void;
 
@@ -33,7 +33,7 @@ function Sheet(props: { driver: string }) {
 function setup(options: { driver?: string; dismissible?: boolean; controller?: boolean } = {}) {
   const own = { close: vi.fn(() => true) };
   const given = { close: vi.fn(() => true) };
-  const Fix = swipeCloseFix(() => own);
+  const Fix = swipeCloseRoot(() => own);
   render(() => (
     <Fix controller={options.controller ? given : undefined} dismissible={options.dismissible}>
       {() => <Sheet driver={options.driver ?? "scroll-snap"} />}

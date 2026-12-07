@@ -15,7 +15,7 @@ import { omit } from "solid-js";
 import { cn } from "~/lib/cn";
 
 import { asButton, backdrop, sheet, type SheetLook, type TriggerStyle } from "./popup";
-import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix"; // swipe-close-fix
+import { swipeCloseRoot, swipeCloseRef } from "./swipe-close"; // swipe-close
 
 // A sheet from an edge that can be dragged away, like the commit sheet on a
 // phone. Drawer > DrawerTrigger + DrawerContent > DrawerHeader (DrawerTitle,
@@ -25,17 +25,17 @@ import { swipeCloseFix, swipeCloseRef } from "./swipe-close-fix"; // swipe-close
 
 export { createDrawerController };
 
-const SwipeCloseFix = swipeCloseFix(createDrawerController); // swipe-close-fix
+const SwipeCloseRoot = swipeCloseRoot(createDrawerController); // swipe-close
 
 export type DrawerProps = ComponentProps<typeof SdkDrawer>;
 
 /** `open`/`onOpenChange`, `side` ("bottom" by default), `snapPoints`. */
 export function Drawer(props: DrawerProps) {
-  // swipe-close-fix: without it, `export const Drawer = SdkDrawer;`.
+  // swipe-close: without it, `export const Drawer = SdkDrawer;`.
   return (
-    <SwipeCloseFix controller={props.controller} dismissible={props.dismissible}>
+    <SwipeCloseRoot controller={props.controller} dismissible={props.dismissible}>
       {(controller) => <SdkDrawer {...props} controller={controller()} />}
-    </SwipeCloseFix>
+    </SwipeCloseRoot>
   );
 }
 
@@ -79,14 +79,14 @@ const detachedSides = [
 // gap shrinks to --drawer-spacing: it closes the drawer off.
 export function DrawerContent(props: DrawerContentProps) {
   const rest = omit(props, "class", "sheetLook");
-  const swipeClose = swipeCloseRef(); // swipe-close-fix
+  const swipeClose = swipeCloseRef(); // swipe-close
   return (
     <>
       <SdkDrawerBackdrop class={backdrop} />
       <SdkDrawerContent
         {...rest}
         data-sheet-look={props.sheetLook}
-        ref={[swipeClose, props.ref]} // swipe-close-fix: without it, no ref here
+        ref={[swipeClose, props.ref]} // swipe-close: without it, no ref here
         class={cn(
           "relative flex flex-col gap-4 border-border bg-surface px-(--drawer-inset) pb-(--drawer-bottom) text-text shadow-xl outline-none [--drawer-bottom:var(--drawer-inset)] [--drawer-inset:--spacing(6)] [--drawer-spacing:--spacing(4)] has-[>[data-slot=drawer-footer]]:[--drawer-bottom:var(--drawer-spacing)]",
           "data-[side=top]:mr-auto data-[side=top]:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-[calc(var(--radius-lg)+var(--drawer-spacing))] data-[side=top]:border-x data-[side=top]:border-b data-[side=top]:pt-[max(var(--drawer-inset),env(safe-area-inset-top))] data-[side=top]:shadow-[0_-6rem_0_-1px_var(--color-surface),0_-6rem_0_var(--color-border),var(--shadow-xl)]",

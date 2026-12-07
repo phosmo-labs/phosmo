@@ -14,6 +14,7 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 - Beyond the skills, check the typings under `apps/web/node_modules/<pkg>` (the skills' `node_modules/...` paths resolve there), then https://v2.solidjs.com/llms.txt. Still unclear: ask before using the API.
 - For Solid and ui-sdk, the installed docs win over `ctx7`, Context7 and web search, which may describe another version: the synced skills, then `apps/web/node_modules/<pkg>` (`@ui-sdk/solid/docs/llms.txt` first for ui-sdk).
 - The Solid skills, `ui-sdk` and `modern-web-guidance` in `.claude/skills/` are generated from the installed packages (`scripts/sync-skills.ts` lists them). After upgrading one of those packages, run `vp run skills:sync`.
+- After a ui-sdk upgrade, while ui-sdk is in beta, retest swipe-to-close on an iPhone: steps in the header of `src/components/ui/swipe-close.tsx`.
 
 ## Browser support
 
