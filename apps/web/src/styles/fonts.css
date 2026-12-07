@@ -3,7 +3,7 @@
  * Phosmo Sans: Zalando Sans with a 45° flag on the 1, built from the
  * Fontsource variable file by ./fonts/phosmo-sans.py. wght 400–900.
  * Preloaded in src/Document.tsx.
- * Commit Mono: Route A subset in ./fonts, 400 and 500.
+ * Commit Mono: 400 and 500, alternates baked in, built by ./fonts/commit-mono.py.
  */
 
 @font-face {

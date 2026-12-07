@@ -191,12 +191,10 @@
 
 @theme {
   /* Fonts (docs/design/typography-decision.md). Commit Mono only for
-     addresses, hashes, contracts and code: never amounts, scores or prices.
-     Its square dots (cv03) and alternate g (cv02) come with `font-mono`. */
+     addresses, hashes, contracts and code: never amounts, scores or prices. */
   --font-*: initial;
   --font-sans: "Phosmo Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-mono--font-feature-settings: "cv02", "cv03";
 
   /* Type ramp: Tailwind's own size names (so `cn` merges them correctly),
      sized for a dense data UI. Tracking tightens from 2xl up. */

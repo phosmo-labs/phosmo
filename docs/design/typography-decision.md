@@ -1,6 +1,6 @@
 # Typography decision: Phosmo Sans + Commit Mono
 
-Decided 2026-12-04 (Timothy); UI font changed 2026-12-07. Mono font to be confirmed on real screens (see Open items).
+Decided 2026-12-04 (Timothy); UI font changed 2026-12-07. Commit Mono confirmed 2026-12-07, without the planned side-by-side with JetBrains Mono.
 
 ## Decision
 
@@ -36,39 +36,19 @@ Everything else is the Fontsource file unchanged: checked on 2026-12-07, every o
 
 Commit Mono's official site lists these as toggles ("Choose download features" for `ss01`–`ss05`, "Choose download alternate characters" for `cv01`–`cv11`).
 
-- **On:** `cv02` (alternate g), `cv03` (square dots on `. : ; i j ! ? …`).
-- **Wanted, to confirm on real screens:** `cv05` (traditional @), `cv06` (different 6 and 9), `cv09` (lifted \*), `cv10` (different l), `ss04` (symbol spacing, e.g. `...` closer together; only matters if truncation uses three dots instead of the single `…` character).
-- **Not used for now:** `cv01`, `cv04`, `cv07` (dotted zero; the default zero is already slashed), `cv08`, `cv11`, `ss01` (ligatures), `ss02` (arrows), `ss03` (smart case), `ss05` (smart kerning).
+- **On:** `cv02` (alternate g), `cv03` (square dots on `. : ; i j ! ? …`), `cv06` (6 and 9 with straight stems, more distinct in hex), `cv09` (asterisk lifted toward cap height, as in code).
+- **Decided off (2026-12-07):** `cv05` (traditional @: both read as @ at 11–15 px, and the default is the more stylish one), `cv10` (the l with a flat foot looks more like the 1). `ss04` (symbol spacing): it changes nothing in this build, because its rule already runs as part of `calt`.
+- **Not used:** `cv01`, `cv04`, `cv07` (dotted zero; the default zero is already slashed), `cv08`, `cv11`, `ss01` (ligatures), `ss02` (arrows), `ss03` (smart case), `ss05` (smart kerning).
 
-## Getting the Commit Mono files (two routes)
+## Building the Commit Mono files
 
-Use **Route A** while the feature set is still being tested, and switch to **Route B** once it is final.
+`apps/web/src/styles/fonts/commit-mono.py`, from the Fontsource static files (`@fontsource/commit-mono`, weights 400 and 500):
 
-**Route A: Fontsource + CSS feature flags + subset** (tested)
-
-- Fontsource static files, weights **400 and 500** only. The Fontsource latin file is about 48 KB per weight (about 1,900 glyphs). Subset to printable ASCII plus `·` and `…`, keeping the layout features in use. Measured: about **11.7 KB per weight** (11,664 B for 400, 11,764 B for 500), about 23 KB for both.
-  ```
-  pyftsubset commit-mono-latin-400-normal.woff2 \
-    --unicodes="U+0020-007E,U+00B7,U+2026" \
-    --layout-features="calt,ccmp,cv02,cv03,cv05,cv06,cv09,cv10,ss04" \
-    --flavor=woff2 --output-file=commit-mono-400.woff2
-  ```
-- CSS turns the features on: `font-feature-settings: "cv02", "cv03"`, plus whichever of the wanted ones are kept.
-- Keep `calt` (letter fitting) and every `cv`/`ss` that is switched on. A feature left out of `--layout-features` is gone from the file and needs a rebuild to come back. A hex-only subset would be about 4 KB, but leaves no room for code snippets.
-
-**Route B: custom download from commitmono.com with the features baked in** (not tested yet)
-
-- On the download page, set **ALT** for `cv02` and `cv03` (plus any of `cv05`, `cv06`, `cv09`, `cv10` that are confirmed) under "Choose download alternate characters", and **ON** for `ss04` under "Choose download features" if it is kept. Leave everything else on DEF / OFF.
-- The chosen alternates then are the default glyphs, so the CSS needs **no `font-feature-settings`**, and the subset only needs `--layout-features="calt,ccmp"`:
-  ```
-  pyftsubset CommitMono-400.<ttf|otf|woff2> \
-    --unicodes="U+0020-007E,U+00B7,U+2026" \
-    --layout-features="calt,ccmp" \
-    --flavor=woff2 --output-file=commit-mono-400.woff2
-  ```
-- Trade-off: the alternates can no longer be switched off in the app. Changing the set means a new download and a new subset. Record the final selection below so the build can be repeated.
-- Check after downloading: that both weights (400, 500) are included, whether the download has a web format (if only TTF/OTF, `--flavor=woff2` converts it), that the baked alternates really render (square dots, alternate g, etc.), and the license file that comes with it.
-- **Selection to record when final:** `cv02` ALT, `cv03` ALT; `cv05`, `cv06`, `cv09`, `cv10`, `ss04`: to be decided.
+- **Alternates baked in.** The lookups of `cv02`, `cv03`, `cv06` and `cv09` join a new `ccmp` feature, which browsers always apply. Lookups run in the font's own order whichever feature turns them on, so the text shapes exactly as with the features switched on in CSS, and `--font-mono` needs no `font-feature-settings`. `ccmp` rather than `calt`, because a browser can turn `calt` off (with letter-spacing).
+- **Cut** to printable ASCII plus `·` and `…`, with only `ccmp` and `calt`: the other alternates are gone. 551 glyphs, 11,696 B (400) and 11,924 B (500), about the same as before: most glyphs are `calt`'s letter-fitting variants, about five per character, not alternates.
+- **Checked 2026-12-07:** renders pixel for pixel like the Fontsource file with the four features on in CSS, every character at 11–20 px in both weights (a control without the features did differ).
+- **`calt` stays** (decided 2026-12-07). Without it each weight would be 6.2 KB (111 glyphs), but Commit Mono loses its letter fitting: narrow letters (`i`, `l`, `r`) no longer shift in their cells to even out the spacing.
+- This replaces the custom download from commitmono.com ("Route B" in earlier versions of this doc): same result, built from the pinned package, repeatable.
 
 ## Keeping the fonts light
 
@@ -76,13 +56,9 @@ Use **Route A** while the feature set is still being tested, and switch to **Rou
 - **Phosmo Sans:** the Fontsource latin file with the changes above, weight axis 400–900 (400–700 in use), 283 glyphs, 29 KB.
 - `font-display: swap`. Preload only Phosmo Sans. Load Instrument Serif only on pages that use it.
 
-### Optimisation pass (after the alternates are chosen)
+### Optimisation pass
 
-The shipped files are deliberately not final: each one keeps the room needed to try alternates. Once the open items below settle the `cv`/`ss` choice for a font, do a final pass on that font:
-
-- **Commit Mono** (now: 560 glyphs for 97 characters, about 11.7 KB per weight). Most glyphs are the alternates kept for evaluation (`cv05`, `cv06`, `cv09`, `cv10`, `ss04`). Bake in the chosen alternates (Route B), subset with `calt,ccmp` only, drop the `font-feature-settings` from `--font-mono`, and re-check the character set: printable ASCII plus `·` and `…` may be more than addresses and hashes need, but code snippets need all of it.
-- **Phosmo Sans** (done 2026-12-07: 283 glyphs, weight axis 400–900, 28,908 B, from 38,312). What is left is small: the `frac`/`numr`/`dnom` glyphs and the `mark` positioning for combining accents, each well under 1 KB. Any further cut needs the pixel comparison above.
-- For both: record the exact command and the before and after sizes in `apps/web/src/styles/fonts/README.md`, check the result on `/dev/ui` in both themes, and check that the subset still covers every character the UI renders.
+Done for both fonts on 2026-12-07: Phosmo Sans in "Phosmo Sans" above, Commit Mono in "Building the Commit Mono files". Any further cut gets the same rendering check against the file it replaces.
 
 ## Why not the others
 
