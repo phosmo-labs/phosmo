@@ -218,7 +218,7 @@ function Workbench() {
   };
   const [theme, setTheme] = createSignal<ThemePreference>(initialTheme());
   const [sideBySide, setSideBySide] = createSignal(false);
-  const [radius, setRadius] = createSignal("0.5rem");
+  const [radius, setRadius] = createSignal("0.625rem");
   const [reducedMotion, setReducedMotion] = createSignal(false);
   const [sheets, setSheets] = createSignal<Sheets>("detached");
   const [transparency, setTransparency] = createSignal<"normal" | "reduced">("normal");

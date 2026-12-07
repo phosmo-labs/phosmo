@@ -17,7 +17,7 @@ Hand this file to the agent together with: `docs/design/ui-library-decision.md`,
 - **Dark and light:** both, equal priority (app-structure). Build dark first per component, but a component isn't done until light passes too.
 - **Icons:** `@lucide/solid` used directly, one module per icon (`@lucide/solid/icons/<name>`). Chain and wallet logos from `@web3icons/core` (it has no Solid package) as Lucide-like components in `src/lib/web3-icons.tsx`.
 - **Class helper: `cn` only** (npm `cn`, shadcn-ui/cn, MIT, zero dependencies; drop-in replacement for clsx + tailwind-merge, Tailwind v4). No clsx, no tailwind-merge, no cva/tailwind-variants: variants are plain typed objects in the wrapper (`const variants = { primary: "…", ghost: "…" } satisfies Record<Variant, string>`), joined with `cn`.
-- **Radius:** one base variable, starting at **8px (`0.5rem`)**. shadcn's default is 10px (`0.625rem`); 9px (`0.5625rem`) and 10px are the alternatives. Not critical up front, since it's a single value to change later.
+- **Radius:** one base variable, **10px (`0.625rem`)**, shadcn's default too. It started at 8px and was settled in the style pass (2026-12-07), judged on Button, Input and Card.
 
 ## Layout in `apps/web`
 
@@ -65,7 +65,7 @@ One commit per step, `vp run ready` green after each. Stop after each step that 
    - `--color-*: initial;` first, so the default palette doesn't exist.
    - Scales: `accent-1…12` from `#0587F0`, `neutral-1…12` tinted with the same hue, plus small scales for `up`, `down`, `score-weak/fair/strong`.
    - Semantic layer on top (`bg`, `surface`, `surface-2`, `border`, `text`, `text-muted`, `accent*`, `price-up/down`, `score-*`, `focus-ring`, `danger`) pointing at scale steps, remapped per theme. Components only use semantic tokens. Scales are only for the token file and the workbench.
-   - **Radius:** a single `--radius: 0.5rem` (8px). The rest of Tailwind's radius scale is derived from it (shadcn pattern), roughly `--radius-sm: calc(var(--radius) - 4px)`, `--radius-md: calc(var(--radius) - 2px)`, `--radius-lg: var(--radius)`, `--radius-xl: calc(var(--radius) + 4px)`. Components use only these names, never a fixed px value, so changing 8 → 9 → 10 px is one line. Pills/fully round (badges, avatars, switch) stay `rounded-full` regardless.
+   - **Radius:** a single `--radius: 0.625rem` (10px). The rest of Tailwind's radius scale is derived from it (shadcn pattern), roughly `--radius-sm: calc(var(--radius) - 4px)`, `--radius-md: calc(var(--radius) - 2px)`, `--radius-lg: var(--radius)`, `--radius-xl: calc(var(--radius) + 4px)`. Components use only these names, never a fixed px value, so changing it is one line. Pills/fully round (badges, avatars, switch) stay `rounded-full` regardless.
    - Also: spacing (Tailwind's spacing base, not a custom one), type ramp with line heights (Tailwind's size names), shadows/elevation, z-index layers (dropdown < sticky < overlay < dialog < toast < tooltip), motion durations and easings.
    - Score tints: Weak/Fair/Strong must differ in **lightness**, not just hue (lists show no word). Check with a colour-blindness simulation on the workbench. Keep Weak clearly separate from `price-down` (both reddish).
 3. **Theme switching without a flash under SSR**: `data-theme="dark|light"` on `<html>`, `@custom-variant dark` on that attribute (in `theme.css`). The theme comes from a cookie that `Document.tsx` reads on the server, with `prefers-color-scheme` as the default when no cookie is set. No localStorage script. Check how `Document` gets at the request (`getRequestEvent` or similar, see the skills).
@@ -108,12 +108,12 @@ NavLink (decided with the Navigation group): the router has no link component. I
 ## Workbench `/dev/ui`
 
 - File `src/routes/dev/ui.tsx`; the page renders the 404 unless `import.meta.env.DEV`. Verify after `vp build` that none of the workbench code is in `dist/client` (grep for a marker string). If it is, exclude the folder in the `fileRoutes` config for production instead.
-- Layout: one section per component, a sticky toolbar (theme dark/light/side-by-side, reduced motion on/off, size, **radius 8/9/10 px** as a temporary switch that sets `--radius`), the token scales shown at the top (swatches with contrast values).
+- Layout: one section per component, a sticky toolbar (theme dark/light/side-by-side, reduced motion on/off, size, **radius 8 to 12 px**, a switch that sets `--radius`), the token scales shown at the top (swatches with contrast values).
 - Loop: you look → say what to change → agent edits → HMR; the agent checks the page in the browser pane, including the console.
 
 ## Optional: visual exploration
 
-No separate throwaway round: brand and accent are set, radius starts at 8px and gets tuned with the workbench switch once there are real components (Button, Input, Card-like surfaces) to judge it on. Density works the same way if it comes up.
+No separate throwaway round: brand and accent are set, radius started at 8px and was tuned with the workbench switch on real components (Button, Input, Card), to 10px. Density works the same way if it comes up.
 
 ## Open
 

@@ -4,6 +4,4 @@ One review of the look across all components, once Basics through Data are on `/
 
 Done means: each item below is decided, the decision lives in `tokens.css`, a component's variant classes or the `phosmo-ui` skill, and the item is deleted from this file.
 
-## Everywhere
-
-- **Radius.** 8 to 12 px (the Radius switch on `/dev/ui`), judged with Button, Input and Card together (also in `open-tasks.md`).
+All items are decided (2026-12-07). A new finding goes in under its component group.

@@ -8,9 +8,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 ## UI
 
-- **Style pass**: one look review across all components (button weight, press feedback, disabled look, …). Now: every component group is on `/dev/ui`. → `design/style-pass.md`
-- **Final radius** (8 to 12 px). When Button, Input and Card exist on `/dev/ui`. → `design/ui-components-plan.md`
-- **Screenshot regression** (Vitest browser mode). Once the look is settled. → `design/ui-components-plan.md`
+- **Screenshot regression** (Vitest browser mode). Now: the style pass settled the look. → `design/ui-components-plan.md`
 - **`cn build` Vite plugin.** Only if bundle size matters. → `design/ui-components-plan.md`
 - **Extract `components/ui` to `packages/ui`.** When a second consumer appears or the lint boundary leaks. It may go further one day: a general Solid UI library, usable outside Phosmo, as a package in this monorepo. So looks Phosmo doesn't use stay in code as options, like the `edge` sheet look. → `design/ui-components-plan.md`, "Already settled"
 - **Later components** (search, date and time, image upload, hover card, pagination, alert dialog, scroll area, keyboard shortcuts, command palette). When their screen is built. → `design/ui-component-inventory.md`

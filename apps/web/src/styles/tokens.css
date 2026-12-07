@@ -17,9 +17,9 @@
  */
 
 :root {
-  /* Base radius: the scale in @theme derives from it. 8px for now; 9 and
-     10px are the alternatives (switch on /dev/ui). */
-  --radius: 0.5rem;
+  /* Base radius: the scale in @theme derives from it. 10px, settled in the
+     style pass; the /dev/ui switch tries 8 to 12px. */
+  --radius: 0.625rem;
 
   /* How far a detached sheet or drawer floats off its edge (style pass). */
   --sheet-gap: 0.5rem;
