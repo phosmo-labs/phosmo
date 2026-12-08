@@ -3,7 +3,7 @@ name: solid-2.0
 description: Solid 2.0 primer for coding agents. Use when writing, reviewing or migrating Solid 2.0 code (solid-js 2.x, @solidjs/web). The API differs from Solid 1.x and from React; read this before generating, then check unfamiliar names against node_modules/solid-js/CHEATSHEET.md.
 ---
 
-<!-- Synced from solid-js@2.0.4 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from solid-js@2.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 # Solid 2.0 for agents
 
