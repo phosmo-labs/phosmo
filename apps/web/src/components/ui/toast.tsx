@@ -39,20 +39,38 @@ export function Toaster() {
   // Sonner renders in the page, so an open modal dialog would cover it and
   // make it inert. A persistent top-layer wrapper keeps it above every modal
   // and its buttons pressable (ui-sdk core docs, "Overlays From Other Code").
+  // It joins the top layer only while Sonner shows a toast (its list exists
+  // only then): while anything is in the top layer, iOS 26 Safari stops the
+  // page above its tab bar and fills the rest with a solid band. Between
+  // toasts the wrapper stays in the page (`block` overrides a closed
+  // popover's display: none), so screen readers keep Sonner's live region.
   onSettled(() => {
-    if (!layer) return;
-    layer.showPopover();
-    const release = bindPersistentLayer(layer);
+    const el = layer;
+    if (!el) return;
+    const release = bindPersistentLayer(el);
+    // A manual popover: only this code opens and closes it.
+    let open = false;
+    const sync = () => {
+      const showing = el.querySelector("[data-sonner-toaster]") !== null;
+      if (showing === open) return;
+      open = showing;
+      if (open) el.showPopover();
+      else el.hidePopover();
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(el, { childList: true, subtree: true });
+    sync();
     return () => {
+      observer.disconnect();
       release();
-      layer?.hidePopover();
+      if (open) el.hidePopover();
     };
   });
   return (
     <div
       ref={(el) => (layer = el)}
       popover="manual"
-      class="inset-auto m-0 size-0 overflow-visible border-0 bg-transparent p-0"
+      class="inset-auto m-0 block size-0 overflow-visible border-0 bg-transparent p-0"
     >
       <SonnerToaster
         position="bottom-right"
