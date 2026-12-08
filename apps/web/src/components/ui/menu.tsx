@@ -62,6 +62,7 @@ export function MenuContent(props: MenuContentProps) {
     <SdkMenuContent
       {...rest}
       data-sheet-look={props.sheetLook}
+      data-hover-lock=""
       sideOffset={props.sideOffset ?? 4}
       class={cn(
         floating,

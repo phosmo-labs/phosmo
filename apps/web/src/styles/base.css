@@ -27,6 +27,24 @@
     line-height: var(--text-base--line-height);
   }
 
+  /* While a Menu or Select (data-hover-lock on its content) is open beside
+     its trigger, the rest of the page takes no pointer: nothing else shows
+     hover, and an outside press lands on <html>, which closes the popup.
+     The popup and its trigger stay live, so the trigger closes it again. The
+     wheel still scrolls the page, as ui-sdk's default `modal="pointer"`
+     allows; a scroll box under the pointer doesn't scroll. A sheet is modal
+     already, and a Popover leaves the page live. */
+  :root:has([data-hover-lock][data-open]:not([data-presentation="sheet"])) {
+    & body {
+      pointer-events: none;
+    }
+
+    & [data-hover-lock],
+    & [aria-expanded="true"]:is([aria-haspopup="menu"], [aria-haspopup="listbox"]) {
+      pointer-events: auto;
+    }
+  }
+
   /* Figures line up wherever numbers are data. */
   table,
   input,

@@ -33,8 +33,8 @@ export type ButtonProps = Omit<
 const base =
   "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-fast ease-out select-none unavailable:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
 
-// popup-open (tokens.css): the trigger of a Menu, Popover or Select open beside
-// it keeps its hover look, so it reads as the popup's source.
+// popup-open (tokens.css): the trigger of an open Menu, Popover or Select
+// keeps its hover look, so it reads as the popup's source.
 const variants = {
   primary:
     "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover",
