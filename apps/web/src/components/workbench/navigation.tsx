@@ -29,6 +29,7 @@ const pages = [
 
 export function Navigation() {
   const [pinned, setPinned] = createSignal(false);
+  const [solid, setSolid] = createSignal(false);
   return (
     <div class="flex flex-col gap-8">
       <Demo
@@ -93,11 +94,16 @@ export function Navigation() {
 
       <Demo
         title="BottomTabBar"
-        hint="The main nav on a phone, here in place. Pin it to see it fixed below 768px (use the phone view): toasts then rise above it."
+        hint="The main nav on a phone, here in place. Pin it to see it fixed below 768px (use the phone view): toasts then rise above it. On an iPhone, Safari fills the strip behind its toolbar with the bar's colour, always solid; a solid bar matches it."
       >
         <div class="flex flex-col gap-4">
           <div class="w-full max-w-[390px] overflow-hidden rounded-xl border border-border">
-            <BottomTabBar aria-label="Main (demo)" pinned={false} class="border-t-0">
+            <BottomTabBar
+              aria-label="Main (demo)"
+              pinned={false}
+              solid={solid()}
+              class="border-t-0"
+            >
               <For each={pages}>
                 {(page) => (
                   <BottomTabBarItem href={page.href} icon={page.icon()}>
@@ -112,12 +118,16 @@ export function Navigation() {
               <Switch checked={pinned()} onCheckedChange={setPinned} />
               Pin to the screen
             </Label>
+            <Label>
+              <Switch checked={solid()} onCheckedChange={setSolid} />
+              Solid
+            </Label>
             <Button variant="outline" size="sm" onClick={() => toast("Committed 100 MON")}>
               Show a toast
             </Button>
           </div>
           <Show when={pinned()}>
-            <BottomTabBar aria-label="Main (pinned demo)">
+            <BottomTabBar aria-label="Main (pinned demo)" solid={solid()}>
               <For each={pages}>
                 {(page) => (
                   <BottomTabBarItem href={page.href} icon={page.icon()}>
