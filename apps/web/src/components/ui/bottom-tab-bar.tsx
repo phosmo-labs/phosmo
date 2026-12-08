@@ -8,24 +8,43 @@ import { cn } from "~/lib/cn";
 // router, like NavLink), not tabs. Hidden from 768px, where the header nav
 // takes over. While it shows, `--bottom-bar-offset` (base.css) is its height,
 // so toasts, a sticky commit bar or the page's end can clear it. The page
-// shows through it, blurred; with less transparency it's solid.
+// shows through it, blurred; with less transparency, or `solid`, it doesn't.
+//
+// Pinned, it touches the bottom edge, so iPhone Safari (iOS 26) ends the page
+// above its own toolbar and fills the strip behind that toolbar with the
+// bar's background colour, at full strength: the two read as one surface.
+// Safari skips an element with a backdrop-filter and falls back to the page
+// colour, so the blur sits on a layer behind the items (`before:`), never on
+// the <nav>. Nothing a page does makes that strip see-through; don't try.
 
 export type BottomTabBarProps = ComponentProps<"nav"> & {
   /** Fixed to the bottom of a phone screen; off to show it in place, as on /dev/ui. */
   pinned?: boolean;
+  /**
+   * A solid surface instead of the blurred, see-through one. On a phone the
+   * strip below the bar, behind Safari's toolbar, is always solid in the
+   * bar's colour; a solid bar matches it, so the bottom of the screen looks
+   * uniform. Without it, content scrolling under the bar tints the bar but
+   * not that strip.
+   */
+  solid?: boolean;
 };
 
 /** Name it with `aria-label`, like "Main". */
 export function BottomTabBar(props: BottomTabBarProps) {
-  const rest = omit(props, "class", "pinned");
+  const rest = omit(props, "class", "pinned", "solid");
   const pinned = () => props.pinned ?? true;
   return (
     <nav
       data-slot="bottom-tab-bar"
       data-pinned={pinned() ? "" : undefined}
+      data-solid={props.solid ? "" : undefined}
       {...rest}
       class={cn(
-        "grid auto-cols-fr grid-flow-col border-t border-border bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-(--bar-blur) transparency-reduce:bg-surface transparency-reduce:backdrop-blur-none",
+        "relative isolate grid auto-cols-fr grid-flow-col border-t border-border pb-[env(safe-area-inset-bottom)]",
+        props.solid
+          ? "bg-surface"
+          : "bg-surface/80 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) transparency-reduce:bg-surface transparency-reduce:before:hidden",
         pinned() && "fixed inset-x-0 bottom-0 z-sticky md:hidden",
         props.class,
       )}

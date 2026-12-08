@@ -3,7 +3,7 @@ name: solid-2.0-cheatsheet
 description: The complete Solid 2.0 API cheatsheet (solid-js 2.x, @solidjs/web). Use to look up the exact signature or form of a Solid 2.0 primitive, component, store setter, prop, attribute or SSR entry, and for the full list of 1.x APIs that no longer exist and their replacements.
 ---
 
-<!-- Synced from solid-js@2.0.4 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from solid-js@2.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 <!-- Generated from CHEATSHEET.md by scripts/build-cheatsheet-skill.mjs. Edit CHEATSHEET.md, not this file. -->
 

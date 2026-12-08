@@ -316,8 +316,11 @@
    get no aria-expanded. A Menu or Select trigger (aria-haspopup menu or
    listbox) stays lit when its popup is a sheet: that sheet only dims the
    page, unblurred, so the lit trigger shows what the sheet belongs to. A
-   Popover shown as a sheet sits away from its trigger and leaves it plain. */
-@custom-variant popup-open (&[aria-expanded="true"]:is([aria-haspopup="menu"], [aria-haspopup="listbox"], :not(:root:has([data-presentation="sheet"][data-open]) *)));
+   Popover shown as a sheet sits away from its trigger and leaves it plain.
+   The sheet test ends in `[aria-expanded]`, never `*`: in Chrome, any element
+   added or removed anywhere restyles every match of `:root:has(…) <x>`, which
+   with `*` is the whole page (measured 2026-12-08: ~6 ms per change on /dev/ui). */
+@custom-variant popup-open (&[aria-expanded="true"]:is([aria-haspopup="menu"], [aria-haspopup="listbox"], :not(:root:has([data-presentation="sheet"][data-open]) [aria-expanded])));
 
 /* A control that can't be used now: disabled, or aria-disabled so it stays
    pressable, like a button whose tooltip says why (ui-sdk Tooltip docs,

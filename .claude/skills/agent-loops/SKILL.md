@@ -3,7 +3,7 @@ name: agent-loops
 description: Verify Solid 2.0 reactive code with evidence from @solidjs/diagnostics captureArtifact instead of reading it; generation, acceptance, attribution, responsiveness and server-render loops. Use when checking that generated or ported Solid code is quiet, within budget and re-runs only for the right reasons.
 ---
 
-<!-- Synced from @solidjs/diagnostics@2.0.4 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from @solidjs/diagnostics@2.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 # Agent loops with @solidjs/diagnostics
 

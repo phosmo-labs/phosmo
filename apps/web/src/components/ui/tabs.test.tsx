@@ -72,4 +72,19 @@ describe("<NavLink /> and <BottomTabBar />", () => {
     expect(nav).not.toHaveAttribute("data-pinned");
     expect(nav).not.toHaveClass("fixed");
   });
+
+  // iPhone Safari tints the strip behind its toolbar from the bar's own
+  // background, and skips an element with a backdrop-filter.
+  test("blurs on a layer behind its items, never on the nav; solid has no blur", () => {
+    render(() => <BottomTabBar aria-label="Main" />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(nav).toHaveClass("bg-surface/80", "before:backdrop-blur-(--bar-blur)");
+    expect(nav.className).not.toMatch(/(^|\s)backdrop-blur/);
+
+    render(() => <BottomTabBar aria-label="Solid" solid />);
+    const solid = screen.getByRole("navigation", { name: "Solid" });
+    expect(solid).toHaveAttribute("data-solid");
+    expect(solid).toHaveClass("bg-surface");
+    expect(solid.className).not.toMatch(/blur|\/80/);
+  });
 });

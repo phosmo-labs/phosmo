@@ -3,7 +3,7 @@ name: reactivity-diagnostics
 description: Map a Solid 2.0 dev diagnostic code (STRICT_READ_UNTRACKED, REACTIVE_WRITE_IN_OWNED_SCOPE, LOADING_ON_OUTSIDE_HOLD, HOT_SCOPE_*, ...) to its repair. Use when a Solid console warning, test failure or @solidjs/diagnostics artifact reports a [CODE].
 ---
 
-<!-- Synced from solid-js@2.0.4 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from solid-js@2.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 # Repairing Solid reactivity from diagnostic codes
 
@@ -310,6 +310,15 @@ component's first stable render, and keep side effects out of computations.
 inside leaks. This usually means a stale owner captured across an await or
 stored past its lifetime — re-capture the owner at call time or guard with
 `isDisposed()`.
+
+### RUN_WITH_ANCESTOR_OWNER
+
+`runWithOwner` created a computation on an ancestor of the code that was
+running, so it is not disposed with that code and its place among the
+ancestor's children depends on when it ran (hydration ids shift). Make the
+owner up front, `const scope = createRoot(() => getOwner())` in the component
+body, and run the lazy work under `scope`, which is what `mapArray` does. A
+re-entry from an event handler, timer or async continuation is fine.
 
 ## API misuse
 
