@@ -169,9 +169,11 @@
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
-  /* In dark the outline's top border is a touch brighter: lit from above. */
+  /* The outline's top border is a touch lighter than its sides: lit from
+     above. In light that softens the top, so the bottom reads grounded; the
+     steps sit closer there, so it mixes halfway to be seen at all. */
   --color-edge-outline-border-top: light-dark(
-    var(--color-border-button),
+    color-mix(in oklab, var(--neutral-7) 50%, var(--neutral-6)),
     color-mix(in oklab, var(--neutral-7) 75%, var(--neutral-8))
   );
 }
