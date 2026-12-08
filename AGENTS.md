@@ -40,7 +40,7 @@ Conventional Commits: `type: lowercase description` (`feat`, `fix`, `chore`, `do
 
 Format with `vp fmt` before each commit, not after every edit.
 
-PRs land as one squash commit with a freshly written summary, not the branch's commit list or the PR description. Load the `commit-and-merge` skill before writing a commit message or merging a PR.
+PRs land as one squash commit with a freshly written summary, not the branch's commit list or the PR description. `main` stays linear: never merge a branch into it locally and push. Load the `commit-and-merge` skill before writing a commit message or merging a PR.
 
 <!--VITE PLUS START-->
 

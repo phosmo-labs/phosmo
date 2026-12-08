@@ -9,6 +9,15 @@ description: "How Phosmo writes commit messages and squash-merges pull requests,
 
 `main` gets one commit per PR, through a squash merge. That commit's message is the permanent record of the change: write it for someone reading `git log` or `git blame` a year from now, who wants to know what changed and why.
 
+## No merge commits on main
+
+`main`'s history is linear. Merge commits are disabled on GitHub, and nothing should bring one in another way.
+
+- Never `git merge` a branch into `main` locally and push it. A branch's work reaches `main` only through its PR's squash merge, or as plain commits made on `main` when the user asks for that.
+- Update a local `main` with `git pull --ff-only`. If it refuses because local and remote have diverged, stop and ask; don't let `git pull` create a merge commit.
+- On a PR branch, bringing in `main` is fine either way: merging `main` into it gets flattened by the squash. Rebasing it needs a force push, which needs the user's go-ahead.
+- Squash is the merge method. GitHub also allows rebase merges; use one only when the user asks for it.
+
 ## Commit messages
 
 - Subject: `type: lowercase description` (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`), imperative, no trailing period.
