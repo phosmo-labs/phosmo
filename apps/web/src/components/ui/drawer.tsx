@@ -63,10 +63,10 @@ export type DrawerContentProps = Omit<ComponentProps<typeof SdkDrawerContent>, "
 // one keeps its padding, which clears the Dynamic Island.
 const detachedSides = [
   "detached:rounded-2xl detached:border detached:shadow-xl",
-  "detached:sheet:pb-[max(var(--drawer-inset),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))]",
-  "detached:data-[side=top]:mt-(--sheet-gap) detached:data-[side=top]:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:data-[side=top]:w-[calc(100%_-_2*var(--sheet-gap))] detached:data-[side=top]:pt-[max(var(--drawer-inset),calc(env(safe-area-inset-top)_-_var(--sheet-gap)))]",
-  "detached:data-[side=left]:m-(--sheet-gap) detached:data-[side=left]:h-[calc(100%_-_2*var(--sheet-gap))]",
-  "detached:data-[side=right]:m-(--sheet-gap) detached:data-[side=right]:h-[calc(100%_-_2*var(--sheet-gap))]",
+  "detached:sheet:pb-[max(var(--drawer-inset),calc(env(safe-area-inset-bottom)-var(--sheet-gap)))]",
+  "detached:data-[side=top]:mt-(--sheet-gap) detached:data-[side=top]:ml-[round(down,calc((100%-min(100%-2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:data-[side=top]:w-[calc(100%-2*var(--sheet-gap))] detached:data-[side=top]:pt-[max(var(--drawer-inset),calc(env(safe-area-inset-top)-var(--sheet-gap)))]",
+  "detached:data-[side=left]:m-(--sheet-gap) detached:data-[side=left]:h-[calc(100%-2*var(--sheet-gap))]",
+  "detached:data-[side=right]:m-(--sheet-gap) detached:data-[side=right]:h-[calc(100%-2*var(--sheet-gap))]",
   "anchored:sheet:pb-(--drawer-bottom) anchored:data-[side=top]:rounded-t-lg anchored:data-[side=left]:rounded-l-lg anchored:data-[side=right]:rounded-r-lg",
 ].join(" ");
 
@@ -89,7 +89,7 @@ export function DrawerContent(props: DrawerContentProps) {
         ref={[swipeClose, props.ref]} // swipe-close: without it, no ref here
         class={cn(
           "relative flex flex-col gap-4 border-border bg-surface px-(--drawer-inset) pb-(--drawer-bottom) text-text shadow-xl outline-none [--drawer-bottom:var(--drawer-inset)] [--drawer-inset:--spacing(6)] [--drawer-spacing:--spacing(4)] has-[>[data-slot=drawer-footer]]:[--drawer-bottom:var(--drawer-spacing)]",
-          "data-[side=top]:mr-auto data-[side=top]:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-[calc(var(--radius-lg)+var(--drawer-spacing))] data-[side=top]:border-x data-[side=top]:border-b data-[side=top]:pt-[max(var(--drawer-inset),env(safe-area-inset-top))] data-[side=top]:shadow-[0_-6rem_0_-1px_var(--color-surface),0_-6rem_0_var(--color-border),var(--shadow-xl)]",
+          "data-[side=top]:mr-auto data-[side=top]:ml-[round(down,calc((100%-min(100%,var(--container-lg)))/2),1px)] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-[calc(var(--radius-lg)+var(--drawer-spacing))] data-[side=top]:border-x data-[side=top]:border-b data-[side=top]:pt-[max(var(--drawer-inset),env(safe-area-inset-top))] data-[side=top]:shadow-[0_-6rem_0_-1px_var(--color-surface),0_-6rem_0_var(--color-border),var(--shadow-xl)]",
           "data-[side=left]:h-full data-[side=left]:w-80 data-[side=left]:max-w-[85vw] data-[side=left]:border-r data-[side=left]:pt-(--drawer-inset) data-[side=left]:shadow-[-6rem_0_0_var(--color-surface),var(--shadow-xl)]",
           "data-[side=right]:h-full data-[side=right]:w-80 data-[side=right]:max-w-[85vw] data-[side=right]:border-l data-[side=right]:pt-(--drawer-inset) data-[side=right]:shadow-[6rem_0_0_var(--color-surface),var(--shadow-xl)]",
           sheet,

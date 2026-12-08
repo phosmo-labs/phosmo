@@ -60,7 +60,7 @@ export function FieldLabel(props: Classed<ComponentProps<typeof SdkFieldLabel>>)
       {...rest}
       class={cn(
         // The required mark has empty alt text: aria-required already says it.
-        "w-fit text-sm font-medium text-text select-none data-disabled:opacity-50 data-required:after:ml-0.5 data-required:after:text-danger-text data-required:after:content-['*'_/_'']",
+        "w-fit text-sm font-medium text-text select-none data-disabled:opacity-50 data-required:after:ml-0.5 data-required:after:text-danger-text data-required:after:content-['*'/'']",
         props.class,
       )}
     />

@@ -88,7 +88,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
       {...rest}
       class={cn(
         "flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-4 py-3 text-left text-sm font-medium transition-colors duration-fast not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        "group-data-[variant=cards]/accordion:px-4 group-data-[variant=lines]/accordion:-mx-2 group-data-[variant=lines]/accordion:rounded-md group-data-[variant=lines]/accordion:px-2 group-data-[variant=cards]/accordion:focus-visible:outline-offset-[-2px]",
+        "group-data-[variant=cards]/accordion:px-4 group-data-[variant=lines]/accordion:-mx-2 group-data-[variant=lines]/accordion:rounded-md group-data-[variant=lines]/accordion:px-2 group-data-[variant=cards]/accordion:focus-visible:-outline-offset-2",
         props.class,
       )}
     >

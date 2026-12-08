@@ -45,7 +45,7 @@ export type TabsListProps = Omit<ComponentProps<typeof SdkTabsList>, "class"> & 
 // render, first frame), the selected tab draws its own fill.
 const lists = {
   underline:
-    "scroll-fade-x gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] *:data-[slot=tabs-tab]:h-10 *:data-[slot=tabs-tab]:px-3 *:data-[slot=tabs-tab]:focus-visible:outline-offset-[-2px]",
+    "scroll-fade-x gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] *:data-[slot=tabs-tab]:h-10 *:data-[slot=tabs-tab]:px-3 *:data-[slot=tabs-tab]:focus-visible:-outline-offset-2",
   segmented:
     "w-fit items-center bg-surface-2 *:data-[slot=tabs-tab]:flex-1 [&:not(:has(>[data-visible]))>[data-selected]]:bg-surface-raised [&:not(:has(>[data-visible]))>[data-selected]]:shadow-xs",
 } satisfies Record<TabsVariant, string>;

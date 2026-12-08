@@ -35,7 +35,7 @@ export const floatingMotion =
 // the bottom corners and pads the bottom like the top: the home indicator
 // sits in the gap and the sheet's bottom edge.
 const detachedSheet =
-  "anchored:sheet:rounded-b-lg anchored:sheet:pb-4 detached:sheet:mb-(--sheet-gap) detached:sheet:data-[driver=scroll-snap]:-mt-(--sheet-gap) detached:sheet:ml-[round(down,calc((100%_-_min(100%_-_2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:sheet:w-[calc(100%_-_2*var(--sheet-gap))] detached:sheet:rounded-2xl detached:sheet:border detached:sheet:pb-[max(--spacing(4),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))] detached:sheet:shadow-xl";
+  "anchored:sheet:rounded-b-lg anchored:sheet:pb-4 detached:sheet:mb-(--sheet-gap) detached:sheet:data-[driver=scroll-snap]:-mt-(--sheet-gap) detached:sheet:ml-[round(down,calc((100%-min(100%-2*var(--sheet-gap),var(--container-lg)))/2),1px)] detached:sheet:w-[calc(100%-2*var(--sheet-gap))] detached:sheet:rounded-2xl detached:sheet:border detached:sheet:pb-[max(--spacing(4),calc(env(safe-area-inset-bottom)-var(--sheet-gap)))] detached:sheet:shadow-xl";
 
 // A bottom sheet (the `sheet:` variant in tokens.css): the Drawer, and Dialog,
 // Select, Menu or Popover with `presentation` "sheet", or "auto" on a phone.
@@ -46,7 +46,7 @@ const detachedSheet =
 //   pulled up past open, it stretches before springing back. A shadow adds no
 //   scroll height, which an ::after would in a sheet that scrolls.
 export const sheet = [
-  "sheet:relative sheet:mr-auto sheet:ml-[round(down,calc((100%_-_min(100%,var(--container-lg)))/2),1px)] sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-[0_6rem_0_-1px_var(--color-surface),0_6rem_0_var(--color-border),var(--shadow-xl)] sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']",
+  "sheet:relative sheet:mr-auto sheet:ml-[round(down,calc((100%-min(100%,var(--container-lg)))/2),1px)] sheet:max-h-[85dvh] sheet:w-full sheet:max-w-lg sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-x sheet:border-t sheet:border-b-0 sheet:border-border sheet:bg-surface sheet:pb-[max(--spacing(4),env(safe-area-inset-bottom))] sheet:shadow-[0_6rem_0_-1px_var(--color-surface),0_6rem_0_var(--color-border),var(--shadow-xl)] sheet:before:mx-auto sheet:before:mt-2 sheet:before:mb-1 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full sheet:before:bg-border-strong sheet:before:content-['']",
   detachedSheet,
 ].join(" ");
 

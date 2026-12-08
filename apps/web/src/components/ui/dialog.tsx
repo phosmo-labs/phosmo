@@ -87,7 +87,7 @@ export function DialogContent(props: DialogContentProps) {
           "sheet:pb-[calc(var(--dialog-inset)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=dialog-footer]]:pb-[calc(var(--dialog-spacing)+env(safe-area-inset-bottom))]",
           // Detached, the bottom matches the sides; anchored, it's padded like
           // an edge sheet, less the home indicator (drawer.tsx).
-          "detached:sheet:pb-[max(var(--dialog-inset),calc(env(safe-area-inset-bottom)_-_var(--sheet-gap)))]",
+          "detached:sheet:pb-[max(var(--dialog-inset),calc(env(safe-area-inset-bottom)-var(--sheet-gap)))]",
           "anchored:sheet:pb-(--dialog-inset) anchored:sheet:has-[>[data-slot=dialog-footer]]:pb-(--dialog-spacing)",
           props.class,
         )}

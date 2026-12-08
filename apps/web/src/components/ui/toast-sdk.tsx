@@ -44,7 +44,7 @@ export function SdkToaster(props: SdkToasterProps) {
       side="bottom"
       align="end"
       class={cn(
-        "fixed inset-auto end-4 bottom-[max(--spacing(4),env(safe-area-inset-bottom))] m-0 h-(--toast-front-height) w-[min(24rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 transition-[height] duration-slow ease-out outline-none data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*--spacing(2))]",
+        "fixed inset-auto inset-e-4 bottom-[max(--spacing(4),env(safe-area-inset-bottom))] m-0 h-(--toast-front-height) w-[min(24rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 transition-[height] duration-slow ease-out outline-none data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*(--spacing(2)))]",
         props.class,
       )}
     >

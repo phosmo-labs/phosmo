@@ -515,7 +515,7 @@ function ToastDemos() {
             )}
           </For>
         </div>
-        <SdkToaster class="start-4 end-auto" />
+        <SdkToaster class="inset-s-4 inset-e-auto" />
       </Demo>
     </>
   );
