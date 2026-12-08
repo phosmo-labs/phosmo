@@ -5,8 +5,8 @@ import { Toaster as SonnerToaster } from "solid-sonner";
 // A short note after something happened, like a transaction confirming:
 // `toast("Committed")`, `toast.success`, `.error`, `.loading`, or
 // `toast.promise(tx, { loading, success, error })` from anywhere. The one
-// <Toaster /> in App.tsx shows them. Built on solid-sonner; toast-sdk.tsx is
-// ui-sdk's version, kept on /dev/ui for comparison.
+// <Toaster /> in App.tsx shows them. Built on solid-sonner, not ui-sdk's
+// toast (docs/design/ui-component-inventory.md says why).
 
 export { toast } from "solid-sonner";
 
