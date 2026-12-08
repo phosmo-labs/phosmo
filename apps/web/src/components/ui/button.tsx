@@ -30,7 +30,7 @@ export type ButtonProps = Omit<
   children?: JSX.Element;
 };
 
-const base =
+export const buttonBase =
   "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-fast ease-out select-none unavailable:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
 
 // popup-open (tokens.css): the trigger of an open Menu, Popover or Select
@@ -92,7 +92,7 @@ const presses = {
   },
 } satisfies Record<ButtonPress, Record<ButtonVariant, string>>;
 
-const sizes = {
+export const buttonSizes = {
   sm: "h-8 gap-1.5 px-3 text-sm",
   md: "h-10 gap-2 px-4 text-base",
   lg: "h-12 gap-2 px-5 text-lg",
@@ -124,8 +124,8 @@ export function Button(props: ButtonProps) {
       data-press={props.press ?? "sink"}
       data-flat={props.flat ? "" : undefined}
       class={cn(
-        base,
-        sizes[props.size ?? "md"],
+        buttonBase,
+        buttonSizes[props.size ?? "md"],
         variants[props.variant ?? "primary"],
         !props.flat && edges[props.variant ?? "primary"],
         presses[props.press ?? "sink"][props.variant ?? "primary"],

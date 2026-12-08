@@ -2,7 +2,14 @@
 // production builds drop it with the page.
 
 import AtSign from "@lucide/solid/icons/at-sign";
+import Bookmark from "@lucide/solid/icons/bookmark";
+import Clock from "@lucide/solid/icons/clock";
+import LayoutGrid from "@lucide/solid/icons/layout-grid";
+import List from "@lucide/solid/icons/list";
+import Pin from "@lucide/solid/icons/pin";
 import Search from "@lucide/solid/icons/search";
+import Star from "@lucide/solid/icons/star";
+import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For } from "solid-js";
 
 import { AmountInput } from "~/components/ui/amount-input";
@@ -31,6 +38,7 @@ import {
 } from "~/components/ui/select";
 import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
+import { Toggle, ToggleGroup, ToggleIcon } from "~/components/ui/toggle";
 
 import { Demo } from "./demo";
 
@@ -79,6 +87,8 @@ export function Forms() {
   const [amount, setAmount] = createSignal("");
   const [split, setSplit] = createSignal<string | null>(null);
   const [submitted, setSubmitted] = createSignal("");
+  const [bookmarked, setBookmarked] = createSignal(false);
+  const [filters, setFilters] = createSignal<string[]>(["watching"]);
 
   const pickSplit = (value: string | null) => {
     setSplit(value);
@@ -199,6 +209,107 @@ export function Forms() {
               {(status) => <SegmentedControlItem value={status}>{status}</SegmentedControlItem>}
             </For>
           </SegmentedControl>
+        </div>
+      </Demo>
+
+      <Demo
+        title="Toggle"
+        hint="Outline keeps its border and tints; ghost fills like a secondary. The icon always shows; fill marks a pressed bookmark or star."
+      >
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <Toggle pressed={bookmarked()} onPressedChange={setBookmarked}>
+              <ToggleIcon fill>
+                <Bookmark />
+              </ToggleIcon>
+              Bookmark
+            </Toggle>
+            <Toggle defaultPressed>
+              <ToggleIcon fill>
+                <Bookmark />
+              </ToggleIcon>
+              Bookmark
+            </Toggle>
+            <Toggle variant="ghost" label="Watch seed">
+              <ToggleIcon fill>
+                <Star />
+              </ToggleIcon>
+            </Toggle>
+            <Toggle label="Pin seed">
+              <ToggleIcon fill>
+                <Pin />
+              </ToggleIcon>
+            </Toggle>
+            <Toggle disabled>
+              <ToggleIcon fill>
+                <Bookmark />
+              </ToggleIcon>
+              Disabled
+            </Toggle>
+            <Toggle disabled defaultPressed variant="ghost" label="Watch seed (disabled)">
+              <ToggleIcon fill>
+                <Star />
+              </ToggleIcon>
+            </Toggle>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <For each={["sm", "md", "lg"] as const}>
+              {(size) => (
+                <Toggle size={size} defaultPressed={size === "md"}>
+                  <ToggleIcon fill>
+                    <Star />
+                  </ToggleIcon>
+                  {size}
+                </Toggle>
+              )}
+            </For>
+            <For each={["sm", "md", "lg"] as const}>
+              {(size) => (
+                <Toggle variant="ghost" size={size} label={`Watch (${size})`}>
+                  <ToggleIcon fill>
+                    <Star />
+                  </ToggleIcon>
+                </Toggle>
+              )}
+            </For>
+          </div>
+          <div class="flex flex-wrap items-center gap-6">
+            <ToggleGroup multiple aria-label="Show" value={filters()} onValueChange={setFilters}>
+              <Toggle size="sm" value="watching">
+                <ToggleIcon fill>
+                  <Star />
+                </ToggleIcon>
+                Watching
+              </Toggle>
+              <Toggle size="sm" value="backed">
+                <ToggleIcon>
+                  <Wallet />
+                </ToggleIcon>
+                Backed
+              </Toggle>
+              <Toggle size="sm" value="ending">
+                <ToggleIcon>
+                  <Clock />
+                </ToggleIcon>
+                Ending soon
+              </Toggle>
+            </ToggleGroup>
+            <ToggleGroup aria-label="View" defaultValue={["grid"]} deselectable={false}>
+              <Toggle variant="ghost" size="sm" value="grid" label="Grid">
+                <ToggleIcon>
+                  <LayoutGrid />
+                </ToggleIcon>
+              </Toggle>
+              <Toggle variant="ghost" size="sm" value="list" label="List">
+                <ToggleIcon>
+                  <List />
+                </ToggleIcon>
+              </Toggle>
+            </ToggleGroup>
+          </div>
+          <p class="text-xs text-text-muted">
+            bookmarked: {String(bookmarked())}, show: [{filters().join(", ")}]
+          </p>
         </div>
       </Demo>
 

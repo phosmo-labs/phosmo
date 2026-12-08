@@ -29,6 +29,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Forms      | SegmentedControl                                                | `segmented-control` | –                     | MON split steps, Discover status chips         |
 | Forms      | Switch                                                          | `switch`            | `switch`              | settings                                       |
 | Forms      | Select                                                          | `select`            | `select`              | Discover sort                                  |
+| Forms      | Toggle, ToggleGroup                                             | `toggle`            | `toggle`              | watch a seed, Discover filters, grid or list   |
 | Overlays   | Dialog                                                          | `dialog`            | `dialog`              | wallet connect, confirmations                  |
 | Overlays   | Drawer                                                          | `drawer`            | `drawer`              | mobile commit sheet                            |
 | Overlays   | Popover                                                         | `popover`           | `popover`             | score breakdown on tap                         |
@@ -68,6 +69,7 @@ Notes:
 - **Links are plain `<a>`**: the router claims them and marks the current page (`aria-current="page"`) and the pages under it (`data-active`). NavLink and BottomTabBarItem only style that, so neither imports the router.
 - **BottomTabBar is links, not Tabs**: each item is a page. It shows below 768px and sets `--bottom-bar-offset` (`base.css`) while pinned, so toasts and later the sticky commit bar sit above it.
 - **Tabs are for sections of one page** (Presale/Quick, the seed sections), with an underline that follows the selection, or `variant="segmented"` for SegmentedControl's filled look; an underline list too long for the screen scrolls sideways. Pagination stays later: "load more" is a Button.
+- **Toggle is its own wrapper**, not a Button that swaps variant: pressed shows through the fill alone (an outline toggle keeps its border and tints, a ghost one fills like a secondary), the icon shows in both states and `ToggleIcon fill` fills a star or bookmark while pressed. It shares Button's base and sizes. SegmentedControl stays for one of a few labelled options.
 - **Collapsible is one panel, Accordion a set**: the founders' "and N more" is a Collapsible whose trigger names what it adds; the seed page's sections on a phone are an Accordion, one open at a time. Its headers are h3 by default, set per page. Both animate their height, and a closed panel leaves the DOM.
 
 ## Later (build when the screen arrives)
@@ -89,8 +91,8 @@ Notes:
 - **Chat and AI** (solid-ui only): `attachment`, `bubble`, `message`, `message-scroller`, `questionnaire`, `trace`, `code-block`, `delta-bar`, `marker`; ui-sdk `agent`.
 - **Desktop-app patterns**: `menubar`, `context-menu`, `navigation-menu`, `sidebar`, `resizable`, `toolbar`.
 - **Inputs with no use case**: `color`, `color-picker`, `calendar` (unless DatePicker needs it), `rating`, `slider`, `token-input`, `otp-input`, `password-input` (no email login), `date-input`, `number-input` (see AmountInput), `native-select`, `input-otp`.
-- **Layout and display with no screen**: `carousel`, `aspect-ratio`, `tree`, `timeline`, `waterfall`, `item`, `button-group`, `toggle-group`, `direction` (no RTL).
-- **Duplicates**: solid-ui `sheet` (Drawer covers it), `toggle` (SegmentedControl covers the chips).
+- **Layout and display with no screen**: `carousel`, `aspect-ratio`, `tree`, `timeline`, `waterfall`, `item`, `button-group`, `direction` (no RTL).
+- **Duplicates**: solid-ui `sheet` (Drawer covers it).
 - **ui-sdk infrastructure**, used through the parts above, not wrapped on its own: `primitive`, `overlays`, `popup`, `listbox`, `trigger-menu`, `async-options`, `observe`, `gesture`, `history`, `preferences`, `text-match`, `image`.
 
 A skipped component comes back when a screen needs it: move it to Build and give it a PR.
