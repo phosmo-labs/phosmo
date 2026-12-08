@@ -12,7 +12,7 @@ export type IconButtonProps = Omit<ButtonProps, "children" | "aria-label"> & {
   children: JSX.Element;
 };
 
-const sizes = {
+export const iconButtonSizes = {
   sm: "size-8 px-0 [&_svg]:size-4",
   md: "size-10 px-0 [&_svg]:size-5",
   lg: "size-12 px-0 [&_svg]:size-6",
@@ -21,7 +21,11 @@ const sizes = {
 export function IconButton(props: IconButtonProps) {
   const rest = omit(props, "label", "class", "children");
   return (
-    <Button {...rest} aria-label={props.label} class={cn(sizes[props.size ?? "md"], props.class)}>
+    <Button
+      {...rest}
+      aria-label={props.label}
+      class={cn(iconButtonSizes[props.size ?? "md"], props.class)}
+    >
       {props.children}
     </Button>
   );
