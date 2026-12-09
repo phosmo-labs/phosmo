@@ -16,6 +16,24 @@ describe("<Progress />", () => {
     expect(bar).toHaveAttribute("aria-valuetext", "10,000 of 10,000 MON raised");
     expect(bar).toHaveAttribute("data-complete");
   });
+
+  test("a marker is a tick along the track, reached once the value passes it", () => {
+    const { container } = render(() => (
+      <Progress aria-label="Raised" value={300} min={0} max={1500} marker={600} />
+    ));
+    const bar = screen.getByRole("progressbar", { name: "Raised" });
+    expect(bar).not.toHaveAttribute("data-reached");
+    const marker = container.querySelector<HTMLElement>("[data-slot=progress-marker]");
+    expect(marker).toHaveAttribute("aria-hidden", "true");
+    expect(marker?.style.getPropertyValue("--progress-marker")).toBe("40%");
+  });
+
+  test("reaching the marker sets data-reached without completing", () => {
+    render(() => <Progress aria-label="Raised" value={60} marker={40} />);
+    const bar = screen.getByRole("progressbar", { name: "Raised" });
+    expect(bar).toHaveAttribute("data-reached");
+    expect(bar).not.toHaveAttribute("data-complete");
+  });
 });
 
 describe("<ScoreBar />", () => {

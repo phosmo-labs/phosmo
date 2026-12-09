@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { TimeAgo } from "~/components/ui/time-ago";
 import { InfoTip } from "~/components/ui/tooltip";
 import { formatAmount } from "~/lib/format";
 
@@ -66,12 +67,18 @@ const countdowns = [
   { label: "ended", to: now - 60_000 },
 ];
 
+const timesAgo = [
+  { label: "seconds ago", from: now - 20_000 },
+  { label: "minutes ago", from: now - 5 * 60_000 },
+  { label: "days ago", from: now - 2 * 86_400_000 - 5 * 3_600_000 },
+];
+
 export function Data() {
   return (
     <div class="flex flex-col gap-8">
       <Demo
         title="Progress"
-        hint="The raise bar: md on the seed page, sm in a card. Reaching the target turns it green; past it, it stays full (open task)."
+        hint="The raise bar: md on the seed page, sm in a card. Reaching the target turns it green. A raise past its minimum runs to its max: the marker is the minimum, and passing it turns the bar green. muted greys the fill of a raise that ended without launching."
       >
         <div class="grid max-w-md gap-5">
           <For each={raises}>
@@ -91,6 +98,35 @@ export function Data() {
             )}
           </For>
           <Progress value={72} size="sm" aria-label="Raised" />
+          <For each={[300, 600, 1_120, 1_500]}>
+            {(committed) => (
+              <Progress
+                value={committed}
+                max={1_500}
+                marker={600}
+                size="sm"
+                getValueLabel={() => `${committed} of 1,500 MON max, minimum 600 MON`}
+              >
+                <ProgressLabel class="text-xs font-normal text-text-muted">
+                  Minimum 600, max 1,500
+                </ProgressLabel>
+                <ProgressValue class="text-xs">{committed} MON</ProgressValue>
+              </Progress>
+            )}
+          </For>
+          <Progress
+            value={340}
+            max={2_000}
+            marker={1_000}
+            size="sm"
+            muted
+            getValueLabel={() => "340 of 2,000 MON max, minimum 1,000 MON missed"}
+          >
+            <ProgressLabel class="text-xs font-normal text-text-muted">
+              Minimum missed, refunds open
+            </ProgressLabel>
+            <ProgressValue class="text-xs">340 MON</ProgressValue>
+          </Progress>
         </div>
       </Demo>
 
@@ -152,9 +188,9 @@ export function Data() {
 
       <Demo
         title="Countdown"
-        hint="The two largest units; each second in the last hour, else each minute. Hover for the full date."
+        hint="The two largest units, or the largest alone in a list (units={1}); each second in the last hour, else each minute. A prefix goes away with the time, leaving the ended text. TimeAgo is its counterpart for the past. Hover for the full date."
       >
-        <div class="grid w-fit grid-cols-[auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
+        <div class="grid w-fit grid-cols-[auto_auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
           <For each={countdowns}>
             {(countdown) => (
               <>
@@ -163,6 +199,15 @@ export function Data() {
                   <Countdown to={countdown.to} />
                   {countdown.to > now && <span class="text-text-muted"> left</span>}
                 </span>
+                <Countdown to={countdown.to} units={1} prefix="Ends in " ended="Closed" />
+              </>
+            )}
+          </For>
+          <For each={timesAgo}>
+            {(ago) => (
+              <>
+                <span class="text-text-muted">{ago.label}</span>
+                <TimeAgo from={ago.from} class="col-span-2" />
               </>
             )}
           </For>

@@ -18,5 +18,14 @@ export default {
   },
   client: {
     VITE_APP_NAME: v.optional(v.pipe(v.string(), v.minLength(1)), "Solid App"),
+    // "true" once a second network is live: Discover's Network filter and the
+    // chain badges on seed cards (src/lib/features.ts).
+    VITE_FEATURE_MULTI_NETWORK: v.optional(
+      v.pipe(
+        v.picklist(["true", "false"]),
+        v.transform((value) => value === "true"),
+      ),
+      "false",
+    ),
   },
 };

@@ -214,7 +214,7 @@ export function Forms() {
 
       <Demo
         title="Toggle"
-        hint="Outline keeps its border and tints; ghost fills like a secondary. The icon always shows; fill marks a pressed bookmark or star."
+        hint="Outline keeps its border and tints; ghost fills like a secondary; chip fills with the text colour, for one choice from a row of filters. The icon always shows; fill marks a pressed bookmark or star."
       >
         <div class="flex flex-col gap-4">
           <div class="flex flex-wrap items-center gap-3">
@@ -306,6 +306,23 @@ export function Forms() {
                 </ToggleIcon>
               </Toggle>
             </ToggleGroup>
+          </div>
+          <div class="flex flex-wrap items-center gap-6">
+            <ToggleGroup aria-label="Status" defaultValue={["All"]} deselectable={false}>
+              <For each={statuses}>
+                {(status) => (
+                  <Toggle variant="chip" size="sm" value={status}>
+                    {status}
+                  </Toggle>
+                )}
+              </For>
+            </ToggleGroup>
+            <Toggle variant="chip" size="sm" disabled>
+              Disabled
+            </Toggle>
+            <Toggle variant="chip" size="sm" disabled defaultPressed>
+              Disabled
+            </Toggle>
           </div>
           <p class="text-xs text-text-muted">
             bookmarked: {String(bookmarked())}, show: [{filters().join(", ")}]

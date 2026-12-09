@@ -16,8 +16,9 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Sheet driver**: ui-sdk's default, `auto`, moves a bottom sheet on a touch screen by native scrolling (`scroll-snap`); `pointer` is a spring that follows the finger. In Chrome's phone emulation `auto` stops about 20px past open and settles back only after release, while `pointer` stretches and springs back. On an iPhone both work: `auto` feels smoother and stretches as far as the finger goes, `pointer` stops. Only Drawer takes `driver`; Dialog sheets always use `auto`. Still to try on an Android phone; the switch in the Drawer demo on `/dev/ui` compares them. With `auto`, a sheet released early and gliding off the screen stays catchable for about 300 ms, so a swipe up brings it back; ui-sdk means it that way (vercel-labs/ui#2005), and `components/ui/swipe-close.tsx` closes Drawer and Dialog sheets once they leave the screen instead. Retest it on each ui-sdk upgrade while ui-sdk is in beta (steps in the file's header). Before the commit sheet ships. → `apps/web/src/components/ui/drawer.tsx`
 - **ui-sdk backdrop flash**: when a sheet closes any way but a swipe, ui-sdk clears the backdrop's fade and inline opacity a frame before removing it, and Safari shows that frame at full dim (ui-sdk 0.1.0-beta.24; not reported yet). `data-closed:opacity-0` on `backdrop` in `components/ui/popup.tsx` covers it. On each ui-sdk upgrade, drop the class and close a Drawer with Cancel on an iPhone: no dark flash at the end means it can go.
 - **Wallet logos**: the connect dialog needs MetaMask, Rabby and the others in `lib/web3-icons.tsx`. With the wallet connection. → `design/ui-component-inventory.md`
-- **Raise past its target**: can a presale raise more than its target? Progress caps at 100% for now; if it can, show the target as a marker and let the fill run on. With the contract rules. → `apps/web/src/components/ui/progress.tsx`
-- **Time ago in activity rows** ("2m ago"): a small formatter next to `formatDuration`, ticking like Countdown. With the seed page's activity. → `apps/web/src/lib/format.ts`
+- **Logo**: the header shows a placeholder wordmark. When the brand files are ready. → `apps/web/src/components/app/logo.tsx`
+- **Selected chip in Figma**: Discover's status chips fill with two new tokens, `inverse` and `inverse-fg`; add them to the "Phosmo / Product" library. With the next design sync. → `apps/web/src/styles/tokens.css`
+- **Network filter counts**: the wireframe's network menu shows how many seeds each network has. When the multi-network flag turns on. → `apps/web/src/components/discover/seed-filters.tsx`
 - **Explorer links for Address**: link a contract, wallet or transaction to the chain's explorer. With the chain config. → `apps/web/src/components/ui/address.tsx`
 - **Amount parsing**: AmountInput holds a decimal string; parse it to a bigint (viem's `parseUnits` or our own) when the CommitBox submits. With the contracts package. → `design/ui-component-inventory.md`
 
@@ -30,9 +31,14 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 - **Seed/sprout wording**: keep it or not. Judge in real screens. → `design/app-structure.md`
 - **Hero** content, and how far the Y2K-material style goes. → `design/app-structure.md`
+- **Score factors that hardly grade**: the concept sends at least half the MON to the pool, where MON split already scores full, so that factor never loses a point; founder and treasury share loses points only once a treasury lifts the total past 15%. A card's score tip mostly names vesting, founder MON and founder buying. Decide whether the two should grade within the bounds. With the founders' formula questions. → `design/score-formula.md`
 - **Networks after Monad**, and the commit currency on them (each chain's native token instead of MON). → `design/app-structure.md`
 
 ## Platform
+
+- **Seeds from the indexer**: Discover reads mock seeds and fixed platform numbers behind `lib/seeds.ts`; the indexer replaces the two query bodies, and the types in `lib/seed.ts` stay the contract. With the indexer. → `apps/web/src/server/seeds-mock.ts`
+- **Seed page URL**: cards link to `/seed/<chain>-<address>`, a 404 until the page exists. Settle the shape with the seed page. → `apps/web/src/lib/seed.ts`
+- **Wallet connection**: Connect wallet is a disabled placeholder and `isWalletConnected()` always says no, so Discover always shows the hero. With the wallet connection. → `apps/web/src/lib/wallet.ts`
 
 - **Lighthouse** performance and SEO on a production build (the ui-sdk spike likely measured the dev server). → `design/ui-library-decision.md`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`

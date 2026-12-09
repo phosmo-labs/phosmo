@@ -19,4 +19,25 @@ describe("<Countdown />", () => {
     flush();
     expect(time).toHaveTextContent("Ended");
   });
+
+  test("keeps only the largest unit in a list", () => {
+    const { container } = render(() => <Countdown to="2026-12-06T02:22:00Z" units={1} />);
+    flush();
+    const time = container.querySelector("time");
+    expect(time).toHaveTextContent("14h");
+    expect(time).not.toHaveTextContent("22m");
+    expect(time).toHaveTextContent("14 hours");
+  });
+
+  test("a prefix reads before the time and goes with it", () => {
+    const { container } = render(() => (
+      <Countdown to="2026-12-05T14:00:00Z" units={1} prefix="Ends in " ended="Closed" />
+    ));
+    flush();
+    const time = container.querySelector("time");
+    expect(time).toHaveTextContent("Ends in 2h");
+    vi.advanceTimersByTime(2 * 3_600_000);
+    flush();
+    expect(time?.textContent).toBe("Closed");
+  });
 });

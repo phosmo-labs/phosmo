@@ -27,7 +27,11 @@ export function scoreLevel(score: number): ScoreLevel {
   return "strong";
 }
 
-const words = { weak: "Weak", fair: "Fair", strong: "Strong" } satisfies Record<ScoreLevel, string>;
+/** Each level as a word: "Strong". */
+export const scoreWords = { weak: "Weak", fair: "Fair", strong: "Strong" } satisfies Record<
+  ScoreLevel,
+  string
+>;
 
 const fills = {
   weak: "bg-score-weak",
@@ -54,7 +58,7 @@ export function ScoreBar(props: ScoreBarProps) {
       aria-label="Score"
       {...rest}
       value={props.value}
-      getValueLabel={(value) => `${value} of 100, ${words[scoreLevel(value)]}`}
+      getValueLabel={(value) => `${value} of 100, ${scoreWords[scoreLevel(value)]}`}
       data-level={level()}
       class={cn("flex items-center gap-3", props.class)}
     >
@@ -63,7 +67,7 @@ export function ScoreBar(props: ScoreBarProps) {
       </SdkMeterTrack>
       <Show when={props.showLevel}>
         <span aria-hidden="true" class="shrink-0 text-sm whitespace-nowrap">
-          <span class="font-medium">{words[level()]}</span>
+          <span class="font-medium">{scoreWords[level()]}</span>
           <span class="text-text-muted tabular-nums"> {props.value} / 100</span>
         </span>
       </Show>

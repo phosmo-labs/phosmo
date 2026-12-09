@@ -4,6 +4,7 @@ import {
   formatAmount,
   formatChange,
   formatDuration,
+  formatTimeAgo,
   formatPrice,
   nextTick,
   toDecimal,
@@ -66,6 +67,19 @@ describe("formatDuration", () => {
 
   test("spelled out for screen readers", () => {
     expect(formatDuration(d + 2 * h, true)).toBe("1 day, 2 hours");
+  });
+
+  test("the largest unit alone, cut down, for a list", () => {
+    expect(formatDuration(14 * h + 59 * m, false, 1)).toBe("14h");
+    expect(formatDuration(2 * d + 23 * h, false, 1)).toBe("2d");
+    expect(formatDuration(40 * m + 30 * s, true, 1)).toBe("40 minutes");
+  });
+
+  test("time ago in its largest unit", () => {
+    expect(formatTimeAgo(30 * s)).toBe("just now");
+    expect(formatTimeAgo(5 * m + 10 * s)).toBe("5m ago");
+    expect(formatTimeAgo(2 * d + 5 * h)).toBe("2d ago");
+    expect(formatTimeAgo(d + h, true)).toBe("1 day ago");
   });
 
   test("ticks each minute, then each second in the last hour", () => {

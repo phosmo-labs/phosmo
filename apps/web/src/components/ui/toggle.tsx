@@ -11,7 +11,7 @@ import { cn } from "~/lib/cn";
 import { buttonBase, type ButtonSize, buttonSizes } from "./button";
 import { iconButtonSizes } from "./icon-button";
 
-export type ToggleVariant = "ghost" | "outline";
+export type ToggleVariant = "ghost" | "outline" | "chip";
 
 export type ToggleProps = Omit<ComponentProps<typeof SdkToggle>, "class" | "aria-label"> & {
   variant?: ToggleVariant;
@@ -23,12 +23,16 @@ export type ToggleProps = Omit<ComponentProps<typeof SdkToggle>, "class" | "aria
 
 // Pressed reads from the fill, never from the border: ghost takes
 // secondary's fill and edge, outline keeps its border and only tints. A
-// hovered toggle, pressed or not, steps one shade further.
+// hovered toggle, pressed or not, steps one shade further. chip is a pill
+// that fills with the text colour when pressed, for one choice from a row
+// of filters (Discover's status): the row stays calm and the choice stands
+// out; its border takes the fill's colour so the pill keeps its size.
 const variants = {
   ghost:
     "text-text not-unavailable:hover:bg-surface-hover not-unavailable:hover:edge-neutral data-pressed:bg-surface-2 data-pressed:edge-neutral data-pressed:not-unavailable:hover:bg-surface-hover",
   outline:
     "edge-outline border border-border-button bg-surface text-text not-unavailable:hover:bg-surface-hover data-pressed:bg-surface-hover data-pressed:not-unavailable:hover:bg-surface-active",
+  chip: "edge-outline rounded-full border border-border-button bg-surface text-text not-unavailable:hover:bg-surface-hover data-pressed:edge data-pressed:border-inverse data-pressed:bg-inverse data-pressed:text-inverse-fg data-pressed:not-unavailable:hover:bg-inverse",
 } satisfies Record<ToggleVariant, string>;
 
 // Text toggles size their icon here; icon-only ones take IconButton's sizes.

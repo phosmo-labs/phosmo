@@ -1,90 +1,97 @@
+import Zap from "@lucide/solid/icons/zap";
 import { Title } from "@solidjs/meta";
-import type { RouteDefinition } from "@solidjs/router";
-import { For, Show, createMemo } from "solid-js";
+import { type RouteDefinition, useLocation, useSearchParams } from "@solidjs/router";
+import { createMemo, For, Show } from "solid-js";
 
-import Counter from "~/components/Counter";
-import { getCurrentUser, getUsers, login, logout } from "~/lib/users";
-import logo from "~/logo.svg";
-import { paths } from "~/router";
+import { DiscoverHero } from "~/components/discover/discover-hero";
+import { PlatformStats } from "~/components/discover/platform-stats";
+import { type FilterChange, SeedFilters } from "~/components/discover/seed-filters";
+import { SeedList } from "~/components/discover/seed-list";
+import { EmptyState } from "~/components/ui/empty-state";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "~/components/ui/tabs";
+import { multiNetwork } from "~/lib/features";
+import {
+  filterFromQuery,
+  getPlatformStats,
+  getSeeds,
+  kinds,
+  PAGE_SIZE,
+  queryFor,
+} from "~/lib/seeds";
+import { isWalletConnected } from "~/lib/wallet";
 
-// The preload starts these fetches as navigation begins — and it doubles as
-// the page's single-flight manifest: after a mutation, the server reruns it
-// to put the refreshed data on the action response itself.
+// Discover, the home page (wireframe "Discover"): the hero for visitors
+// without a wallet, the platform's numbers, then presales to browse. The
+// whole filter lives in the URL (lib/seeds.ts), so a shared link or Back
+// shows the same list.
+
 export const route = {
-  preload: () => {
-    void getCurrentUser();
-    void getUsers();
+  preload: ({ location }) => {
+    void getPlatformStats();
+    const filter = filterFromQuery(location.query, multiNetwork);
+    if (filter.kind === "presale") void getSeeds(filter);
   },
 } satisfies RouteDefinition;
 
-// Dev only. Vite replaces import.meta.env.DEV with false in production builds.
-// Decide here at module level, not with `{import.meta.env.DEV && …}` in JSX:
-// Solid wraps JSX conditions in a memo, which keeps the dead branch in the bundle.
-const WorkbenchLink = import.meta.env.DEV
-  ? () => (
-      <a
-        href={paths.dev.ui()}
-        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
-      >
-        UI Workbench
-      </a>
-    )
-  : () => null;
+export default function Discover() {
+  const location = useLocation();
+  const [, setParams] = useSearchParams();
+  const filter = createMemo(() => filterFromQuery(location.query, multiNetwork));
 
-export default function Home() {
-  // Server-function reads: the signed-in user comes off the session cookie
-  // (see src/server/session.ts); the user list feeds the sign-in form.
-  const me = createMemo(() => getCurrentUser());
-  const users = createMemo(() => getUsers());
+  // Each change replaces the history entry and keeps the scroll: Back leaves
+  // Discover instead of stepping through every chip.
+  const change: FilterChange = (key, value) => {
+    setParams(queryFor(key, value), { replace: true, scroll: false });
+  };
+  const loadMore = () => change("limit", filter().limit + PAGE_SIZE);
+  const clearFilters = () =>
+    setParams(
+      { ...queryFor("status", "all"), ...queryFor("chain", "all"), ...queryFor("q", "") },
+      { replace: true, scroll: false },
+    );
 
   return (
-    <main class="flex flex-col items-center gap-4 px-4 py-12 text-center">
-      <Title>Home - Solid App</Title>
-      <img src={logo} class="h-[24vmin]" alt="Solid logo" />
-      <h1 class="text-3xl font-semibold">Hello Solid!</h1>
-      <Counter />
-      <p>
-        Edit <code class="font-mono text-sm">src/routes/index.tsx</code> and save to reload.
-      </p>
-      {/* The session pillar: login/logout are form actions posting to server
-          functions — plain form posts, so they work before hydration too. */}
-      <Show
-        when={me()}
-        fallback={
-          <form action={login} method="post" class="flex items-center gap-2">
-            <select name="id" class="rounded-md border border-border bg-surface px-3 py-2 text-sm">
-              <For each={users()}>{(user) => <option value={user.id}>{user.name}</option>}</For>
-            </select>
-            <button
-              type="submit"
-              class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors duration-fast hover:bg-accent-hover active:bg-accent-pressed"
-            >
-              Sign in
-            </button>
-          </form>
-        }
-      >
-        {(user) => (
-          <form action={logout} method="post" class="flex items-center gap-2">
-            Signed in as {user().name}.
-            <button
-              type="submit"
-              class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors duration-fast hover:bg-accent-hover active:bg-accent-pressed"
-            >
-              Sign out
-            </button>
-          </form>
-        )}
+    <main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pt-8 pb-16 md:gap-10 md:px-6 md:pt-14">
+      <Title>Discover - Phosmo</Title>
+      <Show when={!isWalletConnected()} fallback={<h1 class="sr-only">Discover</h1>}>
+        <DiscoverHero />
       </Show>
-      <a
-        href="https://v2.solidjs.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
+      <PlatformStats />
+      <Tabs
+        value={filter().kind}
+        onValueChange={(value) => {
+          const kind = kinds.find((option) => option.value === value);
+          if (kind) change("kind", kind.value);
+        }}
+        class="gap-6"
       >
-        Learn Solid
-      </a>
-      <WorkbenchLink />
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <TabsList aria-label="Seed type" class="shrink-0">
+            <For each={kinds}>
+              {(kind) => (
+                <TabsTab value={kind.value} class="text-base max-md:flex-1 md:text-lg">
+                  {kind.label}
+                </TabsTab>
+              )}
+            </For>
+          </TabsList>
+          <Show when={filter().kind === "presale"}>
+            <SeedFilters filter={filter()} onChange={change} />
+          </Show>
+        </div>
+        <TabsPanel value="presale">
+          <Show when={filter().kind === "presale"}>
+            <SeedList filter={filter()} onLoadMore={loadMore} onClear={clearFilters} />
+          </Show>
+        </TabsPanel>
+        <TabsPanel value="quick">
+          <EmptyState
+            icon={<Zap />}
+            title="Quick launches are coming"
+            description="They will show here once they open. Presales are live now."
+          />
+        </TabsPanel>
+      </Tabs>
     </main>
   );
 }

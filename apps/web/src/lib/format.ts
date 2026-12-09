@@ -54,6 +54,11 @@ export function formatAmount(value: bigint | string, options: AmountFormat = {})
   return text;
 }
 
+/** A count, like backers or seeds: whole, with thousands separators. */
+export function formatCount(value: number): string {
+  return formatter({ maximumFractionDigits: 0 }).format(value);
+}
+
 /** A unit price: four significant digits, so 0.00004213 and 1,234 both read well. */
 export function formatPrice(value: number | string): string {
   return formatter({ maximumSignificantDigits: 4 }).format(value as Intl.StringNumericLiteral);
@@ -77,19 +82,29 @@ const units = [
 
 /**
  * Time left as its two largest units: "3d 4h", "4h 12m", "12m 30s", "45s".
- * `long` spells them out for screen readers: "3 days, 4 hours".
+ * `long` spells them out for screen readers: "3 days, 4 hours". A `count` of 1
+ * keeps only the largest unit, cut down, for a list: "3d", "4h".
  */
-export function formatDuration(ms: number, long = false): string {
+export function formatDuration(ms: number, long = false, count: 1 | 2 = 2): string {
   let rest = Math.max(0, Math.floor(ms / 1000) * 1000);
   const parts: string[] = [];
   for (const unit of units) {
-    const count = Math.floor(rest / unit.ms);
-    rest -= count * unit.ms;
-    if (parts.length === 0 && count === 0 && unit.short !== "s") continue;
-    parts.push(long ? `${count} ${unit.long}${count === 1 ? "" : "s"}` : `${count}${unit.short}`);
-    if (parts.length === 2) break;
+    const value = Math.floor(rest / unit.ms);
+    rest -= value * unit.ms;
+    if (parts.length === 0 && value === 0 && unit.short !== "s") continue;
+    parts.push(long ? `${value} ${unit.long}${value === 1 ? "" : "s"}` : `${value}${unit.short}`);
+    if (parts.length === count) break;
   }
   return parts.join(long ? ", " : " ");
+}
+
+/**
+ * How long ago, in its largest unit: "2d ago", "3h ago", "5m ago", or "just
+ * now" under a minute. `long` spells it out: "2 days ago".
+ */
+export function formatTimeAgo(ms: number, long = false): string {
+  if (ms < 60_000) return "just now";
+  return `${formatDuration(ms, long, 1)} ago`;
 }
 
 /** When the next whole step of a countdown falls: each second in the last hour, else each minute. */
