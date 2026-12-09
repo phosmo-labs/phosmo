@@ -35,6 +35,7 @@
       "devDependencies": {
         "@fontsource-variable/zalando-sans": "5.3.1",
         "@fontsource/commit-mono": "5.3.1",
+        "@phosmo/score": "workspace:*",
         "@solidjs/diagnostics": "2.0.5",
         "@solidjs/testing-library": "1.0.0-rc.2",
         "@solidjs/vite-plugin": "3.0.1",
@@ -43,6 +44,14 @@
         "filesystem-routing": "0.5.0",
         "jsdom": "31.0.1",
         "typescript": "7.0.2",
+        "vite": "catalog:",
+        "vite-plus": "catalog:",
+      },
+    },
+    "packages/score": {
+      "name": "@phosmo/score",
+      "version": "0.0.0",
+      "devDependencies": {
         "vite": "catalog:",
         "vite-plus": "catalog:",
       },
@@ -237,6 +246,8 @@
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.96.0", "", { "os": "win32", "cpu": "x64" }, "sha512-gLx6y/CsxfNZdfBfSLbVHB75AHDfV2/XdilDqPgh7oNRL6y72s75TCbMt500km+Mk5izFYNYXX8+LYR6U4n/zA=="],
 
     "@oxlint/plugins": ["@oxlint/plugins@1.96.0", "", {}, "sha512-BeFxs0TMVwJgHRbGGRsnTqgCgs3nst0VcCirPJAlxxezvJekrL321ZIpyQ5TwP3QomZtYzeL494gys/kmeM1ZQ=="],
+
+    "@phosmo/score": ["@phosmo/score@workspace:packages/score"],
 
     "@phosmo/web": ["@phosmo/web@workspace:apps/web"],
 

@@ -32,6 +32,7 @@
   "devDependencies": {
     "@fontsource-variable/zalando-sans": "5.3.1",
     "@fontsource/commit-mono": "5.3.1",
+    "@phosmo/score": "workspace:*",
     "@solidjs/diagnostics": "2.0.5",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",

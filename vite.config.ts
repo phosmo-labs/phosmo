@@ -114,9 +114,9 @@ export default defineConfig({
     ],
   },
   test: {
-    // Each app keeps its own test setup; its projects (e.g. web's client/server)
+    // Each app and package keeps its own test setup; its projects (e.g. web's client/server)
     // run as nested projects (Vitest 5).
-    projects: ["apps/*/vite.config.ts"],
+    projects: ["apps/*/vite.config.ts", "packages/*/vite.config.ts"],
   },
   run: {
     cache: true,

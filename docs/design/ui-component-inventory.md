@@ -65,7 +65,7 @@ Notes:
 - **Countdown shows the two largest units** ("3d 4h", "12m 30s"), ticking each minute and each second in the last hour. The full date shows in its title once the browser knows the reader's time zone.
 - **Avatar without a picture** shows a gradient made from the address, stable across visits, with initials when there's a name (not at sm); a square pattern is the alternative the style pass decides on. AvatarStack shows `max` avatars, then "+N".
 - **Address** cuts in the middle (`0x71c4…2f00`) and copies with a toast. No explorer link yet: that needs each chain's explorer.
-- **Progress turns green at its goal** and caps at 100%; ScoreBar's Weak/Fair/Strong bands (below 40, below 70) are placeholders. Both are open tasks.
+- **Progress turns green at its goal** and caps at 100%; Its raise-past-target rule is an open task. ScoreBar's Weak/Fair/Strong bands start at 50 and 75 (`docs/design/score-formula.md`), copied into the component and checked against `@phosmo/score` by a test.
 - **Links are plain `<a>`**: the router claims them and marks the current page (`aria-current="page"`) and the pages under it (`data-active`). NavLink and BottomTabBarItem only style that, so neither imports the router.
 - **BottomTabBar is links, not Tabs**: each item is a page. It shows below 768px and sets `--bottom-bar-offset` (`base.css`) while pinned, so toasts and later the sticky commit bar sit above it.
 - **Tabs are for sections of one page** (Presale/Quick, the seed sections), with an underline that follows the selection, or `variant="segmented"` for SegmentedControl's filled look; an underline list too long for the screen scrolls sideways. Pagination stays later: "load more" is a Button.

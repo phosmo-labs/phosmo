@@ -6,6 +6,7 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 
 - `apps/web/`: SolidJS 2.0 app, start mode with streaming SSR. Read `apps/web/AGENTS.md` before working there.
 - `docs/`: design decisions in `docs/design/`, and `docs/open-tasks.md`, the one list of open decisions and work. A new open item goes there, not into a doc.
+- `packages/score/`: the seed score formula (`@phosmo/score`), a pure TypeScript package. See `docs/design/score-formula.md`.
 - Planned, not set up yet: `contracts/` (Foundry and Solady, own toolchain; top level because it is not a deployed app; holds only its `LICENSE.txt` so far), `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
 
 ## Toolchain
