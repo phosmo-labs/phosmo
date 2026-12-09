@@ -28,7 +28,7 @@ describe("<ScoreBar />", () => {
   });
 
   test("levels", () => {
-    expect([10, 39, 40, 69, 70, 100].map(scoreLevel)).toEqual([
+    expect([10, 49, 50, 74, 75, 100].map(scoreLevel)).toEqual([
       "weak",
       "weak",
       "fair",

@@ -15,10 +15,15 @@ import { cn } from "~/lib/cn";
 
 export type ScoreLevel = "weak" | "fair" | "strong";
 
-// Placeholder bands until the score method fixes them (docs/open-tasks.md).
+// Where the levels start. components/ui imports only itself (no workspace
+// packages), so these copy the founders' tiers from @phosmo/score; score-bar.test.ts
+// fails if the two drift apart.
+export const FAIR_FROM = 50;
+export const STRONG_FROM = 75;
+
 export function scoreLevel(score: number): ScoreLevel {
-  if (score < 40) return "weak";
-  if (score < 70) return "fair";
+  if (score < FAIR_FROM) return "weak";
+  if (score < STRONG_FROM) return "fair";
   return "strong";
 }
 

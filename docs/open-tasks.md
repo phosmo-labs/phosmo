@@ -17,7 +17,6 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **ui-sdk backdrop flash**: when a sheet closes any way but a swipe, ui-sdk clears the backdrop's fade and inline opacity a frame before removing it, and Safari shows that frame at full dim (ui-sdk 0.1.0-beta.24; not reported yet). `data-closed:opacity-0` on `backdrop` in `components/ui/popup.tsx` covers it. On each ui-sdk upgrade, drop the class and close a Drawer with Cancel on an iPhone: no dark flash at the end means it can go.
 - **Wallet logos**: the connect dialog needs MetaMask, Rabby and the others in `lib/web3-icons.tsx`. With the wallet connection. → `design/ui-component-inventory.md`
 - **Raise past its target**: can a presale raise more than its target? Progress caps at 100% for now; if it can, show the target as a marker and let the fill run on. With the contract rules. → `apps/web/src/components/ui/progress.tsx`
-- **Score levels**: where Weak, Fair and Strong start. ScoreBar uses below 40 and below 70 as placeholders. With the score method page. → `apps/web/src/components/ui/score-bar.tsx`
 - **Time ago in activity rows** ("2m ago"): a small formatter next to `formatDuration`, ticking like Countdown. With the seed page's activity. → `apps/web/src/lib/format.ts`
 - **Explorer links for Address**: link a contract, wallet or transaction to the chain's explorer. With the chain config. → `apps/web/src/components/ui/address.tsx`
 - **Amount parsing**: AmountInput holds a decimal string; parse it to a bigint (viem's `parseUnits` or our own) when the CommitBox submits. With the contracts package. → `design/ui-component-inventory.md`
@@ -37,4 +36,3 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 - **Lighthouse** performance and SEO on a production build (the ui-sdk spike likely measured the dev server). → `design/ui-library-decision.md`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
-- **CI** on GitHub Actions: run `vp run ready` on every pull request, on a Linux runner. Before the first deploy. → `AGENTS.md`, "Toolchain"
