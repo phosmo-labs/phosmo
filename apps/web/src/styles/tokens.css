@@ -113,9 +113,9 @@
   --color-text: var(--neutral-12);
   --color-text-muted: var(--neutral-11);
   --color-text-disabled: var(--neutral-9);
-  /* The text colour as a fill, with the page colour on it: a selected chip. */
-  --color-inverse: var(--neutral-12);
-  --color-inverse-fg: var(--neutral-1);
+  /* A selected chip's top border: lit from above in dark, a step lighter
+     than its sides; in light the same as border-strong. */
+  --color-border-lit: light-dark(var(--neutral-8), var(--neutral-9));
 
   /* Accent (product UI only; dynamic logo colours never appear here) */
   --color-accent: var(--accent-solid);

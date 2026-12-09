@@ -78,7 +78,7 @@ export function Data() {
     <div class="flex flex-col gap-8">
       <Demo
         title="Progress"
-        hint="The raise bar: md on the seed page, sm in a card. Reaching the target turns it green. A raise past its minimum runs to its max: the marker is the minimum, and passing it turns the bar green. muted greys the fill of a raise that ended without launching."
+        hint="The raise bar: md on the seed page, sm in a card. Reaching the target turns it green. A seed card's bar runs to the minimum; the percent beside it says how far past. muted greys the fill of a raise that ended without launching."
       >
         <div class="grid max-w-md gap-5">
           <For each={raises}>
@@ -98,34 +98,34 @@ export function Data() {
             )}
           </For>
           <Progress value={72} size="sm" aria-label="Raised" />
-          <For each={[300, 600, 1_120, 1_500]}>
+          <For each={[300, 600]}>
             {(committed) => (
               <Progress
                 value={committed}
-                max={1_500}
-                marker={600}
+                max={600}
                 size="sm"
-                getValueLabel={() => `${committed} of 1,500 MON max, minimum 600 MON`}
+                getValueLabel={() => `${committed} MON committed of the 600 MON minimum`}
               >
                 <ProgressLabel class="text-xs font-normal text-text-muted">
-                  Minimum 600, max 1,500
+                  {committed} MON committed
                 </ProgressLabel>
-                <ProgressValue class="text-xs">{committed} MON</ProgressValue>
+                <ProgressValue class="text-xs">
+                  {Math.floor((committed / 600) * 100)}% of min
+                </ProgressValue>
               </Progress>
             )}
           </For>
           <Progress
             value={340}
-            max={2_000}
-            marker={1_000}
+            max={1_000}
             size="sm"
             muted
-            getValueLabel={() => "340 of 2,000 MON max, minimum 1,000 MON missed"}
+            getValueLabel={() => "340 MON committed, minimum of 1,000 MON missed"}
           >
             <ProgressLabel class="text-xs font-normal text-text-muted">
               Minimum missed, refunds open
             </ProgressLabel>
-            <ProgressValue class="text-xs">340 MON</ProgressValue>
+            <ProgressValue class="text-xs">34% of min</ProgressValue>
           </Progress>
         </div>
       </Demo>

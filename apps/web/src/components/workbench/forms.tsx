@@ -197,7 +197,7 @@ export function Forms() {
         </div>
       </Demo>
 
-      <Demo title="SegmentedControl" hint="sm as Discover's status chips; disabled.">
+      <Demo title="SegmentedControl" hint="sm and md; disabled.">
         <div class="flex flex-wrap items-center gap-4">
           <SegmentedControl size="sm" aria-label="Status" defaultValue="All">
             <For each={statuses}>
@@ -214,7 +214,7 @@ export function Forms() {
 
       <Demo
         title="Toggle"
-        hint="Outline keeps its border and tints; ghost fills like a secondary; chip fills with the text colour, for one choice from a row of filters. The icon always shows; fill marks a pressed bookmark or star."
+        hint="Outline keeps its border and tints; ghost fills like a secondary; chip is a pill, for one choice from a row of filters, filled grey when pressed. The icon always shows; fill marks a pressed bookmark or star."
       >
         <div class="flex flex-col gap-4">
           <div class="flex flex-wrap items-center gap-3">

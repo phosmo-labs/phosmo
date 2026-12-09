@@ -47,10 +47,11 @@ const plural = (count: number, word: string) =>
 export function SeedCard(props: { seed: Seed; class?: string }) {
   const failed = () => props.seed.stage === "missed" || props.seed.stage === "refunding";
   const maxReached = () => props.seed.committed >= props.seed.maximum;
+  const percent = () => percentOfMinimum(props.seed);
   return (
     <Card
       class={cn(
-        "relative transition-colors duration-fast hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring",
+        "relative min-w-0 rounded-xl transition-colors duration-fast hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring",
         props.class,
       )}
     >
@@ -112,24 +113,31 @@ export function SeedCard(props: { seed: Seed; class?: string }) {
               {/* The minimum was met, so the percent would hide why it failed. */}
               <Match when={props.seed.stage === "refunding"}>Launch failed</Match>
               <Match when={maxReached()}>Max reached</Match>
-              <Match when>{formatCount(percentOfMinimum(props.seed))}% of min</Match>
+              <Match when>
+                {/* Past the minimum the bar is full; the percent says how far past. */}
+                <span class={cn(percent() >= 100 && !failed() && "font-medium text-success")}>
+                  {formatCount(percent())}%
+                </span>{" "}
+                of min
+              </Match>
             </Switch>
           </p>
         </div>
+        {/* Runs to the minimum, the line between launch and refund; what comes past it is in the percent. */}
         <Progress
           size="sm"
           aria-label="Raise"
-          value={monNumber(raised(props.seed))}
-          max={monNumber(props.seed.maximum)}
-          marker={monNumber(props.seed.minimum)}
+          value={Math.min(monNumber(props.seed.committed), monNumber(props.seed.minimum))}
+          max={monNumber(props.seed.minimum)}
           muted={failed()}
           getValueLabel={() =>
-            `${whole(props.seed.committed)} MON committed: minimum ${whole(props.seed.minimum)}, max ${whole(props.seed.maximum)}`
+            `${whole(props.seed.committed)} MON committed, ${formatCount(percent())}% of the ${whole(props.seed.minimum)} MON minimum`
           }
         />
-        <div class="flex items-baseline justify-between gap-3 text-text-muted">
-          <span class="shrink-0">{plural(props.seed.backers, "backer")}</span>
-          <span class="text-right">
+        {/* Backers, time and score share one row: no divider, nothing stacked under the raise. */}
+        <div class="flex items-center justify-between gap-3 text-text-muted">
+          <span class="min-w-0 truncate">
+            {plural(props.seed.backers, "backer")} ·{" "}
             <Switch>
               <Match when={props.seed.stage === "upcoming"}>
                 <Countdown to={props.seed.opensAt} prefix="Opens in " ended="Opening" units={1} />
@@ -142,18 +150,13 @@ export function SeedCard(props: { seed: Seed; class?: string }) {
               <Match when={failed()}>Refunds open</Match>
             </Switch>
           </span>
+          <span class="flex shrink-0 items-center gap-1">
+            <ScoreBar value={props.seed.score.value} class="w-12" />
+            <InfoTip label={`About ${props.seed.name}'s score`} class="relative z-10 -my-1 -mr-1.5">
+              <ScoreTip score={props.seed.score} />
+            </InfoTip>
+          </span>
         </div>
-      </div>
-
-      <div class="mx-(--card-inset) flex items-center gap-3 border-t border-border pt-3">
-        {/* The meter is named "Score" itself; this is the same word for the eye. */}
-        <span aria-hidden="true" class="text-text-muted">
-          Score
-        </span>
-        <ScoreBar value={props.seed.score.value} class="ml-auto w-20" />
-        <InfoTip label={`About ${props.seed.name}'s score`} class="relative z-10 -my-1 -mr-1">
-          <ScoreTip score={props.seed.score} />
-        </InfoTip>
       </div>
     </Card>
   );
@@ -190,7 +193,7 @@ export function ScoreTip(props: { score: SeedScoreSummary }) {
 /** A card's shape while seeds load. */
 export function SeedCardSkeleton(props: { class?: string }) {
   return (
-    <Card class={props.class}>
+    <Card class={cn("rounded-xl", props.class)}>
       <div class="flex items-center gap-3 px-(--card-inset)">
         <Skeleton class="size-10 rounded-full" />
         <div class="grid flex-1 gap-2">
@@ -208,13 +211,9 @@ export function SeedCardSkeleton(props: { class?: string }) {
         </div>
         <Skeleton class="h-1.5 rounded-full" />
         <div class="flex justify-between">
-          <Skeleton class="h-3.5 w-20" />
+          <Skeleton class="h-3.5 w-32" />
           <Skeleton class="h-3.5 w-20" />
         </div>
-      </div>
-      <div class="mx-(--card-inset) flex items-center justify-between border-t border-border pt-3">
-        <Skeleton class="h-3.5 w-12" />
-        <Skeleton class="h-2 w-26 rounded-full" />
       </div>
     </Card>
   );

@@ -63,27 +63,28 @@ describe("<SeedCard />", () => {
     expect(container).toHaveTextContent("Ends in 14h");
     expect(screen.getByRole("progressbar", { name: "Raise" })).toHaveAttribute(
       "aria-valuetext",
-      "412 MON committed: minimum 600, max 1,500",
+      "412 MON committed, 68% of the 600 MON minimum",
     );
     expect(screen.getByRole("meter", { name: "Score" })).toHaveAttribute("aria-valuenow", "76");
   });
 
-  test("the raise bar runs to the max and marks the minimum", () => {
+  test("the raise bar runs to the minimum; past it, the percent says how far", () => {
     const container = card({ committed: mon(900) });
     const bar = screen.getByRole("progressbar", { name: "Raise" });
-    expect(bar).toHaveAttribute("aria-valuemax", "1500");
-    expect(bar).toHaveAttribute("data-reached");
-    const marker = container.querySelector<HTMLElement>("[data-slot=progress-marker]");
-    expect(marker?.style.getPropertyValue("--progress-marker")).toBe("40%");
+    expect(bar).toHaveAttribute("aria-valuemax", "600");
+    expect(bar).toHaveAttribute("aria-valuenow", "600");
+    expect(bar).toHaveAttribute("data-complete");
+    expect(container).toHaveTextContent("150% of min");
+    expect(container.querySelector("[data-slot=progress-marker]")).toBeNull();
   });
 
-  test("past the max it says so; the bar stops at the max", () => {
+  test("past the max it says so; the bar stays full", () => {
     const container = card({ committed: mon(2_050) });
     expect(container).toHaveTextContent("2,050 MON committed");
     expect(container).toHaveTextContent("Max reached");
     expect(screen.getByRole("progressbar", { name: "Raise" })).toHaveAttribute(
       "aria-valuenow",
-      "1500",
+      "600",
     );
   });
 

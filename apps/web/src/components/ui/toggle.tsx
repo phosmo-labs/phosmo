@@ -24,15 +24,15 @@ export type ToggleProps = Omit<ComponentProps<typeof SdkToggle>, "class" | "aria
 // Pressed reads from the fill, never from the border: ghost takes
 // secondary's fill and edge, outline keeps its border and only tints. A
 // hovered toggle, pressed or not, steps one shade further. chip is a pill
-// that fills with the text colour when pressed, for one choice from a row
-// of filters (Discover's status): the row stays calm and the choice stands
-// out; its border takes the fill's colour so the pill keeps its size.
+// for one choice from a row of filters (Discover's status): unpressed it is
+// only an outline with muted text; pressed it fills grey with a stronger
+// border, its top a step lighter in dark, as if lit from above.
 const variants = {
   ghost:
     "text-text not-unavailable:hover:bg-surface-hover not-unavailable:hover:edge-neutral data-pressed:bg-surface-2 data-pressed:edge-neutral data-pressed:not-unavailable:hover:bg-surface-hover",
   outline:
     "edge-outline border border-border-button bg-surface text-text not-unavailable:hover:bg-surface-hover data-pressed:bg-surface-hover data-pressed:not-unavailable:hover:bg-surface-active",
-  chip: "edge-outline rounded-full border border-border-button bg-surface text-text not-unavailable:hover:bg-surface-hover data-pressed:edge data-pressed:border-inverse data-pressed:bg-inverse data-pressed:text-inverse-fg data-pressed:not-unavailable:hover:bg-inverse",
+  chip: "rounded-full border border-border text-text-muted not-unavailable:hover:bg-surface-hover not-unavailable:hover:text-text data-pressed:border-border-strong data-pressed:border-t-border-lit data-pressed:bg-surface-active data-pressed:text-text data-pressed:not-unavailable:hover:bg-surface-active",
 } satisfies Record<ToggleVariant, string>;
 
 // Text toggles size their icon here; icon-only ones take IconButton's sizes.
