@@ -36,4 +36,3 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 - **Lighthouse** performance and SEO on a production build (the ui-sdk spike likely measured the dev server). → `design/ui-library-decision.md`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
-- **CI** on GitHub Actions: run `vp run ready` on every pull request, on a Linux runner. Before the first deploy. → `AGENTS.md`, "Toolchain"

@@ -19,6 +19,7 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 - Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling: run `vp add` at the root with no `--filter` (Bun has no `-w`). `bunfig.toml` enforces exact saves and a two-day minimum release age.
 - `vp run` starts scripts in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them.
 - Done means `vp run ready` passes: skills in sync, `vp check`, every test and every build.
+- CI (`.github/workflows/ci.yml`) runs `vp run ready` on every pull request and on pushes to `main`, plus a gitleaks scan of the history. Fallow is not part of it.
 
 ## Fallow
 
