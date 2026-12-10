@@ -214,7 +214,7 @@ export function Forms() {
 
       <Demo
         title="Toggle"
-        hint="Outline keeps its border and tints; ghost fills like a secondary; chip is a pill, for one choice from a row of filters, filled grey when pressed. The icon always shows; fill marks a pressed bookmark or star."
+        hint="Outline keeps its border and tints; ghost fills like a secondary; chip is a pill, for one choice from a row of filters, raised like an outline button and solid, inverted when pressed. The icon always shows; fill marks a pressed bookmark or star."
       >
         <div class="flex flex-col gap-4">
           <div class="flex flex-wrap items-center gap-3">

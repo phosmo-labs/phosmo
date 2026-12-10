@@ -5,6 +5,7 @@
 
 import "server-only";
 import {
+  pastMinimum,
   type PlatformStats,
   type Seed,
   type SeedFilter,
@@ -75,6 +76,10 @@ type MockSeed = {
   maximum: number;
   backers: number;
   backers24h: number;
+  /** The logo colour. */
+  color: string;
+  /** A cover from public/mock-seeds/ (the Figma mockups' art), used as the icon too; none draws the placeholder. */
+  art?: string;
   /** Hours from now: negative is past. Open and finalizing seeds close here, upcoming ones open. */
   at: number;
   /** Window length in hours; 72 (the default) when left out. */
@@ -95,9 +100,11 @@ const mocks: MockSeed[] = [
     minimum: 600,
     maximum: 1500,
     backers: 212,
-    backers24h: 48,
+    backers24h: 64,
     at: 14.4,
     terms: "defaults",
+    color: "#4aa8ff",
+    art: "lumen",
   },
   {
     name: "Driftwood",
@@ -112,6 +119,8 @@ const mocks: MockSeed[] = [
     at: 50,
     window: 120,
     terms: "committed",
+    color: "#e8a46a",
+    art: "driftwood",
   },
   {
     name: "Ember Club",
@@ -135,9 +144,11 @@ const mocks: MockSeed[] = [
     minimum: 500,
     maximum: 1200,
     backers: 41,
-    backers24h: 12,
+    backers24h: 22,
     at: 5.2,
     terms: "quick",
+    color: "#ff7a2f",
+    art: "ember-club",
   },
   {
     name: "Halcyon",
@@ -148,9 +159,10 @@ const mocks: MockSeed[] = [
     minimum: 330,
     maximum: 900,
     backers: 150,
-    backers24h: 31,
+    backers24h: 4,
     at: 9.1,
     terms: "defaults",
+    color: "#7ad0ff",
   },
   {
     name: "Kelp",
@@ -158,26 +170,29 @@ const mocks: MockSeed[] = [
     stage: "open",
     founders: ["finn"],
     committed: 22,
-    minimum: 550,
+    minimum: 600,
     maximum: 1000,
     backers: 9,
-    backers24h: 3,
+    backers24h: 5,
     at: 74,
     window: 96,
     terms: "noVesting",
+    color: "#37e2da",
   },
   {
     name: "Moss",
     ticker: "MOSS",
     stage: "open",
     founders: ["lark", "bo", "cyd", "dax"],
-    committed: 2050,
+    committed: 2000,
     minimum: 1000,
-    maximum: 1500,
+    maximum: 2000,
     backers: 880,
-    backers24h: 140,
-    at: 20,
+    backers24h: 142,
+    at: 19,
     terms: "committed",
+    color: "#8fd16a",
+    art: "moss",
   },
   {
     name: "Tidepool",
@@ -188,9 +203,10 @@ const mocks: MockSeed[] = [
     minimum: 1000,
     maximum: 2500,
     backers: 260,
-    backers24h: 22,
+    backers24h: 3,
     at: 30,
     terms: "quick",
+    color: "#5ec8b8",
   },
   {
     name: "Saffron",
@@ -201,10 +217,11 @@ const mocks: MockSeed[] = [
     minimum: 400,
     maximum: 800,
     backers: 70,
-    backers24h: 18,
+    backers24h: 41,
     at: 0.7,
     window: 48,
     terms: "defaults",
+    color: "#ffa921",
   },
   {
     name: "Quill",
@@ -215,10 +232,12 @@ const mocks: MockSeed[] = [
     minimum: 700,
     maximum: 1800,
     backers: 310,
-    backers24h: 9,
+    backers24h: 18,
     at: 100,
     window: 168,
     terms: "thin",
+    color: "#c9b28a",
+    art: "quill",
   },
   {
     name: "Granite",
@@ -229,9 +248,10 @@ const mocks: MockSeed[] = [
     minimum: 1200,
     maximum: 3000,
     backers: 402,
-    backers24h: 55,
+    backers24h: 31,
     at: 26,
     terms: "committed",
+    color: "#d3b4f9",
   },
   // Finalizing: closed with the minimum met, finalize still to run
   {
@@ -243,9 +263,11 @@ const mocks: MockSeed[] = [
     minimum: 1000,
     maximum: 1500,
     backers: 512,
-    backers24h: 40,
+    backers24h: 38,
     at: -3,
     terms: "defaults",
+    color: "#c7b9a6",
+    art: "pebble",
   },
   // Upcoming
   {
@@ -254,13 +276,15 @@ const mocks: MockSeed[] = [
     stage: "upcoming",
     founders: ["vera", "luz"],
     committed: 0,
-    minimum: 450,
+    minimum: 500,
     maximum: 1200,
     backers: 0,
     backers24h: 0,
-    at: 24,
-    lead: 24,
+    at: 23.5,
+    lead: 1,
     terms: "defaults",
+    color: "#ff4fd8",
+    art: "nova-pals",
   },
   {
     name: "Juniper",
@@ -275,20 +299,7 @@ const mocks: MockSeed[] = [
     at: 60,
     lead: 62,
     terms: "committed",
-  },
-  {
-    name: "Cinder",
-    ticker: "CNDR",
-    stage: "upcoming",
-    founders: ["bea", "cal", "dot", "eve", "fox"],
-    committed: 0,
-    minimum: 300,
-    maximum: 700,
-    backers: 0,
-    backers24h: 0,
-    at: 6,
-    lead: 14,
-    terms: "quick",
+    color: "#9be15d",
   },
   // Launched: `at` is when the window closed
   {
@@ -296,13 +307,15 @@ const mocks: MockSeed[] = [
     ticker: "ORBT",
     stage: "launched",
     founders: ["ray", "sky", "ivy", "max", "ned"],
-    committed: 2960,
+    committed: 2400,
     minimum: 1200,
     maximum: 2400,
     backers: 1204,
-    backers24h: 0,
+    backers24h: 12,
     at: -49,
     terms: "committed",
+    color: "#5aa9ff",
+    art: "orbit",
   },
   {
     name: "Basalt",
@@ -316,6 +329,7 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -145,
     terms: "defaults",
+    color: "#b0b8c4",
   },
   {
     name: "Marlin",
@@ -329,6 +343,7 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -290,
     terms: "quick",
+    color: "#3fa7f5",
   },
   {
     name: "Starling",
@@ -342,6 +357,7 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -480,
     terms: "committed",
+    color: "#ffd23f",
   },
   {
     name: "Copperleaf",
@@ -355,8 +371,23 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -31,
     terms: "defaults",
+    color: "#e07a3f",
   },
   // Failed
+  {
+    name: "Cinder",
+    ticker: "CNDR",
+    stage: "missed",
+    founders: ["bea", "cal", "dot", "eve", "fox"],
+    committed: 180,
+    minimum: 500,
+    maximum: 700,
+    backers: 96,
+    backers24h: 0,
+    at: -30,
+    terms: "quick",
+    color: "#fc3f79",
+  },
   {
     name: "Wisp",
     ticker: "WISP",
@@ -369,6 +400,7 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -72,
     terms: "noVesting",
+    color: "#c3c9ff",
   },
   {
     name: "Rivet",
@@ -382,6 +414,7 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -216,
     terms: "quick",
+    color: "#ff6b6b",
   },
   {
     name: "Lantern",
@@ -395,6 +428,7 @@ const mocks: MockSeed[] = [
     backers24h: 0,
     at: -120,
     terms: "defaults",
+    color: "#ffc857",
   },
 ];
 
@@ -446,6 +480,9 @@ function toSeed(mock: MockSeed, now: number): Seed {
     backers: mock.backers,
     backers24h: mock.backers24h,
     ...times(mock, now),
+    color: mock.color,
+    cover: mock.art && `/mock-seeds/${mock.art}.jpg`,
+    icon: mock.art && `/mock-seeds/${mock.art}.jpg`,
     score: summarizeScore(terms[mock.terms]),
   };
 }
@@ -478,7 +515,10 @@ export function listSeeds(filter: SeedFilter, now = Date.now()): SeedPage {
     .filter(
       (seed) =>
         seed.kind === filter.kind &&
-        (filter.status === "all" || stageStatus[seed.stage] === filter.status) &&
+        (filter.status === "all" ||
+          (filter.status === "past-minimum"
+            ? pastMinimum(seed)
+            : stageStatus[seed.stage] === filter.status)) &&
         (filter.chain === "all" || seed.chain === filter.chain) &&
         matchesSearch(seed, filter.q),
     )

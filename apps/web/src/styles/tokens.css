@@ -87,6 +87,44 @@
   --score-weak: light-dark(oklch(44% 0.17 27), oklch(60% 0.17 27));
   --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
   --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
+
+  /* A raise that reached its maximum: the holo lilac from the logo's
+     iridescent material (Figma "raise-full", #7048C0 / #D3B4F9). It keeps
+     clear of the green score dot at the bar's end. */
+  --raise-full: light-dark(oklch(51.1% 0.179 294.5), oklch(82% 0.1 304.8));
+
+  /* Brushed metal: the hero plate and a cover without an image (Figma
+     "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback cover").
+     Six stops along the diagonal, then 1px lines, light over dark, every
+     1.2px (the metal-* utilities in utilities.css). The plate is a touch
+     lighter than the cover in both themes. */
+  --plate-1: light-dark(#f9fafb, #25282d);
+  --plate-2: light-dark(#e2e5e9, #1d1f23);
+  --plate-3: light-dark(#fbfcfd, #282c30);
+  --plate-4: light-dark(#d7dbdf, #1e2125);
+  --plate-5: light-dark(#eef0f2, #23262b);
+  --plate-6: light-dark(#d4d7db, #1b1d20);
+  --plate-line: light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.014));
+  --plate-shade: light-dark(rgb(74 82 92 / 0.035), rgb(0 0 0 / 0.05));
+  /* The plate's edge: a light line inside the top, a rim, a bottom shade.
+     In dark the shade sits on the rim row itself: a row above it read as a
+     dark band. */
+  --plate-top: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.04));
+  --plate-rim: light-dark(rgb(74 82 92 / 0.16), rgb(255 255 255 / 0.08));
+  --plate-bottom: light-dark(rgb(74 82 92 / 0.08), transparent);
+  --plate-bottom-rim: light-dark(transparent, rgb(0 0 0 / 0.15));
+  /* A groove between the plate's stats: a dark line and a light one. */
+  --plate-groove-dark: light-dark(rgb(74 82 92 / 0.18), rgb(0 0 0 / 0.55));
+  --plate-groove-light: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+
+  --cover-1: light-dark(#f5f6f7, #22262b);
+  --cover-2: light-dark(#dee2e5, #17191d);
+  --cover-3: light-dark(#f2f4f5, #262a30);
+  --cover-4: light-dark(#d1d5da, #191b1f);
+  --cover-5: light-dark(#e5e8eb, #202328);
+  --cover-6: light-dark(#ccd0d5, #141619);
+  --cover-line: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.012));
+  --cover-shade: light-dark(rgb(74 82 92 / 0.04), rgb(0 0 0 / 0.05));
 }
 
 @theme static {
@@ -113,9 +151,6 @@
   --color-text: var(--neutral-12);
   --color-text-muted: var(--neutral-11);
   --color-text-disabled: var(--neutral-9);
-  /* A selected chip's top border: lit from above in dark, a step lighter
-     than its sides; in light the same as border-strong. */
-  --color-border-lit: light-dark(var(--neutral-8), var(--neutral-9));
 
   /* Accent (product UI only; dynamic logo colours never appear here) */
   --color-accent: var(--accent-solid);
@@ -124,6 +159,9 @@
   --color-accent-fg: oklch(100% 0 0);
   --color-accent-subtle: var(--accent-3);
   --color-accent-text: var(--accent-11);
+  /* E1 blue itself, #0587F0 in both themes: marks and fills, never under
+     white text (that is accent, a darker E1). The raise past its minimum. */
+  --color-accent-brand: var(--accent-9);
   --color-focus-ring: var(--accent-9);
   /* The soft ring around a focused field. Too faint for 3:1 on its own, so
      it always comes with a border in focus-ring (or danger) colour. */
@@ -153,6 +191,34 @@
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
+  /* Raise bar: both parts once the maximum is reached. */
+  --color-raise-full: var(--raise-full);
+
+  /* Seed cards. A hovered card's border goes one step stronger: in light
+     border-button; in dark halfway to border-strong, since its shadow can't
+     show on a dark page. */
+  --color-card-hover-border: light-dark(
+    var(--neutral-7),
+    color-mix(in srgb, var(--neutral-7) 50%, var(--neutral-8))
+  );
+  /* Where a cover meets the card body: a 1px hairline. */
+  --color-cover-edge: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  /* A chip on a cover (time left, status): dark glass in both themes, since
+     it sits on an image either way. */
+  --color-cover-chip: rgb(10 10 13 / 0.62);
+  --color-cover-chip-border: rgb(255 255 255 / 0.14);
+  --color-cover-chip-text: oklch(100% 0 0);
+
+  /* A selected filter chip: solid and inverted (near white in dark, near
+     black in light) with a button's edge: a rim a step softer than the fill,
+     a light line inside the top, a soft shade at the bottom and a small drop
+     shadow (Figma chip-on-*). */
+  --color-chip-on: light-dark(#1a1d21, #f0f3f7);
+  --color-chip-on-fg: var(--neutral-1);
+  --color-chip-on-ring: light-dark(#4a5058, #a7afb8);
+  --color-chip-on-line: light-dark(rgb(255 255 255 / 0.06), oklch(100% 0 0));
+  --color-chip-on-shade: light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.1));
+  --color-chip-on-shadow: light-dark(rgb(22 26 30 / 0.18), rgb(0 0 0 / 0.5));
 
   /* Scrim behind a Dialog or Drawer, over the --overlay-blur. A Menu, Select
      or Popover sheet keeps ui-sdk's 20 % without blur (--sheet-backdrop
@@ -242,6 +308,12 @@
   --shadow-xl:
     0 24px 48px -12px light-dark(oklch(0% 0 0 / 18%), oklch(0% 0 0 / 60%)),
     0 8px 16px -8px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 35%));
+  /* A seed card on hover (Figma card-lift, card-contact): a soft lift under
+     it plus a tight contact shadow. Pressed, it drops back to rest with only
+     a smaller contact shadow. */
+  --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
+  --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
+  --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
 
   /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
   --z-index-dropdown: 10;

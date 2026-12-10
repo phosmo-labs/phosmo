@@ -1,109 +1,81 @@
-import { render, screen } from "@solidjs/testing-library";
+import { cleanup, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import type { Seed } from "~/lib/seed";
+import type { Seed, SeedSort } from "~/lib/seed";
 
 import { ScoreTip, SeedCard } from "./seed-card";
+import { at, HOUR, mon, NOW, testSeed } from "./test-seed";
 
-const NOW = new Date("2026-12-05T12:00:00Z").getTime();
-const HOUR = 3_600_000;
-const mon = (amount: number) => BigInt(amount) * 10n ** 18n;
-const at = (hours: number) => new Date(NOW + hours * HOUR).toISOString();
-
-function seed(change: Partial<Seed> = {}): Seed {
-  return {
-    id: "monad-0xabc",
-    name: "Lumen",
-    ticker: "LUMN",
-    chain: "monad",
-    kind: "presale",
-    stage: "open",
-    address: "0xabc",
-    founders: 3,
-    founderHandles: ["mira", "kai", "juno"],
-    committed: mon(412),
-    minimum: mon(600),
-    maximum: mon(1_500),
-    backers: 212,
-    backers24h: 48,
-    createdAt: at(-70),
-    opensAt: at(-58),
-    closesAt: at(14.4),
-    score: {
-      value: 76,
-      capped: false,
-      losses: [{ factor: "vesting", label: "Vesting: 6 months", points: 18 }],
-    },
-    ...change,
-  };
-}
-
-function card(change: Partial<Seed> = {}) {
-  const { container } = render(() => <SeedCard seed={seed(change)} />);
+function card(change: Partial<Seed> = {}, sort?: SeedSort) {
+  const { container } = render(() => <SeedCard seed={testSeed(change)} sort={sort} />);
   flush();
   return container;
 }
+
+const bar = () => screen.getByRole("progressbar", { name: "Raise" });
 
 describe("<SeedCard />", () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW }));
   afterEach(() => vi.useRealTimers());
 
-  test("an open seed: a link to its page, where the raise stands and time left", () => {
+  test("an open seed: one link to its page, the raise, the score and the backers", () => {
     const container = card();
-    expect(screen.getByRole("link", { name: "Lumen" })).toHaveAttribute(
-      "href",
-      "/seed/monad-0xabc",
-    );
-    expect(container).toHaveTextContent("$LUMN · 3 founders");
-    expect(container).toHaveTextContent("Live");
-    expect(container).toHaveTextContent("412 MON committed");
-    expect(container).toHaveTextContent("68% of min");
-    expect(container).toHaveTextContent("212 backers");
-    expect(container).toHaveTextContent("Ends in 14h");
-    expect(screen.getByRole("progressbar", { name: "Raise" })).toHaveAttribute(
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("href", "/seed/monad-0xabc");
+    expect(link).toHaveTextContent("Lumen$LUMN");
+    expect(container).toHaveTextContent("14 hours left");
+    expect(container).toHaveTextContent("68% of 600 MON");
+    expect(container).toHaveTextContent("Backers: 212+48 in the last 24 hours");
+    expect(container).toHaveTextContent("Score 71 of 100, Fair");
+    expect(bar()).toHaveAttribute(
       "aria-valuetext",
       "412 MON committed, 68% of the 600 MON minimum",
     );
-    expect(screen.getByRole("meter", { name: "Score" })).toHaveAttribute("aria-valuenow", "76");
+    expect(bar()).toHaveAttribute("data-stage", "below");
   });
 
-  test("the raise bar runs to the minimum; past it, the percent says how far", () => {
-    const container = card({ committed: mon(900) });
-    const bar = screen.getByRole("progressbar", { name: "Raise" });
-    expect(bar).toHaveAttribute("aria-valuemax", "600");
-    expect(bar).toHaveAttribute("aria-valuenow", "600");
-    expect(bar).toHaveAttribute("data-complete");
-    expect(container).toHaveTextContent("150% of min");
-    expect(container.querySelector("[data-slot=progress-marker]")).toBeNull();
+  test("without a cover, the placeholder writes the ticker", () => {
+    const container = card();
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("[aria-hidden=true] > span")?.textContent).toBe("LUMN");
+    cleanup();
+    card({ cover: "/mock-seeds/lumen.jpg", icon: "/mock-seeds/lumen.jpg" });
+    expect(document.querySelectorAll("img[src='/mock-seeds/lumen.jpg']")).toHaveLength(2);
   });
 
-  test("past the max it says so; the bar stays full", () => {
-    const container = card({ committed: mon(2_050) });
-    expect(container).toHaveTextContent("2,050 MON committed");
-    expect(container).toHaveTextContent("Max reached");
-    expect(screen.getByRole("progressbar", { name: "Raise" })).toHaveAttribute(
-      "aria-valuenow",
-      "600",
-    );
+  test("past the minimum the bar turns, and at the maximum it is full", () => {
+    const past = card({ committed: mon(840) });
+    expect(bar()).toHaveAttribute("data-stage", "past");
+    expect(past).toHaveTextContent("140% of 600 MON");
+    cleanup();
+    card({ committed: mon(1_500) });
+    expect(bar()).toHaveAttribute("data-stage", "full");
+    expect(bar()).toHaveAttribute("aria-valuenow", "1500");
   });
 
-  test("upcoming: nothing committed yet, and when it opens", () => {
+  test("Newest shows when it was created in place of the backers", () => {
+    const container = card({}, "newest");
+    expect(container).toHaveTextContent("Created 2d ago");
+    expect(container).not.toHaveTextContent("Backers:");
+  });
+
+  test("upcoming: not open yet, its minimum, and when it opens", () => {
     const container = card({
       stage: "upcoming",
       committed: 0n,
       backers: 0,
-      opensAt: at(24),
+      backers24h: 0,
+      opensAt: at(23),
       closesAt: at(96),
     });
-    expect(container).toHaveTextContent("Upcoming");
-    expect(container).toHaveTextContent("0 MON committed");
+    expect(container).toHaveTextContent("Opens in 23h23 hours");
     expect(container).toHaveTextContent("Not open yet");
-    expect(container).toHaveTextContent("0 backers");
-    expect(container).toHaveTextContent("Opens in 1d");
+    expect(container).toHaveTextContent("600 MON min");
+    expect(bar()).toHaveAttribute("aria-valuetext", "Not open yet, 600 MON minimum");
   });
 
-  test("launched: what the sale kept, when, and where it trades", () => {
+  test("launched: what the sale kept and when", () => {
     const container = card({
       stage: "launched",
       committed: mon(2_960),
@@ -111,28 +83,25 @@ describe("<SeedCard />", () => {
       closesAt: at(-49),
       launchedAt: at(-48.5),
     });
-    expect(container).toHaveTextContent("2,400 MON raised");
     expect(container).toHaveTextContent("Launched 2d ago");
-    expect(container).toHaveTextContent("Trading on DEX");
+    expect(container).toHaveTextContent("2,400 MON raised");
   });
 
-  test("failed: refunds are open, and a failed launch says why", () => {
-    const missed = card({ stage: "missed", committed: mon(120), minimum: mon(800) });
-    expect(missed).toHaveTextContent("Failed");
-    expect(missed).toHaveTextContent("15% of min");
-    expect(missed).toHaveTextContent("Refunds open");
-    const refunding = card({ stage: "refunding", committed: mon(1_200), minimum: mon(1_000) });
-    expect(refunding).toHaveTextContent("Launch failed");
-    expect(refunding).not.toHaveTextContent("% of min");
+  test("failed: washed out, greyed, refunded", () => {
+    const container = card({ stage: "missed", committed: mon(180), minimum: mon(500) });
+    expect(container).toHaveTextContent("Failed");
+    expect(container).toHaveTextContent("36% of 500 MON");
+    expect(container).toHaveTextContent("Refunded");
+    expect(bar()).toHaveAttribute("data-muted");
+    expect(container.querySelector(".saturate-40")).not.toBeNull();
   });
 
-  test("a closed window says so once its time is up", () => {
+  test("the chip says Closing once the window's time is up", () => {
     const container = card({ closesAt: at(0.5) });
-    expect(container).toHaveTextContent("Ends in 30m");
+    expect(container).toHaveTextContent("30 minutes left");
     vi.advanceTimersByTime(HOUR);
     flush();
     expect(container).toHaveTextContent("Closing");
-    expect(container).not.toHaveTextContent("Ends in");
   });
 });
 
@@ -160,12 +129,12 @@ describe("<ScoreTip />", () => {
       "−5No declared founder buying",
     ]);
     expect(screen.getByText(/Capped at Weak/)).toBeInTheDocument();
-    expect(screen.getByText("All factors on the seed page")).toBeInTheDocument();
+    expect(screen.getByText("Every factor is on the seed page.")).toBeInTheDocument();
   });
 
   test("full points on every factor", () => {
     render(() => <ScoreTip score={{ value: 100, capped: false, losses: [] }} />);
-    expect(screen.getByText("Full points on every factor")).toBeInTheDocument();
+    expect(screen.getByText("Full points on every factor.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });

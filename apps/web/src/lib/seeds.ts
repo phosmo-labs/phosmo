@@ -12,6 +12,7 @@ import type {
   SeedKind,
   SeedPage,
   SeedSort,
+  SeedView,
   StatusFilter,
 } from "~/lib/seed";
 import { listSeeds, platformStats } from "~/server/seeds-mock";
@@ -43,14 +44,16 @@ export const kinds: Option<SeedKind>[] = [
 export const statuses: Option<StatusFilter>[] = [
   { value: "all", label: "All" },
   { value: "live", label: "Live" },
+  { value: "past-minimum", label: "Past minimum" },
   { value: "upcoming", label: "Upcoming" },
   { value: "launched", label: "Launched" },
   { value: "failed", label: "Failed" },
 ];
 
-export const sorts: Option<SeedSort>[] = [
-  { value: "backers24h", label: "New backers (24h)" },
-  { value: "newest", label: "Newest" },
+/** `short` is the trigger's label on a phone, where the row is narrow. */
+export const sorts: (Option<SeedSort> & { short: string })[] = [
+  { value: "backers24h", label: "New backers (24h)", short: "New backers" },
+  { value: "newest", label: "Newest", short: "Newest" },
 ];
 
 export const networks: Option<ChainFilter>[] = [
@@ -72,6 +75,19 @@ type Query = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
+
+// The view isn't part of the filter: switching it keeps the list as it is.
+const VIEW_KEY = "view";
+
+/** Cards unless the URL asks for the table. */
+export function viewFromQuery(query: Query): SeedView {
+  return first(query[VIEW_KEY]) === "table" ? "table" : "cards";
+}
+
+/** The query change for a view, for `setSearchParams`: cards, the default, drops the key. */
+export function queryForView(view: SeedView): Record<string, string | undefined> {
+  return { [VIEW_KEY]: view === "table" ? "table" : undefined };
+}
 
 function pick<T extends string>(value: string, options: Option<T>[], fallback: T): T {
   return options.find((option) => option.value === value)?.value ?? fallback;
@@ -100,7 +116,7 @@ export function filterFromQuery(query: Query, multiNetwork: boolean): SeedFilter
 
 /**
  * The query change for one filter key, for `setSearchParams`: a default
- * drops its key, and any change but "Load more" starts again at one page.
+ * drops its key, and any change but the page size starts again at one page.
  */
 export function queryFor<K extends keyof SeedFilter>(
   key: K,

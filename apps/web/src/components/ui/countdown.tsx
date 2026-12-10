@@ -7,19 +7,23 @@ import { formatDateTime, formatDuration, nextTick } from "~/lib/format";
 // largest units ("3d 4h", "12m 30s"), or only the largest in a list ("3d"). It
 // ticks each minute, and each second in the last hour. The caller adds the
 // context ("left", "until launch"), or passes a `prefix` that goes away with
-// the time once it ends ("Ends in 3d", then "Closed").
+// the time once it ends ("Ends in 3d", then "Closed"), or a `suffix` ("3d left").
 
 export type CountdownProps = {
-  /** The moment it counts down to. */
+  /** The moment it counts down to. In its last hour the element gets `data-soon`, to stand out in a list. */
   to: Date | number | string;
   /** Shown once that moment has passed, in place of the prefix and the time; "Ended" by default. */
   ended?: string;
   /** Words before the time while it counts, like "Ends in ". */
   prefix?: string;
+  /** Words after the time while it counts, like " left". */
+  suffix?: string;
   /** 1 keeps only the largest unit ("14h"), for a list; 2 by default ("14h 22m"). */
   units?: 1 | 2;
   class?: string;
 };
+
+const HOUR = 3_600_000;
 
 export function Countdown(props: CountdownProps) {
   const end = () => new Date(props.to).getTime();
@@ -44,6 +48,7 @@ export function Countdown(props: CountdownProps) {
   return (
     <time
       datetime={new Date(end()).toISOString()}
+      data-soon={left() > 0 && left() <= HOUR ? "" : undefined}
       title={local() ? formatDateTime(new Date(end())) : undefined}
       class={cn("whitespace-nowrap tabular-nums", props.class)}
     >
@@ -51,6 +56,7 @@ export function Countdown(props: CountdownProps) {
         {props.prefix}
         <span aria-hidden="true">{formatDuration(left(), false, props.units)}</span>
         <span class="sr-only">{formatDuration(left(), true, props.units)}</span>
+        {props.suffix}
       </Show>
     </time>
   );

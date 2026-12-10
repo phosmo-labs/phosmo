@@ -21,11 +21,7 @@ describe("listSeeds", () => {
     const page = listSeeds(filter);
     expect(page.total).toBe(22);
     expect(page.seeds).toHaveLength(12);
-    expect(page.seeds.slice(0, 3).map((seed) => seed.name)).toEqual([
-      "Moss",
-      "Driftwood",
-      "Granite",
-    ]);
+    expect(page.seeds.slice(0, 3).map((seed) => seed.name)).toEqual(["Moss", "Driftwood", "Lumen"]);
     expect(listSeeds({ ...filter, limit: 24 }).seeds).toHaveLength(22);
   });
 
@@ -33,7 +29,17 @@ describe("listSeeds", () => {
     const live = names({ status: "live", limit: 24 });
     expect(live).toContain("Pebble");
     expect(live).not.toContain("Nova Pals");
-    expect(names({ status: "failed" }).toSorted()).toEqual(["Lantern", "Rivet", "Wisp"]);
+    expect(names({ status: "failed" }).toSorted()).toEqual(["Cinder", "Lantern", "Rivet", "Wisp"]);
+  });
+
+  test("Past minimum: live seeds whose commitments reached the minimum", () => {
+    const past = listSeeds({ ...filter, status: "past-minimum", limit: 24 }).seeds;
+    expect(past.length).toBeGreaterThan(0);
+    for (const seed of past) {
+      expect(["open", "finalizing"]).toContain(seed.stage);
+      expect(seed.committed >= seed.minimum).toBe(true);
+    }
+    expect(past.map((seed) => seed.name)).not.toContain("Lumen");
   });
 
   test("newest sorts by go-live", () => {
