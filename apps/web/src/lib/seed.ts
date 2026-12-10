@@ -20,7 +20,7 @@ export type SeedKind = "presale" | "quick";
  */
 export type SeedStage = "upcoming" | "open" | "finalizing" | "launched" | "missed" | "refunding";
 
-/** The status chips on Discover. Live covers open and finalizing; Failed covers both refund paths. */
+/** Where a seed stands, in Discover's words. Live covers open and finalizing; Failed covers both refund paths. */
 export type SeedStatus = "live" | "upcoming" | "launched" | "failed";
 
 export const stageStatus = {
@@ -40,8 +40,14 @@ export type Seed = {
   chain: Chain;
   kind: SeedKind;
   stage: SeedStage;
-  /** The sale contract; the avatar is drawn from it until seeds have images. */
+  /** The sale contract. */
   address: string;
+  /** The logo colour its founders picked, as #rrggbb: a cover without an image is drawn in it. */
+  color: string;
+  /** The cover image, about 4:3; without one, the card draws the ticker on brushed metal. */
+  cover?: string;
+  /** The token icon, square; without one, the ticker's first letter on brushed metal. */
+  icon?: string;
   /** The issuer plus co-founders. */
   founders: number;
   /** Founders' handles, without the @, for search. */
@@ -79,15 +85,27 @@ export function monNumber(value: bigint): number {
   return Number(value / 10n ** 16n) / 100;
 }
 
+/** A live seed whose commitments reached the minimum: it launches when its window closes. */
+export function pastMinimum(seed: Pick<Seed, "stage" | "committed" | "minimum">): boolean {
+  return stageStatus[seed.stage] === "live" && seed.committed >= seed.minimum;
+}
+
 /** Where a seed's page lives. The seed page isn't built yet, so this lands on the 404 page. */
 export function seedHref(seed: Pick<Seed, "id">): string {
   return `/seed/${encodeURIComponent(seed.id)}`;
 }
 
+/**
+ * Every seed, a browse page that Discover's lists end in. Not built yet (the
+ * header search will lead there too), so this lands on the 404 page.
+ */
+export const allSeedsHref = "/seeds";
+
 // ---------------------------------------------------------------------------
 // Lists
 
-export type StatusFilter = "all" | SeedStatus;
+/** Discover's status chips: a status, or live seeds already past their minimum. */
+export type StatusFilter = "all" | SeedStatus | "past-minimum";
 export type SeedSort = "backers24h" | "newest";
 export type ChainFilter = "all" | Chain;
 
@@ -101,6 +119,9 @@ export type SeedFilter = {
   /** How many seeds to show: a page per "Load more". */
   limit: number;
 };
+
+/** Discover shows seeds as cards or as a table (a list on a phone). */
+export type SeedView = "cards" | "table";
 
 export type SeedPage = {
   seeds: Seed[];

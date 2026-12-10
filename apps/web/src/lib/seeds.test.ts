@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { defaultFilter, filterFromQuery, PAGE_SIZE, queryFor } from "./seeds";
+import {
+  defaultFilter,
+  filterFromQuery,
+  PAGE_SIZE,
+  queryFor,
+  queryForView,
+  viewFromQuery,
+} from "./seeds";
 
 describe("filterFromQuery", () => {
   test("an empty query is the default filter", () => {
@@ -46,5 +53,22 @@ describe("queryFor", () => {
     expect(queryFor("status", "live")).toEqual({ status: "live", show: undefined });
     expect(queryFor("sort", "newest")).toEqual({ sort: "newest", show: undefined });
     expect(queryFor("limit", 24)).toEqual({ show: "24" });
+  });
+});
+
+describe("the view", () => {
+  test("cards unless the URL asks for the table", () => {
+    expect(viewFromQuery({})).toBe("cards");
+    expect(viewFromQuery({ view: "table" })).toBe("table");
+    expect(viewFromQuery({ view: "grid" })).toBe("cards");
+  });
+
+  test("cards drop the key; the view never resets the page", () => {
+    expect(queryForView("cards")).toEqual({ view: undefined });
+    expect(queryForView("table")).toEqual({ view: "table" });
+  });
+
+  test("Past minimum is a status chip", () => {
+    expect(filterFromQuery({ status: "past-minimum" }, false).status).toBe("past-minimum");
   });
 });

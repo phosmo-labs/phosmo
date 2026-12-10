@@ -40,4 +40,22 @@ describe("<Countdown />", () => {
     flush();
     expect(time?.textContent).toBe("Closed");
   });
+
+  test("a suffix reads after the time; the last hour is marked soon", () => {
+    const { container } = render(() => (
+      <Countdown to="2026-12-05T13:30:00Z" units={1} suffix=" left" ended="Closing" />
+    ));
+    flush();
+    const time = container.querySelector("time");
+    expect(time).toHaveTextContent("1h1 hour left");
+    expect(time).not.toHaveAttribute("data-soon");
+    vi.advanceTimersByTime(45 * 60_000);
+    flush();
+    expect(time).toHaveTextContent("45m45 minutes left");
+    expect(time).toHaveAttribute("data-soon");
+    vi.advanceTimersByTime(45 * 60_000);
+    flush();
+    expect(time?.textContent).toBe("Closing");
+    expect(time).not.toHaveAttribute("data-soon");
+  });
 });

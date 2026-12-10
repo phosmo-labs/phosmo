@@ -13,7 +13,8 @@ import { Countdown } from "~/components/ui/countdown";
 import { EmptyState } from "~/components/ui/empty-state";
 import { Price, PriceChange } from "~/components/ui/price";
 import { Progress, ProgressLabel, ProgressValue } from "~/components/ui/progress";
-import { ScoreBar } from "~/components/ui/score-bar";
+import { RaiseBar } from "~/components/ui/raise-bar";
+import { ScoreBar, ScoreDot } from "~/components/ui/score-bar";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
   Table,
@@ -57,6 +58,17 @@ const activity = [
   { who: people[0], amount: mon(250), when: "2m ago" },
   { who: people[2], amount: mon(1_000), when: "6m ago" },
   { who: people[1], amount: mon(40.5), when: "11m ago" },
+];
+
+// A 600 MON minimum and a 1,500 MON maximum, at each stage of a raise.
+const raiseStates: { label: string; value: number; muted?: boolean }[] = [
+  { label: "not open", value: 0 },
+  { label: "a sliver", value: 12 },
+  { label: "below the minimum", value: 410 },
+  { label: "just past it", value: 650 },
+  { label: "well past it", value: 1_200 },
+  { label: "at the maximum", value: 1_500 },
+  { label: "failed", value: 180, muted: true },
 ];
 
 const now = Date.now();
@@ -131,6 +143,42 @@ export function Data() {
       </Demo>
 
       <Demo
+        title="RaiseBar"
+        hint="A Progress from nothing to the maximum, with the minimum as a line: thick up to it, slim past it. Below the minimum the line sits at 85% and the bar is the text colour; past it the line moves to 15% and the bar turns blue, lilac at the maximum. muted greys it for a failed raise. minimumTip explains the line on a pointer that hovers."
+      >
+        <div class="grid w-fit grid-cols-[auto_14.5rem_11rem] items-center gap-x-6 gap-y-3 text-sm">
+          <For each={raiseStates}>
+            {(state) => (
+              <>
+                <span class="text-text-muted">{state.label}</span>
+                <RaiseBar
+                  aria-label={`Raise, ${state.label}`}
+                  value={state.value}
+                  minimum={600}
+                  maximum={1_500}
+                  muted={state.muted}
+                  minimumTip={
+                    <>
+                      <strong>Minimum 600 MON</strong>
+                      If the window closes below it, everyone is refunded in full.
+                    </>
+                  }
+                />
+                <RaiseBar
+                  aria-label={`Raise, ${state.label}, small`}
+                  value={state.value}
+                  minimum={600}
+                  maximum={1_500}
+                  muted={state.muted}
+                  size="sm"
+                />
+              </>
+            )}
+          </For>
+        </div>
+      </Demo>
+
+      <Demo
         title="ScoreBar"
         hint="A Meter: in a card the bar alone with an InfoTip; on the seed page with the word. Levels below 40 and 70 are placeholders."
       >
@@ -144,6 +192,10 @@ export function Data() {
             )}
           </For>
           <ScoreBar value={82} showLevel />
+          <div class="flex items-center gap-4 text-sm">
+            <For each={[31, 64, 82]}>{(score) => <ScoreDot value={score} />}</For>
+            <span class="text-xs text-text-muted">ScoreDot: where a bar won't fit</span>
+          </div>
         </div>
       </Demo>
 
@@ -188,16 +240,15 @@ export function Data() {
 
       <Demo
         title="Countdown"
-        hint="The two largest units, or the largest alone in a list (units={1}); each second in the last hour, else each minute. A prefix goes away with the time, leaving the ended text. TimeAgo is its counterpart for the past. Hover for the full date."
+        hint="The two largest units, or the largest alone in a list (units={1}); each second in the last hour, else each minute. A prefix or suffix goes away with the time, leaving the ended text. In the last hour it carries data-soon, here in full colour. TimeAgo is its counterpart for the past. Hover for the full date."
       >
         <div class="grid w-fit grid-cols-[auto_auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
           <For each={countdowns}>
             {(countdown) => (
               <>
                 <span class="text-text-muted">{countdown.label}</span>
-                <span>
-                  <Countdown to={countdown.to} />
-                  {countdown.to > now && <span class="text-text-muted"> left</span>}
+                <span class="text-text-muted [&>[data-soon]]:text-text">
+                  <Countdown to={countdown.to} suffix=" left" ended="Closing" />
                 </span>
                 <Countdown to={countdown.to} units={1} prefix="Ends in " ended="Closed" />
               </>

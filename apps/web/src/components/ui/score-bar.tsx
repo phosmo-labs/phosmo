@@ -74,3 +74,36 @@ export function ScoreBar(props: ScoreBarProps) {
     </SdkMeter>
   );
 }
+
+const dots = {
+  weak: "bg-score-weak",
+  fair: "bg-score-fair",
+  strong: "bg-score-strong",
+} satisfies Record<ScoreLevel, string>;
+
+export type ScoreDotProps = {
+  value: number;
+  class?: string;
+};
+
+/**
+ * The score where a bar won't fit, like the end of a card's raise bar or a
+ * table cell: a dot in the level's colour, then the number. Screen readers
+ * hear "Score 82 of 100, Strong".
+ */
+export function ScoreDot(props: ScoreDotProps) {
+  const level = () => scoreLevel(props.value);
+  return (
+    <span
+      data-level={level()}
+      class={cn("inline-flex items-center gap-1.25 font-medium", props.class)}
+    >
+      <span aria-hidden="true" class={cn("size-2 shrink-0 rounded-full", dots[level()])} />
+      <span>
+        <span class="sr-only">Score </span>
+        {props.value}
+        <span class="sr-only"> of 100, {scoreWords[level()]}</span>
+      </span>
+    </span>
+  );
+}

@@ -1,181 +1,179 @@
+import Users from "@lucide/solid/icons/users";
 import { For, Match, Show, Switch } from "solid-js";
 
 import { Amount } from "~/components/ui/amount";
-import { Avatar } from "~/components/ui/avatar";
-import { Badge, type BadgeVariant } from "~/components/ui/badge";
-import { Card } from "~/components/ui/card";
-import { ChainBadge } from "~/components/ui/chain-badge";
-import { Countdown } from "~/components/ui/countdown";
-import { Progress } from "~/components/ui/progress";
-import { ScoreBar, scoreLevel, scoreWords } from "~/components/ui/score-bar";
+import { tipLook } from "~/components/ui/raise-bar";
+import { ScoreDot, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { Skeleton } from "~/components/ui/skeleton";
 import { TimeAgo } from "~/components/ui/time-ago";
-import { InfoTip } from "~/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
-import { multiNetwork } from "~/lib/features";
 import { formatAmount, formatCount } from "~/lib/format";
-import {
-  monNumber,
-  percentOfMinimum,
-  raised,
-  type Seed,
-  seedHref,
-  type SeedStage,
-} from "~/lib/seed";
+import { raised, type Seed, seedHref, type SeedSort } from "~/lib/seed";
 import type { SeedScoreSummary } from "~/lib/seed-score";
 
-// A seed in a list (wireframe "Seed card"): who, where the raise stands, and
-// the score. The whole card is one link to the seed page; the score's info
-// button sits above it, so a tap there opens the tip instead.
+import { SeedCover, SeedIcon } from "./seed-art";
+import { RaisePercent, SeedRaiseBar } from "./seed-raise";
+import { CoverChip } from "./seed-status";
 
-const badges = {
-  upcoming: { label: "Upcoming", variant: "outline" },
-  open: { label: "Live", variant: "accent" },
-  finalizing: { label: "Launching", variant: "accent" },
-  launched: { label: "Launched", variant: "neutral" },
-  missed: { label: "Failed", variant: "neutral" },
-  refunding: { label: "Failed", variant: "neutral" },
-} satisfies Record<SeedStage, { label: string; variant: BadgeVariant }>;
+// A seed in Discover's grid (direction D): a big cover, then three lines,
+// the name, the raise bar with the score at its end, and the percent of the
+// minimum with the backers. The whole card is one link to the seed page; the
+// score and the minimum line carry tips above it, for pointers that hover.
+//
+// Hover lifts the whole card 2px, fades a soft shadow in under it and
+// strengthens its border; nothing inside moves or changes fill, so it reads
+// as one rigid card. Pressed, it drops back to rest with a contact shadow.
+
+const failed = (seed: Pick<Seed, "stage">) => seed.stage === "missed" || seed.stage === "refunding";
+
+const whole = (value: bigint) => formatAmount(value, { fractionDigits: 0 });
 
 /** How many losses the tip lists; the seed page has every factor. */
 const TIP_LOSSES = 3;
 
-const whole = (value: bigint) => formatAmount(value, { fractionDigits: 0 });
-const plural = (count: number, word: string) =>
-  `${formatCount(count)} ${word}${count === 1 ? "" : "s"}`;
+// The lift and its shadows. The shadows sit on two layers under the card and
+// fade through opacity; the press swaps the contact shadow for a smaller one.
+const lift = [
+  "group/seed relative isolate rounded-xl ease-out",
+  "motion-safe:transition-[translate] motion-safe:duration-normal motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:duration-fast",
+  "before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:shadow-card-lift before:transition-opacity before:duration-normal hover:before:opacity-100 active:before:opacity-0 active:before:duration-fast",
+  "after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:opacity-0 after:shadow-card-contact after:transition-opacity after:duration-normal hover:after:opacity-100 active:after:opacity-100 active:after:shadow-card-press",
+  "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring",
+];
 
-export function SeedCard(props: { seed: Seed; class?: string }) {
-  const failed = () => props.seed.stage === "missed" || props.seed.stage === "refunding";
-  const maxReached = () => props.seed.committed >= props.seed.maximum;
-  const percent = () => percentOfMinimum(props.seed);
+export type SeedCardProps = {
+  seed: Seed;
+  /** The list's sort: Newest shows when a seed was created in place of its backers. */
+  sort?: SeedSort;
+  class?: string;
+};
+
+export function SeedCard(props: SeedCardProps) {
   return (
-    <Card
-      class={cn(
-        "relative min-w-0 rounded-xl transition-colors duration-fast hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring",
-        props.class,
-      )}
-    >
-      {/* The badges share a row each with the text, so a long badge cuts the name, not the ticker line. */}
-      <div class="flex items-center gap-3 px-(--card-inset)">
-        <Avatar
-          look="gradient"
-          name={props.seed.name}
-          address={props.seed.address}
-          size="lg"
-          decorative
-        />
-        <div class="grid min-w-0 flex-1 gap-0.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="truncate text-base leading-snug font-semibold">
-              {/* Stretched over the card: the card is the link. */}
-              <a href={seedHref(props.seed)} class="outline-none after:absolute after:inset-0">
-                {props.seed.name}
-              </a>
-            </h2>
-            <Badge variant={badges[props.seed.stage].variant}>
-              {badges[props.seed.stage].label}
-            </Badge>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <p class="truncate text-text-muted">
-              ${props.seed.ticker} · {plural(props.seed.founders, "founder")}
-            </p>
-            <Show when={multiNetwork}>
-              <ChainBadge chain={props.seed.chain} iconOnly />
-            </Show>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid gap-2 px-(--card-inset)">
-        <div class="flex items-baseline justify-between gap-3">
-          <p class="font-semibold">
-            <Show
-              when={props.seed.stage === "launched"}
-              fallback={
-                <>
-                  <Amount value={props.seed.committed} fractionDigits={0} /> MON committed
-                </>
-              }
+    <article class={cn(lift, props.class)}>
+      <div class="relative flex h-full flex-col overflow-hidden rounded-[inherit] border border-border bg-surface transition-colors duration-normal ease-out group-hover/seed:border-card-hover-border group-active/seed:duration-fast">
+        <SeedCover seed={props.seed} faded={failed(props.seed)}>
+          <CoverChip seed={props.seed} />
+        </SeedCover>
+        <div class="flex flex-col gap-2.5 px-3.5 pt-3 pb-3.5">
+          <h2 class="flex min-w-0 items-center gap-2">
+            <SeedIcon seed={props.seed} faded={failed(props.seed)} />
+            {/* Stretched over the card: the card is the link. */}
+            <a
+              href={seedHref(props.seed)}
+              class={cn(
+                "min-w-0 truncate leading-5 outline-none after:absolute after:inset-0",
+                failed(props.seed) && "text-text-muted",
+              )}
             >
-              <Amount value={raised(props.seed)} fractionDigits={0} /> MON raised
-            </Show>
-          </p>
-          <p class="shrink-0 text-text-muted tabular-nums">
-            <Switch>
-              <Match when={props.seed.stage === "upcoming"}>
-                <span aria-hidden="true">—</span>
-                <span class="sr-only">Not open yet</span>
-              </Match>
-              <Match when={props.seed.stage === "launched"}>
-                Launched <TimeAgo from={props.seed.launchedAt ?? props.seed.closesAt} />
-              </Match>
-              {/* The minimum was met, so the percent would hide why it failed. */}
-              <Match when={props.seed.stage === "refunding"}>Launch failed</Match>
-              <Match when={maxReached()}>Max reached</Match>
-              <Match when>
-                {/* Past the minimum the bar is full; the percent says how far past. */}
-                <span class={cn(percent() >= 100 && !failed() && "font-medium text-success")}>
-                  {formatCount(percent())}%
-                </span>{" "}
-                of min
-              </Match>
-            </Switch>
-          </p>
-        </div>
-        {/* Runs to the minimum, the line between launch and refund; what comes past it is in the percent. */}
-        <Progress
-          size="sm"
-          aria-label="Raise"
-          value={Math.min(monNumber(props.seed.committed), monNumber(props.seed.minimum))}
-          max={monNumber(props.seed.minimum)}
-          muted={failed()}
-          getValueLabel={() =>
-            `${whole(props.seed.committed)} MON committed, ${formatCount(percent())}% of the ${whole(props.seed.minimum)} MON minimum`
-          }
-        />
-        {/* Backers, time and score share one row: no divider, nothing stacked under the raise. */}
-        <div class="flex items-center justify-between gap-3 text-text-muted">
-          <span class="min-w-0 truncate">
-            {plural(props.seed.backers, "backer")} ·{" "}
-            <Switch>
-              <Match when={props.seed.stage === "upcoming"}>
-                <Countdown to={props.seed.opensAt} prefix="Opens in " ended="Opening" units={1} />
-              </Match>
-              <Match when={props.seed.stage === "open"}>
-                <Countdown to={props.seed.closesAt} prefix="Ends in " ended="Closing" units={1} />
-              </Match>
-              <Match when={props.seed.stage === "finalizing"}>Window closed</Match>
-              <Match when={props.seed.stage === "launched"}>Trading on DEX</Match>
-              <Match when={failed()}>Refunds open</Match>
-            </Switch>
-          </span>
-          <span class="flex shrink-0 items-center gap-1">
-            <ScoreBar value={props.seed.score.value} class="w-12" />
-            <InfoTip label={`About ${props.seed.name}'s score`} class="relative z-10 -my-1 -mr-1.5">
-              <ScoreTip score={props.seed.score} />
-            </InfoTip>
-          </span>
+              <span class="text-base font-semibold">{props.seed.name}</span>
+              <span class="ml-1.5 text-sm text-text-muted">${props.seed.ticker}</span>
+            </a>
+          </h2>
+          <div class="flex items-center gap-2.5">
+            <SeedRaiseBar seed={props.seed} class="flex-1" />
+            <ScoreWithTip score={props.seed.score} class="text-sm" />
+          </div>
+          <div class="flex min-w-0 items-baseline justify-between gap-3 text-sm whitespace-nowrap text-text-muted">
+            <p class="min-w-0 truncate">
+              <Switch>
+                <Match when={props.seed.stage === "upcoming"}>
+                  <span class="text-base font-semibold">Not open yet</span>
+                </Match>
+                <Match when={props.seed.stage === "launched"}>
+                  <span class="text-base font-semibold text-text">
+                    <Amount value={raised(props.seed)} fractionDigits={0} class="normal-nums" /> MON
+                  </span>{" "}
+                  raised
+                </Match>
+                <Match when>
+                  <RaisePercent seed={props.seed} class="text-base" /> of{" "}
+                  {whole(props.seed.minimum)} MON
+                </Match>
+              </Switch>
+            </p>
+            <p class="flex shrink-0 items-center gap-1.25">
+              <Switch>
+                <Match when={props.seed.stage === "upcoming"}>
+                  {whole(props.seed.minimum)} MON min
+                </Match>
+                <Match when={failed(props.seed)}>Refunded</Match>
+                <Match when={props.sort === "newest"}>
+                  Created <TimeAgo from={props.seed.createdAt} />
+                </Match>
+                <Match when>
+                  <Backers seed={props.seed} />
+                </Match>
+              </Switch>
+            </p>
+          </div>
         </div>
       </div>
-    </Card>
+    </article>
+  );
+}
+
+/** Total backers, with a people icon for the word, and the green gain of the last 24 hours while open. */
+function Backers(props: { seed: Seed }) {
+  return (
+    <>
+      <Users aria-hidden="true" class="size-3.5" />
+      <span>
+        <span class="sr-only">Backers: </span>
+        {formatCount(props.seed.backers)}
+      </span>
+      <Show when={props.seed.stage === "open" && props.seed.backers24h > 0}>
+        <span class="font-medium text-success">
+          +{formatCount(props.seed.backers24h)}
+          <span class="sr-only"> in the last 24 hours</span>
+        </span>
+      </Show>
+    </>
+  );
+}
+
+/** The score dot and number, with a tip on what cost it points on hover or focus. */
+export function ScoreWithTip(props: { score: SeedScoreSummary; class?: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={(part) => (
+          // A button, so a keyboard reaches the tip too. On touch the card's
+          // link stays on top: a tap opens the seed page.
+          <button
+            {...part}
+            type="button"
+            class={cn(
+              "shrink-0 rounded-sm pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
+              props.class,
+            )}
+          >
+            <ScoreDot value={props.score.value} />
+          </button>
+        )}
+      />
+      <TooltipContent class={tipLook}>
+        <ScoreTip score={props.score} />
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
 /** The score and the terms that cost it the most points, each named by its term. */
 export function ScoreTip(props: { score: SeedScoreSummary }) {
   return (
-    <div class="grid gap-1.5">
-      <p class="font-medium">
+    <>
+      <strong>
         {scoreWords[scoreLevel(props.score.value)]} ·{" "}
         <span class="tabular-nums">{props.score.value} / 100</span>
-      </p>
-      <Show when={props.score.losses.length > 0} fallback={<p>Full points on every factor</p>}>
+      </strong>
+      <Show when={props.score.losses.length > 0} fallback={<p>Full points on every factor.</p>}>
         <ul class="grid gap-0.5">
           <For each={props.score.losses.slice(0, TIP_LOSSES)}>
             {(loss) => (
               <li class="flex gap-2">
-                <span class="w-7 shrink-0 text-right tabular-nums">−{loss.points}</span>
+                <span class="w-6 shrink-0 text-right tabular-nums">−{loss.points}</span>
                 <span>{loss.label}</span>
               </li>
             )}
@@ -183,38 +181,38 @@ export function ScoreTip(props: { score: SeedScoreSummary }) {
         </ul>
       </Show>
       <Show when={props.score.capped}>
-        <p class="text-text-muted">Capped at Weak while founder tokens don't vest</p>
+        <p class="pt-1">Capped at Weak while founder tokens don't vest.</p>
       </Show>
-      <p class="text-text-muted">All factors on the seed page</p>
-    </div>
+      <p class="pt-1">Every factor is on the seed page.</p>
+    </>
   );
 }
 
-/** A card's shape while seeds load. */
+/** A card's shape while seeds load, at the card's real size. */
 export function SeedCardSkeleton(props: { class?: string }) {
   return (
-    <Card class={cn("rounded-xl", props.class)}>
-      <div class="flex items-center gap-3 px-(--card-inset)">
-        <Skeleton class="size-10 rounded-full" />
-        <div class="grid flex-1 gap-2">
-          <div class="flex items-center justify-between">
-            <Skeleton class="h-4 w-24" />
-            <Skeleton class="h-6 w-12 rounded-full" />
-          </div>
-          <Skeleton class="h-3.5 w-32" />
+    <div
+      class={cn(
+        "flex flex-col overflow-hidden rounded-xl border border-border bg-surface",
+        props.class,
+      )}
+    >
+      <Skeleton class="aspect-[4/3] rounded-none" />
+      <div class="flex flex-col gap-2.5 px-3.5 pt-3 pb-3.5">
+        <div class="flex h-5 items-center gap-2">
+          <Skeleton class="size-4 rounded-sm" />
+          <Skeleton class="h-2.5 w-16 rounded-full" />
+          <Skeleton class="h-2.5 w-8 rounded-full" />
+        </div>
+        <div class="flex h-3.5 items-center gap-2.5">
+          <Skeleton class="h-1 flex-1 rounded-full" />
+          <Skeleton class="h-2.5 w-6 rounded-full" />
+        </div>
+        <div class="flex h-5 items-center justify-between">
+          <Skeleton class="h-3 w-24 rounded-full" />
+          <Skeleton class="h-3 w-12 rounded-full" />
         </div>
       </div>
-      <div class="grid gap-2 px-(--card-inset)">
-        <div class="flex justify-between">
-          <Skeleton class="h-4 w-36" />
-          <Skeleton class="h-4 w-16" />
-        </div>
-        <Skeleton class="h-1.5 rounded-full" />
-        <div class="flex justify-between">
-          <Skeleton class="h-3.5 w-32" />
-          <Skeleton class="h-3.5 w-20" />
-        </div>
-      </div>
-    </Card>
+    </div>
   );
 }
