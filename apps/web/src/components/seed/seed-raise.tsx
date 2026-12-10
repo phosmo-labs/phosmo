@@ -21,18 +21,18 @@ const whole = (value: bigint) => `${formatAmount(value, { fractionDigits: 0 })} 
 const failed = (seed: RaiseSeed) => seed.stage === "missed" || seed.stage === "refunding";
 
 /** Where the raise stands against its minimum and maximum. */
-export function seedRaiseStage(seed: RaiseSeed): RaiseStage {
+function seedRaiseStage(seed: RaiseSeed): RaiseStage {
   return raiseStage(monNumber(seed.committed), monNumber(seed.minimum), monNumber(seed.maximum));
 }
 
 /** What the bar says to a screen reader. */
-export function raiseLabel(seed: RaiseSeed): string {
+function raiseLabel(seed: RaiseSeed): string {
   if (seed.stage === "upcoming") return `Not open yet, ${whole(seed.minimum)} minimum`;
   return `${whole(seed.committed)} committed, ${formatCount(percentOfMinimum(seed))}% of the ${whole(seed.minimum)} minimum`;
 }
 
 /** The tip on the minimum line: the minimum, whether it was met, and what that means. */
-export function MinimumTip(props: { seed: RaiseSeed }) {
+function MinimumTip(props: { seed: RaiseSeed }) {
   const left = () => props.seed.minimum - props.seed.committed;
   const room = () => props.seed.maximum - props.seed.committed;
   return (

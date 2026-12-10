@@ -155,7 +155,7 @@ function NoSeeds(props: {
   );
 }
 
-export function SeedListSkeleton(props: { view: SeedView }) {
+function SeedListSkeleton(props: { view: SeedView }) {
   return (
     <Switch>
       <Match when={props.view === "cards"}>
