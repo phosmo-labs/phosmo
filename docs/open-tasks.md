@@ -30,7 +30,9 @@ The one list of what is still open: decisions to make and work to do. Each line 
 ## Product
 
 - **Seed/sprout wording**: keep it or not. Judge in real screens. → `design/app-structure.md`
-- **Hero** content, and how far the Y2K-material style goes. → `design/app-structure.md`
+- **Browse page** behind Discover's "View all seeds": like Discover with the cards laid out differently, and where the header search may lead. A future idea, not designed. → `design/discover.md`, "View all seeds"
+- **Review the seed page mockups and the touch card legend** ("Combined direction" page, drafted 10 December 2026 for a live seed with a wallet connected): the desktop columns, the mobile accordion and commit bar, and the "How to read a card" sheet. Next design review. → `design/discover.md`, "Touch"
+- **Seed page states** beyond live: upcoming, launched, failed, refund-only, no wallet and wrong network. After the live mockups are reviewed. → `design/app-structure.md`, "Seed page"
 - **Score factors that hardly grade**: the concept sends at least half the MON to the pool, where MON split already scores full, so that factor never loses a point; founder and treasury share loses points only once a treasury lifts the total past 15%. A card's score tip mostly names vesting, founder MON and founder buying. Decide whether the two should grade within the bounds. With the founders' formula questions. → `design/score-formula.md`
 - **Networks after Monad**, and the commit currency on them (each chain's native token instead of MON). → `design/app-structure.md`
 

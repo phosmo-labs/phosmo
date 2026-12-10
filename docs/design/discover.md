@@ -1,0 +1,106 @@
+# Phosmo — Discover and the seed card
+
+**Status:** decided 10 December 2026, after review rounds on three looks (A "The line", B "Specimen", C "Phosphor") and their merge, direction D. Wireframes: Figma, "Phosmo — Wireframes", page "Combined direction", in dark and light, desktop and mobile. The page layout, tabs, filters and networks stay as `app-structure.md` describes them; this doc covers the look of Discover and the seed card.
+
+## Direction
+
+D keeps A's minimum line on the raise bar and B's large founder images and short hero, with much less text per card than A: A showed every number and was hard to read at a glance. Cards are the easy view; the table carries the technical data.
+
+- **Materials only in brand moments.** The logo file's materials (chrome, dark chrome, iridescent) appear in the hero and other brand moments, never across the list. C's gradient and glow on almost every card was rejected for that reason.
+- **No third font.** Phosmo Sans everywhere, including placeholder tickers. Zalando Sans Expanded stays out of the app: bundle size, and it would need its own changed "1".
+- **Subtle "real" effects are discussed first.** Ideas for texture or depth go to review as options before anything is built.
+
+## Hero
+
+- A plate in a toned-down brushed material (dark chrome in dark mode, chrome in light), with the headline, one line of copy and the global stats. No CTA buttons.
+- **Headline:** "See through every launch." It aims for a slightly surreal, Y2K ring. **Lede:** "Presale or quick launch, every seed shows its score, vesting and liquidity before you back it." It covers the whole platform and its focus on safety, not presales alone; "back" rather than "commit" because a quick launch is an ordinary buy with Phosmo's features on top.
+- **Calm in both themes.** Strong light and dark bands looked loud across a wide plate, so the dark plate is as calm as the light one. Light on light hid the highlight dark mode has, so the light plate gets a faint rim, a white line inside the top, a brighter sheen band and a 1px shade at the bottom. The dark plate matches, except that its bottom shade only dims the rim: a dark row just above the rim looked wrong. On a phone the plate fills its material evenly, with no empty strip at the bottom or right.
+- **No mark in the hero.** A large metallic nameplate felt obnoxious, an app-icon badge out of place, and a smaller mark heavy on the textured plate. A small stamp after the headline (flat, pressed or a hallmark) was too small to carry the mark. The header already shows the logo, so the hero stays text only.
+
+## Seed card
+
+Slim cards, top to bottom: cover, name, the card's numbers, raise bar with the score at its end. Big numbers make the card tight, which is why the score moved to the bar's end.
+
+- **Cover:** the founder's image, large. A 1px hairline marks where the image meets the card body.
+- **No cover image:** a placeholder cover, never a stretched token icon (icons may be low resolution). It is the toned-down brushed metal with the ticker in Phosmo Sans ExtraBold in the seed's logo colour and a small coloured fin top right. Flat, with no lighting effects on the text: the art is generated on the fly. Long tickers need a fitting rule.
+- **Name:** the token icon sits inline before it. An empty icon is allowed but discouraged at creation.
+- **Metric:** one of the numbers follows the sort. Under the default sort (new backers in 24h), the total backers with a people icon in place of the word, and the 24h gain in green beneath; under Newest, "Created 3h ago".
+- **Founder count** stays off the card; the table and the seed page show it.
+- **Status:** a failed seed's status dot is red. Chips on a dark cover image get a faint border.
+
+### Raise bar
+
+Option E. The bar has two parts split by the minimum line: a thick part and a slim part. The line flips sides at the minimum, so the layout is fixed in each phase and the thick part is always on the minimum's side.
+
+| State             | Line | Thick part                           | Slim part                    |
+| ----------------- | ---- | ------------------------------------ | ---------------------------- |
+| Below the minimum | 85%  | fills toward the minimum, monochrome | empty                        |
+| Past the minimum  | 15%  | full                                 | fills toward the max in blue |
+| Max reached       | 15%  | full, `raise-full`                   | full, `raise-full`           |
+
+- **Max reached** turns the bar and its percent holo lilac, from the logo: a new token `raise-full` (dark `#D3B4F9`, light `#7048C0`). Green was the first idea but clashed with a strong score's green dot at the bar's end.
+- **Why E.** A fixed line (the earlier draft) sat near 78% on every card whatever the raise. A proportional line adds no information and doesn't make it clearer. A hybrid (fixed until 100%, then sliding to min/max) left one part saying nothing in each phase: the slim stub never fills before the minimum, the thick part never changes after it, and the percent already says that. Swapping the weights at the minimum broke consistency, and one bar with a second lap wasn't chosen. E keeps the slim weight for the part past the minimum, as the hybrid did.
+- **Explained in place**, not in the hero: on desktop a tooltip on the minimum line; on touch, see "Touch" below.
+- A raise past 100% will likely become a platform mechanic; the Past minimum filter finds those seeds.
+
+### Score
+
+A dot at the end of the raise bar, tinted by the formula's levels (`score-formula.md`): 75 and up Strong (green), 50–74 Fair (amber), under 50 Weak (red). On desktop it explains itself in place; on touch, see "Touch".
+
+### Token icons
+
+Every token icon has a 1px border in the border token, on cards as well as in the table and list, and so do the placeholder avatars. Any icon can land on a light or a dark card, and a light icon on a light card or a dark one on a dark card needs an edge. In light mode the border stays soft, never a dark ring.
+
+### Failed seeds
+
+A failed seed's cover washes out, photo or placeholder alike: cover at 45%, saturation −60%, token icon at 50%.
+
+## Card hover
+
+The card should feel like one rigid, real card, cheaply.
+
+- **Hover:** the card rises 2px (a translate, like the buttons' linear press, never a scale), gains a soft shadow that isn't overdone, and its border goes one step stronger: a token `card-hover-border` (light: the button border; dark: between the button border and the strong border). The border goes further in dark because the shadow barely shows there.
+- **Pressed:** back to rest with a contact shadow.
+- **Motion:** the whole card moves and nothing inside it moves or scales (no cover zoom); ease-out without overshoot, a faster press, whole pixels, the shadow faded through opacity.
+- **No rest shadow,** so the hover lift reads as the only shadow.
+- **Rejected:** a fill change on hover (the cover can't tint, so only the body would change and the card would read as two parts); a lit edge, a light line on top and a shade at the bottom (barely visible at 1x, and it sits on the cover photo); 3D parallax (overkill).
+
+## Toolbar
+
+### Filter chips
+
+- **Raised means pressable,** for buttons and chips only; other elements aren't necessarily inset.
+- **Selected:** solid and inverted (white with a slightly darker rim in dark, black with a lighter rim in light), with the buttons' edge: a light line inside the top, a soft shade at the bottom and a small drop shadow. The aim is real-looking texture like the buttons and the hero metal.
+- **Idle:** the outline button's edge (surface fill, a lighter top border, a faint line at the top).
+- One weight, Medium, selected or not.
+- On a phone the chip row fades at the screen edge.
+
+### Past minimum
+
+A filter chip after Live, for seeds whose raise has passed the minimum. Funded, Min met and Last call were considered as shorter names.
+
+### Cards and table
+
+A switch beside the chips toggles cards (the easy view) and the table (the data view, which has room for the founder count and other technical numbers). On a phone, cards and a list.
+
+- **Header row untinted.** Its labels, height, rule and the lit sort column already mark it, and a tint would look like the hovered row's band.
+- **Pills on the grey table:** a tinted pill gets a faint edge in its own hue (30%), a neutral pill the border token. "Refunds open" is red.
+- **Light mode** never shows black borders on the header, the toolbar tabs or the footer.
+
+## Loading and empty
+
+- **Loading:** skeletons at the real card and row sizes, in the cards, table, mobile cards and list.
+- **Empty:** the app's EmptyState, with copy for each filter.
+
+## View all seeds
+
+Discover's lists end in "View all seeds", in place of "Load more". It opens a browse page: like Discover, with the cards laid out differently; the header search would lead there too. The browse page is a future idea and isn't designed (`docs/open-tasks.md`).
+
+## Touch
+
+On touch, cards don't explain the minimum line or the score in place: long press is unreliable in mobile browsers. Two places explain them instead:
+
+- **The seed page.** Its raise card carries the bar at full width, a status callout and a three-line key (thick part to the minimum, slim blue part toward the max, lilac when full); its score card lists every factor.
+- **A card legend.** An info button beside the cards/table switch opens a "How to read a card" sheet: the raise bar's states, the score bands and the numbers.
+
+Both are drafted but not yet reviewed (`docs/open-tasks.md`).
