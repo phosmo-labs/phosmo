@@ -38,3 +38,9 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
 - **Tighten `main`'s ruleset** (`repo-default`): require the `ready` and `gitleaks` checks, with the repo admins on the bypass list so a quick fast-forward push still works. Later: forbid direct pushes and require a pull request. Now: turn on the checks, in GitHub's settings. → `.github/workflows/ci.yml`
 - **CODEOWNERS** (`@notchus` and the other founder), for example to ask the other founder's approval on `contracts/` and `.github/`. When two reviewers would not slow us down. → `.github/workflows/ci.yml`
+
+## Licensing
+
+- **Licence check in `ready`**: `vp run licenses:check` runs only by hand for now. Add it back to `ready` (and so CI) once `contracts/` holds real Solidity files or packages are added often, so a missing SPDX header or `license` field can't slip through. → `scripts/check-licenses.ts`
+- **Contributor grant**: before outside PRs are allowed, a short grant (or a CLA bot) that lets the founders relicense contributions, as the BSL and a later company need. When the repo opens to PRs. → `LICENSING.md`, "Contributions"
+- **Company as Licensor**: once Phosmo is a company, make it the Licensor in `LICENSE.txt` and the copyright holder in the MIT licences. → `LICENSING.md`

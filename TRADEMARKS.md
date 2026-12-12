@@ -1,8 +1,8 @@
 # Trademarks
 
-The code in this repository is open source: the web app and everything outside `contracts/` under the GNU AGPL v3 or later (see [LICENSE.txt](LICENSE.txt)), the smart contracts under the MIT licence (see [contracts/LICENSE.txt](contracts/LICENSE.txt)). Those licences cover the code only.
+The code in this repository is licensed as set out in [LICENSING.md](LICENSING.md): the app under the Business Source License 1.1, the contracts and a few packages under the MIT licence. Those licences cover the code only.
 
-The name **Phosmo™**, the Phosmo logo and wordmark, and the Phosmo visual identity (the marks) belong to the Phosmo founders and are not licensed under the AGPL, the MIT licence or any other licence in this repository. This applies to logo and brand files kept in this repository as well.
+The name **Phosmo™**, the Phosmo logo and wordmark, and the Phosmo visual identity (the marks) belong to the Phosmo founders (GitHub users @tgmaurer and @notchus) and are not licensed under the Business Source License, the AGPL it changes to, the MIT licence or any other licence in this repository. This applies to logo and brand files kept in this repository as well, such as `apps/web/src/logo.svg` and `apps/web/public/favicon.ico`.
 
 ## Allowed without asking
 

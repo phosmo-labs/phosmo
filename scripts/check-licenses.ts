@@ -1,0 +1,54 @@
+// Checks the licence map in LICENSING.md against the files:
+// - every package.json has a `license` field: MIT inside an MIT folder, BUSL-1.1 elsewhere;
+// - every MIT folder that exists has its own LICENSE.txt;
+// - every Solidity file outside contracts/lib/ starts with an SPDX header, MIT under contracts/.
+//
+//   vp run licenses:check
+
+// Keep in step with the table in LICENSING.md. Add the claims portal here when it exists.
+const mitFolders = ["contracts", "packages/score", "packages/abi"];
+
+const root = `${import.meta.dir}/..`;
+const vendored = (path: string) =>
+  path.startsWith("contracts/lib/") || path.includes("node_modules/");
+const inMit = (path: string) => mitFolders.find((dir) => path.startsWith(`${dir}/`));
+
+// Tracked and new (not ignored) files, so a package added in this change is checked too.
+const listed = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+});
+const files: string[] = [];
+for (const path of listed.stdout.toString().split("\n")) {
+  // A file deleted but not yet staged is still listed; skip it.
+  if (path && !vendored(path) && (await Bun.file(`${root}/${path}`).exists())) files.push(path);
+}
+
+const problems: string[] = [];
+
+for (const path of files.filter((p) => p === "package.json" || p.endsWith("/package.json"))) {
+  const { license } = await Bun.file(`${root}/${path}`).json();
+  const expected = inMit(path) ? "MIT" : "BUSL-1.1";
+  if (license !== expected)
+    problems.push(`${path}: "license" is ${JSON.stringify(license)}, expected "${expected}"`);
+}
+
+for (const dir of mitFolders) {
+  const exists = files.some((path) => path.startsWith(`${dir}/`));
+  if (exists && !(await Bun.file(`${root}/${dir}/LICENSE.txt`).exists()))
+    problems.push(`${dir}/: no LICENSE.txt`);
+}
+
+for (const path of files.filter((p) => p.endsWith(".sol"))) {
+  const first = (await Bun.file(`${root}/${path}`).text()).trimStart().split("\n", 1)[0].trim();
+  const spdx = first.match(/^\/\/ SPDX-License-Identifier: (\S+)/)?.[1];
+  if (!spdx) problems.push(`${path}: first line is not an SPDX-License-Identifier comment`);
+  else if (path.startsWith("contracts/") && spdx !== "MIT")
+    problems.push(`${path}: SPDX is ${spdx}, expected MIT`);
+}
+
+if (problems.length) {
+  console.error(problems.join("\n"));
+  console.error("See LICENSING.md for which licence applies where.");
+  process.exit(1);
+}
+console.log(`Licences OK: ${files.length} files checked.`);

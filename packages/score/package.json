@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Phosmo's seed score formula: a pure function from a seed's settings to a 0-100 score, a level and the points per factor.",
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
