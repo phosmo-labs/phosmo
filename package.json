@@ -2,7 +2,7 @@
   "name": "phosmo",
   "version": "0.0.0",
   "private": true,
-  "license": "AGPL-3.0-or-later",
+  "license": "BUSL-1.1",
   "workspaces": [
     "packages/*",
     "apps/*",
@@ -10,7 +10,7 @@
   ],
   "type": "module",
   "scripts": {
-    "ready": "vp run skills:sync --check && vp check && vp run -r test && vp run -r build",
+    "ready": "vp run skills:sync --check && vp run licenses:check && vp check && vp run -r test && vp run -r build",
     "dev": "vp run @phosmo/web#dev",
     "prepare": "vp config"
   },

@@ -125,6 +125,8 @@ export default defineConfig({
       "skills:sync": { command: "bun scripts/sync-skills.ts", cache: false },
       // Writes .fallow/report.md, which a cache hit would not recreate.
       "fallow:report": { command: "bun scripts/fallow-report.ts", cache: false },
+      // Never cached: it reads files a cache key wouldn't cover, such as new .sol files.
+      "licenses:check": { command: "bun scripts/check-licenses.ts", cache: false },
     },
   },
 });

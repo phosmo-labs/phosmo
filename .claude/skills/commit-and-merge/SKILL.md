@@ -16,7 +16,7 @@ description: "How Phosmo writes commit messages and squash-merges pull requests,
 - Never `git merge` a branch into `main` locally and push it. A branch's work reaches `main` only through its PR's squash merge, or as plain commits made on `main` when the user asks for that.
 - Update a local `main` with `git pull --ff-only`. If it refuses because local and remote have diverged, stop and ask; don't let `git pull` create a merge commit.
 - On a PR branch, bringing in `main` is fine either way: merging `main` into it gets flattened by the squash. Rebasing it needs a force push, which needs the user's go-ahead.
-- Squash is the merge method. GitHub also allows rebase merges; use one only when the user asks for it.
+- Squash is the merge method. GitHub also allows rebase merges; use one only when the user asks for it. A GitHub rebase merge rewrites each commit with the merging account as committer, under that account's primary email, and offers no way to pick another: say so before doing one.
 
 ## Commit messages
 
@@ -72,12 +72,12 @@ While a Menu or Select is open beside its trigger, the rest of the page takes no
 ### Doing the merge
 
 1. Show the user the subject and body you intend to use, unless they already approved this exact message.
-2. Merge with the message set explicitly, pinned to the head you read, so a late push can't slip in unreviewed:
+2. Merge with the message and author email set explicitly, pinned to the head you read, so a late push can't slip in unreviewed:
 
    ```bash
-   gh pr merge <n> --squash --match-head-commit <headRefOid> --subject "<subject>" --body-file <file>
+   gh pr merge <n> --squash --match-head-commit <headRefOid> --author-email "$(git config user.email)" --subject "<subject>" --body-file <file>
    ```
 
-   Write the body to a file in the scratchpad: it keeps quotes and backticks intact.
+   Write the body to a file in the scratchpad: it keeps quotes and backticks intact. Without `--author-email`, GitHub may author the squash commit with the account's primary email, which is not the one used for commits.
 3. Don't pass `--delete-branch` and don't delete the local branch or worktree unless the user asks for that deletion.
 4. Report the merge commit: `gh pr view <n> --json mergeCommit --jq .mergeCommit.oid`, then `git log -1 <oid>` to show the message as it landed.
