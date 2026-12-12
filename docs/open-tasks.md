@@ -41,6 +41,5 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 ## Licensing
 
-- **Founders' agreement**: a private, signed note naming the founders behind @tgmaurer and @notchus, that they hold the code's copyright and the marks jointly, and how they decide on licence exceptions. Now. → `LICENSING.md`
 - **Contributor grant**: before outside PRs are allowed, a short grant (or a CLA bot) that lets the founders relicense contributions, as the BSL and a later company need. When the repo opens to PRs. → `LICENSING.md`, "Contributions"
 - **Company as Licensor**: once Phosmo is a company, make it the Licensor in `LICENSE.txt` and the copyright holder in the MIT licences. → `LICENSING.md`

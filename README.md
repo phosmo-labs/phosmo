@@ -36,17 +36,17 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 
 ## Commands
 
-| Command                                    | What it does                                                                      |
-| ------------------------------------------ | --------------------------------------------------------------------------------- |
-| `vp run dev`                               | Web app dev server on http://localhost:3000                                       |
-| `vp check`                                 | Format, lint and type-check the whole repo                                        |
-| `vp test`                                  | Every app's tests                                                                 |
-| `vp run ready`                             | Everything CI should pass: skills in sync, licences, check, all tests, all builds |
-| `vp run licenses:check`                    | Every `package.json` licence and Solidity SPDX header matches `LICENSING.md`      |
-| `vp run skills:sync`                       | Refresh the package agent skills in `.claude/skills/` from installed packages     |
-| `vp run fallow:report`                     | Fallow findings for this branch and the whole repo, in `.fallow/report.md`        |
-| `vp outdated -r`                           | Outdated packages across all workspaces                                           |
-| `vp add -E pkg@x.y.z --filter @phosmo/web` | Add a package to one workspace at an exact version (no `--filter` for the root)   |
+| Command                                    | What it does                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `vp run dev`                               | Web app dev server on http://localhost:3000                                     |
+| `vp check`                                 | Format, lint and type-check the whole repo                                      |
+| `vp test`                                  | Every app's tests                                                               |
+| `vp run ready`                             | Everything CI should pass: skills in sync, check, all tests, all builds         |
+| `vp run licenses:check`                    | Every `package.json` licence and Solidity SPDX header matches `LICENSING.md`    |
+| `vp run skills:sync`                       | Refresh the package agent skills in `.claude/skills/` from installed packages   |
+| `vp run fallow:report`                     | Fallow findings for this branch and the whole repo, in `.fallow/report.md`      |
+| `vp outdated -r`                           | Outdated packages across all workspaces                                         |
+| `vp add -E pkg@x.y.z --filter @phosmo/web` | Add a package to one workspace at an exact version (no `--filter` for the root) |
 
 ## Layout
 

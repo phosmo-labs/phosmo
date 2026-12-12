@@ -33,7 +33,7 @@ Fallow reports dead code, duplication, complexity and import cycles. Its finding
 ## Licences
 
 - `LICENSING.md` is the one map of what licence applies where; update it when a folder or package is added. The app and everything else is `BUSL-1.1` (each commit turns AGPL-3.0-or-later after two years). `contracts/`, `packages/score`, `packages/abi` and the claims portal are MIT, each with its own `LICENSE.txt`.
-- Every `package.json` has a `license` field matching that map, and every Solidity file outside `contracts/lib/` starts with `// SPDX-License-Identifier: MIT`. `vp run licenses:check` (part of `vp run ready`) enforces both.
+- Every `package.json` has a `license` field matching that map, and every Solidity file outside `contracts/lib/` starts with `// SPDX-License-Identifier: MIT`. `vp run licenses:check` checks both; it is not part of `vp run ready` or CI, so run it after adding a package or Solidity files.
 - MIT code stays MIT-clean: it imports only MIT-compatible code (Solady is MIT) and nothing from the BSL folders. The BSL app may import the MIT packages.
 - The Phosmo name, logo and identity are proprietary (`TRADEMARKS.md`): brand files added to the repo stay outside every licence and get listed in `LICENSING.md`.
 - The repo takes no outside contributions yet. Opening it to PRs needs a contributor grant first (see `docs/open-tasks.md`).
