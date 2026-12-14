@@ -17,7 +17,7 @@ export function Logo(props: { class?: string }) {
       <svg
         viewBox={lockupViewBox}
         aria-hidden="true"
-        class="h-4.5 w-auto fill-current"
+        class="h-5 w-auto fill-current"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path d={lockupFin} />

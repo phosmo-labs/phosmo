@@ -9,10 +9,9 @@ import { cn } from "~/lib/cn";
 // A lane: one row of cards above Discover's grid, under a heading, that
 // scrolls sideways. On a wide screen two arrow buttons at the heading's end
 // page through it, each turned off at its end; on a phone it swipes, card by
-// card, out to the screen's edges. The row fades out at its end until it is
-// scrolled all the way, and at its start only while it scrolls: at rest a
-// card is snapped there (`cut-fade-x`). It shows Launching soon, or Top
-// tokens while countdowns are off.
+// card, out to the screen's edges. Each end of the row fades while there is
+// more beyond it (`cut-fade-x`). It shows Launching soon, or Top tokens
+// while countdowns are off.
 
 type LaneProps = {
   title: string;
@@ -37,35 +36,22 @@ export function Lane(props: LaneProps) {
   const [measured, setMeasured] = createSignal(false);
   const [atStart, setAtStart] = createSignal(true);
   const [atEnd, setAtEnd] = createSignal(false);
-  const [scrolling, setScrolling] = createSignal(false);
-  let settle: ReturnType<typeof setTimeout> | undefined;
-
-  // scrollLeft runs negative right to left: its size is the distance in.
+  // The distance in from the start: scrollLeft runs negative right to left.
+  // A bounce past either end (iOS) counts as that end, so the fades hold.
   const measure = () => {
     if (!list) return;
-    const left = Math.abs(list.scrollLeft);
+    const rtl = getComputedStyle(list).direction === "rtl";
+    const left = rtl ? -list.scrollLeft : list.scrollLeft;
     setAtStart(left < 1);
     setAtEnd(left + list.clientWidth >= list.scrollWidth - 1);
     setMeasured(true);
-  };
-
-  // Scrolling until no scroll event has come for a moment, which also
-  // covers the snap that ends it.
-  const onScroll = () => {
-    measure();
-    setScrolling(true);
-    clearTimeout(settle);
-    settle = setTimeout(() => setScrolling(false), 150);
   };
 
   onSettled(() => {
     measure();
     const observer = new ResizeObserver(measure);
     if (list) observer.observe(list);
-    return () => {
-      observer.disconnect();
-      clearTimeout(settle);
-    };
+    return () => observer.disconnect();
   });
 
   const arrows = () => (measured() ? !(atStart() && atEnd()) : props.count > props.fit);
@@ -122,16 +108,19 @@ export function Lane(props: LaneProps) {
         </Show>
       </div>
       {/* The padding leaves room for a lifted card's shadow and focus ring; the
-          negative margin keeps the cards in line with the page. The fade is
-          wider than the gutter; the snap padding stays the gutter's, so the
-          cards still line up with the page. */}
+          negative margin keeps the cards in line with the page, and the snap
+          padding lines the first card up with it. The gap is at least that
+          1rem gutter, so a snapped card's neighbour sits wholly outside the
+          row, not a sliver in the gutter. Each end fades while there is more
+          beyond it, as wide as the gutter: at rest only a card cut at the
+          row's edge fades, never one inside the page. */}
       <ul
         ref={(el) => (list = el)}
-        onScroll={onScroll}
-        data-cut-start={scrolling() && !atStart() ? "" : undefined}
+        onScroll={measure}
+        data-cut-start={atStart() ? undefined : ""}
         data-cut-end={atEnd() ? undefined : ""}
         class={cn(
-          "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 cut-fade-x md:gap-6",
+          "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 py-4 cut-fade-x md:gap-6",
           props.listClass,
         )}
       >
