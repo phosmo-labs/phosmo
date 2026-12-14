@@ -8,26 +8,26 @@ import { type Founder, foundersForCard } from "~/lib/token";
 
 // A token's founders on a card: their pictures overlapping, the lead first
 // and on top with the others tucked behind it, dimmed (as in Figma,
-// where the stack runs in reverse). Every picture sits on a thin cut ring in
-// the paint behind it, with an edge inside it (`avatar-edge`): dark in light,
-// light in dark, so a picture of any shade keeps its outline, a white one
-// on a pale band or a black one on a dark band. Without an upload a founder
-// shows the address's avatar squares.
+// where the stack runs in reverse). Every picture sits in a solid ring
+// outside it (`avatar-ring`, as on pools.xyz), the same dark grey in both
+// themes: it outlines a picture of any shade on any band and parts each
+// face from the one it covers. Without an upload a founder shows the
+// address's avatar squares.
 
 type FounderFacesSize = "sm" | "md";
 
-// The ring is the paint behind the faces: the band's (`--band`, set by
-// `picture-band`) or the card's surface. A co-founder's face loses half its
-// colour and takes a veil of the same paint, so it recedes into it.
+// A co-founder's face loses half its colour and takes a veil of the paint
+// behind it, the band's (`--band`, set by `picture-band`) or the card's
+// surface, so it recedes into it; its ring stays solid.
 const sizes = {
   sm: {
     list: "-space-x-1.125",
-    face: "size-4 shadow-[0_0_0_1.5px_var(--color-surface)]",
+    face: "size-4",
     dim: "saturate-50 after:bg-surface/45",
   },
   md: {
     list: "-space-x-1.25",
-    face: "size-4.5 shadow-[0_0_0_1.5px_var(--band)]",
+    face: "size-4.5",
     dim: "saturate-50 after:bg-(--band)/45",
   },
 } satisfies Record<FounderFacesSize, { list: string; face: string; dim: string }>;
@@ -65,7 +65,7 @@ export function FounderFaces(props: FounderFacesProps) {
             address={founder.address}
             decorative
             class={cn(
-              "after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-avatar-edge)]",
+              "shadow-[0_0_0_1px_var(--color-avatar-ring)] after:absolute after:inset-0 after:rounded-full",
               size().face,
               stack[i()],
               i() > 0 && size().dim,

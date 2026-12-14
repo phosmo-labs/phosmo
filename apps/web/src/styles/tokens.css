@@ -219,10 +219,11 @@
   /* The edge inside a token's picture: translucent, so it shows only where
      the picture is close to what's behind it (Figma "icon-edge"). */
   --color-icon-edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
-  /* The edge inside a founder's picture on a card: strong enough to outline
-     a picture of any shade, since it is small and sits on a tinted band
-     (a white face on a pale band, a black one on a dark band). */
-  --color-avatar-edge: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.26));
+  /* The solid ring outside a founder's picture on a card, as on pools.xyz
+     (#2c2d2c there): one dark grey in both themes, a step lighter than the
+     dark bands and far darker than the light ones, so it outlines a picture
+     of any shade and parts overlapping faces. */
+  --color-avatar-ring: oklch(30% 0.008 252);
 
   /* A selected filter chip: solid and inverted (near white in dark, near
      black in light) with a button's edge: a rim a step softer than the fill,
@@ -343,12 +344,13 @@
   --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
   --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
   --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
-  /* The hero's secondary button on the plate: a tight contact shadow plus a
-     short soft one below, there to set the key off the metal, not as an
-     effect, so it stays close to the shadowless primary beside it. */
+  /* The hero's secondary button on the plate: in light, a tight contact
+     shadow plus a short soft one below, there to set the pale key off the
+     pale metal, not as an effect. In dark, none: its light ring already
+     sets it off the dark metal, so it matches the shadowless primary. */
   --shadow-plate-key:
-    0 1px 2px light-dark(rgb(16 24 40 / 0.07), rgb(0 0 0 / 0.2)),
-    0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.18));
+    0 1px 2px light-dark(rgb(16 24 40 / 0.07), transparent),
+    0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), transparent);
 
   /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
   --z-index-dropdown: 10;

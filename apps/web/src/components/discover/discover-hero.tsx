@@ -33,7 +33,7 @@ const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 // over the metal, a touch brighter at the top, blurred behind it, with a
 // light ring and top line, brighter on hover. A press keeps the hover fill
 // (it only sinks), or steps back under reduced motion. Its ring is the
-// plate's (`edge-plate-ring`) and a soft shadow (`plate-key`) sets it off.
+// plate's (`edge-plate-ring`); in light a soft shadow (`plate-key`) sets it off.
 // The gradient is the whole fill, so the variant's solid colours are cleared.
 const onPlate = [
   "shadow-plate-key [--edge-ring:var(--color-edge-plate-ring)]",
