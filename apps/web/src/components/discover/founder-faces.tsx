@@ -8,29 +8,39 @@ import { type Founder, foundersForCard } from "~/lib/token";
 
 // A token's founders on a card: their pictures overlapping, the lead first
 // and on top with the others tucked behind it, dimmed (as in Figma,
-// where the stack runs in reverse). Every picture sits in a solid ring
-// outside it (`avatar-ring`, as on pools.xyz), the same dark grey in both
-// themes: it outlines a picture of any shade on any band and parts each
-// face from the one it covers. Without an upload a founder shows the
-// address's avatar squares.
+// where the stack runs in reverse). Two things set a face apart, each only
+// where it is needed:
+// - a gap in the paint behind it, cut into the face it covers: it parts
+//   two faces that differ from that paint (two black faces on a pale band);
+// - an edge drawn on the picture itself (`avatar-edge`), translucent black
+//   in light and white in dark: it shows where the picture comes close to
+//   the band (a white face on a pale band, two white faces overlapping) and
+//   fades into a picture that already stands apart, as a token picture's
+//   edge does.
+// Without an upload a founder shows the address's gradient: squares at this
+// size fall between whole pixels on a 1x screen and look lopsided.
 
 type FounderFacesSize = "sm" | "md";
 
-// A co-founder's face loses half its colour and takes a veil of the paint
-// behind it, the band's (`--band`, set by `picture-band`) or the card's
-// surface, so it recedes into it; its ring stays solid.
+// The gap is the paint behind the faces: the band's (`--band`, set by
+// `picture-band`) or the card's surface. It sits on a wrapper, not on the
+// face: Safari clips a filtered face to its circle, gap and all. A
+// co-founder's face loses half its colour and takes a veil of the same
+// paint, so it recedes into it; its edge stays.
 const sizes = {
   sm: {
     list: "-space-x-1.125",
+    gap: "shadow-[0_0_0_1.5px_var(--color-surface)]",
     face: "size-4",
     dim: "saturate-50 after:bg-surface/45",
   },
   md: {
     list: "-space-x-1.25",
+    gap: "shadow-[0_0_0_1.5px_var(--band)]",
     face: "size-4.5",
     dim: "saturate-50 after:bg-(--band)/45",
   },
-} satisfies Record<FounderFacesSize, { list: string; face: string; dim: string }>;
+} satisfies Record<FounderFacesSize, { list: string; gap: string; face: string; dim: string }>;
 
 /** How many faces a card shows; the name line counts the rest. */
 const MAX_FACES = 3;
@@ -59,18 +69,21 @@ export function FounderFaces(props: FounderFacesProps) {
     >
       <For each={foundersForCard(props.founders).slice(0, MAX_FACES)}>
         {(founder, i) => (
-          <Avatar
-            src={founder.picture}
-            name={founder.name}
-            address={founder.address}
-            decorative
-            class={cn(
-              "shadow-[0_0_0_1px_var(--color-avatar-ring)] after:absolute after:inset-0 after:rounded-full",
-              size().face,
-              stack[i()],
-              i() > 0 && size().dim,
-            )}
-          />
+          <span class={cn("relative flex rounded-full", size().gap, stack[i()])}>
+            <Avatar
+              src={founder.picture}
+              name={founder.name}
+              address={founder.address}
+              look="gradient"
+              size="sm"
+              decorative
+              class={cn(
+                "after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-avatar-edge)]",
+                size().face,
+                i() > 0 && size().dim,
+              )}
+            />
+          </span>
         )}
       </For>
     </span>

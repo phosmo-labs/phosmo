@@ -85,6 +85,9 @@ The wrapper's public API:
   - Up and down never rely on colour alone: `PriceChange` adds an arrow and a sign.
   - A reading in a range (the score) is a Meter, `ScoreBar`; a way toward a goal (the raise) is `Progress`. Both draw their empty part in `bg-track`.
   - An avatar without a picture shows squares from the address by default: they tell lookalike addresses apart, and a wallet may have no name for initials. `look="gradient"` is the calmer option, with initials when there's a name.
+  - Squares need whole-pixel cells: at a size that isn't a multiple of 4px (the cards' 18px founder faces) they look lopsided on a 1x screen, so use `look="gradient"` there.
+  - What sets a small picture apart from what's behind it goes on the picture: a translucent inset edge (`icon-edge`, `avatar-edge`) shows only where the two are close and fades where they already differ. A solid ring outside it shows everywhere and reads as a hard outline.
+  - Safari clips an element with a `filter`, `overflow: hidden` and round corners to its shape, outer shadow included: an outer ring around a filtered (dimmed) picture goes on a wrapper.
   - An avatar ring takes the colour behind it: set `--avatar-ring` on a container that isn't `surface`.
   - Anything that depends on the reader's clock or time zone (a countdown's full date) waits for the browser (`onSettled`), so the server markup never disagrees.
 

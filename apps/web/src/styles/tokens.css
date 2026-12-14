@@ -219,11 +219,11 @@
   /* The edge inside a token's picture: translucent, so it shows only where
      the picture is close to what's behind it (Figma "icon-edge"). */
   --color-icon-edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
-  /* The solid ring outside a founder's picture on a card, as on pools.xyz
-     (#2c2d2c there): one dark grey in both themes, a step lighter than the
-     dark bands and far darker than the light ones, so it outlines a picture
-     of any shade and parts overlapping faces. */
-  --color-avatar-ring: oklch(30% 0.008 252);
+  /* The edge drawn on a founder's picture on a card: translucent, so it
+     shows where the picture comes close to the band behind it (a white face
+     on a pale band) and fades into one that already stands apart. A touch
+     stronger than a token picture's edge: the face is small. */
+  --color-avatar-edge: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
 
   /* A selected filter chip: solid and inverted (near white in dark, near
      black in light) with a button's edge: a rim a step softer than the fill,
