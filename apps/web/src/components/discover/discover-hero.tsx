@@ -29,10 +29,15 @@ const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 // A secondary button on the brushed plate: its usual greys sit inside the
 // metal's own range, so it blends in, most of all on hover. In light it is
 // near white, above the metal, and on hover darkens only to the card surface,
-// still above it; in dark it goes lighter than the plate on hover. A small
-// shadow sets it off in both.
-const onPlate =
-  "shadow-xs bg-surface-raised not-unavailable:hover:bg-surface dark:bg-surface-2 dark:not-unavailable:hover:bg-surface-active";
+// still above it; in dark it goes lighter than the plate on hover. A press
+// keeps the hover fill (it only sinks), or darkens a step under reduced
+// motion. Its ring is the plate's (`edge-plate-ring`) and a small shadow
+// sets it off, in both themes.
+const onPlate = [
+  "shadow-xs [--edge-ring:var(--color-edge-plate-ring)]",
+  "bg-surface-raised not-unavailable:hover:bg-surface motion-safe:not-unavailable:active:bg-surface motion-reduce:not-unavailable:active:bg-surface-2",
+  "dark:bg-surface-2 dark:not-unavailable:hover:bg-surface-active dark:motion-safe:not-unavailable:active:bg-surface-active dark:motion-reduce:not-unavailable:active:bg-surface-hover",
+];
 
 export function DiscoverHero(props: { exploreHref: string; class?: string }) {
   return (
@@ -87,7 +92,6 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
  * tokens). One filter draws both, from each half's own shape.
  */
 function HeroStamp() {
-  const filter = "hero-stamp-deboss";
   return (
     <svg
       viewBox={markViewBox}
@@ -96,46 +100,49 @@ function HeroStamp() {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <filter
-          id={filter}
-          x="-2%"
-          y="-2%"
-          width="104%"
-          height="106%"
-          color-interpolation-filters="sRGB"
-        >
-          {/* The shape at full strength, whatever its fill's alpha. */}
-          <feColorMatrix
-            in="SourceAlpha"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 40 0"
-            result="shape"
-          />
-          {/* The light line: the shape moved down 1.5, outside the shape only. */}
-          <feOffset in="shape" dy="1.5" result="down" />
-          <feComposite in="down" in2="shape" operator="out" result="below" />
-          <feFlood style={{ "flood-color": "var(--stamp-light)" }} result="light" />
-          <feComposite in="light" in2="below" operator="in" result="line" />
-          {/* The shade: the shape moved down 2 and blurred, cut from the shape. */}
-          <feOffset in="shape" dy="2" result="lowered" />
-          <feGaussianBlur in="lowered" stdDeviation="1" result="soft" />
-          <feComposite in="shape" in2="soft" operator="out" result="rim" />
-          <feFlood style={{ "flood-color": "var(--stamp-shade)" }} result="dark" />
-          <feComposite in="dark" in2="rim" operator="in" result="shade" />
-          <feMerge>
-            <feMergeNode in="line" />
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="shade" />
-          </feMerge>
-        </filter>
+        <Deboss id="hero-stamp-half" paint="var(--stamp-half)" />
+        <Deboss id="hero-stamp-fin" paint="var(--stamp-fin)" />
       </defs>
-      <path d={markHalf} filter={`url(#${filter})`} class="fill-(--stamp-half)" />
-      <path
-        d={markFin}
-        transform="translate(5.34 9.26)"
-        filter={`url(#${filter})`}
-        class="fill-(--stamp-fin)"
-      />
+      <path d={markHalf} filter="url(#hero-stamp-half)" />
+      <path d={markFin} transform="translate(5.34 9.26)" filter="url(#hero-stamp-fin)" />
     </svg>
+  );
+}
+
+/**
+ * Presses an opaque shape into the plate: fills it with `paint`, then adds a
+ * light line below its lower edge and a soft shade inside its top edge. The
+ * shape is drawn opaque so its alpha is the shape's own coverage, edges
+ * anti-aliased; the paint's translucency comes in here, through the flood.
+ */
+function Deboss(props: { id: string; paint: string }) {
+  return (
+    <filter
+      id={props.id}
+      x="-2%"
+      y="-2%"
+      width="104%"
+      height="106%"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood style={{ "flood-color": props.paint }} />
+      <feComposite in2="SourceAlpha" operator="in" result="fill" />
+      {/* The light line: the shape moved down 1.5, outside the shape only. */}
+      <feOffset in="SourceAlpha" dy="1.5" result="down" />
+      <feComposite in="down" in2="SourceAlpha" operator="out" result="below" />
+      <feFlood style={{ "flood-color": "var(--stamp-light)" }} />
+      <feComposite in2="below" operator="in" result="line" />
+      {/* The shade: the shape moved down 2 and blurred, cut from the shape. */}
+      <feOffset in="SourceAlpha" dy="2" result="lowered" />
+      <feGaussianBlur in="lowered" stdDeviation="1" result="soft" />
+      <feComposite in="SourceAlpha" in2="soft" operator="out" result="rim" />
+      <feFlood style={{ "flood-color": "var(--stamp-shade)" }} />
+      <feComposite in2="rim" operator="in" result="shade" />
+      <feMerge>
+        <feMergeNode in="line" />
+        <feMergeNode in="fill" />
+        <feMergeNode in="shade" />
+      </feMerge>
+    </filter>
   );
 }

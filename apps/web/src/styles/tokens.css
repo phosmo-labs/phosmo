@@ -195,10 +195,13 @@
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
-  /* Token cards. A hovered card's border goes one step stronger: in light
-     border-button; in dark border-strong, since its shadow barely shows on a
-     dark page. */
-  --color-card-hover-border: light-dark(var(--neutral-7), var(--neutral-8));
+  /* Token cards. A hovered card's border goes stronger: in light a third of
+     the way from border-button to border-strong; in dark border-strong,
+     since its shadow barely shows on a dark page. */
+  --color-card-hover-border: light-dark(
+    color-mix(in oklab, var(--neutral-7) 67%, var(--neutral-8)),
+    var(--neutral-8)
+  );
   /* A hovered card's face. In dark it also lightens half a step, as a raised
      surface does there, so the lift reads without the shadow; in light the
      shadow is enough and the face stays. */
@@ -245,6 +248,11 @@
   --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  /* A secondary's ring on the hero's brushed plate, whose greys sit close
+     to the button's: darker in light, so the near-white button keeps a crisp
+     outline on the light metal; light in dark, where a black ring smears
+     into the dark metal. */
+  --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.07));
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the

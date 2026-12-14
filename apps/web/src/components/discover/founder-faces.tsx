@@ -21,12 +21,12 @@ const sizes = {
   sm: {
     list: "-space-x-1.125",
     face: "size-4 shadow-[0_0_0_1.5px_var(--color-surface)]",
-    dim: "after:bg-surface/30",
+    dim: "after:bg-surface/50",
   },
   md: {
     list: "-space-x-1.5",
     face: "size-5 shadow-[0_0_0_1.5px_var(--band)]",
-    dim: "after:bg-(--band)/30",
+    dim: "after:bg-(--band)/50",
   },
 } satisfies Record<FounderFacesSize, { list: string; face: string; dim: string }>;
 

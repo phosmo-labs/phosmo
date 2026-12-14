@@ -180,7 +180,7 @@
 
 /*
  * A token card's glow: the picture's colour (`--picture`, set on the card)
- * as a soft light behind the picture, 8 % in dark and 9 % in light (Figma
+ * as a soft light behind the picture, 8 % in dark and 7.5 % in light (Figma
  * has 6 %, which faded into the light card; raised 2026-12-14). Figma
  * draws it as a 240 ellipse with an 80 blur; this is the same falloff as an
  * eased radial gradient (a Gaussian edge at radius 120, σ 40), reaching zero
@@ -188,7 +188,7 @@
  */
 @utility picture-glow {
   --glow: light-dark(
-    color-mix(in srgb, var(--picture) 9%, transparent),
+    color-mix(in srgb, var(--picture) 7.5%, transparent),
     color-mix(in srgb, var(--picture) 8%, transparent)
   );
   background-image: radial-gradient(
