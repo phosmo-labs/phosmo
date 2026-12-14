@@ -25,7 +25,7 @@ const units = (amount: number, pair: Pair = "MON") =>
   BigInt(Math.round(amount * 10)) * 10n ** BigInt(pairDecimals[pair] - 1);
 
 /** A stable, made-up address from a name (FNV-1a, stretched to 20 bytes). */
-export function fakeAddress(name: string): string {
+function fakeAddress(name: string): string {
   let hex = "";
   let hash = 0x811c9dc5;
   while (hex.length < 40) {

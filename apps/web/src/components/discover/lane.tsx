@@ -12,7 +12,7 @@ import { cn } from "~/lib/cn";
 // card, out to the screen's edges. It shows Launching soon, or Top tokens
 // while countdowns are off.
 
-export type LaneProps = {
+type LaneProps = {
   title: string;
   /** Beside the title in muted text: the count, or what the lane is sorted by. */
   note?: JSX.Element;

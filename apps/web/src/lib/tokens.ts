@@ -20,7 +20,7 @@ import { launchingSoon, listTokens, topTokens } from "~/server/tokens-mock";
 // Discover's filter, kept in the URL so a link or Back restores the list.
 
 /** Four rows of three; the list then ends in a link to every token. */
-export const PAGE_SIZE = 12;
+const PAGE_SIZE = 12;
 
 export const defaultFilter = {
   chip: "all",

@@ -11,7 +11,7 @@ import { type Founder, foundersForCard } from "~/lib/token";
 // faint edge inside where a picture is close to that paint. Without an
 // upload a founder shows the address's avatar squares.
 
-export type FounderFacesSize = "sm" | "md";
+type FounderFacesSize = "sm" | "md";
 
 // The ring is the paint behind the faces: the band's (`--band`, set by
 // `picture-band`) or the card's surface.
@@ -23,7 +23,7 @@ const sizes = {
 /** How many faces a card shows; the name line counts the rest. */
 const MAX_FACES = 3;
 
-export type FounderFacesProps = {
+type FounderFacesProps = {
   founders: Founder[];
   /** sm 16 on the card's surface (Top tokens), md 20 in the founders band. */
   size?: FounderFacesSize;

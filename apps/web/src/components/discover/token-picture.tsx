@@ -18,7 +18,7 @@ type PictureToken = Pick<Token, "address" | "ticker" | "picture" | "color">;
  * its address, so a token without a picture keeps a colour as stable as its
  * address.
  */
-export function pictureColor(token: Pick<Token, "address" | "color">): string {
+function pictureColor(token: Pick<Token, "address" | "color">): string {
   return token.color ?? colorFromHue(addressHue(token.address));
 }
 
@@ -27,7 +27,7 @@ export function pictureStyle(token: Pick<Token, "address" | "color">): JSX.CSSPr
   return { "--picture": pictureColor(token) };
 }
 
-export type TokenPictureSize = "md" | "lg";
+type TokenPictureSize = "md" | "lg";
 
 // The letter is 60 % of the picture, as Figma sets it for 80, slanted 10°.
 const sizes = {
@@ -35,7 +35,7 @@ const sizes = {
   lg: "size-20 text-5xl",
 } satisfies Record<TokenPictureSize, string>;
 
-export type TokenPictureProps = {
+type TokenPictureProps = {
   token: PictureToken;
   /** md 56 (Top tokens), lg 80 (the grid and Launching soon). */
   size?: TokenPictureSize;

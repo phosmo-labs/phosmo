@@ -19,7 +19,7 @@ export function spoken(element: Element) {
 }
 
 /** Whole MON in base units. */
-export const mon = (whole: number) => BigInt(whole) * 10n ** 18n;
+const mon = (whole: number) => BigInt(whole) * 10n ** 18n;
 
 export function testToken(change: Partial<Token> = {}): Token {
   return {

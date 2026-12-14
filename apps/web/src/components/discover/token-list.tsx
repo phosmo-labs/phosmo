@@ -29,7 +29,7 @@ const grid = "grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3";
 /** Two rows of a wide screen's cards. */
 const CARD_SKELETONS = 6;
 
-export type TokenListProps = {
+type TokenListProps = {
   filter: TokenFilter;
   view: TokenView;
   /** An empty state's way out: another chip. */

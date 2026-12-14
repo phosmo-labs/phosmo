@@ -157,7 +157,7 @@ function Signals(props: { token: Token }) {
   );
 }
 
-export type TokenCardProps = {
+type TokenCardProps = {
   token: Token;
   class?: string;
 };
