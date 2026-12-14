@@ -1,5 +1,5 @@
-import CirclePlus from "@lucide/solid/icons/circle-plus";
 import Compass from "@lucide/solid/icons/compass";
+import Rocket from "@lucide/solid/icons/rocket";
 import UserRound from "@lucide/solid/icons/user-round";
 import Wallet from "@lucide/solid/icons/wallet";
 import type { JSX } from "@solidjs/web";
@@ -16,7 +16,7 @@ import { paths } from "~/router";
 
 const pages: { href: string; label: string; icon: () => JSX.Element }[] = [
   { href: paths(), label: "Discover", icon: () => <Compass /> },
-  { href: "/create", label: "Create", icon: () => <CirclePlus /> },
+  { href: "/create", label: "Create", icon: () => <Rocket /> },
   { href: "/portfolio", label: "Portfolio", icon: () => <Wallet /> },
   { href: "/profile", label: "Profile", icon: () => <UserRound /> },
 ];

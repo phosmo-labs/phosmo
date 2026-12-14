@@ -1,8 +1,8 @@
 // Navigation demos for /dev/ui. Imported only by the dev-only workbench page,
 // so production builds drop it with the page.
 
-import CirclePlus from "@lucide/solid/icons/circle-plus";
 import Compass from "@lucide/solid/icons/compass";
+import Rocket from "@lucide/solid/icons/rocket";
 import UserRound from "@lucide/solid/icons/user-round";
 import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For, Show } from "solid-js";
@@ -22,7 +22,7 @@ const sections = ["Overview", "Score", "MON split", "Vesting", "Founders", "Cont
 // Real routes, so the router marks them: /dev/ui is the page you're on.
 const pages = [
   { href: "/", label: "Discover", icon: () => <Compass /> },
-  { href: "/dev/ui", label: "Create", icon: () => <CirclePlus /> },
+  { href: "/dev/ui", label: "Create", icon: () => <Rocket /> },
   { href: "/users", label: "Portfolio", icon: () => <Wallet /> },
   { href: "/dev/profile", label: "Profile", icon: () => <UserRound /> },
 ];

@@ -50,7 +50,7 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
       <div class="flex flex-col gap-2 md:gap-2.5">
         {/* Lit in dark: white at the top right, greying toward the bottom
             left, over the text's own box, with a soft shadow under it. */}
-        <h1 class="w-fit text-[1.375rem] leading-7 font-bold tracking-[-0.02em] text-balance md:text-[2rem] md:leading-[2.375rem] dark:bg-[linear-gradient(to_bottom_left,#fff,#eeeeec_35%,#d8d8d5_70%,#c6c6c3)] dark:bg-clip-text dark:text-transparent dark:drop-shadow-[-1px_2px_5px_rgb(0_0_0/0.4)]">
+        <h1 class="w-fit text-[1.375rem] leading-7 font-bold tracking-[-0.02em] text-balance [text-shadow:0_1px_1px_var(--plate-text-shade)] md:text-[2rem] md:leading-[2.375rem]">
           See through every launch.
         </h1>
         <div class="text-sm text-text-muted md:text-base md:leading-5">

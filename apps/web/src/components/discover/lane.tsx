@@ -106,12 +106,14 @@ export function Lane(props: LaneProps) {
         </Show>
       </div>
       {/* The padding leaves room for a lifted card's shadow and focus ring; the
-          negative margin keeps the cards in line with the page. */}
+          negative margin keeps the cards in line with the page. On a phone,
+          without the arrows, the cards fade at an edge with more beyond it;
+          the snap padding stays the gutter's, so they still line up. */}
       <ul
         ref={(el) => (list = el)}
         onScroll={measure}
         class={cn(
-          "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 md:gap-6",
+          "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 max-md:scroll-fade-x max-md:scroll-px-4 max-md:[--fade-size:2.5rem] md:gap-6",
           props.listClass,
         )}
       >

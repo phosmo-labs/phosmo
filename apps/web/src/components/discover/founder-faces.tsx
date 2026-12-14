@@ -7,7 +7,7 @@ import { formatCount } from "~/lib/format";
 import { type Founder, foundersForCard } from "~/lib/token";
 
 // A token's founders on a card: their pictures overlapping, the lead first
-// and on top with the others tucked behind it, a touch dimmed (as in Figma,
+// and on top with the others tucked behind it, dimmed (as in Figma,
 // where the stack runs in reverse). Every picture sits on a thin cut ring in
 // the paint behind it, with a faint edge inside where a picture is close to
 // that paint. Without an upload a founder shows the address's avatar squares.
@@ -15,18 +15,18 @@ import { type Founder, foundersForCard } from "~/lib/token";
 type FounderFacesSize = "sm" | "md";
 
 // The ring is the paint behind the faces: the band's (`--band`, set by
-// `picture-band`) or the card's surface. A co-founder's face takes a veil of
-// the same paint, so it recedes into it.
+// `picture-band`) or the card's surface. A co-founder's face loses half its
+// colour and takes a veil of the same paint, so it recedes into it.
 const sizes = {
   sm: {
     list: "-space-x-1.125",
     face: "size-4 shadow-[0_0_0_1.5px_var(--color-surface)]",
-    dim: "after:bg-surface/50",
+    dim: "saturate-50 after:bg-surface/45",
   },
   md: {
     list: "-space-x-1.5",
     face: "size-5 shadow-[0_0_0_1.5px_var(--band)]",
-    dim: "after:bg-(--band)/50",
+    dim: "saturate-50 after:bg-(--band)/45",
   },
 } satisfies Record<FounderFacesSize, { list: string; face: string; dim: string }>;
 
@@ -43,11 +43,18 @@ type FounderFacesProps = {
   class?: string;
 };
 
-/** Decorative: a FounderName beside it, or a count for screen readers, says who they are. */
+/**
+ * Decorative: a FounderName beside it, or a count for screen readers, says
+ * who they are. It lets the pointer through, so a click on a face reaches the
+ * card's link under it (its stacking would otherwise put it on top).
+ */
 export function FounderFaces(props: FounderFacesProps) {
   const size = () => sizes[props.size ?? "md"];
   return (
-    <span aria-hidden="true" class={cn("isolate flex shrink-0", size().list, props.class)}>
+    <span
+      aria-hidden="true"
+      class={cn("pointer-events-none isolate flex shrink-0", size().list, props.class)}
+    >
       <For each={foundersForCard(props.founders).slice(0, MAX_FACES)}>
         {(founder, i) => (
           <Avatar

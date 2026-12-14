@@ -111,6 +111,9 @@
   --plate-rim: light-dark(rgb(74 82 92 / 0.16), rgb(255 255 255 / 0.08));
   --plate-bottom: light-dark(rgb(74 82 92 / 0.08), transparent);
   --plate-bottom-rim: light-dark(transparent, rgb(0 0 0 / 0.15));
+  /* The headline on the plate sits on it like the stamp is pressed into it:
+     a soft light line under the letters in light, a soft shade in dark. */
+  --plate-text-shade: light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.45));
   /* The mark pressed into the plate (Figma "Mark / Debossed"): each half a
      faint fill, a shade inside its top edge and a light line under its
      bottom edge, as if the light came from above. */
