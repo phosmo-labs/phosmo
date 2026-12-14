@@ -101,6 +101,42 @@
 }
 
 /*
+ * A row of snapping cards that fades out only where a card is cut by its
+ * edge, as it scrolls or at rest (Discover's lanes). The component sets
+ * `data-cut-start` and `data-cut-end` from where its cards sit; a card lined
+ * up with an edge leaves it clear, so a snapped row shows no fade at its
+ * start. The fades ease in and out rather than snap. Same mask as
+ * `scroll-fade-x`, which instead ties its fades to the scroll position.
+ */
+@utility cut-fade-x {
+  --fade-size: 2.5rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 /
+      var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end)
+      100% no-repeat no-clip;
+  transition:
+    --fade-start var(--transition-duration-normal) var(--ease-out),
+    --fade-end var(--transition-duration-normal) var(--ease-out);
+
+  &[data-cut-start] {
+    --fade-start: var(--fade-size);
+  }
+  &[data-cut-end] {
+    --fade-end: var(--fade-size);
+  }
+  &:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}
+
+/*
  * Brushed metal from the logo's materials, flat: six stops along the
  * diagonal (corner to corner, as Figma draws it at any size), under 1px
  * lines, light then dark, every 1.2px. `plate` is the hero's, with its edge

@@ -29,14 +29,14 @@ const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 // A secondary button on the brushed plate: its usual greys sit inside the
 // metal's own range, so it blends in, most of all on hover. In light it is
 // near white, above the metal, and on hover darkens only to the card surface,
-// still above it; in dark it goes lighter than the plate on hover. A press
-// keeps the hover fill (it only sinks), or darkens a step under reduced
-// motion. Its ring is the plate's (`edge-plate-ring`) and a small shadow
-// sets it off, in both themes.
+// still above it. In dark it is glass: a faint white over the metal, blurred
+// behind it, with a light ring and top line, brighter on hover. A press keeps
+// the hover fill (it only sinks), or steps back under reduced motion. Its
+// ring is the plate's (`edge-plate-ring`) and a small shadow sets it off.
 const onPlate = [
   "shadow-xs [--edge-ring:var(--color-edge-plate-ring)]",
   "bg-surface-raised not-unavailable:hover:bg-surface motion-safe:not-unavailable:active:bg-surface motion-reduce:not-unavailable:active:bg-surface-2",
-  "dark:bg-surface-2 dark:not-unavailable:hover:bg-surface-active dark:motion-safe:not-unavailable:active:bg-surface-active dark:motion-reduce:not-unavailable:active:bg-surface-hover",
+  "dark:bg-plate-glass dark:backdrop-blur-sm dark:[--edge-top:var(--color-plate-glass-top)] dark:not-unavailable:hover:bg-plate-glass-hover dark:motion-safe:not-unavailable:active:bg-plate-glass-hover dark:motion-reduce:not-unavailable:active:bg-plate-glass",
 ];
 
 export function DiscoverHero(props: { exploreHref: string; class?: string }) {
