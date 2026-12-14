@@ -1,23 +1,28 @@
+import { For } from "solid-js";
+
+import { lockupFin, lockupViewBox, lockupWordmark } from "~/brand/marks";
 import { cn } from "~/lib/cn";
 import { paths } from "~/router";
 
-// The name in the header, linking home. A placeholder: the real mark and
-// wordmark (fin mark, Zalando Sans Expanded Bold slanted 17°, lockup I3) come
-// from the Figma file "Phosmo — Logo exploration" in their own change, as a
-// brand asset outside both licences (TRADEMARKS.md).
+// The lockup in the header, linking home: the fin, then the wordmark, in the
+// text colour of either theme. The marks are brand files (~/brand).
 
 export function Logo(props: { class?: string }) {
   return (
     <a
       href={paths()}
       aria-label="Phosmo"
-      class={cn(
-        "inline-flex shrink-0 items-center gap-2 rounded-sm text-base font-bold tracking-tight text-text",
-        props.class,
-      )}
+      class={cn("inline-flex shrink-0 items-center rounded-sm text-text", props.class)}
     >
-      <span aria-hidden="true" class="size-5 rounded-[0.3rem] bg-text" />
-      <span aria-hidden="true">PHOSMO</span>
+      <svg
+        viewBox={lockupViewBox}
+        aria-hidden="true"
+        class="h-4.5 w-auto fill-current"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d={lockupFin} />
+        <For each={lockupWordmark}>{(d) => <path d={d} />}</For>
+      </svg>
     </a>
   );
 }

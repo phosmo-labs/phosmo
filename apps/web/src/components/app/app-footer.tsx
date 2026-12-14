@@ -1,10 +1,15 @@
-import { For } from "solid-js";
+import { useLocation } from "@solidjs/router";
+import { For, Show } from "solid-js";
+
+import { otherLaneSearch, showsCountdowns } from "~/lib/features";
+import { paths } from "~/router";
 
 import { ThemeMenuLink } from "./theme";
 
 // The end of every page: what Phosmo is and how it works, then settings and
 // the theme. None of these pages exist yet, so their links land on the 404
-// page until they do; switch them to `paths` then.
+// page until they do; switch them to `paths` then. In development it also
+// links the component workbench and switches Discover's lane.
 
 const about = [
   { href: "/how-it-works", label: "How it works" },
@@ -37,17 +42,41 @@ export function AppFooter() {
             </For>
           </ul>
         </nav>
-        <ul class={dotted}>
-          <li>
-            <a href="/settings" class={link}>
-              Settings
-            </a>
-          </li>
-          <li>
-            <ThemeMenuLink class={link} />
-          </li>
-        </ul>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Show when={import.meta.env.DEV}>
+            <DevLinks />
+          </Show>
+          <ul class={dotted}>
+            <li>
+              <a href="/settings" class={link}>
+                Settings
+              </a>
+            </li>
+            <li>
+              <ThemeMenuLink class={link} />
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
+  );
+}
+
+/** Development only: the /dev/ui workbench, and Discover with its other lane. */
+function DevLinks() {
+  const location = useLocation();
+  return (
+    <ul aria-label="Development" class={dotted}>
+      <li>
+        <a href={paths.dev.ui()} class={link}>
+          UI workbench
+        </a>
+      </li>
+      <li>
+        <a href={`${paths()}${otherLaneSearch(location.search)}`} class={link}>
+          {showsCountdowns(location.search) ? "Show Top tokens" : "Show Launching soon"}
+        </a>
+      </li>
+    </ul>
   );
 }

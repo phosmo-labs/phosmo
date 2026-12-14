@@ -7,7 +7,7 @@ import { LaneSlot } from "~/components/discover/lane-slot";
 import { type FilterChange, TokenFilters, ViewSwitch } from "~/components/discover/token-filters";
 import { TokenList } from "~/components/discover/token-list";
 import { Skeleton } from "~/components/ui/skeleton";
-import { countdowns } from "~/lib/features";
+import { showsCountdowns } from "~/lib/features";
 import { formatCount } from "~/lib/format";
 import type { TokenFilter, TokenView } from "~/lib/token";
 import {
@@ -23,13 +23,14 @@ import {
 import { isWalletConnected } from "~/lib/wallet";
 
 // Discover, the home page: the hero for visitors without a wallet, the lane
-// (tokens launching soon, or the top tokens while countdowns are off), then
+// (tokens launching soon, or the top tokens while countdowns are off; in
+// development `?lane=top` or `?lane=soon` picks one), then
 // every token as cards. The filter and the view live in the URL
 // (lib/tokens.ts), so a shared link or Back shows the same list.
 
 export const route = {
   preload: ({ location }) => {
-    void (countdowns ? getLaunchingSoon() : getTopTokens());
+    void (showsCountdowns(location.search) ? getLaunchingSoon() : getTopTokens());
     void getTokens(filterFromQuery(queryFromSearch(location.search)));
   },
 } satisfies RouteDefinition;
@@ -61,7 +62,7 @@ export default function Discover() {
         <DiscoverHero exploreHref="#tokens" class="mb-4 md:mb-7" />
       </Show>
       <div class="pt-2">
-        <LaneSlot countdowns={countdowns} />
+        <LaneSlot countdowns={showsCountdowns(location.search)} />
       </div>
       <section
         id="tokens"
@@ -69,7 +70,7 @@ export default function Discover() {
       >
         {/* One row on a wide screen: heading, filters, view. On a phone the
             heading shares a row with the view and the filters go below. */}
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
           <div class="flex items-center justify-between gap-3 lg:contents">
             <TokensHeading filter={filter()} />
             <ViewSwitch view={view()} onChange={changeView} class="shrink-0 lg:order-3" />

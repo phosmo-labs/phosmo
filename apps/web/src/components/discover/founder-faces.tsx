@@ -6,22 +6,35 @@ import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
 import { type Founder, foundersForCard } from "~/lib/token";
 
-// A token's founders on a card: their pictures overlapping, each later one
-// on top, every picture on a thin cut ring in the paint behind it, with a
-// faint edge inside where a picture is close to that paint. Without an
-// upload a founder shows the address's avatar squares.
+// A token's founders on a card: their pictures overlapping, the lead first
+// and on top with the others tucked behind it, a touch dimmed (as in Figma,
+// where the stack runs in reverse). Every picture sits on a thin cut ring in
+// the paint behind it, with a faint edge inside where a picture is close to
+// that paint. Without an upload a founder shows the address's avatar squares.
 
 type FounderFacesSize = "sm" | "md";
 
 // The ring is the paint behind the faces: the band's (`--band`, set by
-// `picture-band`) or the card's surface.
+// `picture-band`) or the card's surface. A co-founder's face takes a veil of
+// the same paint, so it recedes into it.
 const sizes = {
-  sm: { list: "-space-x-1.125", face: "size-4 shadow-[0_0_0_1.5px_var(--color-surface)]" },
-  md: { list: "-space-x-1.5", face: "size-5 shadow-[0_0_0_1.5px_var(--band)]" },
-} satisfies Record<FounderFacesSize, { list: string; face: string }>;
+  sm: {
+    list: "-space-x-1.125",
+    face: "size-4 shadow-[0_0_0_1.5px_var(--color-surface)]",
+    dim: "after:bg-surface/30",
+  },
+  md: {
+    list: "-space-x-1.5",
+    face: "size-5 shadow-[0_0_0_1.5px_var(--band)]",
+    dim: "after:bg-(--band)/30",
+  },
+} satisfies Record<FounderFacesSize, { list: string; face: string; dim: string }>;
 
 /** How many faces a card shows; the name line counts the rest. */
 const MAX_FACES = 3;
+
+/** Each face above the one after it: the lead on top. One per face shown. */
+const stack = ["z-3", "z-2", "z-1"];
 
 type FounderFacesProps = {
   founders: Founder[];
@@ -34,9 +47,9 @@ type FounderFacesProps = {
 export function FounderFaces(props: FounderFacesProps) {
   const size = () => sizes[props.size ?? "md"];
   return (
-    <span aria-hidden="true" class={cn("flex shrink-0", size().list, props.class)}>
+    <span aria-hidden="true" class={cn("isolate flex shrink-0", size().list, props.class)}>
       <For each={foundersForCard(props.founders).slice(0, MAX_FACES)}>
-        {(founder) => (
+        {(founder, i) => (
           <Avatar
             src={founder.picture}
             name={founder.name}
@@ -45,6 +58,8 @@ export function FounderFaces(props: FounderFacesProps) {
             class={cn(
               "after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-avatar-edge)]",
               size().face,
+              stack[i()],
+              i() > 0 && size().dim,
             )}
           />
         )}
@@ -68,12 +83,7 @@ export function FounderName(props: { founders: Founder[]; class?: string }) {
           <Show
             when={founder().name}
             fallback={
-              <Address
-                value={founder().address}
-                copyable={false}
-                size="xs"
-                class="shrink-0 text-text-muted"
-              />
+              <Address value={founder().address} copyable={false} size="xs" class="shrink-0" />
             }
           >
             {(name) => <span class="min-w-0 truncate">{name()}</span>}

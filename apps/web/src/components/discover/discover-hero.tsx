@@ -2,6 +2,7 @@ import Compass from "@lucide/solid/icons/compass";
 import Rocket from "@lucide/solid/icons/rocket";
 import { For } from "solid-js";
 
+import { markFin, markHalf, markViewBox } from "~/brand/marks";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/cn";
 import { launchHref } from "~/lib/token";
@@ -9,9 +10,9 @@ import { NetworkMonad, type Web3Icon } from "~/lib/web3-icons";
 
 // Discover's opening for visitors without a wallet: one plate of brushed
 // metal from the logo's materials, the headline, a line on launching and one
-// on what every token shows, then the two ways in. Text only: the header
-// already shows the logo. On a phone the second line drops out. Connected
-// wallets skip it.
+// on what every token shows, then the two ways in, with the mark pressed into
+// the plate's far end on a wide screen. On a phone the second line drops out.
+// Connected wallets skip it.
 
 /**
  * Where a token can launch, named with its logo. One today; the line is a
@@ -25,11 +26,19 @@ const networks = [{ name: "Monad", Icon: NetworkMonad }] satisfies {
 // 40 tall like the app's md button, in the hero's smaller type.
 const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 
+// A secondary button on the brushed plate: its usual greys sit inside the
+// metal's own range, so it blends in, most of all on hover. In light it is
+// near white, above the metal, and on hover darkens only to the card surface,
+// still above it; in dark it goes lighter than the plate on hover. A small
+// shadow sets it off in both.
+const onPlate =
+  "shadow-xs bg-surface-raised not-unavailable:hover:bg-surface dark:bg-surface-2 dark:not-unavailable:hover:bg-surface-active";
+
 export function DiscoverHero(props: { exploreHref: string; class?: string }) {
   return (
     <section
       class={cn(
-        "flex flex-col gap-4 rounded-2xl plate p-4 md:gap-6 md:rounded-[1.25rem] md:px-9 md:py-7.5",
+        "relative flex flex-col gap-4 rounded-2xl plate p-4 md:gap-6 md:rounded-[1.25rem] md:px-9 md:py-7.5",
         props.class,
       )}
     >
@@ -62,11 +71,71 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
           <Rocket aria-hidden="true" />
           Launch a token
         </Button>
-        <Button href={props.exploreHref} variant="secondary" class={heroButton}>
+        <Button href={props.exploreHref} variant="secondary" class={cn(heroButton, onPlate)}>
           <Compass aria-hidden="true" />
           Explore tokens
         </Button>
       </div>
+      <HeroStamp />
     </section>
+  );
+}
+
+/**
+ * The mark debossed into the plate: each half a faint fill with a shade
+ * inside its top edge and a light line under its bottom edge (the stamp
+ * tokens). One filter draws both, from each half's own shape.
+ */
+function HeroStamp() {
+  const filter = "hero-stamp-deboss";
+  return (
+    <svg
+      viewBox={markViewBox}
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 right-18 h-28 w-35 -translate-y-1/2 max-lg:hidden"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <filter
+          id={filter}
+          x="-2%"
+          y="-2%"
+          width="104%"
+          height="106%"
+          color-interpolation-filters="sRGB"
+        >
+          {/* The shape at full strength, whatever its fill's alpha. */}
+          <feColorMatrix
+            in="SourceAlpha"
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 40 0"
+            result="shape"
+          />
+          {/* The light line: the shape moved down 1.5, outside the shape only. */}
+          <feOffset in="shape" dy="1.5" result="down" />
+          <feComposite in="down" in2="shape" operator="out" result="below" />
+          <feFlood style={{ "flood-color": "var(--stamp-light)" }} result="light" />
+          <feComposite in="light" in2="below" operator="in" result="line" />
+          {/* The shade: the shape moved down 2 and blurred, cut from the shape. */}
+          <feOffset in="shape" dy="2" result="lowered" />
+          <feGaussianBlur in="lowered" stdDeviation="1" result="soft" />
+          <feComposite in="shape" in2="soft" operator="out" result="rim" />
+          <feFlood style={{ "flood-color": "var(--stamp-shade)" }} result="dark" />
+          <feComposite in="dark" in2="rim" operator="in" result="shade" />
+          <feMerge>
+            <feMergeNode in="line" />
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="shade" />
+          </feMerge>
+        </filter>
+      </defs>
+      <path d={markHalf} filter={`url(#${filter})`} class="fill-(--stamp-half)" />
+      <path
+        d={markFin}
+        transform="translate(5.34 9.26)"
+        filter={`url(#${filter})`}
+        class="fill-(--stamp-fin)"
+      />
+    </svg>
   );
 }

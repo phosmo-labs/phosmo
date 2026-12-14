@@ -15,7 +15,8 @@ import { chips, sorts } from "~/lib/tokens";
 // Discover's filters for tokens: chips, one at a time, then the sort. On a
 // wide screen they sit in one row after the "Tokens" heading; on a phone the
 // sort comes first, short and small, and the chips scroll sideways after it
-// under a fade.
+// under a fade. On a wide screen the chips are as tall as the sort and the
+// view switch beside them, so the row reads as one line of controls.
 
 export type FilterChange = <K extends keyof TokenFilter>(key: K, value: TokenFilter[K]) => void;
 
@@ -35,7 +36,7 @@ export function TokenFilters(props: {
   class?: string;
 }) {
   return (
-    <div class={cn("flex min-w-0 items-center gap-2 lg:gap-3", props.class)}>
+    <div class={cn("flex min-w-0 items-center gap-2", props.class)}>
       {/* Scrolls under the fade on a phone; the padding keeps focus rings inside the scroller. */}
       <ToggleGroup
         aria-label="Show"
@@ -54,7 +55,7 @@ export function TokenFilters(props: {
                 value={chip.value}
                 variant="chip"
                 size="sm"
-                class={cn("h-7 shrink-0 gap-1.5 text-sm [&_svg]:size-3.5", Icon && "pl-2.5")}
+                class={cn("h-7 shrink-0 gap-1.5 text-sm lg:h-8 [&_svg]:size-3.5", Icon && "pl-2.5")}
               >
                 {Icon ? <Icon aria-hidden="true" /> : null}
                 {chip.label}

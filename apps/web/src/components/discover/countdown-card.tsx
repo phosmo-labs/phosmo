@@ -36,7 +36,12 @@ export function CountdownCard(props: { token: CountdownToken; class?: string }) 
   const elapsed = useElapsed(() => props.token);
   return (
     <article class={cn(cardLift, props.class)}>
-      <div class={cn(cardFace, "flex h-24 items-center gap-3.5 border-accent-subtle")}>
+      <div
+        class={cn(
+          cardFace,
+          "flex h-24 items-center gap-3.5 border-accent-border group-hover/card:border-accent-border-hover",
+        )}
+      >
         <TokenPicture token={props.token} />
         <div class="flex min-w-0 flex-1 flex-col gap-1.75 pr-2">
           <div class="flex h-5 items-center justify-between gap-3">

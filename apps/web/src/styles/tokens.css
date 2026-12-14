@@ -48,10 +48,12 @@
   /* Solid fills under white text (buttons). #0587F0 (step 9) gives white
      only 3.67:1, so fills use a darker E1 at the same hue: 4.88:1 at rest,
      darker on hover and press, in both themes. Step 9 stays the brand
-     colour for the focus ring and highlights. Decided 2026-12-04. */
+     colour for the focus ring and highlights. Decided 2026-12-04; hover and
+     press went a clearer step darker on 2026-12-14 (two points of lightness
+     hardly showed). */
   --accent-solid: oklch(55% 0.165 252);
-  --accent-solid-hover: oklch(53% 0.159 252);
-  --accent-solid-pressed: oklch(50% 0.15 252);
+  --accent-solid-hover: oklch(50.5% 0.155 252);
+  --accent-solid-pressed: oklch(47% 0.145 252);
 
   /* Neutral tinted with the accent hue. */
   --neutral-1: light-dark(oklch(99.3% 0.002 252), oklch(16.5% 0.002 252));
@@ -77,9 +79,10 @@
   --danger-3: light-dark(oklch(95.5% 0.022 27), oklch(26% 0.07 27));
   --danger-9: light-dark(oklch(58% 0.2 27), oklch(58% 0.2 27));
   --danger-11: light-dark(oklch(53% 0.2 27), oklch(72% 0.174 27));
-  /* Solid danger fills go darker on hover and press, like the accent fills. */
-  --danger-solid-hover: oklch(54% 0.19 27);
-  --danger-solid-pressed: oklch(50% 0.175 27);
+  /* Solid danger fills go darker on hover and press, like the accent fills,
+     by the same clear steps. */
+  --danger-solid-hover: oklch(52.5% 0.19 27);
+  --danger-solid-pressed: oklch(48.5% 0.175 27);
 
   /* Score bar fills. Weak / Fair / Strong differ in lightness, not only
      hue, since lists show no word. First values: tune on /dev/ui with a
@@ -108,6 +111,13 @@
   --plate-rim: light-dark(rgb(74 82 92 / 0.16), rgb(255 255 255 / 0.08));
   --plate-bottom: light-dark(rgb(74 82 92 / 0.08), transparent);
   --plate-bottom-rim: light-dark(transparent, rgb(0 0 0 / 0.15));
+  /* The mark pressed into the plate (Figma "Mark / Debossed"): each half a
+     faint fill, a shade inside its top edge and a light line under its
+     bottom edge, as if the light came from above. */
+  --stamp-half: light-dark(rgb(77 84 94 / 0.1), rgb(0 0 0 / 0.16));
+  --stamp-fin: light-dark(rgb(77 84 94 / 0.2), rgb(0 0 0 / 0.3));
+  --stamp-shade: light-dark(rgb(38 43 51 / 0.45), rgb(0 0 0 / 0.55));
+  --stamp-light: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
 
   --fallback-1: light-dark(#f5f6f7, #22262b);
   --fallback-2: light-dark(#dee2e5, #17191d);
@@ -150,6 +160,11 @@
   --color-accent-pressed: var(--accent-solid-pressed);
   --color-accent-fg: oklch(100% 0 0);
   --color-accent-subtle: var(--accent-3);
+  /* An accent card's border (Launching soon), a step stronger on hover. In
+     light accent-subtle sits too close to the page to read as a border, so
+     it takes accent-6, about as strong as the grey border but blue. */
+  --color-accent-border: light-dark(var(--accent-6), var(--accent-3));
+  --color-accent-border-hover: light-dark(var(--accent-7), var(--accent-5));
   --color-accent-text: var(--accent-11);
   --color-focus-ring: var(--accent-9);
   /* The soft ring around a focused field. Too faint for 3:1 on its own, so
@@ -181,12 +196,20 @@
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
   /* Token cards. A hovered card's border goes one step stronger: in light
-     border-button; in dark halfway to border-strong, since its shadow can't
-     show on a dark page. */
-  --color-card-hover-border: light-dark(
-    var(--neutral-7),
-    color-mix(in srgb, var(--neutral-7) 50%, var(--neutral-8))
+     border-button; in dark border-strong, since its shadow barely shows on a
+     dark page. */
+  --color-card-hover-border: light-dark(var(--neutral-7), var(--neutral-8));
+  /* A hovered card's face. In dark it also lightens half a step, as a raised
+     surface does there, so the lift reads without the shadow; in light the
+     shadow is enough and the face stays. */
+  --color-card-hover: light-dark(
+    var(--color-surface),
+    color-mix(in oklab, var(--neutral-2) 50%, var(--neutral-3))
   );
+  /* Text and icons in a card's founders band: 40 % of the way from
+     text-muted to text, since the band's tint takes some of muted's
+     contrast. */
+  --color-band-text: color-mix(in oklab, var(--neutral-11) 60%, var(--neutral-12));
   /* The edge inside a token's picture: translucent, so it shows only where
      the picture is close to what's behind it (Figma "icon-edge"). */
   --color-icon-edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));

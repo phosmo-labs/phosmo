@@ -34,8 +34,9 @@ import { pictureStyle, TokenPicture } from "./token-picture";
 
 /**
  * A card that lifts: hover raises it 2px, fades a soft shadow in under it and
- * strengthens its border; nothing inside moves or changes fill, so it reads
- * as one rigid card. Pressed, it drops back to rest with a contact shadow.
+ * strengthens its border; in dark, where that shadow barely shows, the face
+ * also lightens half a step. Nothing inside moves, so it reads as one rigid
+ * card. Pressed, it drops back to rest with a contact shadow.
  * The shadows sit on two layers under the card and fade through opacity.
  * `cardFace` goes on the card's own box inside.
  */
@@ -49,7 +50,7 @@ export const cardLift = [
 
 /** The card's box: 1px border inside, 8 from the edge to the content, clipped. */
 export const cardFace =
-  "relative overflow-hidden rounded-[inherit] border bg-surface p-1.75 transition-colors duration-normal ease-out group-hover/card:border-card-hover-border group-active/card:duration-fast";
+  "relative overflow-hidden rounded-[inherit] border bg-surface p-1.75 transition-colors duration-normal ease-out group-hover/card:border-card-hover-border group-hover/card:bg-card-hover group-active/card:duration-fast";
 
 /** A link stretched over the whole card: the card is the link. */
 export const cardLink = "outline-none after:absolute after:inset-0";
@@ -129,7 +130,7 @@ function signals(token: Token): Signal[] {
 
 function Signals(props: { token: Token }) {
   return (
-    <ul aria-label="Signals" class="flex items-center gap-1.5 text-text-muted">
+    <ul aria-label="Signals" class="flex items-center gap-1.5">
       <For each={signals(props.token)}>
         {(signal) => (
           <li class="flex">
@@ -213,11 +214,11 @@ export function TokenCard(props: TokenCardProps) {
         <div class="flex h-6 items-center justify-between gap-3 rounded-md picture-band pr-2 pl-1.5">
           <div class="flex min-w-0 items-center gap-1.5">
             <FounderFaces founders={props.token.founders} />
-            <FounderName founders={props.token.founders} />
+            <FounderName founders={props.token.founders} class="text-band-text" />
           </div>
-          <div class="flex shrink-0 items-center gap-2.5">
+          <div class="flex shrink-0 items-center gap-2.5 text-band-text">
             <Signals token={props.token} />
-            <p class="flex items-center gap-1 text-xs text-text-muted">
+            <p class="flex items-center gap-1 text-xs">
               <Clock aria-hidden="true" class="size-3" />
               <span class="sr-only">Launched </span>
               <TimeAgo from={props.token.launchedAt} short />
