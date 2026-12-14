@@ -27,16 +27,16 @@ const networks = [{ name: "Monad", Icon: NetworkMonad }] satisfies {
 const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 
 // A secondary button on the brushed plate: its usual greys sit inside the
-// metal's own range, so it blends in, most of all on hover. In light it is
-// near white, above the metal, and on hover darkens only to the card surface,
-// still above it. In dark it is glass: a faint white over the metal, blurred
+// metal's own range, so it blends in, most of all on hover. In light it is a
+// key: near white at the top shading to surface-2 at the bottom, a step
+// deeper on hover, still above the metal. In dark it is glass: a faint white over the metal, blurred
 // behind it, with a light ring and top line, brighter on hover. A press keeps
 // the hover fill (it only sinks), or steps back under reduced motion. Its
 // ring is the plate's (`edge-plate-ring`) and a small shadow sets it off.
 const onPlate = [
   "shadow-xs [--edge-ring:var(--color-edge-plate-ring)]",
-  "bg-surface-raised not-unavailable:hover:bg-surface motion-safe:not-unavailable:active:bg-surface motion-reduce:not-unavailable:active:bg-surface-2",
-  "dark:bg-plate-glass dark:backdrop-blur-sm dark:[--edge-top:var(--color-plate-glass-top)] dark:not-unavailable:hover:bg-plate-glass-hover dark:motion-safe:not-unavailable:active:bg-plate-glass-hover dark:motion-reduce:not-unavailable:active:bg-plate-glass",
+  "bg-linear-to-b from-surface-raised to-surface-2 not-unavailable:hover:to-surface-hover motion-safe:not-unavailable:active:to-surface-hover motion-reduce:not-unavailable:active:to-surface-active",
+  "dark:bg-none dark:bg-plate-glass dark:backdrop-blur-sm dark:[--edge-top:var(--color-plate-glass-top)] dark:not-unavailable:hover:bg-plate-glass-hover dark:motion-safe:not-unavailable:active:bg-plate-glass-hover dark:motion-reduce:not-unavailable:active:bg-plate-glass",
 ];
 
 export function DiscoverHero(props: { exploreHref: string; class?: string }) {

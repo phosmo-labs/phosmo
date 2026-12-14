@@ -9,9 +9,10 @@ import { cn } from "~/lib/cn";
 // A lane: one row of cards above Discover's grid, under a heading, that
 // scrolls sideways. On a wide screen two arrow buttons at the heading's end
 // page through it, each turned off at its end; on a phone it swipes, card by
-// card, out to the screen's edges. Where a card is cut by an edge, the row
-// fades out there (`cut-fade-x`); a card snapped to the start leaves it
-// clear. It shows Launching soon, or Top tokens while countdowns are off.
+// card, out to the screen's edges. The row fades out at its end until it is
+// scrolled all the way, and at its start only while it scrolls: at rest a
+// card is snapped there (`cut-fade-x`). It shows Launching soon, or Top
+// tokens while countdowns are off.
 
 type LaneProps = {
   title: string;
@@ -36,8 +37,8 @@ export function Lane(props: LaneProps) {
   const [measured, setMeasured] = createSignal(false);
   const [atStart, setAtStart] = createSignal(true);
   const [atEnd, setAtEnd] = createSignal(false);
-  const [cutStart, setCutStart] = createSignal(false);
-  const [cutEnd, setCutEnd] = createSignal(false);
+  const [scrolling, setScrolling] = createSignal(false);
+  let settle: ReturnType<typeof setTimeout> | undefined;
 
   // scrollLeft runs negative right to left: its size is the distance in.
   const measure = () => {
@@ -45,25 +46,26 @@ export function Lane(props: LaneProps) {
     const left = Math.abs(list.scrollLeft);
     setAtStart(left < 1);
     setAtEnd(left + list.clientWidth >= list.scrollWidth - 1);
-    const box = list.getBoundingClientRect();
-    const rtl = getComputedStyle(list).direction === "rtl";
-    const [start, end] = rtl ? [box.right, box.left] : [box.left, box.right];
-    // A card is cut by an edge when the edge runs through it.
-    const crosses = (edge: number) =>
-      Array.from(list?.children ?? []).some((card) => {
-        const rect = card.getBoundingClientRect();
-        return rect.left < edge - 0.5 && rect.right > edge + 0.5;
-      });
-    setCutStart(crosses(start));
-    setCutEnd(crosses(end));
     setMeasured(true);
+  };
+
+  // Scrolling until no scroll event has come for a moment, which also
+  // covers the snap that ends it.
+  const onScroll = () => {
+    measure();
+    setScrolling(true);
+    clearTimeout(settle);
+    settle = setTimeout(() => setScrolling(false), 150);
   };
 
   onSettled(() => {
     measure();
     const observer = new ResizeObserver(measure);
     if (list) observer.observe(list);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      clearTimeout(settle);
+    };
   });
 
   const arrows = () => (measured() ? !(atStart() && atEnd()) : props.count > props.fit);
@@ -125,9 +127,9 @@ export function Lane(props: LaneProps) {
           cards still line up with the page. */}
       <ul
         ref={(el) => (list = el)}
-        onScroll={measure}
-        data-cut-start={cutStart() ? "" : undefined}
-        data-cut-end={cutEnd() ? "" : undefined}
+        onScroll={onScroll}
+        data-cut-start={scrolling() && !atStart() ? "" : undefined}
+        data-cut-end={atEnd() ? undefined : ""}
         class={cn(
           "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 cut-fade-x md:gap-6",
           props.listClass,

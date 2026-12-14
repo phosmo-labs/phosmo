@@ -101,12 +101,11 @@
 }
 
 /*
- * A row of snapping cards that fades out only where a card is cut by its
- * edge, as it scrolls or at rest (Discover's lanes). The component sets
- * `data-cut-start` and `data-cut-end` from where its cards sit; a card lined
- * up with an edge leaves it clear, so a snapped row shows no fade at its
- * start. The fades ease in and out rather than snap. Same mask as
- * `scroll-fade-x`, which instead ties its fades to the scroll position.
+ * A row of snapping cards that fades out at an edge the component marks:
+ * `data-cut-start` and `data-cut-end` (Discover's lanes set the end until the
+ * row is scrolled all the way, the start only while it scrolls). The fades
+ * ease in and out rather than snap. Same mask as `scroll-fade-x`, which ties
+ * its fades to the scroll position instead.
  */
 @utility cut-fade-x {
   --fade-size: 2.5rem;
