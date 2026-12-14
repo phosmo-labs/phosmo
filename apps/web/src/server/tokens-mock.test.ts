@@ -16,7 +16,7 @@ const names = (change: Partial<TokenFilter> = {}) => list(change).tokens.map((to
 describe("listTokens", () => {
   test("a page out of every match, most new holders first", () => {
     const page = list({}, 5);
-    expect(page.total).toBe(12);
+    expect(page.total).toBe(15);
     expect(page.tokens).toHaveLength(5);
     const holders = list().tokens.map((token) => token.holders24h);
     expect(holders).toEqual(holders.toSorted((a, b) => b - a));
@@ -45,7 +45,7 @@ describe("listTokens", () => {
     for (const token of strong) expect(token.score).toBeGreaterThanOrEqual(STRONG_SCORE);
     const locked = list({ chip: "locked" }).tokens;
     expect(locked.length).toBeGreaterThan(0);
-    expect(locked.length).toBeLessThan(12);
+    expect(locked.length).toBeLessThan(15);
     for (const token of locked) expect(foundersLocked(token)).toBe(true);
   });
 

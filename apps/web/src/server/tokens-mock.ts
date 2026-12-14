@@ -38,7 +38,11 @@ function fakeAddress(name: string): string {
   return `0x${hex.slice(0, 40)}`;
 }
 
-type MockFounder = { name?: string; address?: string; lockDays: number };
+type MockFounder = { name?: string; address?: string; picture?: string; lockDays: number };
+
+/** A picture of one flat colour, to test how founder rings hold up on it. */
+const flat = (hex: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="${hex}"/></svg>`)}`;
 
 type MockToken = {
   name: string;
@@ -255,6 +259,59 @@ const tokens: MockToken[] = [
     lpSupport: false,
     founders: [{ lockDays: 0 }],
   },
+  // Founders with black, grey and white pictures, each once as the lead and
+  // once dimmed, to check the rings separate them from the band.
+  {
+    name: "Basalt",
+    ticker: "BSLT",
+    score: 68,
+    marketCap: 14_600,
+    change24h: 0.042,
+    volume24h: 2_400,
+    holders: 520,
+    holders24h: 128,
+    age: 5 * HOUR,
+    countdown: false,
+    lpSupport: true,
+    founders: [
+      { name: "obsidian.eth", picture: flat("#000000"), lockDays: 30 },
+      { picture: flat("#ffffff"), lockDays: 30 },
+    ],
+  },
+  {
+    name: "Pewter",
+    ticker: "PWTR",
+    score: 57,
+    marketCap: 8_900,
+    change24h: -0.018,
+    volume24h: 1_700,
+    holders: 340,
+    holders24h: 112,
+    age: 2 * DAY,
+    countdown: false,
+    lpSupport: false,
+    founders: [
+      { name: "tin.eth", picture: flat("#808080"), lockDays: 14 },
+      { picture: flat("#000000"), lockDays: 0 },
+    ],
+  },
+  {
+    name: "Chalk",
+    ticker: "CHLK",
+    score: 61,
+    marketCap: 5_200,
+    change24h: 0.093,
+    volume24h: 1_100,
+    holders: 270,
+    holders24h: 104,
+    age: 7 * HOUR,
+    countdown: true,
+    lpSupport: false,
+    founders: [
+      { name: "limestone.eth", picture: flat("#ffffff"), lockDays: 60 },
+      { picture: flat("#808080"), lockDays: 60 },
+    ],
+  },
 ];
 
 type MockCountdown = {
@@ -326,6 +383,7 @@ function toFounder(founder: MockFounder, token: string, index: number): Founder 
   return {
     address: founder.address ?? fakeAddress(`${token} founder ${index}`),
     name: founder.name,
+    picture: founder.picture,
     lockDays: founder.lockDays,
   };
 }

@@ -257,10 +257,13 @@
      into the dark metal. */
   --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1));
   /* The hero's secondary button in dark: glass over the plate, a faint white
-     that brightens on hover, with a light top row in place of the dark one.
-     Light keeps the solid near-white button, so these are dark-only. */
-  --color-plate-glass: rgb(255 255 255 / 0.05);
-  --color-plate-glass-hover: rgb(255 255 255 / 0.1);
+     a touch brighter at the top than the bottom (an echo of the light key's
+     shading), brighter on hover, with a light top row in place of the dark
+     one. Light keeps the solid near-white button, so these are dark-only. */
+  --color-plate-glass: rgb(255 255 255 / 0.08);
+  --color-plate-glass-end: rgb(255 255 255 / 0.03);
+  --color-plate-glass-hover: rgb(255 255 255 / 0.13);
+  --color-plate-glass-hover-end: rgb(255 255 255 / 0.07);
   --color-plate-glass-top: rgb(255 255 255 / 0.1);
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
@@ -339,6 +342,11 @@
   --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
   --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
   --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
+  /* The hero's secondary button on the plate: a tight contact shadow plus a
+     short soft one below, so the key stands off the metal. */
+  --shadow-plate-key:
+    0 1px 2px light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.3)),
+    0 2px 6px -2px light-dark(rgb(16 24 40 / 0.08), rgb(0 0 0 / 0.3));
 
   /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
   --z-index-dropdown: 10;

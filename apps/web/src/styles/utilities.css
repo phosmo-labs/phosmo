@@ -104,11 +104,14 @@
  * A row of snapping cards that fades out at an edge the component marks:
  * `data-cut-start` and `data-cut-end` (Discover's lanes set the end until the
  * row is scrolled all the way, the start only while it scrolls). The fades
- * ease in and out rather than snap. Same mask as `scroll-fade-x`, which ties
- * its fades to the scroll position instead.
+ * ease in and out rather than snap. Each is 1rem, the gutter a lane's row
+ * reaches past the content column (its `-mx-4 px-4`): at rest the fade lies
+ * outside the column, over the edge of a card cut there, never over a card
+ * inside it. Same mask as `scroll-fade-x`, which ties its fades to the
+ * scroll position instead.
  */
 @utility cut-fade-x {
-  --fade-size: 2.5rem;
+  --fade-size: 1rem;
   --fade-dir: right;
   --fade-start-pos: 0;
   --fade-end-pos: 100%;
