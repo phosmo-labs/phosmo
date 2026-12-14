@@ -1,0 +1,425 @@
+// Mock tokens for Discover until the indexer exists: the tokens of the Figma
+// designs, launched and in countdown. Times are offsets from the request, so
+// ages and countdowns stay live however long the dev server runs. Only
+// src/lib/tokens.ts imports this; the indexer replaces it.
+
+import "server-only";
+import {
+  type CountdownToken,
+  type Founder,
+  foundersLocked,
+  type Pair,
+  pairDecimals,
+  STRONG_SCORE,
+  type Token,
+  type TokenFilter,
+  type TokenPage,
+} from "~/lib/token";
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Whole units (or tenths) of the pair token in base units. */
+const units = (amount: number, pair: Pair = "MON") =>
+  BigInt(Math.round(amount * 10)) * 10n ** BigInt(pairDecimals[pair] - 1);
+
+/** A stable, made-up address from a name (FNV-1a, stretched to 20 bytes). */
+export function fakeAddress(name: string): string {
+  let hex = "";
+  let hash = 0x811c9dc5;
+  while (hex.length < 40) {
+    for (const char of `${name}${hex.length}`) {
+      hash ^= char.charCodeAt(0);
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    hex += hash.toString(16).padStart(8, "0");
+  }
+  return `0x${hex.slice(0, 40)}`;
+}
+
+type MockFounder = { name?: string; address?: string; lockDays: number };
+
+type MockToken = {
+  name: string;
+  ticker: string;
+  /** A picture from public/mock-tokens/ (the Figma designs' art); none draws the letter. */
+  art?: string;
+  /** The picture's colour; tokens without a picture take one from their address. */
+  color?: string;
+  score: number;
+  /** In whole units of the pair token. */
+  marketCap: number;
+  change24h: number;
+  volume24h: number;
+  holders: number;
+  holders24h: number;
+  /** How long ago it launched, in ms. */
+  age: number;
+  countdown: boolean;
+  lpSupport: boolean;
+  founders: MockFounder[];
+};
+
+const tokens: MockToken[] = [
+  {
+    name: "Fernling",
+    ticker: "FERN",
+    art: "moss",
+    color: "#7fa23c",
+    score: 84,
+    marketCap: 231_400,
+    change24h: 0.217,
+    volume24h: 48_200,
+    holders: 2_310,
+    holders24h: 140,
+    age: 6 * DAY + 2 * HOUR,
+    countdown: true,
+    lpSupport: true,
+    founders: [{ name: "mossy.eth", lockDays: 90 }, { lockDays: 60 }],
+  },
+  {
+    name: "Hoot",
+    ticker: "HOOT",
+    art: "driftwood",
+    color: "#d98b45",
+    score: 81,
+    marketCap: 108_200,
+    change24h: 0.031,
+    volume24h: 21_500,
+    holders: 1_204,
+    holders24h: 96,
+    age: 2 * DAY + 5 * HOUR,
+    countdown: true,
+    lpSupport: false,
+    founders: [{ name: "barn.eth", lockDays: 30 }],
+  },
+  {
+    name: "Glowworm",
+    ticker: "GLOW",
+    art: "lumen",
+    color: "#2f7bff",
+    score: 79,
+    marketCap: 38_500,
+    change24h: 0.077,
+    volume24h: 9_800,
+    holders: 911,
+    holders24h: 73,
+    age: 5 * DAY + 3 * HOUR,
+    countdown: true,
+    lpSupport: true,
+    founders: [{ address: "0x9c04e1b2c3d4e5f60718293a4b5c6d7e8f9071ab", lockDays: 180 }],
+  },
+  {
+    name: "Mustard",
+    ticker: "MUST",
+    score: 71,
+    marketCap: 67_100,
+    change24h: 0.049,
+    volume24h: 7_400,
+    holders: 802,
+    holders24h: 57,
+    age: 3 * DAY + 8 * HOUR,
+    countdown: false,
+    lpSupport: true,
+    founders: [{ name: "dijon.eth", lockDays: 45 }, { lockDays: 45 }],
+  },
+  {
+    name: "Skipstone",
+    ticker: "SKIP",
+    art: "pebble",
+    color: "#8fa3b5",
+    score: 62,
+    marketCap: 21_400,
+    change24h: 0.124,
+    volume24h: 5_600,
+    holders: 312,
+    holders24h: 48,
+    age: 3 * HOUR + 20 * MINUTE,
+    countdown: true,
+    lpSupport: false,
+    founders: [{ name: "skip.eth", lockDays: 0 }],
+  },
+  {
+    name: "Quarry",
+    ticker: "QRRY",
+    score: 66,
+    marketCap: 17_000,
+    change24h: 0.012,
+    volume24h: 2_800,
+    holders: 455,
+    holders24h: 40,
+    age: DAY + 6 * HOUR,
+    countdown: false,
+    lpSupport: false,
+    founders: [{ lockDays: 30 }, { lockDays: 30 }],
+  },
+  {
+    name: "Kindle",
+    ticker: "KNDL",
+    art: "ember-club",
+    color: "#e8743b",
+    score: 55,
+    marketCap: 7_300,
+    change24h: -0.082,
+    volume24h: 4_100,
+    holders: 188,
+    holders24h: 31,
+    age: 9 * HOUR,
+    countdown: false,
+    lpSupport: true,
+    founders: [{ name: "kindling.eth", lockDays: 0 }, { lockDays: 14 }],
+  },
+  {
+    name: "Inkwell",
+    ticker: "INK",
+    art: "quill",
+    color: "#d8c39a",
+    score: 77,
+    marketCap: 45_200,
+    change24h: 0.006,
+    volume24h: 6_100,
+    holders: 640,
+    holders24h: 22,
+    age: 4 * DAY + 11 * HOUR,
+    countdown: true,
+    lpSupport: true,
+    founders: [
+      { name: "quill.eth", lockDays: 120 },
+      { name: "nib.eth", lockDays: 90 },
+      { lockDays: 90 },
+    ],
+  },
+  {
+    name: "Satellite",
+    ticker: "SATL",
+    art: "orbit",
+    color: "#3563e9",
+    score: 44,
+    marketCap: 9_300,
+    change24h: -0.024,
+    volume24h: 3_200,
+    holders: 97,
+    holders24h: 12,
+    age: HOUR + 10 * MINUTE,
+    countdown: false,
+    lpSupport: false,
+    founders: [{ address: "0x7a3f9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8ac21e", lockDays: 0 }],
+  },
+  {
+    name: "Seagrass",
+    ticker: "SGRS",
+    score: 38,
+    marketCap: 11_800,
+    change24h: -0.153,
+    volume24h: 1_900,
+    holders: 143,
+    holders24h: 9,
+    age: 12 * HOUR,
+    countdown: false,
+    lpSupport: false,
+    founders: [{ lockDays: 0 }],
+  },
+  {
+    name: "Comet Pals",
+    ticker: "CMET",
+    art: "nova-pals",
+    color: "#c86bd9",
+    score: 49,
+    marketCap: 6_400,
+    change24h: -0.009,
+    volume24h: 2_200,
+    holders: 61,
+    holders24h: 5,
+    age: 40 * MINUTE,
+    countdown: true,
+    lpSupport: false,
+    founders: [
+      { name: "cometpals.eth", lockDays: 7 },
+      { lockDays: 7 },
+      { lockDays: 0 },
+      { lockDays: 0 },
+    ],
+  },
+  {
+    name: "Soot",
+    ticker: "SOOT",
+    score: 29,
+    marketCap: 2_900,
+    change24h: -0.31,
+    volume24h: 900,
+    holders: 44,
+    holders24h: 2,
+    age: 2 * HOUR + 15 * MINUTE,
+    countdown: false,
+    lpSupport: false,
+    founders: [{ lockDays: 0 }],
+  },
+];
+
+type MockCountdown = {
+  name: string;
+  ticker: string;
+  pair: Pair;
+  score: number;
+  committed: number;
+  committers: number;
+  /** Countdown length and time left, in ms. */
+  window: number;
+  left: number;
+};
+
+const countdowns: MockCountdown[] = [
+  {
+    name: "Tidepool",
+    ticker: "TIDE",
+    pair: "MON",
+    score: 74,
+    committed: 4_820,
+    committers: 38,
+    window: 30 * MINUTE,
+    left: 12 * MINUTE + 41_000,
+  },
+  {
+    name: "Larkspur",
+    ticker: "LARK",
+    pair: "MON",
+    score: 81,
+    committed: 1_960,
+    committers: 21,
+    window: 15 * MINUTE,
+    left: 3 * MINUTE + 12_000,
+  },
+  {
+    name: "Bramble",
+    ticker: "BRMB",
+    pair: "USDC",
+    score: 58,
+    committed: 2_140,
+    committers: 9,
+    window: HOUR,
+    left: 47 * MINUTE + 5_000,
+  },
+  {
+    name: "Saltmarsh",
+    ticker: "SALT",
+    pair: "MON",
+    score: 63,
+    committed: 1_310,
+    committers: 14,
+    window: HOUR,
+    left: 52 * MINUTE + 30_000,
+  },
+  {
+    name: "Cinder",
+    ticker: "CNDR",
+    pair: "MON",
+    score: 46,
+    committed: 420,
+    committers: 5,
+    window: HOUR,
+    left: 58 * MINUTE + 10_000,
+  },
+];
+
+function toFounder(founder: MockFounder, token: string, index: number): Founder {
+  return {
+    address: founder.address ?? fakeAddress(`${token} founder ${index}`),
+    name: founder.name,
+    lockDays: founder.lockDays,
+  };
+}
+
+function toToken(mock: MockToken, now: number): Token {
+  const address = fakeAddress(mock.name);
+  return {
+    id: `monad-${address}`,
+    chain: "monad",
+    address,
+    name: mock.name,
+    ticker: mock.ticker,
+    picture: mock.art && `/mock-tokens/${mock.art}.jpg`,
+    color: mock.color,
+    pair: "MON",
+    marketCap: units(mock.marketCap),
+    change24h: mock.change24h,
+    volume24h: units(mock.volume24h),
+    holders: mock.holders,
+    holders24h: mock.holders24h,
+    score: mock.score,
+    launchedAt: new Date(now - mock.age).toISOString(),
+    countdown: mock.countdown,
+    lpSupport: mock.lpSupport,
+    founders: mock.founders.map((founder, index) => toFounder(founder, mock.name, index)),
+  };
+}
+
+function toCountdown(mock: MockCountdown, now: number): CountdownToken {
+  const address = fakeAddress(`${mock.name} escrow`);
+  const launchesAt = now + mock.left;
+  return {
+    id: `monad-${address}`,
+    chain: "monad",
+    address,
+    name: mock.name,
+    ticker: mock.ticker,
+    pair: mock.pair,
+    committed: units(mock.committed, mock.pair),
+    committers: mock.committers,
+    score: mock.score,
+    startsAt: new Date(launchesAt - mock.window).toISOString(),
+    launchesAt: new Date(launchesAt).toISOString(),
+  };
+}
+
+/**
+ * Whether a token matches the search: "$" looks at tickers only, anything
+ * else at names, tickers and founder names.
+ */
+export function matchesSearch(token: Token, q: string): boolean {
+  const query = q.trim().toLowerCase();
+  if (!query) return true;
+  const term = query.replace(/^[$@]/, "");
+  if (!term) return true;
+  const ticker = token.ticker.toLowerCase().includes(term);
+  if (query.startsWith("$")) return ticker;
+  const founder = token.founders.some((f) => f.name?.toLowerCase().startsWith(term));
+  if (query.startsWith("@")) return founder;
+  return token.name.toLowerCase().includes(term) || ticker || founder;
+}
+
+const chipTests = {
+  all: () => true,
+  today: (token: Token, now: number) => now - Date.parse(token.launchedAt) < DAY,
+  strong: (token: Token) => token.score >= STRONG_SCORE,
+  locked: (token: Token) => foundersLocked(token),
+} satisfies Record<TokenFilter["chip"], (token: Token, now: number) => boolean>;
+
+const sorters = {
+  holders24h: (a: Token, b: Token) =>
+    b.holders24h - a.holders24h || b.launchedAt.localeCompare(a.launchedAt),
+  newest: (a: Token, b: Token) => b.launchedAt.localeCompare(a.launchedAt),
+} satisfies Record<TokenFilter["sort"], (a: Token, b: Token) => number>;
+
+export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
+  const matches = tokens
+    .map((mock) => toToken(mock, now))
+    .filter((token) => chipTests[filter.chip](token, now) && matchesSearch(token, filter.q))
+    .sort(sorters[filter.sort]);
+  return { tokens: matches.slice(0, limit), total: matches.length };
+}
+
+/** The most traded tokens of the last 24 hours, for the lane when countdowns are off. */
+export function topTokens(now = Date.now(), count = 8): Token[] {
+  return tokens
+    .map((mock) => toToken(mock, now))
+    .sort((a, b) => (b.volume24h > a.volume24h ? 1 : b.volume24h < a.volume24h ? -1 : 0))
+    .slice(0, count);
+}
+
+/** Tokens in their countdown, launching soonest first. */
+export function launchingSoon(now = Date.now()): CountdownToken[] {
+  return countdowns
+    .map((mock) => toCountdown(mock, now))
+    .sort((a, b) => a.launchesAt.localeCompare(b.launchesAt));
+}

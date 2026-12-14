@@ -19,6 +19,8 @@ export type AddressProps = {
   copyable?: boolean;
   /** What the copy button and its toast call the value; "address" by default. */
   kind?: string;
+  /** Text size: sm (default), or xs inside a dense card. */
+  size?: "xs" | "sm";
   class?: string;
 };
 
@@ -41,7 +43,11 @@ export function Address(props: AddressProps) {
     <span class={cn("inline-flex min-w-0 items-center gap-1", props.class)}>
       <span
         title={props.full ? undefined : props.value}
-        class={cn("font-mono text-sm", props.full && "break-all")}
+        class={cn(
+          "font-mono",
+          props.size === "xs" ? "text-xs" : "text-sm",
+          props.full && "break-all",
+        )}
       >
         {props.full ? props.value : shortenAddress(props.value)}
       </span>

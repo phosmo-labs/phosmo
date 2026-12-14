@@ -18,7 +18,7 @@
      sticky bars can sit above it. 0 without one, and from 768px. */
   @media (width < 48rem) {
     :root:has([data-slot="bottom-tab-bar"][data-pinned]) {
-      --bottom-bar-offset: calc(4rem + env(safe-area-inset-bottom));
+      --bottom-bar-offset: calc(3.5rem + env(safe-area-inset-bottom));
     }
   }
 

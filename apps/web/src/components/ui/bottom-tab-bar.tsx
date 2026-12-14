@@ -64,7 +64,7 @@ export function BottomTabBarItem(props: BottomTabBarItemProps) {
       data-slot="bottom-tab-bar-item"
       {...rest}
       class={cn(
-        "flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-xs font-medium text-text-muted transition-colors duration-fast focus-visible:-outline-offset-2 data-active:text-accent-text [&_svg]:size-6 [&_svg]:shrink-0",
+        "flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-xs font-medium text-text-muted transition-colors duration-fast focus-visible:-outline-offset-2 data-active:text-accent-text [&_svg]:size-5 [&_svg]:shrink-0",
         props.class,
       )}
     >

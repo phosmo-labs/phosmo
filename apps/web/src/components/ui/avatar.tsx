@@ -46,6 +46,14 @@ function hash(text: string) {
   return value >>> 0;
 }
 
+/**
+ * The hue an address draws in, 0 to 359: the squares' hue. A token without
+ * a picture takes it too, so its colour is as stable as its address.
+ */
+export function addressHue(address: string) {
+  return hash(address.toLowerCase()) % 360;
+}
+
 // Two hues 60 to 150 degrees apart, blended through the hues between them
 // (in oklch, so the middle stays vivid), in one of eight directions: two
 // addresses rarely look alike. Lightness low enough for white initials to
@@ -66,7 +74,7 @@ export function avatarGradient(seed: string) {
 // cells on the left takes one of three shades of the address's hue.
 export function avatarSquares(seed: string) {
   const text = seed.toLowerCase();
-  const hue = hash(text) % 360;
+  const hue = addressHue(text);
   const bits = hash(`${text}#squares`);
   const shades = [
     `oklch(42% 0.14 ${hue})`,

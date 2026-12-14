@@ -87,6 +87,36 @@
   --score-weak: light-dark(oklch(44% 0.17 27), oklch(60% 0.17 27));
   --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
   --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
+
+  /* Brushed metal: the hero plate and a token picture without an image
+     (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
+     avatar"). Six stops along the diagonal, then 1px lines, light over dark,
+     every 1.2px (the metal utilities in utilities.css). The plate is a touch
+     lighter than the fallback in both themes. */
+  --plate-1: light-dark(#f9fafb, #25282d);
+  --plate-2: light-dark(#e2e5e9, #1d1f23);
+  --plate-3: light-dark(#fbfcfd, #282c30);
+  --plate-4: light-dark(#d7dbdf, #1e2125);
+  --plate-5: light-dark(#eef0f2, #23262b);
+  --plate-6: light-dark(#d4d7db, #1b1d20);
+  --plate-line: light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.014));
+  --plate-shade: light-dark(rgb(74 82 92 / 0.035), rgb(0 0 0 / 0.05));
+  /* The plate's edge: a light line inside the top, a rim, a bottom shade.
+     In dark the shade sits on the rim row itself: a row above it read as a
+     dark band. */
+  --plate-top: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.04));
+  --plate-rim: light-dark(rgb(74 82 92 / 0.16), rgb(255 255 255 / 0.08));
+  --plate-bottom: light-dark(rgb(74 82 92 / 0.08), transparent);
+  --plate-bottom-rim: light-dark(transparent, rgb(0 0 0 / 0.15));
+
+  --fallback-1: light-dark(#f5f6f7, #22262b);
+  --fallback-2: light-dark(#dee2e5, #17191d);
+  --fallback-3: light-dark(#f2f4f5, #262a30);
+  --fallback-4: light-dark(#d1d5da, #191b1f);
+  --fallback-5: light-dark(#e5e8eb, #202328);
+  --fallback-6: light-dark(#ccd0d5, #141619);
+  --fallback-line: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.012));
+  --fallback-shade: light-dark(rgb(74 82 92 / 0.04), rgb(0 0 0 / 0.05));
 }
 
 @theme static {
@@ -150,6 +180,30 @@
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
+  /* Token cards. A hovered card's border goes one step stronger: in light
+     border-button; in dark halfway to border-strong, since its shadow can't
+     show on a dark page. */
+  --color-card-hover-border: light-dark(
+    var(--neutral-7),
+    color-mix(in srgb, var(--neutral-7) 50%, var(--neutral-8))
+  );
+  /* The edge inside a token's picture: translucent, so it shows only where
+     the picture is close to what's behind it (Figma "icon-edge"). */
+  --color-icon-edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  /* The same for a founder's picture on a card, a touch stronger since it
+     is small and sits on a tinted band. */
+  --color-avatar-edge: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.16));
+
+  /* A selected filter chip: solid and inverted (near white in dark, near
+     black in light) with a button's edge: a rim a step softer than the fill,
+     a light line inside the top, a soft shade at the bottom and a small drop
+     shadow (Figma chip-on-*). */
+  --color-chip-on: light-dark(#1a1d21, #f0f3f7);
+  --color-chip-on-fg: var(--neutral-1);
+  --color-chip-on-ring: light-dark(#4a5058, #a7afb8);
+  --color-chip-on-line: light-dark(rgb(255 255 255 / 0.06), oklch(100% 0 0));
+  --color-chip-on-shade: light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.1));
+  --color-chip-on-shadow: light-dark(rgb(22 26 30 / 0.18), rgb(0 0 0 / 0.5));
 
   /* Scrim behind a Dialog or Drawer, over the --overlay-blur. A Menu, Select
      or Popover sheet keeps ui-sdk's 20 % without blur (--sheet-backdrop
@@ -239,6 +293,12 @@
   --shadow-xl:
     0 24px 48px -12px light-dark(oklch(0% 0 0 / 18%), oklch(0% 0 0 / 60%)),
     0 8px 16px -8px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 35%));
+  /* A token card on hover (Figma card-lift, card-contact): a soft lift under
+     it plus a tight contact shadow. Pressed, it drops back to rest with only
+     a smaller contact shadow. */
+  --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
+  --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
+  --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
 
   /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
   --z-index-dropdown: 10;

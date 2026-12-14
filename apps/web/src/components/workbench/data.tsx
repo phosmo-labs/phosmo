@@ -13,7 +13,7 @@ import { Countdown } from "~/components/ui/countdown";
 import { EmptyState } from "~/components/ui/empty-state";
 import { Price, PriceChange } from "~/components/ui/price";
 import { Progress, ProgressLabel, ProgressValue } from "~/components/ui/progress";
-import { ScoreBar } from "~/components/ui/score-bar";
+import { ScoreBar, ScoreDot } from "~/components/ui/score-bar";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
   Table,
@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { TimeAgo } from "~/components/ui/time-ago";
 import { InfoTip } from "~/components/ui/tooltip";
 import { formatAmount } from "~/lib/format";
 
@@ -64,6 +65,12 @@ const countdowns = [
   { label: "hours", to: now + 4 * 3_600_000 + 12 * 60_000 + 30_000 },
   { label: "last hour, ticks each second", to: now + 12 * 60_000 + 30_000 },
   { label: "ended", to: now - 60_000 },
+];
+
+const timesAgo = [
+  { label: "seconds ago", from: now - 20_000 },
+  { label: "minutes ago", from: now - 5 * 60_000 },
+  { label: "days ago", from: now - 2 * 86_400_000 - 5 * 3_600_000 },
 ];
 
 export function Data() {
@@ -108,6 +115,10 @@ export function Data() {
             )}
           </For>
           <ScoreBar value={82} showLevel />
+          <div class="flex items-center gap-4 text-sm">
+            <For each={[31, 64, 82]}>{(score) => <ScoreDot value={score} />}</For>
+            <span class="text-xs text-text-muted">ScoreDot: where a bar won't fit</span>
+          </div>
         </div>
       </Demo>
 
@@ -115,7 +126,7 @@ export function Data() {
 
       <Demo
         title="Address"
-        hint="Mono, cut in the middle; the full value is in the title and on the clipboard. A tap copies and says so in a toast."
+        hint="Mono, cut in the middle; the full value is in the title and on the clipboard. A tap copies and says so in a toast. size xs for a card's small print."
       >
         <div class="flex flex-col items-start gap-2">
           <Address value={people[0].address} />
@@ -125,12 +136,13 @@ export function Data() {
           />
           <Address value={people[1].address} copyable={false} />
           <Address value={people[0].address} full class="max-w-64" />
+          <Address value={people[1].address} copyable={false} size="xs" />
         </div>
       </Demo>
 
       <Demo
         title="Amount, Price and PriceChange"
-        hint="Amounts are cut, never rounded up, and keep the exact value in <data>. Prices round to four significant digits. A change shows an arrow and a sign, not only a colour."
+        hint="Amounts are cut, never rounded up, and keep the exact value in <data>. Prices round to four significant digits. A change shows an arrow and a sign, not only a colour; icon=triangle is the smaller mark for a card."
       >
         <div class="grid w-fit grid-cols-[auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
           <span class="text-text-muted">balance</span>
@@ -147,22 +159,37 @@ export function Data() {
           <PriceChange value={-0.031} />
           <span class="text-text-muted">flat</span>
           <PriceChange value={0} />
+          <span class="text-text-muted">triangle</span>
+          <span class="flex gap-3">
+            <PriceChange value={0.217} icon="triangle" />
+            <PriceChange value={-0.042} icon="triangle" />
+          </span>
         </div>
       </Demo>
 
       <Demo
         title="Countdown"
-        hint="The two largest units; each second in the last hour, else each minute. Hover for the full date."
+        hint="The two largest units, the largest alone in a list (units={1}), or a clock for a short countdown in full view; each second in the last hour, else each minute. A prefix or suffix goes away with the time, leaving the ended text. In the last hour it carries data-soon, here in full colour. TimeAgo is its counterpart for the past, short where space is tight. Hover for the full date."
       >
-        <div class="grid w-fit grid-cols-[auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
+        <div class="grid w-fit grid-cols-[auto_auto_auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
           <For each={countdowns}>
             {(countdown) => (
               <>
                 <span class="text-text-muted">{countdown.label}</span>
-                <span>
-                  <Countdown to={countdown.to} />
-                  {countdown.to > now && <span class="text-text-muted"> left</span>}
+                <span class="text-text-muted [&>[data-soon]]:text-text">
+                  <Countdown to={countdown.to} suffix=" left" ended="Closing" />
                 </span>
+                <Countdown to={countdown.to} units={1} prefix="Ends in " ended="Closed" />
+                <Countdown to={countdown.to} clock ended="Launching" />
+              </>
+            )}
+          </For>
+          <For each={timesAgo}>
+            {(ago) => (
+              <>
+                <span class="text-text-muted">{ago.label}</span>
+                <TimeAgo from={ago.from} class="col-span-2" />
+                <TimeAgo from={ago.from} short />
               </>
             )}
           </For>

@@ -17,7 +17,11 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **ui-sdk backdrop flash**: when a sheet closes any way but a swipe, ui-sdk clears the backdrop's fade and inline opacity a frame before removing it, and Safari shows that frame at full dim (ui-sdk 0.1.0-beta.24; not reported yet). `data-closed:opacity-0` on `backdrop` in `components/ui/popup.tsx` covers it. On each ui-sdk upgrade, drop the class and close a Drawer with Cancel on an iPhone: no dark flash at the end means it can go.
 - **Wallet logos**: the connect dialog needs MetaMask, Rabby and the others in `lib/web3-icons.tsx`. With the wallet connection. → `design/ui-component-inventory.md`
 - **Raise past its target**: can a presale raise more than its target? Progress caps at 100% for now; if it can, show the target as a marker and let the fill run on. With the contract rules. → `apps/web/src/components/ui/progress.tsx`
-- **Time ago in activity rows** ("2m ago"): a small formatter next to `formatDuration`, ticking like Countdown. With the seed page's activity. → `apps/web/src/lib/format.ts`
+- **Token table view**: Discover's switch between cards and a table leads to a placeholder. The table (a list on a phone) needs a design pass: its columns, sorting by column, and how a row shows the score, signals and founders. Before the switch leaves the placeholder. → `apps/web/src/components/discover/token-list.tsx`
+- **Logo**: the header shows a placeholder wordmark. When the brand files are ready. → `apps/web/src/components/app/logo.tsx`
+- **Picture glow in Safari and Firefox**: the token card's glow (`picture-glow`, a radial gradient in `color-mix()`) and its band were checked in Chrome only. Before Discover ships. → `apps/web/src/styles/utilities.css`
+- **Picture colour at upload**: cards tint with the token's picture colour; the mock tokens set it by hand, and a token without one takes its hue from its address. Take it from the picture when it is uploaded. With the create flow. → `apps/web/src/lib/picture-color.ts`
+- **Router query proxies**: `location.query` and the `useSearchParams()` params make a memo on the router's owner the first time each key is read, which Solid flags as `RUN_WITH_ANCESTOR_OWNER`; Discover, the header and search read `location.search` instead. Report it to `@solidjs/router`, and go back to `useSearchParams` once it's fixed. → `apps/web/src/lib/tokens.ts`
 - **Explorer links for Address**: link a contract, wallet or transaction to the chain's explorer. With the chain config. → `apps/web/src/components/ui/address.tsx`
 - **Amount parsing**: AmountInput holds a decimal string; parse it to a bigint (viem's `parseUnits` or our own) when the CommitBox submits. With the contracts package. → `design/ui-component-inventory.md`
 
@@ -30,10 +34,14 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 - **Seed/sprout wording**: keep it or not. Judge in real screens. → `design/app-structure.md`
 - **Hero** content, and how far the Y2K-material style goes. → `design/app-structure.md`
+- **Countdown explainer**: the wording of the Launching soon lane's info button is a first draft (commits wait in escrow, one price for all at launch, refunds if it misses). Check it against the contract rules. With the contracts. → `apps/web/src/components/discover/lane-slot.tsx`
 - **Networks after Monad**, and the commit currency on them (each chain's native token instead of MON). → `design/app-structure.md`
 
 ## Platform
 
+- **Tokens from the indexer**: Discover reads mock tokens behind `lib/tokens.ts`; the indexer replaces the three query bodies, and the types in `lib/token.ts` stay the contract. With the indexer. → `apps/web/src/server/tokens-mock.ts`
+- **Token page URL**: cards link to `/token/<chain>-<address>`, "View all tokens" to `/tokens` and "Launch a token" to `/create`, each a 404 until its page exists. Settle the shapes with those pages. → `apps/web/src/lib/token.ts`
+- **Wallet connection**: Connect wallet is a disabled placeholder and `isWalletConnected()` always says no, so Discover always shows the hero. With the wallet connection. → `apps/web/src/lib/wallet.ts`
 - **Lighthouse** performance and SEO on a production build (the ui-sdk spike likely measured the dev server). → `design/ui-library-decision.md`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
 - **Tighten `main`'s ruleset** (`repo-default`): require the `ready` and `gitleaks` checks, with the repo admins on the bypass list so a quick fast-forward push still works. Later: forbid direct pushes and require a pull request. Now: turn on the checks, in GitHub's settings. → `.github/workflows/ci.yml`

@@ -197,7 +197,7 @@ export function Forms() {
         </div>
       </Demo>
 
-      <Demo title="SegmentedControl" hint="sm as Discover's status chips; disabled.">
+      <Demo title="SegmentedControl" hint="sm and md; disabled.">
         <div class="flex flex-wrap items-center gap-4">
           <SegmentedControl size="sm" aria-label="Status" defaultValue="All">
             <For each={statuses}>
@@ -214,7 +214,7 @@ export function Forms() {
 
       <Demo
         title="Toggle"
-        hint="Outline keeps its border and tints; ghost fills like a secondary. The icon always shows; fill marks a pressed bookmark or star."
+        hint="Outline keeps its border and tints; ghost fills like a secondary; chip is a pill, for one choice from a row of filters, raised like an outline button and solid, inverted when pressed. The icon always shows; fill marks a pressed bookmark or star."
       >
         <div class="flex flex-col gap-4">
           <div class="flex flex-wrap items-center gap-3">
@@ -306,6 +306,23 @@ export function Forms() {
                 </ToggleIcon>
               </Toggle>
             </ToggleGroup>
+          </div>
+          <div class="flex flex-wrap items-center gap-6">
+            <ToggleGroup aria-label="Status" defaultValue={["All"]} deselectable={false}>
+              <For each={statuses}>
+                {(status) => (
+                  <Toggle variant="chip" size="sm" value={status}>
+                    {status}
+                  </Toggle>
+                )}
+              </For>
+            </ToggleGroup>
+            <Toggle variant="chip" size="sm" disabled>
+              Disabled
+            </Toggle>
+            <Toggle variant="chip" size="sm" disabled defaultPressed>
+              Disabled
+            </Toggle>
           </div>
           <p class="text-xs text-text-muted">
             bookmarked: {String(bookmarked())}, show: [{filters().join(", ")}]

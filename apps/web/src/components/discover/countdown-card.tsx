@@ -1,0 +1,119 @@
+import Users from "@lucide/solid/icons/users";
+import { createSignal, onSettled } from "solid-js";
+
+import { Countdown } from "~/components/ui/countdown";
+import { ScoreDot } from "~/components/ui/score-bar";
+import { Skeleton } from "~/components/ui/skeleton";
+import { cn } from "~/lib/cn";
+import { formatCount } from "~/lib/format";
+import { type CountdownToken, tokenHref } from "~/lib/token";
+
+import { cardFace, cardLift, cardLink, PairAmount } from "./token-card";
+import { TokenPicture } from "./token-picture";
+
+// A token in its countdown, in the Launching soon lane (Figma "Countdown card
+// L1"): the picture, the name paired with the score so far, the time left
+// paired with what has been committed and by how many, then a bar of the
+// time gone, filling left to right. Time comes first: it is what changes.
+// No founders and no tint: the accent edge marks it as not launched yet.
+
+/** The share of the countdown gone, 0 to 1, ticking each second in the browser. */
+function useElapsed(token: () => Pick<CountdownToken, "startsAt" | "launchesAt">) {
+  const [now, setNow] = createSignal(Date.now());
+  onSettled(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  });
+  return () => {
+    const start = new Date(token().startsAt).getTime();
+    const end = new Date(token().launchesAt).getTime();
+    return Math.min(1, Math.max(0, (now() - start) / (end - start)));
+  };
+}
+
+export function CountdownCard(props: { token: CountdownToken; class?: string }) {
+  const elapsed = useElapsed(() => props.token);
+  return (
+    <article class={cn(cardLift, props.class)}>
+      <div class={cn(cardFace, "flex h-24 items-center gap-3.5 border-accent-subtle")}>
+        <TokenPicture token={props.token} />
+        <div class="flex min-w-0 flex-1 flex-col gap-1.75 pr-2">
+          <div class="flex h-5 items-center justify-between gap-3">
+            <h3 class="min-w-0 truncate">
+              <a
+                href={tokenHref(props.token)}
+                class={cn(cardLink, "flex min-w-0 items-baseline gap-1.5")}
+              >
+                <span class="truncate text-base leading-5 font-semibold">{props.token.name}</span>
+                <span class="text-sm text-text-muted">${props.token.ticker}</span>
+              </a>
+            </h3>
+            <p class="flex shrink-0 items-center gap-1">
+              <ScoreDot
+                value={props.token.score}
+                class="gap-1.5 text-[0.875rem] leading-4.5 font-semibold"
+              />
+              <span class="text-xs text-text-muted">so far</span>
+            </p>
+          </div>
+          <div class="flex h-5.5 items-center justify-between gap-3">
+            <Countdown
+              to={props.token.launchesAt}
+              clock
+              ended="Launching"
+              suffix={<span class="ml-0.5 text-sm font-normal text-text-muted"> left</span>}
+              class="text-[1.125rem] leading-5.5 font-semibold text-accent-text"
+            />
+            <p class="flex shrink-0 items-center gap-2.5">
+              <PairAmount
+                value={props.token.committed}
+                pair={props.token.pair}
+                class="text-sm font-medium"
+              />
+              <span class="flex items-center gap-1 text-xs text-text-muted tabular-nums">
+                <Users aria-hidden="true" class="size-3.25" />
+                <span>
+                  <span class="sr-only">Committed by </span>
+                  {formatCount(props.token.committers)}
+                </span>
+              </span>
+            </p>
+          </div>
+          {/* The time gone; the clock above already says it in words. */}
+          <div aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-track">
+            <div
+              style={{ transform: `scaleX(${elapsed()})` }}
+              class="h-full origin-left bg-accent motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-linear rtl:origin-right"
+            />
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** A Launching soon card's shape while it loads. */
+export function CountdownCardSkeleton(props: { class?: string }) {
+  return (
+    <div
+      class={cn(
+        "flex h-24 items-center gap-3.5 rounded-[calc(var(--radius)+6px)] border border-border bg-surface p-1.75",
+        props.class,
+      )}
+    >
+      <Skeleton class="size-20 rounded-md" />
+      <div class="flex flex-1 flex-col gap-3 pr-2">
+        <div class="flex justify-between">
+          <Skeleton class="h-3 w-24 rounded-full" />
+          <Skeleton class="h-3 w-14 rounded-full" />
+        </div>
+        <div class="flex justify-between">
+          <Skeleton class="h-4 w-20 rounded-full" />
+          <Skeleton class="h-3 w-20 rounded-full" />
+        </div>
+        <Skeleton class="h-1 rounded-full" />
+      </div>
+    </div>
+  );
+}

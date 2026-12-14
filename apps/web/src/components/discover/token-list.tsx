@@ -1,0 +1,183 @@
+import FunnelX from "@lucide/solid/icons/funnel-x";
+import LayoutGrid from "@lucide/solid/icons/layout-grid";
+import SearchX from "@lucide/solid/icons/search-x";
+import { createMemo, For, Loading, Match, Repeat, Show, Switch } from "solid-js";
+
+import { Button } from "~/components/ui/button";
+import { EmptyState } from "~/components/ui/empty-state";
+import { formatCount } from "~/lib/format";
+import {
+  allTokensHref,
+  launchHref,
+  STRONG_SCORE,
+  type TokenChip,
+  type TokenFilter,
+  type TokenView,
+} from "~/lib/token";
+import { getTokens } from "~/lib/tokens";
+
+import { TokenCard, TokenCardSkeleton } from "./token-card";
+
+// Discover's tokens: a page of cards, three across on a wide screen, two on a
+// tablet and one on a phone. A new filter or search shows skeletons at the
+// real size; the list ends in a link to every token. Each chip has its own
+// empty state. The table view isn't designed yet (docs/open-tasks.md): it
+// says so and leads back to the cards.
+
+const grid = "grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3";
+
+/** Two rows of a wide screen's cards. */
+const CARD_SKELETONS = 6;
+
+export type TokenListProps = {
+  filter: TokenFilter;
+  view: TokenView;
+  /** An empty state's way out: another chip. */
+  onChip: (chip: TokenChip) => void;
+  /** Clears the chip and the search, keeping the sort. */
+  onClear: () => void;
+  onView: (view: TokenView) => void;
+};
+
+export function TokenList(props: TokenListProps) {
+  const page = createMemo(() => getTokens(props.filter));
+  // The filter but not the view: switching views keeps the list as it is.
+  const listKey = createMemo(() => JSON.stringify(props.filter));
+  return (
+    <Switch>
+      <Match when={props.view === "table"}>
+        <EmptyState
+          icon={<LayoutGrid />}
+          title="The table view is on its way"
+          description="Cards show every token for now."
+          class="min-h-58"
+        >
+          <Button variant="outline" size="sm" onClick={() => props.onView("cards")}>
+            Show cards
+          </Button>
+        </EmptyState>
+      </Match>
+      <Match when>
+        <Loading on={listKey()} fallback={<TokenListSkeleton />}>
+          <Show
+            when={page().total > 0}
+            fallback={
+              <NoTokens filter={props.filter} onChip={props.onChip} onClear={props.onClear} />
+            }
+          >
+            <ul class={grid}>
+              <For each={page().tokens} keyed={(token) => token.id}>
+                {(token) => (
+                  <li class="flex min-w-0">
+                    <TokenCard token={token()} class="min-w-0 flex-1" />
+                  </li>
+                )}
+              </For>
+            </ul>
+            <div class="mt-6 flex justify-center max-md:mt-4">
+              <Button
+                href={allTokensHref}
+                variant="outline"
+                class="h-9 text-sm max-md:h-11 max-md:w-full"
+              >
+                View all tokens
+              </Button>
+            </div>
+          </Show>
+          {/* Says what a filter or search found, without moving focus. */}
+          <p role="status" class="sr-only">
+            {page().total === 1 ? "1 token" : `${formatCount(page().total)} tokens`}
+          </p>
+        </Loading>
+      </Match>
+    </Switch>
+  );
+}
+
+// What each chip says when it has nothing, and where it points instead.
+const empties = {
+  all: {
+    title: "No tokens yet",
+    description: "Tokens show up here as soon as they launch.",
+    action: undefined,
+  },
+  today: {
+    title: "Nothing launched today",
+    description: "Tokens launched in the last 24 hours show up here.",
+    action: { label: "Show all tokens", chip: "all" },
+  },
+  strong: {
+    title: "No token has a strong score yet",
+    description: `A token scoring ${STRONG_SCORE} or more shows up here.`,
+    action: { label: "Show all tokens", chip: "all" },
+  },
+  locked: {
+    title: "No token has its founders locked",
+    description: "A token shows up here once every founder's share is locked after launch.",
+    action: { label: "Show all tokens", chip: "all" },
+  },
+} satisfies Record<
+  TokenChip,
+  { title: string; description: string; action?: { label: string; chip: TokenChip } }
+>;
+
+/** A filter or search that found nothing: what it shows, and the way out. */
+export function NoTokens(props: {
+  filter: TokenFilter;
+  onChip: (chip: TokenChip) => void;
+  onClear: () => void;
+}) {
+  const empty = () => empties[props.filter.chip];
+  return (
+    <Show
+      when={!props.filter.q}
+      fallback={
+        <EmptyState
+          icon={<SearchX />}
+          title="No tokens match"
+          description="Try another search or chip, or clear the filters to see every token."
+          class="min-h-58"
+        >
+          <Button variant="outline" size="sm" onClick={props.onClear}>
+            Clear filters
+          </Button>
+        </EmptyState>
+      }
+    >
+      <EmptyState
+        icon={<FunnelX />}
+        title={empty().title}
+        description={empty().description}
+        class="min-h-58"
+      >
+        <Show
+          when={empty().action}
+          fallback={
+            <Button href={launchHref} variant="outline" size="sm">
+              Launch a token
+            </Button>
+          }
+        >
+          {(action) => (
+            <Button variant="outline" size="sm" onClick={() => props.onChip(action().chip)}>
+              {action().label}
+            </Button>
+          )}
+        </Show>
+      </EmptyState>
+    </Show>
+  );
+}
+
+function TokenListSkeleton() {
+  return (
+    <div aria-busy="true" class={grid}>
+      <Repeat count={CARD_SKELETONS}>
+        {(index) => (
+          // A phone shows three; the rest would only push the footer away.
+          <TokenCardSkeleton class={index > 2 ? "max-md:hidden" : undefined} />
+        )}
+      </Repeat>
+    </div>
+  );
+}

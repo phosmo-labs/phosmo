@@ -1,90 +1,105 @@
 import { Title } from "@solidjs/meta";
-import type { RouteDefinition } from "@solidjs/router";
-import { For, Show, createMemo } from "solid-js";
+import { type RouteDefinition, useLocation, useSearchParams } from "@solidjs/router";
+import { createMemo, Loading, Show } from "solid-js";
 
-import Counter from "~/components/Counter";
-import { getCurrentUser, getUsers, login, logout } from "~/lib/users";
-import logo from "~/logo.svg";
-import { paths } from "~/router";
+import { DiscoverHero } from "~/components/discover/discover-hero";
+import { LaneSlot } from "~/components/discover/lane-slot";
+import { type FilterChange, TokenFilters, ViewSwitch } from "~/components/discover/token-filters";
+import { TokenList } from "~/components/discover/token-list";
+import { Skeleton } from "~/components/ui/skeleton";
+import { countdowns } from "~/lib/features";
+import { formatCount } from "~/lib/format";
+import type { TokenFilter, TokenView } from "~/lib/token";
+import {
+  filterFromQuery,
+  getLaunchingSoon,
+  getTokens,
+  getTopTokens,
+  queryFor,
+  queryForView,
+  queryFromSearch,
+  viewFromQuery,
+} from "~/lib/tokens";
+import { isWalletConnected } from "~/lib/wallet";
 
-// The preload starts these fetches as navigation begins — and it doubles as
-// the page's single-flight manifest: after a mutation, the server reruns it
-// to put the refreshed data on the action response itself.
+// Discover, the home page: the hero for visitors without a wallet, the lane
+// (tokens launching soon, or the top tokens while countdowns are off), then
+// every token as cards. The filter and the view live in the URL
+// (lib/tokens.ts), so a shared link or Back shows the same list.
+
 export const route = {
-  preload: () => {
-    void getCurrentUser();
-    void getUsers();
+  preload: ({ location }) => {
+    void (countdowns ? getLaunchingSoon() : getTopTokens());
+    void getTokens(filterFromQuery(queryFromSearch(location.search)));
   },
 } satisfies RouteDefinition;
 
-// Dev only. Vite replaces import.meta.env.DEV with false in production builds.
-// Decide here at module level, not with `{import.meta.env.DEV && …}` in JSX:
-// Solid wraps JSX conditions in a memo, which keeps the dead branch in the bundle.
-const WorkbenchLink = import.meta.env.DEV
-  ? () => (
-      <a
-        href={paths.dev.ui()}
-        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
-      >
-        UI Workbench
-      </a>
-    )
-  : () => null;
+export default function Discover() {
+  const location = useLocation();
+  const [, setParams] = useSearchParams();
+  const query = createMemo(() => queryFromSearch(location.search));
+  const filter = createMemo(() => filterFromQuery(query()));
+  const view = createMemo(() => viewFromQuery(query()));
 
-export default function Home() {
-  // Server-function reads: the signed-in user comes off the session cookie
-  // (see src/server/session.ts); the user list feeds the sign-in form.
-  const me = createMemo(() => getCurrentUser());
-  const users = createMemo(() => getUsers());
+  // Each change replaces the history entry and keeps the scroll: Back leaves
+  // Discover instead of stepping through every chip.
+  const change: FilterChange = (key, value) => {
+    setParams(queryFor(key, value), { replace: true, scroll: false });
+  };
+  const changeView = (next: TokenView) =>
+    setParams(queryForView(next), { replace: true, scroll: false });
+  const clearFilters = () =>
+    setParams(
+      { ...queryFor("chip", "all"), ...queryFor("q", "") },
+      { replace: true, scroll: false },
+    );
 
   return (
-    <main class="flex flex-col items-center gap-4 px-4 py-12 text-center">
-      <Title>Home - Solid App</Title>
-      <img src={logo} class="h-[24vmin]" alt="Solid logo" />
-      <h1 class="text-3xl font-semibold">Hello Solid!</h1>
-      <Counter />
-      <p>
-        Edit <code class="font-mono text-sm">src/routes/index.tsx</code> and save to reload.
-      </p>
-      {/* The session pillar: login/logout are form actions posting to server
-          functions — plain form posts, so they work before hydration too. */}
-      <Show
-        when={me()}
-        fallback={
-          <form action={login} method="post" class="flex items-center gap-2">
-            <select name="id" class="rounded-md border border-border bg-surface px-3 py-2 text-sm">
-              <For each={users()}>{(user) => <option value={user.id}>{user.name}</option>}</For>
-            </select>
-            <button
-              type="submit"
-              class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors duration-fast hover:bg-accent-hover active:bg-accent-pressed"
-            >
-              Sign in
-            </button>
-          </form>
-        }
-      >
-        {(user) => (
-          <form action={logout} method="post" class="flex items-center gap-2">
-            Signed in as {user().name}.
-            <button
-              type="submit"
-              class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors duration-fast hover:bg-accent-hover active:bg-accent-pressed"
-            >
-              Sign out
-            </button>
-          </form>
-        )}
+    <main class="mx-auto flex w-full max-w-[83rem] flex-col px-4 pt-4 pb-16 md:px-6 md:pt-7">
+      <Title>Discover - Phosmo</Title>
+      <Show when={!isWalletConnected()} fallback={<h1 class="sr-only">Discover</h1>}>
+        <DiscoverHero exploreHref="#tokens" class="mb-4 md:mb-7" />
       </Show>
-      <a
-        href="https://v2.solidjs.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
+      <div class="pt-2">
+        <LaneSlot countdowns={countdowns} />
+      </div>
+      <section
+        id="tokens"
+        class="mt-10 flex scroll-mt-18 flex-col gap-4 md:mt-14 md:scroll-mt-20 md:gap-5"
       >
-        Learn Solid
-      </a>
-      <WorkbenchLink />
+        {/* One row on a wide screen: heading, filters, view. On a phone the
+            heading shares a row with the view and the filters go below. */}
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+          <div class="flex items-center justify-between gap-3 lg:contents">
+            <TokensHeading filter={filter()} />
+            <ViewSwitch view={view()} onChange={changeView} class="shrink-0 lg:order-3" />
+          </div>
+          <TokenFilters filter={filter()} onChange={change} class="lg:order-2 lg:ml-auto" />
+        </div>
+        <TokenList
+          filter={filter()}
+          view={view()}
+          onChip={(chip) => change("chip", chip)}
+          onClear={clearFilters}
+          onView={changeView}
+        />
+      </section>
     </main>
+  );
+}
+
+/** "Tokens" and how many match the filter. */
+function TokensHeading(props: { filter: TokenFilter }) {
+  const page = createMemo(() => getTokens(props.filter));
+  return (
+    <h2 class="flex items-baseline gap-2">
+      <span class="text-lg font-semibold md:text-xl">Tokens</span>
+      <Loading fallback={<Skeleton class="h-3 w-6 rounded-full" />}>
+        <span class="text-[0.875rem] text-text-muted tabular-nums md:text-base">
+          {formatCount(page().total)}
+          <span class="sr-only"> {page().total === 1 ? "token" : "tokens"}</span>
+        </span>
+      </Loading>
+    </h2>
   );
 }
