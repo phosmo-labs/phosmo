@@ -256,7 +256,7 @@ function AvatarDemos() {
   return (
     <Demo
       title="Avatar and AvatarStack"
-      hint="A picture; without one, squares from the address, or a gradient from it with initials when there's a name (not at sm). The last one's picture fails to load."
+      hint="A picture; without one, squares from the address, one shape from it on a disc of its hue, or a gradient from it with initials when there's a name (not at sm). The last one's picture fails to load."
     >
       <div class="flex flex-col gap-4">
         <SegmentedControl
@@ -266,6 +266,7 @@ function AvatarDemos() {
           onValueChange={(value) => value && setLook(value as AvatarLook)}
         >
           <SegmentedControlItem value="squares">squares</SegmentedControlItem>
+          <SegmentedControlItem value="shapes">shapes</SegmentedControlItem>
           <SegmentedControlItem value="gradient">gradient</SegmentedControlItem>
         </SegmentedControl>
         <For each={["sm", "md", "lg"] as const}>

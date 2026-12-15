@@ -17,8 +17,9 @@ import { type Founder, foundersForCard } from "~/lib/token";
 //   the band (a white face on a pale band, two white faces overlapping) and
 //   fades into a picture that already stands apart, as a token picture's
 //   edge does.
-// Without an upload a founder shows the address's gradient: squares at this
-// size fall between whole pixels on a 1x screen and look lopsided.
+// Without an upload a founder shows the address's shape: one bold silhouette
+// still tells faces apart at this size and dimmed, where gradients look alike
+// and squares fall between whole pixels on a 1x screen and look lopsided.
 
 type FounderFacesSize = "sm" | "md";
 
@@ -74,7 +75,7 @@ export function FounderFaces(props: FounderFacesProps) {
               src={founder.picture}
               name={founder.name}
               address={founder.address}
-              look="gradient"
+              look="shapes"
               size="sm"
               decorative
               class={cn(

@@ -1,7 +1,14 @@
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, test } from "vite-plus/test";
 
-import { Avatar, avatarGradient, avatarSquares, AvatarStack, initials } from "./avatar";
+import {
+  Avatar,
+  avatarGradient,
+  avatarShape,
+  avatarSquares,
+  AvatarStack,
+  initials,
+} from "./avatar";
 
 const address = "0x71c4b2e19f3a8d0c6e55a2b9d1f04e7c3a9a2f00";
 
@@ -19,6 +26,30 @@ describe("<Avatar />", () => {
     ));
     expect(container).toHaveTextContent("SO");
     expect(container.querySelector("rect")).toBeNull();
+  });
+
+  test("the shapes look draws one shape on a disc, without initials", () => {
+    const { container } = render(() => (
+      <Avatar name="Sol Ortega" address={address} look="shapes" />
+    ));
+    expect(container.querySelectorAll("rect")).toHaveLength(1);
+    expect(container.querySelectorAll("path")).toHaveLength(1);
+    expect(container).not.toHaveTextContent("SO");
+    expect(screen.getByText("Sol Ortega")).toHaveClass("sr-only");
+  });
+
+  test("the same address always gives the same shape, in any case", () => {
+    expect(avatarShape(address)).toEqual(avatarShape(address.toUpperCase()));
+  });
+
+  test("addresses spread over many shapes", () => {
+    const seen = new Set(
+      Array.from({ length: 200 }, (_, i) => {
+        const shape = avatarShape(`0x${i.toString(16).padStart(40, "0")}`);
+        return `${shape.d} ${shape.turn}`;
+      }),
+    );
+    expect(seen.size).toBeGreaterThan(30);
   });
 
   test("decorative hides it from screen readers", () => {

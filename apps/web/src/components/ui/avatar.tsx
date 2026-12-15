@@ -3,18 +3,20 @@ import {
   AvatarImage as SdkAvatarImage,
   Avatar as SdkAvatar,
 } from "@ui-sdk/solid/avatar";
-import { For, Show } from "solid-js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
 // A person or wallet: founders, profiles, backers. Without a picture it shows a
 // mirrored square pattern made from the address, the same on every visit: it
-// tells lookalike addresses apart. `look="gradient"` shows a gradient from the
-// address instead, calmer, with initials on top when there is a name.
+// tells lookalike addresses apart. `look="shapes"` shows one bold shape from
+// the address on a disc of its hue instead, which still reads at 16 or 18px
+// and when dimmed; `look="gradient"` a gradient, calmer, with initials on top
+// when there is a name.
 
 export type AvatarSize = "sm" | "md" | "lg";
 
-export type AvatarLook = "gradient" | "squares";
+export type AvatarLook = "gradient" | "shapes" | "squares";
 
 export type AvatarProps = {
   src?: string;
@@ -25,7 +27,7 @@ export type AvatarProps = {
   size?: AvatarSize;
   /** The name already shows beside it: hide the avatar from screen readers. */
   decorative?: boolean;
-  /** Without a picture: squares (default), or a gradient that carries initials. */
+  /** Without a picture: squares (default), one shape, or a gradient that carries initials. */
   look?: AvatarLook;
   class?: string;
 };
@@ -91,6 +93,78 @@ export function avatarSquares(seed: string) {
   return cells;
 }
 
+// Sixteen bold shapes on a 24-unit grid, centred on 12,12, each with the
+// turns that read as a different shape: 41 in all. None looks like a control
+// (a plus, a cross, a minus, a play), since a face often sits beside buttons.
+const shapes: { d: string; turns: number[]; evenodd?: true }[] = [
+  { d: "M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13Z", turns: [0] },
+  {
+    d: "M12 4.75a7.25 7.25 0 1 0 0 14.5a7.25 7.25 0 1 0 0-14.5Zm0 3.75a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7Z",
+    turns: [0],
+    evenodd: true,
+  },
+  {
+    d: "M8.75 6h6.5A2.75 2.75 0 0 1 18 8.75v6.5A2.75 2.75 0 0 1 15.25 18h-6.5A2.75 2.75 0 0 1 6 15.25v-6.5A2.75 2.75 0 0 1 8.75 6Z",
+    turns: [0],
+  },
+  { d: "M12 4.25 19.75 12 12 19.75 4.25 12Z", turns: [0] },
+  { d: "M12 4.75 19.5 17.5h-15Z", turns: [0, 180] },
+  { d: "M4.75 15a7.25 7.25 0 0 1 14.5 0Z", turns: [0, 90, 180, 270] },
+  {
+    d: "M12 4.25Q14.25 9.75 19.75 12Q14.25 14.25 12 19.75Q9.75 14.25 4.25 12Q9.75 9.75 12 4.25Z",
+    turns: [0],
+  },
+  { d: "M12 4.75l6.3 3.63v7.24L12 19.25l-6.3-3.63V8.38Z", turns: [0, 90] },
+  { d: "M5.5 5.5h13L12 12l6.5 6.5h-13L12 12Z", turns: [0, 90] },
+  {
+    d: "M8 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Zm8 0a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z",
+    turns: [0, 45, 90, 135],
+  },
+  { d: "M4.75 15.5a7.25 7.25 0 0 1 14.5 0h-3.75a3.5 3.5 0 0 0-7 0Z", turns: [0, 90, 180, 270] },
+  { d: "M12 5h7v7a7 7 0 1 1-7-7Z", turns: [0, 90, 180, 270] },
+  {
+    d: "M12 5.9a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2ZM14.86 10.85a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2ZM9.14 10.85a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z",
+    turns: [0, 180],
+  },
+  { d: "M4.75 12A9 9 0 0 1 19.25 12A9 9 0 0 1 4.75 12Z", turns: [0, 45, 90, 135] },
+  { d: "M7.75 16.25V6.25A10 10 0 0 1 17.75 16.25Z", turns: [0, 90, 180, 270] },
+  { d: "M17.17 6.04A7 7 0 1 0 17.17 17.96A6 6 0 1 1 17.17 6.04Z", turns: [0, 90, 180, 270] },
+];
+
+/**
+ * One shape from the address, in near white on a disc of the address's hue:
+ * the same in both themes, as a face should be. The disc's lightness keeps
+ * every hue clear of a pale band and of a dark one.
+ */
+export function avatarShape(seed: string) {
+  const text = seed.toLowerCase();
+  const bits = hash(`${text}#shape`);
+  const shape = shapes[bits % shapes.length];
+  const hue = addressHue(text);
+  return {
+    d: shape.d,
+    evenodd: shape.evenodd ?? false,
+    turn: shape.turns[(bits >>> 4) % shape.turns.length],
+    disc: `oklch(58% 0.15 ${hue})`,
+    mark: `oklch(97% 0.02 ${hue})`,
+  };
+}
+
+function AvatarShape(props: { seed: string }) {
+  const shape = createMemo(() => avatarShape(props.seed));
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="absolute inset-0 size-full">
+      <rect width="24" height="24" fill={shape().disc} />
+      <path
+        d={shape().d}
+        fill={shape().mark}
+        fill-rule={shape().evenodd ? "evenodd" : undefined}
+        transform={`rotate(${shape().turn} 12 12)`}
+      />
+    </svg>
+  );
+}
+
 export function initials(name: string) {
   const words = name
     .replace(/^@/, "")
@@ -125,25 +199,28 @@ export function Avatar(props: AvatarProps) {
         style={avatarGradient(seed())}
         class="text-white relative flex size-full items-center justify-center font-semibold"
       >
-        <Show
-          when={props.look !== "gradient"}
-          fallback={
-            <Show when={props.name && props.size !== "sm"}>
-              <span aria-hidden="true">{initials(props.name ?? "")}</span>
-            </Show>
-          }
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 4 4"
-            shape-rendering="crispEdges"
-            class="absolute inset-0 size-full"
-          >
-            <For each={avatarSquares(seed())} keyed={false}>
-              {(cell) => <rect x={cell().x} y={cell().y} width="1" height="1" fill={cell().fill} />}
-            </For>
-          </svg>
-        </Show>
+        <Switch>
+          <Match when={(props.look ?? "squares") === "squares"}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 4 4"
+              shape-rendering="crispEdges"
+              class="absolute inset-0 size-full"
+            >
+              <For each={avatarSquares(seed())} keyed={false}>
+                {(cell) => (
+                  <rect x={cell().x} y={cell().y} width="1" height="1" fill={cell().fill} />
+                )}
+              </For>
+            </svg>
+          </Match>
+          <Match when={props.look === "shapes"}>
+            <AvatarShape seed={seed()} />
+          </Match>
+          <Match when={props.name && props.size !== "sm"}>
+            <span aria-hidden="true">{initials(props.name ?? "")}</span>
+          </Match>
+        </Switch>
         <Show when={!props.decorative && label()}>
           <span class="sr-only">{label()}</span>
         </Show>
