@@ -258,15 +258,14 @@
      outline on the light metal; light in dark, where a black ring smears
      into the dark metal. */
   --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1));
-  /* The hero's secondary button in dark: glass over the plate, a faint white
-     a touch brighter at the top than the bottom (an echo of the light key's
-     shading), brighter on hover, with a light top row in place of the dark
-     one. Light keeps the solid near-white button, so these are dark-only. */
-  --color-plate-glass: rgb(255 255 255 / 0.08);
-  --color-plate-glass-end: rgb(255 255 255 / 0.03);
-  --color-plate-glass-hover: rgb(255 255 255 / 0.13);
-  --color-plate-glass-hover-end: rgb(255 255 255 / 0.07);
-  --color-plate-glass-top: rgb(255 255 255 / 0.07);
+  /* The hero's secondary button on the brushed plate: one solid colour that
+     changes on hover, as the primary beside it does. Near white in light
+     and a step above the metal in dark (as surface-raised); hover moves it
+     about as far as the primary's hover moves the blue, darker in light,
+     lighter in dark; pressed under reduced motion, a step below rest. */
+  --color-plate-key: light-dark(var(--neutral-1), var(--neutral-5));
+  --color-plate-key-hover: light-dark(var(--neutral-3), var(--neutral-6));
+  --color-plate-key-pressed: light-dark(var(--neutral-4), var(--neutral-4));
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the
@@ -344,10 +343,11 @@
   --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
   --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
   --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
-  /* The hero's secondary button on the plate: in light, a tight contact
-     shadow plus a short soft one below, there to set the pale key off the
-     pale metal, not as an effect. In dark, none: its light ring already
-     sets it off the dark metal, so it matches the shadowless primary. */
+  /* The hero's two buttons on the plate: in light, a tight contact shadow
+     plus a short soft one below, there to set the pale key off the pale
+     metal, not as an effect; the primary takes it too, so both sit alike.
+     In dark, none: the secondary's light ring already sets it off the dark
+     metal. */
   --shadow-plate-key:
     0 1px 2px light-dark(rgb(16 24 40 / 0.07), transparent),
     0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), transparent);

@@ -1,8 +1,8 @@
-import { ScoreDot } from "~/components/ui/score-bar";
 import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/cn";
 import { type Token, tokenHref } from "~/lib/token";
 
+import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
 import { cardFace, cardLift, cardLink, Holders, PairAmount } from "./token-card";
 import { pictureStyle, TokenPicture } from "./token-picture";
@@ -35,7 +35,7 @@ export function TopTokenCard(props: { token: Token; class?: string }) {
                 <span class="text-xs text-text-muted">${props.token.ticker}</span>
               </a>
             </h3>
-            <ScoreDot value={props.token.score} class="shrink-0 text-sm leading-4 font-semibold" />
+            <CardScore score={props.token.score} class="text-sm leading-4 font-semibold" />
           </div>
           <div class="flex items-center justify-between gap-3 pr-1.5">
             <PairAmount

@@ -6,7 +6,6 @@ import Users from "@lucide/solid/icons/users";
 import { For, Show } from "solid-js";
 
 import { PriceChange } from "~/components/ui/price";
-import { ScoreDot } from "~/components/ui/score-bar";
 import { Skeleton } from "~/components/ui/skeleton";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
@@ -21,6 +20,7 @@ import {
   tokenHref,
 } from "~/lib/token";
 
+import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
 import { pictureStyle, TokenPicture } from "./token-picture";
 
@@ -184,9 +184,9 @@ export function TokenCard(props: TokenCardProps) {
                   </span>
                 </a>
               </h3>
-              <ScoreDot
-                value={props.token.score}
-                class="shrink-0 gap-1.5 pt-0.75 text-[0.875rem] leading-4.5 font-semibold"
+              <CardScore
+                score={props.token.score}
+                class="gap-1.5 pt-0.75 text-[0.875rem] leading-4.5 font-semibold"
               />
             </div>
             <div class="flex h-4.5 items-center justify-between gap-3 pr-2">

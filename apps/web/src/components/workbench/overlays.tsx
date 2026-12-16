@@ -32,6 +32,7 @@ import {
   DrawerTrigger,
 } from "~/components/ui/drawer";
 import { Field, FieldLabel } from "~/components/ui/field";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "~/components/ui/hover-card";
 import { IconButton } from "~/components/ui/icon-button";
 import {
   Menu,
@@ -53,6 +54,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { ScoreDot } from "~/components/ui/score-bar";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
   Select,
@@ -324,6 +326,32 @@ function TooltipDemos() {
   );
 }
 
+function HoverCardDemos() {
+  return (
+    <Demo
+      title="Hover Card"
+      hint="Rest on the score or Tab to it: a line on what it is and a link to more. The score is a link itself; a tap follows it and never opens the card."
+    >
+      <HoverCard>
+        <HoverCardTrigger
+          href="#hover-card"
+          render={(part) => (
+            <a {...part} class="flex w-fit rounded-xs pointer-fine:cursor-help">
+              <ScoreDot value={84} class="gap-1.5 text-[0.875rem] leading-4.5 font-semibold" />
+            </a>
+          )}
+        />
+        <HoverCardContent side="top">
+          <p>Rates how safely this launch is set up, from 0 to 100.</p>
+          <Button href="#hover-card" variant="link" size="sm" class="self-start">
+            How the score works
+          </Button>
+        </HoverCardContent>
+      </HoverCard>
+    </Demo>
+  );
+}
+
 function MenuDemos() {
   const [shown, setShown] = createSignal(["Monad"]);
   const [sort, setSort] = createSignal("trending");
@@ -488,6 +516,7 @@ export function Overlays() {
       <DrawerDemos />
       <PopoverDemos />
       <TooltipDemos />
+      <HoverCardDemos />
       <MenuDemos />
       <ToastDemos />
     </div>

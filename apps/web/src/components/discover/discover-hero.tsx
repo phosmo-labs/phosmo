@@ -27,20 +27,17 @@ const networks = [{ name: "Monad", Icon: NetworkMonad }] satisfies {
 const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 
 // A secondary button on the brushed plate: its usual greys sit inside the
-// metal's own range, so it blends in, most of all on hover. In light it is a
-// key: near white at the top shading to surface-2 at the bottom, a step
-// deeper on hover, still above the metal. In dark it is glass: a faint white
-// over the metal, a touch brighter at the top, blurred behind it, with a
-// light ring and top line, brighter on hover. A press keeps the hover fill
-// (it only sinks), or steps back under reduced motion. Its ring is the
-// plate's (`edge-plate-ring`); in light a soft shadow (`plate-key`) sets it off.
-// The gradient is the whole fill, so the variant's solid colours are cleared.
+// metal's own range, so it blends in, most of all on hover. Here it is a key
+// in one solid colour (`plate-key`): near white in light, a step above the
+// metal in dark, and on hover a step darker in light and lighter in dark,
+// about as far as the primary's blue moves, through the same colour
+// transition. A press keeps the hover fill (it only sinks), or steps below
+// rest under reduced motion. Its ring is the plate's (`edge-plate-ring`); in
+// light a soft shadow (`plate-key`) sets the pale key off the pale metal,
+// and the primary takes it too, so the two keys sit on the plate alike.
 const onPlate = [
   "shadow-plate-key [--edge-ring:var(--color-edge-plate-ring)]",
-  "bg-transparent popup-open:bg-transparent not-unavailable:hover:bg-transparent motion-safe:not-unavailable:active:bg-transparent motion-reduce:not-unavailable:active:bg-transparent",
-  "bg-linear-to-b from-surface-raised to-surface-2 not-unavailable:hover:to-surface-hover motion-safe:not-unavailable:active:to-surface-hover motion-reduce:not-unavailable:active:to-surface-active",
-  "dark:from-plate-glass dark:to-plate-glass-end dark:backdrop-blur-sm dark:[--edge-top:var(--color-plate-glass-top)]",
-  "dark:not-unavailable:hover:from-plate-glass-hover dark:not-unavailable:hover:to-plate-glass-hover-end dark:motion-safe:not-unavailable:active:from-plate-glass-hover dark:motion-safe:not-unavailable:active:to-plate-glass-hover-end dark:motion-reduce:not-unavailable:active:from-plate-glass dark:motion-reduce:not-unavailable:active:to-plate-glass-end",
+  "bg-plate-key popup-open:bg-plate-key-hover not-unavailable:hover:bg-plate-key-hover motion-safe:not-unavailable:active:bg-plate-key-hover motion-reduce:not-unavailable:active:bg-plate-key-pressed",
 ];
 
 export function DiscoverHero(props: { exploreHref: string; class?: string }) {
@@ -76,7 +73,7 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
         </div>
       </div>
       <div class="flex gap-2">
-        <Button href={launchHref} class={heroButton}>
+        <Button href={launchHref} class={cn(heroButton, "shadow-plate-key")}>
           <Rocket aria-hidden="true" />
           Launch a token
         </Button>

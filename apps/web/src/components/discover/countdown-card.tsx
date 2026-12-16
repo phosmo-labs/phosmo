@@ -2,12 +2,12 @@ import Users from "@lucide/solid/icons/users";
 import { createSignal, onSettled } from "solid-js";
 
 import { Countdown } from "~/components/ui/countdown";
-import { ScoreDot } from "~/components/ui/score-bar";
 import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
 import { type CountdownToken, tokenHref } from "~/lib/token";
 
+import { CardScore } from "./card-score";
 import { cardFace, cardLift, cardLink, PairAmount } from "./token-card";
 import { TokenPicture } from "./token-picture";
 
@@ -54,13 +54,14 @@ export function CountdownCard(props: { token: CountdownToken; class?: string }) 
                 <span class="text-sm text-text-muted">${props.token.ticker}</span>
               </a>
             </h3>
-            <p class="flex shrink-0 items-center gap-1">
-              <ScoreDot
-                value={props.token.score}
+            <div class="flex shrink-0 items-center gap-1">
+              <CardScore
+                score={props.token.score}
+                soFar
                 class="gap-1.5 text-[0.875rem] leading-4.5 font-semibold"
               />
               <span class="text-xs text-text-muted">so far</span>
-            </p>
+            </div>
           </div>
           <div class="flex h-5.5 items-center justify-between gap-3">
             <Countdown

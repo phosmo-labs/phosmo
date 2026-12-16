@@ -113,6 +113,9 @@ export const allTokensHref = "/tokens";
 /** Where launching a token starts. Not built yet, so this lands on the 404 page. */
 export const launchHref = "/create";
 
+/** The page that explains the score, which a card's score links to. */
+export const scoreHref = "/score";
+
 // ---------------------------------------------------------------------------
 // Lists
 

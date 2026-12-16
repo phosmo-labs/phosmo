@@ -17,9 +17,9 @@ describe("<TokenCard />", () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW }));
   afterEach(() => vi.useRealTimers());
 
-  test("one link to the token page; every figure named for screen readers", () => {
+  test("the name links to the token page; every figure named for screen readers", () => {
     const container = card();
-    const link = screen.getByRole("link");
+    const link = screen.getByRole("link", { name: /^Fernling/ });
     expect(link).toHaveAttribute("href", "/token/monad-0xabc");
     expect(link).toHaveTextContent("Fernling$FERN");
     const text = spoken(container);
@@ -57,6 +57,13 @@ describe("<TokenCard />", () => {
     const text = spoken(container);
     expect(text).toContain("Founders: 0x9c04…71ab");
     expect(text).not.toMatch(/and \d+ more/);
+  });
+
+  test("the score links to the page that explains it", () => {
+    card();
+    // jsdom drops the spaces around the number in the accessible name.
+    const score = screen.getByRole("link", { name: /^Score ?84 ?of 100, Strong$/ });
+    expect(score).toHaveAttribute("href", "/score");
   });
 
   test("signals: what the token did at launch, each with its tip", () => {

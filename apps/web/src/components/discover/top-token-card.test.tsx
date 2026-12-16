@@ -7,7 +7,10 @@ import { TopTokenCard } from "./top-token-card";
 describe("<TopTokenCard />", () => {
   test("less than a grid card: the bare 24h volume, compact holders, the founders", () => {
     const { container } = render(() => <TopTokenCard token={testToken()} />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/token/monad-0xabc");
+    expect(screen.getByRole("link", { name: /^Fernling/ })).toHaveAttribute(
+      "href",
+      "/token/monad-0xabc",
+    );
     const text = spoken(container);
     expect(text).toContain("24h volume 48.2K MON");
     expect(text).toContain("Holders: 2.3K");
