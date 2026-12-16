@@ -11,7 +11,7 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 
 ## Toolchain
 
-- Run everything through `vp`. Bun is the package manager underneath (`vp install`, `vp add`); the dev tooling runs on Node 26.14.0 from `.node-version`; the production server runs on Bun (`start`), with `start:node` as the Node fallback.
+- Run everything through `vp`. Bun is the package manager underneath (`vp install`, `vp add`); the dev tooling runs on Node 26.15.0 from `.node-version`; the production server runs on Bun (`start`), with `start:node` as the Node fallback.
 - Repo scripts in `scripts/` run on Bun (`bun scripts/<name>.ts`, exposed through `vp run <name>`), not `vpx`: write them with Bun APIs (`Bun.file`, `Bun.write`, `Bun.Glob`). The root `tsconfig.json` covers only root files and carries the Bun types. `run.cache` is on for scripts too, and a cache hit replays output without running the script: a script that writes or deletes files becomes a `run.tasks` entry with `cache: false` in the root `vite.config.ts`.
 - Lint, format and type-check settings live only in the root `vite.config.ts`. Put package-specific rules in its `lint.overrides` / `fmt.overrides`: `vp check` ignores `lint` and `fmt` blocks in package configs.
 - The formatter sorts imports (`fmt.sortImports`). It moves a comment that touches an import along with that import: leave a blank line between a file's header comment and its first import.

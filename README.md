@@ -4,7 +4,7 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 
 ## Setup
 
-You need [Vite+](https://viteplus.dev) (`vp`). It brings the pinned Bun (package manager) and Node 26.14.0 (dev tooling, from `.node-version`).
+You need [Vite+](https://viteplus.dev) (`vp`). It brings the pinned Bun (package manager) and Node 26.15.0 (dev tooling, from `.node-version`).
 
 ```bash
 vp install

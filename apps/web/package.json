@@ -14,7 +14,7 @@
     "start:node": "node --env-file-if-exists=.env dist/server/node.js"
   },
   "dependencies": {
-    "@lucide/solid": "1.88.0",
+    "@lucide/solid": "1.91.0",
     "@remix-run/cookie": "1.0.4",
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "2.0.1",
@@ -37,9 +37,9 @@
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@testing-library/jest-dom": "8.0.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "filesystem-routing": "0.5.0",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "typescript": "7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"

@@ -17,8 +17,8 @@
   "devDependencies": {
     "@types/bun": "1.4.5",
     "eslint-plugin-solid": "0.20.1",
-    "fallow": "3.54.0",
-    "modern-web-guidance": "1.0.3",
+    "fallow": "3.58.0",
+    "modern-web-guidance": "1.0.4",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
@@ -36,7 +36,7 @@
     "node": ">=22.18.0"
   },
   "catalog": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "vite-plus": "1.9.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0"
   }
 }
