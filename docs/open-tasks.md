@@ -39,6 +39,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Score page**: "How the score works" (`/score`, where a card's score links) is a first draft. It names the quick-launch score's six factors without weights, which aren't set yet: `design/score-formula.md` is the seed formula. It also says the score is final at launch; check that against founder locks, which can be extended after launch. With the quick-launch score formula. → `apps/web/src/routes/score.tsx`
 - **Networks after Monad**, and the commit currency on them (each chain's native token instead of MON). Discover then gets an "All networks" menu beside the view switch, as on pools.xyz. → `design/app-structure.md`
 - **Launch type menu**: once seeds (the Phosmo launch) arrive, an "All tokens" menu beside the view switch, as on pools.xyz, could pick quick launches or Phosmo launches instead of the planned Seeds tab. Decide with the seed pages. → `design/app-structure.md`
+- **Seed designs**, parked with Seeds: the seed page mockups and the touch "How to read a card" sheet ("Combined direction" page, drafted 10 December 2026) wait for review, and the seed page's states beyond live for design. With the presale launch. → `design/discover.md`, "Touch"
 
 ## Platform
 
