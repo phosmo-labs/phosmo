@@ -20,6 +20,11 @@ export type AmountFormat = {
   fractionDigits?: number;
   /** 1.2K, 3.4M: for cards and stats. */
   compact?: boolean;
+  /**
+   * Significant digits in place of fraction digits, as a card shows a market
+   * cap: 3 gives "231K" and "38.5K". Cut like the rest.
+   */
+  significantDigits?: number;
 };
 
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -42,7 +47,9 @@ export function formatAmount(value: bigint | string, options: AmountFormat = {})
   const decimal = typeof value === "bigint" ? toDecimal(value, options.decimals ?? 18) : value;
   const fractionDigits = options.fractionDigits ?? (options.compact ? 1 : 4);
   const format = formatter({
-    maximumFractionDigits: fractionDigits,
+    ...(options.significantDigits
+      ? { maximumSignificantDigits: options.significantDigits }
+      : { maximumFractionDigits: fractionDigits }),
     roundingMode: "trunc",
     notation: options.compact ? "compact" : "standard",
   });
@@ -52,6 +59,11 @@ export function formatAmount(value: bigint | string, options: AmountFormat = {})
     return `${decimal.startsWith("-") ? ">-" : "<"}${smallest}`;
   }
   return text;
+}
+
+/** A count, like backers or seeds: whole, with thousands separators. */
+export function formatCount(value: number): string {
+  return formatter({ maximumFractionDigits: 0 }).format(value);
 }
 
 /** A unit price: four significant digits, so 0.00004213 and 1,234 both read well. */
@@ -77,19 +89,44 @@ const units = [
 
 /**
  * Time left as its two largest units: "3d 4h", "4h 12m", "12m 30s", "45s".
- * `long` spells them out for screen readers: "3 days, 4 hours".
+ * `long` spells them out for screen readers: "3 days, 4 hours". A `count` of 1
+ * keeps only the largest unit, cut down, for a list: "3d", "4h".
  */
-export function formatDuration(ms: number, long = false): string {
+export function formatDuration(ms: number, long = false, count: 1 | 2 = 2): string {
   let rest = Math.max(0, Math.floor(ms / 1000) * 1000);
   const parts: string[] = [];
   for (const unit of units) {
-    const count = Math.floor(rest / unit.ms);
-    rest -= count * unit.ms;
-    if (parts.length === 0 && count === 0 && unit.short !== "s") continue;
-    parts.push(long ? `${count} ${unit.long}${count === 1 ? "" : "s"}` : `${count}${unit.short}`);
-    if (parts.length === 2) break;
+    const value = Math.floor(rest / unit.ms);
+    rest -= value * unit.ms;
+    if (parts.length === 0 && value === 0 && unit.short !== "s") continue;
+    parts.push(long ? `${value} ${unit.long}${value === 1 ? "" : "s"}` : `${value}${unit.short}`);
+    if (parts.length === count) break;
   }
   return parts.join(long ? ", " : " ");
+}
+
+/**
+ * Time left as a clock, for the last hour of a countdown: "12:41", "0:07",
+ * and with hours "1:02:09". Seconds are cut, never rounded up.
+ */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, "0");
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}`
+    : `${minutes}:${seconds}`;
+}
+
+/**
+ * How long ago, in its largest unit: "2d ago", "3h ago", "5m ago", or "just
+ * now" under a minute. `long` spells it out: "2 days ago"; `short` drops the
+ * "ago": "2d", or "now".
+ */
+export function formatTimeAgo(ms: number, long = false, short = false): string {
+  if (ms < 60_000) return short ? "now" : "just now";
+  return short ? formatDuration(ms, long, 1) : `${formatDuration(ms, long, 1)} ago`;
 }
 
 /** When the next whole step of a countdown falls: each second in the last hour, else each minute. */

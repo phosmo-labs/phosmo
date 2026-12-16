@@ -32,6 +32,7 @@ import {
   DrawerTrigger,
 } from "~/components/ui/drawer";
 import { Field, FieldLabel } from "~/components/ui/field";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "~/components/ui/hover-card";
 import { IconButton } from "~/components/ui/icon-button";
 import {
   Menu,
@@ -53,6 +54,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { ScoreDot } from "~/components/ui/score-bar";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
   Select,
@@ -324,6 +326,38 @@ function TooltipDemos() {
   );
 }
 
+function HoverCardDemos() {
+  return (
+    <Demo
+      title="Hover Card"
+      hint="Rest on the score or Tab to it: a line on what it is and a link to more. As on a card, the score is a button that does nothing on a click; a trigger is a link by default. Touch never opens the card."
+    >
+      <HoverCard>
+        <HoverCardTrigger
+          render={(part) => (
+            <button {...part} type="button" class="flex w-fit rounded-xs pointer-fine:cursor-help">
+              <ScoreDot value={84} class="gap-1.5 text-[0.875rem] leading-4.5 font-semibold" />
+            </button>
+          )}
+        />
+        <HoverCardContent side="top">
+          <p>
+            Rates how safely this launch is set up, from 0 to 100.{" "}
+            <Button
+              href="#hover-card"
+              variant="link"
+              size="sm"
+              class="inline underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] not-unavailable:hover:decoration-accent-text"
+            >
+              How it works
+            </Button>
+          </p>
+        </HoverCardContent>
+      </HoverCard>
+    </Demo>
+  );
+}
+
 function MenuDemos() {
   const [shown, setShown] = createSignal(["Monad"]);
   const [sort, setSort] = createSignal("trending");
@@ -488,6 +522,7 @@ export function Overlays() {
       <DrawerDemos />
       <PopoverDemos />
       <TooltipDemos />
+      <HoverCardDemos />
       <MenuDemos />
       <ToastDemos />
     </div>

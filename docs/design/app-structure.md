@@ -1,6 +1,6 @@
 # Phosmo — App structure
 
-**Status:** decided 20 November 2026, updated 21 November. Whiteboard: "Phosmo app map". Wireframes (Figma, "Phosmo — Wireframes") cover Discover and the seed page at desktop 1440 and mobile 390, plus the mobile commit sheet. They are rough greyscale layouts, not visual design (the score bar tint is the one exception). Both founders are happy with the layout; visual design comes later.
+**Status:** decided 20 November 2026, updated 21 November and 14 December (Discover v1, built for tokens after quick launch became v1). Whiteboard: "Phosmo app map". Wireframes (Figma, "Phosmo — Wireframes") cover Discover and the seed page at desktop 1440 and mobile 390, plus the mobile commit sheet. They are rough greyscale layouts, not visual design (the score bar tint is the one exception). Both founders are happy with the layout; visual design comes later.
 
 ## Form
 
@@ -23,20 +23,24 @@
 
 ## Pages
 
-- **Discover (home):** Presale and Quick tabs on the same page, as underline tabs: the status chips below are a SegmentedControl, and two filled switches would compete. Seed cards show raise bar, time left, score, founder count and chain. Public stats strip. No boosted or featured slots.
-  - Sort options: new backers in the last 24h (default, counts backers rather than MON amount) and newest created.
-  - **Hero:** shown only when no wallet is connected; with a wallet connected the page goes straight to the seeds. Kept compact, not a full-screen hero. Can be dynamic. Candidate style: the Y2K-material look, as a brand moment. Its role can grow if Phosmo expands beyond launching.
+- **Discover (home), v1:** one list of launched tokens, no tabs. Seeds join later as a Seeds tab beside Tokens (below). No boosted or featured slots. From the top: the hero, a lane, the tokens.
+  - **Lane:** "Launching soon", the tokens in their countdown, soonest first. Each card shows the time left as a clock, the score so far, what is committed and by how many, and a bar of the time gone; an info button explains countdowns. With countdowns off (`VITE_FEATURE_COUNTDOWNS`) or none running, it shows "Top tokens" by 24h volume instead. Arrows page through it on a wide screen; on a phone it swipes.
+  - **Tokens:** chips Trending (most new holders in the last 24h, the default), New (latest launch first), Top (largest market cap), Strong score (75 or more, highest first) and Founders locked (as Trending), one at a time. Each chip is its own list with its own order, as on pools.xyz, so there is no separate sort; each has a tip saying what it lists. A switch between cards and a table, which isn't designed yet. A card shows the picture (or the ticker's first letter), name, ticker, the score as a coloured dot and number, market cap, 24h change, holders, the founders, signals (founders locked, countdown, LP support) and age, tinted by the picture's colour. The chip, search and view live in the URL, so a link or Back shows the same list. 12 cards, then "View all tokens". Each chip has its own empty state.
+  - **Hero:** shown only when no wallet is connected; with a wallet connected the page goes straight to the tokens. Kept compact, not a full-screen hero. Can be dynamic. Candidate style: the Y2K-material look, as a brand moment. Its role can grow if Phosmo expands beyond launching.
+- **Seeds tab (later, with the presale launch):** seed cards show raise bar, time left, score, founder count and chain, under status chips; sort by new backers in the last 24h (default, counts backers rather than MON amount) or newest created. Public stats strip.
 - **Seed page (core):** raise bar, commit box, score with full breakdown, MON split, vesting, founders, contracts, activity. States: upcoming, live, launched, failed, refund-only. Keeps the same URL after launch.
 - **Create:** quick or presale launch, chain choice, stepped options, live score preview, fee and founder activation inline.
 - **Portfolio:** commitments, claimable now, refunds, vesting.
 - **Profile (`/@handle`):** profile score, past seeds, X link, tips given. A handle is optional but encouraged; it can be set at any time once a wallet is connected.
 - **Static and system pages:** how it works, score method, fees, risk and terms, settings, geo-block page, shutdown placeholder.
+- **Header:** logo, the four pages, search, a theme button (System, Light, Dark) and Connect wallet. Search covers name, ticker and @handle and filters Discover as you type; from another page Enter opens Discover with the search; on a phone a search icon opens the field. No language switch while the app is English only. The footer links the static pages, Settings and Theme.
 
 ## Decisions
 
 - **Score look:** one continuous bar that fills to the score level, tinted by level. Replaces the earlier 5-segment pill bar, which felt busy in lists. Wireframe tints: Weak dark red, Fair amber, Strong green, chosen to differ in brightness as well as hue.
   - **In lists (cards):** bar only, no word, plus a small info icon. Hovering (desktop) or tapping (mobile) the icon opens a tooltip with the number (e.g. 82 / 100), the word (Weak, Fair, Strong) and the top factors.
   - **On the seed page:** bar plus word, and every factor listed, with lock-up first.
+  - **Token cards (v1):** a dot in the level's colour and the number, where a bar won't fit; screen readers hear "Score 84 of 100, Strong".
 - **Group flow:** the seed starts as an off-chain draft. The founder shares an invite link, and co-founders connect and sign a free acceptance. The deploy transaction submits all signatures at once. Seed pages show a few founders, then "and N more".
 - **Signing:** one free sign-in signature, needed only for off-chain edits (handle, profile, seed page text). Commit, claim and quick launch are transactions, so they need no login.
 - **Founder updates:** on-chain parameters lock at go-live. Text, links and images stay editable with a public edit history. Dated update posts may come later.

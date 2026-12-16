@@ -1,19 +1,33 @@
+import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled, Show } from "solid-js";
 
 import { cn } from "~/lib/cn";
-import { formatDateTime, formatDuration, nextTick } from "~/lib/format";
+import { formatClock, formatDateTime, formatDuration, nextTick } from "~/lib/format";
 
-// Time left until a moment, like a presale's end or a vesting step: the two
-// largest units ("3d 4h", "12m 30s"). It ticks each minute, and each second in
-// the last hour. The caller adds the context ("left", "until launch").
+// Time left until a moment, like a launch or a vesting step: the two largest
+// units ("3d 4h", "12m 30s"), only the largest in a list ("3d"), or a clock
+// for a countdown that ends within the hour ("12:41"). It
+// ticks each minute, and each second in the last hour. The caller adds the
+// context ("left", "until launch"), or passes a `prefix` that goes away with
+// the time once it ends ("Ends in 3d", then "Closed"), or a `suffix` ("3d left").
 
 export type CountdownProps = {
-  /** The moment it counts down to. */
+  /** The moment it counts down to. In its last hour the element gets `data-soon`, to stand out in a list. */
   to: Date | number | string;
-  /** Shown once that moment has passed; "Ended" by default. */
+  /** Shown once that moment has passed, in place of the prefix and the time; "Ended" by default. */
   ended?: string;
+  /** Words before the time while it counts, like "Ends in ". */
+  prefix?: string;
+  /** Words after the time while it counts, like " left"; an element to style them apart. */
+  suffix?: JSX.Element;
+  /** 1 keeps only the largest unit ("14h"), for a list; 2 by default ("14h 22m"). */
+  units?: 1 | 2;
+  /** A clock, "12:41" (with hours "1:02:09"), in place of units: a short countdown in full view. */
+  clock?: boolean;
   class?: string;
 };
+
+const HOUR = 3_600_000;
 
 export function Countdown(props: CountdownProps) {
   const end = () => new Date(props.to).getTime();
@@ -38,12 +52,17 @@ export function Countdown(props: CountdownProps) {
   return (
     <time
       datetime={new Date(end()).toISOString()}
+      data-soon={left() > 0 && left() <= HOUR ? "" : undefined}
       title={local() ? formatDateTime(new Date(end())) : undefined}
       class={cn("whitespace-nowrap tabular-nums", props.class)}
     >
       <Show when={left() > 0} fallback={props.ended ?? "Ended"}>
-        <span aria-hidden="true">{formatDuration(left())}</span>
-        <span class="sr-only">{formatDuration(left(), true)}</span>
+        {props.prefix}
+        <span aria-hidden="true">
+          {props.clock ? formatClock(left()) : formatDuration(left(), false, props.units)}
+        </span>
+        <span class="sr-only">{formatDuration(left(), true, props.units)}</span>
+        {props.suffix}
       </Show>
     </time>
   );

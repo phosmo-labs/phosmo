@@ -15,7 +15,7 @@ import {
 } from "./drawer";
 
 describe("<Drawer />", () => {
-  test("opens a named bottom sheet; Cancel closes it and returns focus", () => {
+  test("opens a named bottom sheet; Cancel closes it and returns focus", async () => {
     render(() => (
       <Drawer>
         <DrawerTrigger>Commit</DrawerTrigger>
@@ -33,7 +33,9 @@ describe("<Drawer />", () => {
     const trigger = screen.getByRole("button", { name: "Commit" });
     fireEvent.click(trigger);
     flush();
-    const sheet = screen.getByRole("dialog", { name: "Commit to Fernweh" });
+    // ui-sdk loads the sheet's code on the first open and keeps the content
+    // hidden until it lands.
+    const sheet = await screen.findByRole("dialog", { name: "Commit to Fernweh" });
     expect(sheet).toHaveAttribute("data-side", "bottom");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     flush();

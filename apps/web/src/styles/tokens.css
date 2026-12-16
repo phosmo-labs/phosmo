@@ -48,10 +48,12 @@
   /* Solid fills under white text (buttons). #0587F0 (step 9) gives white
      only 3.67:1, so fills use a darker E1 at the same hue: 4.88:1 at rest,
      darker on hover and press, in both themes. Step 9 stays the brand
-     colour for the focus ring and highlights. Decided 2026-12-04. */
+     colour for the focus ring and highlights. Decided 2026-12-04; hover and
+     press went a clearer step darker on 2026-12-14 (two points of lightness
+     hardly showed). */
   --accent-solid: oklch(55% 0.165 252);
-  --accent-solid-hover: oklch(53% 0.159 252);
-  --accent-solid-pressed: oklch(50% 0.15 252);
+  --accent-solid-hover: oklch(50.5% 0.155 252);
+  --accent-solid-pressed: oklch(47% 0.145 252);
 
   /* Neutral tinted with the accent hue. */
   --neutral-1: light-dark(oklch(99.3% 0.002 252), oklch(16.5% 0.002 252));
@@ -77,9 +79,10 @@
   --danger-3: light-dark(oklch(95.5% 0.022 27), oklch(26% 0.07 27));
   --danger-9: light-dark(oklch(58% 0.2 27), oklch(58% 0.2 27));
   --danger-11: light-dark(oklch(53% 0.2 27), oklch(72% 0.174 27));
-  /* Solid danger fills go darker on hover and press, like the accent fills. */
-  --danger-solid-hover: oklch(54% 0.19 27);
-  --danger-solid-pressed: oklch(50% 0.175 27);
+  /* Solid danger fills go darker on hover and press, like the accent fills,
+     by the same clear steps. */
+  --danger-solid-hover: oklch(52.5% 0.19 27);
+  --danger-solid-pressed: oklch(48.5% 0.175 27);
 
   /* Score bar fills. Weak / Fair / Strong differ in lightness, not only
      hue, since lists show no word. First values: tune on /dev/ui with a
@@ -87,6 +90,46 @@
   --score-weak: light-dark(oklch(44% 0.17 27), oklch(60% 0.17 27));
   --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
   --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
+
+  /* Brushed metal: the hero plate and a token picture without an image
+     (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
+     avatar"). Six stops along the diagonal, then 1px lines, light over dark,
+     every 1.2px (the metal utilities in utilities.css). The plate is a touch
+     lighter than the fallback in both themes. */
+  --plate-1: light-dark(#f9fafb, #25282d);
+  --plate-2: light-dark(#e2e5e9, #1d1f23);
+  --plate-3: light-dark(#fbfcfd, #282c30);
+  --plate-4: light-dark(#d7dbdf, #1e2125);
+  --plate-5: light-dark(#eef0f2, #23262b);
+  --plate-6: light-dark(#d4d7db, #1b1d20);
+  --plate-line: light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.014));
+  --plate-shade: light-dark(rgb(74 82 92 / 0.035), rgb(0 0 0 / 0.05));
+  /* The plate's edge: a light line inside the top, a rim, a bottom shade.
+     In dark the shade sits on the rim row itself: a row above it read as a
+     dark band. */
+  --plate-top: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.04));
+  --plate-rim: light-dark(rgb(74 82 92 / 0.16), rgb(255 255 255 / 0.08));
+  --plate-bottom: light-dark(rgb(74 82 92 / 0.08), transparent);
+  --plate-bottom-rim: light-dark(transparent, rgb(0 0 0 / 0.15));
+  /* The headline on the plate sits on it like the stamp is pressed into it:
+     a soft light line under the letters in light, a soft shade in dark. */
+  --plate-text-shade: light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.45));
+  /* The mark pressed into the plate (Figma "Mark / Debossed"): each half a
+     faint fill, a shade inside its top edge and a light line under its
+     bottom edge, as if the light came from above. */
+  --stamp-half: light-dark(rgb(77 84 94 / 0.1), rgb(0 0 0 / 0.16));
+  --stamp-fin: light-dark(rgb(77 84 94 / 0.2), rgb(0 0 0 / 0.3));
+  --stamp-shade: light-dark(rgb(38 43 51 / 0.45), rgb(0 0 0 / 0.55));
+  --stamp-light: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
+
+  --fallback-1: light-dark(#f5f6f7, #22262b);
+  --fallback-2: light-dark(#dee2e5, #17191d);
+  --fallback-3: light-dark(#f2f4f5, #262a30);
+  --fallback-4: light-dark(#d1d5da, #191b1f);
+  --fallback-5: light-dark(#e5e8eb, #202328);
+  --fallback-6: light-dark(#ccd0d5, #141619);
+  --fallback-line: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.012));
+  --fallback-shade: light-dark(rgb(74 82 92 / 0.04), rgb(0 0 0 / 0.05));
 }
 
 @theme static {
@@ -120,6 +163,11 @@
   --color-accent-pressed: var(--accent-solid-pressed);
   --color-accent-fg: oklch(100% 0 0);
   --color-accent-subtle: var(--accent-3);
+  /* An accent card's border (Launching soon), a step stronger on hover. In
+     light accent-subtle sits too close to the page to read as a border, so
+     it takes accent-6, about as strong as the grey border but blue. */
+  --color-accent-border: light-dark(var(--accent-6), var(--accent-3));
+  --color-accent-border-hover: light-dark(var(--accent-7), var(--accent-5));
   --color-accent-text: var(--accent-11);
   --color-focus-ring: var(--accent-9);
   /* The soft ring around a focused field. Too faint for 3:1 on its own, so
@@ -150,6 +198,43 @@
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
+  /* Token cards. A hovered card's border goes stronger: in light a third of
+     the way from border-button to border-strong; in dark border-strong,
+     since its shadow barely shows on a dark page. */
+  --color-card-hover-border: light-dark(
+    color-mix(in oklab, var(--neutral-7) 67%, var(--neutral-8)),
+    var(--neutral-8)
+  );
+  /* A hovered card's face. In dark it also lightens half a step, as a raised
+     surface does there, so the lift reads without the shadow; in light the
+     shadow is enough and the face stays. */
+  --color-card-hover: light-dark(
+    var(--color-surface),
+    color-mix(in oklab, var(--neutral-2) 50%, var(--neutral-3))
+  );
+  /* Text and icons in a card's founders band: 40 % of the way from
+     text-muted to text, since the band's tint takes some of muted's
+     contrast. */
+  --color-band-text: color-mix(in oklab, var(--neutral-11) 60%, var(--neutral-12));
+  /* The edge inside a token's picture: translucent, so it shows only where
+     the picture is close to what's behind it (Figma "icon-edge"). */
+  --color-icon-edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  /* The edge drawn on a founder's picture on a card: translucent, so it
+     shows where the picture comes close to the band behind it (a white face
+     on a pale band) and fades into one that already stands apart. A touch
+     stronger than a token picture's edge: the face is small. */
+  --color-avatar-edge: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
+
+  /* A selected filter chip: solid and inverted (near white in dark, near
+     black in light) with a button's edge: a rim a step softer than the fill,
+     a light line inside the top, a soft shade at the bottom and a small drop
+     shadow (Figma chip-on-*). */
+  --color-chip-on: light-dark(#1a1d21, #f0f3f7);
+  --color-chip-on-fg: var(--neutral-1);
+  --color-chip-on-ring: light-dark(#4a5058, #a7afb8);
+  --color-chip-on-line: light-dark(rgb(255 255 255 / 0.06), oklch(100% 0 0));
+  --color-chip-on-shade: light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.1));
+  --color-chip-on-shadow: light-dark(rgb(22 26 30 / 0.18), rgb(0 0 0 / 0.5));
 
   /* Scrim behind a Dialog or Drawer, over the --overlay-blur. A Menu, Select
      or Popover sheet keeps ui-sdk's 20 % without blur (--sheet-backdrop
@@ -168,6 +253,27 @@
   --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  /* A secondary's ring on the hero's brushed plate, whose greys sit close
+     to the button's: darker in light, so the near-white button keeps a crisp
+     outline on the light metal; light in dark, where a black ring smears
+     into the dark metal. */
+  --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1));
+  /* Its top row and light line. In dark the secondary's own sit just above
+     the metal's grey, both a little lighter than it, and blur into one soft
+     2px band: the top row sits a touch above the metal (darker reads as a
+     hard black rim, lighter as that soft band again) and the line clearly
+     above it, so the top reads as one crisp line. Light keeps the
+     secondary's. */
+  --color-edge-plate-top: light-dark(transparent, rgb(0 0 0 / 0.45));
+  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.16));
+  /* The hero's secondary button on the brushed plate: one solid colour that
+     changes on hover, as the primary beside it does. Near white in light
+     and a step above the metal in dark (as surface-raised); hover moves it
+     about as far as the primary's hover moves the blue, darker in light,
+     lighter in dark; pressed under reduced motion, a step below rest. */
+  --color-plate-key: light-dark(var(--neutral-1), var(--neutral-5));
+  --color-plate-key-hover: light-dark(var(--neutral-3), var(--neutral-6));
+  --color-plate-key-pressed: light-dark(var(--neutral-4), var(--neutral-4));
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the
@@ -239,6 +345,20 @@
   --shadow-xl:
     0 24px 48px -12px light-dark(oklch(0% 0 0 / 18%), oklch(0% 0 0 / 60%)),
     0 8px 16px -8px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 35%));
+  /* A token card on hover (Figma card-lift, card-contact): a soft lift under
+     it plus a tight contact shadow. Pressed, it drops back to rest with only
+     a smaller contact shadow. */
+  --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
+  --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
+  --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
+  /* The hero's two buttons on the plate: in light, a tight contact shadow
+     plus a short soft one below, there to set the pale key off the pale
+     metal, not as an effect; the primary takes it too, so both sit alike.
+     In dark, none: the secondary's light ring already sets it off the dark
+     metal. */
+  --shadow-plate-key:
+    0 1px 2px light-dark(rgb(16 24 40 / 0.07), transparent),
+    0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), transparent);
 
   /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
   --z-index-dropdown: 10;

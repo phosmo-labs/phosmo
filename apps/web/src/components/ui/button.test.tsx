@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { describe, expect, test, vi } from "vite-plus/test";
+import { describe, expect, onTestFinished, test, vi } from "vite-plus/test";
 
 import { Button } from "./button";
 
@@ -139,5 +139,17 @@ describe("<Button />", () => {
     const flat = screen.getByRole("button", { name: "Watch" });
     expect(flat).toHaveAttribute("data-flat");
     expect(flat.className).not.toMatch(/\bedge-neutral\b/);
+  });
+
+  // ui-sdk 0.1.0-beta.24 made an owner lazily on an ancestor of the running
+  // code, so every Button mounted after hydration warned.
+  test("mounts on the client with no Solid diagnostic", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    onTestFinished(() => warn.mockRestore());
+    render(() => <Button>Commit</Button>);
+    flush();
+    expect(warn.mock.calls.map(([message]) => String(message))).not.toContainEqual(
+      expect.stringMatching(/^\[[A-Z_]+\]/),
+    );
   });
 });

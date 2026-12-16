@@ -1,7 +1,7 @@
 import Info from "@lucide/solid/icons/info";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { describe, expect, test } from "vite-plus/test";
+import { describe, expect, onTestFinished, test, vi } from "vite-plus/test";
 
 import { IconButton } from "./icon-button";
 import { InfoTip, Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
@@ -35,5 +35,22 @@ describe("<Tooltip />", () => {
     fireEvent.click(icon);
     flush();
     expect(screen.getByRole("tooltip")).toHaveTextContent("82 / 100");
+  });
+
+  // ui-sdk 0.1.0-beta.24 made an owner lazily on an ancestor of the running
+  // code, so every Tooltip mounted after hydration warned.
+  test("mounts on the client with no Solid diagnostic", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    onTestFinished(() => warn.mockRestore());
+    render(() => (
+      <Tooltip>
+        <TooltipTrigger>Score</TooltipTrigger>
+        <TooltipContent>From 0 to 100.</TooltipContent>
+      </Tooltip>
+    ));
+    flush();
+    expect(warn.mock.calls.map(([message]) => String(message))).not.toContainEqual(
+      expect.stringMatching(/^\[[A-Z_]+\]/),
+    );
   });
 });

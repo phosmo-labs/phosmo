@@ -3,7 +3,7 @@ name: ui-sdk
 description: Builds interfaces with ui-sdk in React, Vue, Svelte, Solid or web components. Covers choosing and composing its components, building a component or behavior it doesn't ship from @ui-sdk/core (like a stepper, splitter, transfer list or emoji picker), making the interface usable by agents through createAgent, agent tools and WebMCP, and testing keyboard, focus, ARIA, server rendering and right to left, including writing tests for an existing component. Use whenever a project has @ui-sdk/* installed or the user mentions ui-sdk.
 ---
 
-<!-- Synced from @ui-sdk/core@0.1.0-beta.24 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from @ui-sdk/core@0.1.0-beta.25 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 # Build with ui-sdk
 
@@ -20,7 +20,7 @@ The docs for the installed version ship in each package, as Markdown:
 
 The same docs are online at https://ui-sdk.dev/docs. Prefer the installed copy: it matches the version in the project.
 
-A page with no build step, like an Artifact, installs nothing: it loads `https://ui-sdk.dev/web.js` and `web.css` with two tags. Read https://ui-sdk.dev/web.md instead of `llms.txt`. It's the web components docs in one file, for that page, and [references/web-components.md](references/web-components.md#without-a-bundler) has the rest.
+A page with no build step, like an Artifact, installs nothing: it loads `web.js` and `web.css` from https://ui-sdk.dev with two tags, pinned to one exact release. Read https://ui-sdk.dev/web.md instead of `llms.txt`. It's the web components docs in one file, for that page, and [references/web-components.md](references/web-components.md#without-a-bundler) has the rest.
 
 Otherwise, if no `@ui-sdk` package is installed yet, install `@ui-sdk/core` and the framework's package with the project's package manager. In a Nuxt 4 or newer app using `@ui-sdk/vue`, also add `"@ui-sdk/vue"` to `modules` in `nuxt.config.ts`.
 

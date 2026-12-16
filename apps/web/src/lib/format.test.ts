@@ -3,7 +3,9 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   formatAmount,
   formatChange,
+  formatClock,
   formatDuration,
+  formatTimeAgo,
   formatPrice,
   nextTick,
   toDecimal,
@@ -34,6 +36,8 @@ describe("formatAmount", () => {
   test("compact for cards", () => {
     expect(formatAmount(mon("1250000"), { compact: true })).toBe("1.2M");
     expect(formatAmount("7290", { compact: true })).toBe("7.2K");
+    expect(formatAmount("231480", { compact: true, significantDigits: 3 })).toBe("231K");
+    expect(formatAmount("38590", { compact: true, significantDigits: 3 })).toBe("38.5K");
   });
 });
 
@@ -66,6 +70,28 @@ describe("formatDuration", () => {
 
   test("spelled out for screen readers", () => {
     expect(formatDuration(d + 2 * h, true)).toBe("1 day, 2 hours");
+  });
+
+  test("the largest unit alone, cut down, for a list", () => {
+    expect(formatDuration(14 * h + 59 * m, false, 1)).toBe("14h");
+    expect(formatDuration(2 * d + 23 * h, false, 1)).toBe("2d");
+    expect(formatDuration(40 * m + 30 * s, true, 1)).toBe("40 minutes");
+  });
+
+  test("a clock for a countdown's last hour, hours when there are any", () => {
+    expect(formatClock(12 * m + 41 * s + 900)).toBe("12:41");
+    expect(formatClock(7 * s)).toBe("0:07");
+    expect(formatClock(h + 2 * m + 9 * s)).toBe("1:02:09");
+    expect(formatClock(-5 * s)).toBe("0:00");
+  });
+
+  test("time ago in its largest unit", () => {
+    expect(formatTimeAgo(30 * s)).toBe("just now");
+    expect(formatTimeAgo(5 * m + 10 * s)).toBe("5m ago");
+    expect(formatTimeAgo(2 * d + 5 * h)).toBe("2d ago");
+    expect(formatTimeAgo(d + h, true)).toBe("1 day ago");
+    expect(formatTimeAgo(6 * d + h, false, true)).toBe("6d");
+    expect(formatTimeAgo(10 * s, false, true)).toBe("now");
   });
 
   test("ticks each minute, then each second in the last hour", () => {

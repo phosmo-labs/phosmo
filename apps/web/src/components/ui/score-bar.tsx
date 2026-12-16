@@ -27,7 +27,11 @@ export function scoreLevel(score: number): ScoreLevel {
   return "strong";
 }
 
-const words = { weak: "Weak", fair: "Fair", strong: "Strong" } satisfies Record<ScoreLevel, string>;
+/** Each level as a word: "Strong". */
+export const scoreWords = { weak: "Weak", fair: "Fair", strong: "Strong" } satisfies Record<
+  ScoreLevel,
+  string
+>;
 
 const fills = {
   weak: "bg-score-weak",
@@ -54,7 +58,7 @@ export function ScoreBar(props: ScoreBarProps) {
       aria-label="Score"
       {...rest}
       value={props.value}
-      getValueLabel={(value) => `${value} of 100, ${words[scoreLevel(value)]}`}
+      getValueLabel={(value) => `${value} of 100, ${scoreWords[scoreLevel(value)]}`}
       data-level={level()}
       class={cn("flex items-center gap-3", props.class)}
     >
@@ -63,10 +67,43 @@ export function ScoreBar(props: ScoreBarProps) {
       </SdkMeterTrack>
       <Show when={props.showLevel}>
         <span aria-hidden="true" class="shrink-0 text-sm whitespace-nowrap">
-          <span class="font-medium">{words[level()]}</span>
+          <span class="font-medium">{scoreWords[level()]}</span>
           <span class="text-text-muted tabular-nums"> {props.value} / 100</span>
         </span>
       </Show>
     </SdkMeter>
+  );
+}
+
+const dots = {
+  weak: "bg-score-weak",
+  fair: "bg-score-fair",
+  strong: "bg-score-strong",
+} satisfies Record<ScoreLevel, string>;
+
+export type ScoreDotProps = {
+  value: number;
+  class?: string;
+};
+
+/**
+ * The score where a bar won't fit, like a token card or a table cell: a dot
+ * in the level's colour, then the number. Screen readers hear "Score 82 of
+ * 100, Strong".
+ */
+export function ScoreDot(props: ScoreDotProps) {
+  const level = () => scoreLevel(props.value);
+  return (
+    <span
+      data-level={level()}
+      class={cn("inline-flex items-center gap-1.25 font-medium", props.class)}
+    >
+      <span aria-hidden="true" class={cn("size-2 shrink-0 rounded-full", dots[level()])} />
+      <span>
+        <span class="sr-only">Score </span>
+        {props.value}
+        <span class="sr-only"> of 100, {scoreWords[level()]}</span>
+      </span>
+    </span>
   );
 }
