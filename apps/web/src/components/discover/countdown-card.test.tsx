@@ -18,10 +18,7 @@ describe("<CountdownCard />", () => {
     expect(time).toHaveTextContent("12 minutes, 41 seconds left");
     expect(container).toHaveTextContent("Score 74 of 100, Fair");
     expect(container).toHaveTextContent("so far");
-    expect(screen.getByRole("link", { name: /^Score ?74 ?of 100, Fair$/ })).toHaveAttribute(
-      "href",
-      "/score",
-    );
+    expect(screen.getByRole("button", { name: /^Score ?74 ?of 100, Fair$/ })).toBeVisible();
     expect(container).toHaveTextContent("4,820 MON");
     expect(container).toHaveTextContent("Committed by 38");
   });

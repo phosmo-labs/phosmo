@@ -330,15 +330,14 @@ function HoverCardDemos() {
   return (
     <Demo
       title="Hover Card"
-      hint="Rest on the score or Tab to it: a line on what it is and a link to more. The score is a link itself; a tap follows it and never opens the card."
+      hint="Rest on the score or Tab to it: a line on what it is and a link to more. As on a card, the score is a button that does nothing on a click; a trigger is a link by default. Touch never opens the card."
     >
       <HoverCard>
         <HoverCardTrigger
-          href="#hover-card"
           render={(part) => (
-            <a {...part} class="flex w-fit rounded-xs pointer-fine:cursor-help">
+            <button {...part} type="button" class="flex w-fit rounded-xs pointer-fine:cursor-help">
               <ScoreDot value={84} class="gap-1.5 text-[0.875rem] leading-4.5 font-semibold" />
-            </a>
+            </button>
           )}
         />
         <HoverCardContent side="top">

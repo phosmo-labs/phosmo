@@ -258,6 +258,13 @@
      outline on the light metal; light in dark, where a black ring smears
      into the dark metal. */
   --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1));
+  /* Its top row and light line. In dark the secondary's own sit just above
+     the metal's grey, both a little lighter than it, and blur into one soft
+     2px band: the top row goes darker than the metal and the line brighter,
+     so the top reads as an edge with one crisp line under it. Light keeps
+     the secondary's. */
+  --color-edge-plate-top: light-dark(transparent, rgb(0 0 0 / 0.6));
+  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.14));
   /* The hero's secondary button on the brushed plate: one solid colour that
      changes on hover, as the primary beside it does. Near white in light
      and a step above the metal in dark (as surface-raised); hover moves it

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
@@ -59,11 +59,20 @@ describe("<TokenCard />", () => {
     expect(text).not.toMatch(/and \d+ more/);
   });
 
-  test("the score links to the page that explains it", () => {
+  test("the score is a button that leads nowhere itself; its card links to the score page", () => {
     card();
     // jsdom drops the spaces around the number in the accessible name.
-    const score = screen.getByRole("link", { name: /^Score ?84 ?of 100, Strong$/ });
-    expect(score).toHaveAttribute("href", "/score");
+    const score = screen.getByRole("button", { name: /^Score ?84 ?of 100, Strong$/ });
+    expect(score).not.toHaveAttribute("href");
+    expect(screen.queryByRole("link", { name: "How the score works" })).toBeNull();
+    fireEvent.pointerEnter(score, { pointerType: "mouse" });
+    flush();
+    vi.advanceTimersByTime(400);
+    flush();
+    expect(screen.getByRole("link", { name: "How the score works" })).toHaveAttribute(
+      "href",
+      "/score",
+    );
   });
 
   test("signals: what the token did at launch, each with its tip", () => {
