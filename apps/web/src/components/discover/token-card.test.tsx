@@ -64,15 +64,12 @@ describe("<TokenCard />", () => {
     // jsdom drops the spaces around the number in the accessible name.
     const score = screen.getByRole("button", { name: /^Score ?84 ?of 100, Strong$/ });
     expect(score).not.toHaveAttribute("href");
-    expect(screen.queryByRole("link", { name: "How the score works" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "How it works" })).toBeNull();
     fireEvent.pointerEnter(score, { pointerType: "mouse" });
     flush();
     vi.advanceTimersByTime(400);
     flush();
-    expect(screen.getByRole("link", { name: "How the score works" })).toHaveAttribute(
-      "href",
-      "/score",
-    );
+    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "/score");
   });
 
   test("signals: what the token did at launch, each with its tip", () => {

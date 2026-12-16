@@ -23,6 +23,8 @@ import { type Founder, foundersForCard } from "~/lib/token";
 
 type FounderFacesSize = "sm" | "md";
 
+// Both sizes overlap by the same whole 5px: a step off Tailwind's quarter
+// steps (`-space-x-1.125`) makes no class at all, and the faces sit apart.
 // The gap is the paint behind the faces: the band's (`--band`, set by
 // `picture-band`) or the card's surface. It sits on a wrapper, not on the
 // face: Safari clips a filtered face to its circle, gap and all. A
@@ -30,7 +32,7 @@ type FounderFacesSize = "sm" | "md";
 // paint, so it recedes into it; its edge stays.
 const sizes = {
   sm: {
-    list: "-space-x-1.125",
+    list: "-space-x-1.25",
     gap: "shadow-[0_0_0_1.5px_var(--color-surface)]",
     face: "size-4",
     dim: "saturate-50 after:bg-surface/45",

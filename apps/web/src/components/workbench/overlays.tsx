@@ -341,10 +341,12 @@ function HoverCardDemos() {
           )}
         />
         <HoverCardContent side="top">
-          <p>Rates how safely this launch is set up, from 0 to 100.</p>
-          <Button href="#hover-card" variant="link" size="sm" class="self-start">
-            How the score works
-          </Button>
+          <p>
+            Rates how safely this launch is set up, from 0 to 100.{" "}
+            <Button href="#hover-card" variant="link" size="sm" class="inline">
+              How it works
+            </Button>
+          </p>
         </HoverCardContent>
       </HoverCard>
     </Demo>

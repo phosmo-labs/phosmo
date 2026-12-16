@@ -95,7 +95,12 @@ export function TokenFilters(props: {
   );
 }
 
-/** Cards or the table; on a phone the table is a list. */
+/**
+ * Cards or the table; on a phone the table is a list. Bordered like the
+ * controls beside it, so the chosen view is a grey fill (`surface-active`)
+ * with no shadow, as a pressed outline toggle tints: the segmented control's
+ * raised white pill all but vanishes on a pale surface in light.
+ */
 export function ViewSwitch(props: {
   view: TokenView;
   onChange: (view: TokenView) => void;
@@ -110,7 +115,7 @@ export function ViewSwitch(props: {
         if (value === "cards" || value === "table") props.onChange(value);
       }}
       class={cn(
-        "border border-border-button bg-surface *:data-[slot=segmented-control-item]:size-6.5 *:data-[slot=segmented-control-item]:px-0",
+        "border border-border-button bg-surface *:data-[slot=segmented-control-indicator]:bg-surface-active *:data-[slot=segmented-control-indicator]:shadow-none *:data-[slot=segmented-control-item]:size-6.5 *:data-[slot=segmented-control-item]:px-0 [&:not(:has(>[data-visible]))>[data-checked]]:bg-surface-active [&:not(:has(>[data-visible]))>[data-checked]]:shadow-none",
         props.class,
       )}
     >

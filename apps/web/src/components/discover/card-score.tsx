@@ -4,7 +4,8 @@ import { ScoreDot } from "~/components/ui/score-bar";
 import { scoreHref } from "~/lib/token";
 
 // A card's score: the dot and the number. Resting on it, or focusing it,
-// shows one line on what it rates and a link to the page that explains it,
+// shows one line on what it rates, ending in a link to the page that explains
+// it ("How it works": the card is about the score, so it needn't say so),
 // behind the help cursor the signal icons use. Like those icons it is a
 // button that does nothing on a click: only the card's link leads to more.
 // With a fine pointer it sits above the card's link, so a click on it
@@ -37,10 +38,12 @@ export function CardScore(props: CardScoreProps) {
         )}
       />
       <HoverCardContent side="top">
-        <p>{props.soFar ? `${rates} Final at launch.` : rates}</p>
-        <Button href={scoreHref} variant="link" size="sm" class="self-start">
-          How the score works
-        </Button>
+        <p>
+          {props.soFar ? `${rates} Final at launch.` : rates}{" "}
+          <Button href={scoreHref} variant="link" size="sm" class="inline">
+            How it works
+          </Button>
+        </p>
       </HoverCardContent>
     </HoverCard>
   );
