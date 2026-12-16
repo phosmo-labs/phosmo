@@ -41,7 +41,7 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 | `vp run dev`                               | Web app dev server on http://localhost:3000                                     |
 | `vp check`                                 | Format, lint and type-check the whole repo                                      |
 | `vp test`                                  | Every app's tests                                                               |
-| `vp run ready`                             | Everything CI should pass: skills in sync, check, all tests, all builds         |
+| `vp run ready`                             | Everything CI should pass: check, all tests, all builds                         |
 | `vp run licenses:check`                    | Every `package.json` licence and Solidity SPDX header matches `LICENSING.md`    |
 | `vp run skills:sync`                       | Refresh the package agent skills in `.claude/skills/` from installed packages   |
 | `vp run fallow:report`                     | Fallow findings for this branch and the whole repo, in `.fallow/report.md`      |
@@ -63,8 +63,10 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 - **One toolchain:** Vite+ runs dev, build, test, lint (Oxlint), format (Oxfmt), type checks and tasks. All lint and format settings live in the root `vite.config.ts`.
 - **Bun, with Node where Vite+ needs it:** Bun installs packages, runs the repo scripts in `scripts/` and runs the production server. Vite+ always runs its dev tooling on Node, so Node is pinned too.
 - **Exact versions:** `package.json` pins exact versions and `bunfig.toml` keeps new ones exact, with a two-day minimum release age. Updates are deliberate.
+- **Weekly updates:** [Renovate](https://docs.renovatebot.com/) (`renovate.json`) opens grouped patch and minor updates every Thursday morning (Berlin time), for versions at least two days old. Dev tooling, Vite+, Tailwind, CI and the lockfile refresh merge themselves once CI passes. App dependencies, pre-1.0 packages and packages that ship an agent skill wait for a review. Majors come only when ticked on the Dependency Dashboard issue; security fixes come any day.
+- **Skills can lag:** `vp run ready` doesn't check the synced skills, so a dependency update can land before its skill is synced. Run `vp run skills:sync` after merging one of the `skills` PRs.
 - **`contracts/` at the top level:** it is not a deployed app, has its own toolchain and licence, and reaches the web app only through `packages/abi`.
-- **Agent docs:** `AGENTS.md` files hold the instructions for coding agents (`CLAUDE.md` imports them). The package skills in `.claude/skills/` (Solid 2.0, ui-sdk, Modern Web Guidance, Fallow) are generated from the installed packages, so they match the pinned versions. `.agents/skills` links to the same folder for other agents (see [Windows](#windows) if the link shows up as a file).
+- **Agent docs:** `AGENTS.md` files hold the instructions for coding agents (`CLAUDE.md` imports them). The package skills in `.claude/skills/` (Solid 2.0, ui-sdk, Modern Web Guidance, Fallow) are generated from the installed packages, so they match the pinned versions once synced. `.agents/skills` links to the same folder for other agents (see [Windows](#windows) if the link shows up as a file).
 
 ## Modern Web Guidance
 
@@ -74,7 +76,7 @@ Agents look up HTML, CSS and browser-API patterns with Google's [Modern Web Guid
 - **The skill:** `vp run skills:sync` copies its `SKILL.md` into `.claude/skills/modern-web-guidance/`, rewriting the npx commands to `vp exec`. The sync fails if an upgrade changes the text it rewrites; adjust the rewrite in `scripts/sync-skills.ts`.
 - **Browser support:** `.mwgrc` sets the Baseline target to `newly`, so guides drop fallbacks for Newly available features. When to use such a feature at all is the policy in `apps/web/AGENTS.md`: Widely available first, newer features as the exception.
 - **Experimental features:** Origin Trial and volatile features stay gated, and the agent asks before using one. A deliberate project-wide opt-in is `vp exec modern-web-guidance set-allow-origin-trials` (or `set-allow-volatile-features`), committed as a change to `.mwgrc`.
-- **Upgrading:** `vp add -D -E modern-web-guidance@<version>`, then `vp run skills:sync`, and commit both. Releases come out about weekly.
+- **Upgrading:** Renovate opens the update. After merging it, run `vp run skills:sync` and commit the result.
 - **Telemetry:** the CLI reports usage, including search queries, to Google unless `DISABLE_TELEMETRY=1` is set. `.claude/settings.json` sets it for Claude Code; set it in your shell profile for other agents.
 
 ## Fallow
@@ -85,7 +87,7 @@ Agents look up HTML, CSS and browser-API patterns with Google's [Modern Web Guid
 - **Findings are notes.** Fix one when it belongs to the change; the rest stay listed in the PR, for whoever picks them up.
 - **Config:** `.fallowrc.jsonc`. It declares the entry points fallow can't see (the Solid plugin's generated entries and the file routes) and the exclusions, each with its reason. In the branch section, fallow flags every new exclusion as `weakened-tests`, so reviewers see them.
 - **Running it by hand:** `vp exec fallow` (everything), `vp exec fallow dead-code`, `vp exec fallow dupes`, `vp exec fallow health`. Agents use the synced `fallow` skill.
-- **Upgrading:** `vp add -D -E fallow@<version>`, then `vp run skills:sync`, and commit both. It releases several times a week; upgrade on purpose, not on every release.
+- **Upgrading:** Renovate opens the update weekly, though fallow releases several times a week. After merging it, run `vp run skills:sync` and commit the result.
 - **Telemetry** is off unless you turn it on. The CLI's daily release check is turned off in the report script; for manual runs, set `FALLOW_UPDATE_CHECK=off` in your shell profile if you want it off too.
 
 ## Licence

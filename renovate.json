@@ -1,0 +1,130 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 9am on thursday"],
+  "prHourlyLimit": 0,
+  "labels": ["dependencies"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": null,
+  "commitMessageLowerCase": "never",
+  "minimumReleaseAge": "2 days",
+  "internalChecksFilter": "strict",
+  "automergeStrategy": "squash",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "addLabels": ["security"],
+    "automerge": false
+  },
+  "major": {
+    "dependencyDashboardApproval": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 9am on thursday"],
+    "automerge": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The gitleaks image, pinned in a run step of the CI workflow",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": ["(?<depName>ghcr\\.io/gitleaks/gitleaks):(?<currentValue>v[\\d.]+)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Runtime dependencies ship to users: merged by hand",
+      "matchDepTypes": ["dependencies"],
+      "groupName": "app dependencies",
+      "groupSlug": "app-dependencies",
+      "automerge": false
+    },
+    {
+      "matchDepTypes": ["devDependencies"],
+      "groupName": "dev dependencies",
+      "groupSlug": "dev-dependencies",
+      "automerge": true
+    },
+    {
+      "matchPackageNames": ["vite", "vite-plus", "@voidzero-dev/**"],
+      "groupName": "Vite+",
+      "groupSlug": "vite-plus",
+      "automerge": true
+    },
+    {
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/**"],
+      "groupName": "Tailwind",
+      "groupSlug": "tailwind",
+      "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions", "nodenv", "custom.regex"],
+      "groupName": "CI and runtime",
+      "groupSlug": "ci-and-runtime",
+      "automerge": true
+    },
+    {
+      "description": "The Bun version in devEngines, which CI and local installs use",
+      "matchDepTypes": ["devEngines.packageManager"],
+      "groupName": "CI and runtime",
+      "groupSlug": "ci-and-runtime",
+      "automerge": true
+    },
+    {
+      "description": "Before 1.0, and in prereleases, a minor bump can break things",
+      "matchCurrentVersion": "/^0\\.|-/",
+      "groupName": "pre-1.0 packages",
+      "groupSlug": "pre-1-0-packages",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["solid-js", "@solidjs/**"],
+      "groupName": "Solid",
+      "groupSlug": "solid",
+      "automerge": false
+    },
+    {
+      "description": "Weekly like the rest, without the release-age wait (bunfig.toml exempts it too)",
+      "matchPackageNames": ["@ui-sdk/**"],
+      "groupName": "ui-sdk",
+      "groupSlug": "ui-sdk",
+      "minimumReleaseAge": "0 days",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["fallow", "modern-web-guidance"],
+      "groupName": "Fallow and modern-web-guidance",
+      "groupSlug": "fallow-and-modern-web-guidance",
+      "automerge": false
+    },
+    {
+      "description": "Packages that ship an agent skill: keep in step with the sources in scripts/sync-skills.ts",
+      "matchPackageNames": [
+        "solid-js",
+        "@solidjs/web",
+        "@solidjs/diagnostics",
+        "@ui-sdk/core",
+        "fallow",
+        "modern-web-guidance"
+      ],
+      "automerge": false,
+      "addLabels": ["skills"],
+      "reviewers": ["tgmaurer"],
+      "prBodyNotes": [
+        "This update includes a package that ships an agent skill: run `vp run skills:sync` after merging and commit the result."
+      ]
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "The Node range a consumer needs is a decision, not an update",
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    }
+  ]
+}
