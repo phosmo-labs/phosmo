@@ -105,6 +105,7 @@ The wrapper's public API:
 
 - Dev-only UI: decide at module level (`const X = import.meta.env.DEV ? () => <…/> : () => null`). Inside JSX, `{import.meta.env.DEV && …}` is wrapped in a memo and ships in the production bundle.
 - Spacing utilities take Tailwind's quarter steps only (`gap-1.25`, `-space-x-1.75`): `-space-x-1.125` makes no class and fails silently. Off the steps, use a pixel value (`-space-x-[4.5px]`), and prefer whole pixels for anything that overlaps.
+- An underline never reaches into an `inline-flex` or `inline-block` child: Button's label is one, so it takes the button's own decoration (`[text-decoration:inherit]`). A link inside text is underlined at rest (`underline decoration-accent-text/40`, full on hover); `variant="link"` alone underlines only on hover.
 - Lucide renamed some icons (`circle-alert` is now `circle-exclamation-point`). The per-icon path has types only for current names: look the name up in `apps/web/node_modules/@lucide/solid/dist/types/icons/`.
 - A live region announces on every page load: a static banner (Alert) or badge gets no `role="alert"`/`"status"`; only something that appears after an action does (`<Alert announce>`).
 - `ref` is reserved on components: name a prop that carries a colour or element something else.

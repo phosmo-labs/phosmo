@@ -134,8 +134,10 @@ export function Button(props: ButtonProps) {
       render={props.href ? (part) => <a {...part} href={props.href} /> : undefined}
     >
       {/* The label stays in the accessible name while the spinner shows, and
-          keeps the width, so the button doesn't jump. */}
-      <span class="inline-flex items-center gap-[inherit] in-data-loading:opacity-0 in-data-pending:opacity-0">
+          keeps the width, so the button doesn't jump. An underline doesn't
+          reach into an inline-flex box, so the label takes the button's own
+          (a link's) and draws it. */}
+      <span class="inline-flex items-center gap-[inherit] [text-decoration:inherit] in-data-loading:opacity-0 in-data-pending:opacity-0">
         {props.children}
       </span>
       <Spinner

@@ -343,7 +343,12 @@ function HoverCardDemos() {
         <HoverCardContent side="top">
           <p>
             Rates how safely this launch is set up, from 0 to 100.{" "}
-            <Button href="#hover-card" variant="link" size="sm" class="inline">
+            <Button
+              href="#hover-card"
+              variant="link"
+              size="sm"
+              class="inline underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] not-unavailable:hover:decoration-accent-text"
+            >
               How it works
             </Button>
           </p>

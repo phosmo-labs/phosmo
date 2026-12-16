@@ -18,7 +18,7 @@ function empty(chip: TokenChip, q = "") {
 
 describe("<NoTokens />", () => {
   test("no tokens at all: the way to launch one", () => {
-    empty("all");
+    empty("trending");
     expect(screen.getByText("No tokens yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Launch a token" })).toHaveAttribute(
       "href",
@@ -27,14 +27,13 @@ describe("<NoTokens />", () => {
   });
 
   test.each([
-    ["today", "Nothing launched today"],
     ["strong", "No token has a strong score yet"],
     ["locked", "No token has its founders locked"],
   ] as const)("%s: its own words, and back to every token", (chip, title) => {
     const { onChip } = empty(chip);
     expect(screen.getByText(title)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show all tokens" }));
-    expect(onChip).toHaveBeenCalledWith("all");
+    expect(onChip).toHaveBeenCalledWith("trending");
   });
 
   test("a search that found nothing clears the filters", () => {

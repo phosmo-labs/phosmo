@@ -1,34 +1,34 @@
-import Clock from "@lucide/solid/icons/clock";
+import Flame from "@lucide/solid/icons/flame";
 import Gauge from "@lucide/solid/icons/gauge";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import List from "@lucide/solid/icons/list";
 import Lock from "@lucide/solid/icons/lock";
+import Sparkles from "@lucide/solid/icons/sparkles";
+import Trophy from "@lucide/solid/icons/trophy";
 import { For } from "solid-js";
 
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "~/components/ui/select";
 import { Toggle, ToggleGroup } from "~/components/ui/toggle";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import type { TokenChip, TokenFilter, TokenView } from "~/lib/token";
-import { chips, sorts } from "~/lib/tokens";
+import { chips } from "~/lib/tokens";
 
-// Discover's filters for tokens: chips, one at a time, then the sort. On a
-// wide screen they sit in one row after the "Tokens" heading; on a phone the
-// sort comes first, short and small, and the chips scroll sideways after it
-// under a fade. On a wide screen the chips are as tall as the sort and the
-// view switch beside them, so the row reads as one line of controls.
+// Discover's chips: one list at a time, each with its own order (as on
+// pools.xyz), so there is no separate sort. Each says what it lists in a tip
+// on hover or focus; a tap just picks it. On a wide screen they sit in one
+// row after the "Tokens" heading, as tall as the view switch beside them;
+// on a phone they scroll sideways under a fade.
 
 export type FilterChange = <K extends keyof TokenFilter>(key: K, value: TokenFilter[K]) => void;
 
-// Every chip but All says what it keeps with an icon.
-const chipIcons: Record<TokenChip, typeof Clock | undefined> = {
-  all: undefined,
-  today: Clock,
+const chipIcons = {
+  trending: Flame,
+  new: Sparkles,
+  top: Trophy,
   strong: Gauge,
   locked: Lock,
-};
-
-const sortLabel = (sort: TokenFilter["sort"]) => sorts.find((option) => option.value === sort);
+} satisfies Record<TokenChip, typeof Flame>;
 
 export function TokenFilters(props: {
   filter: TokenFilter;
@@ -36,62 +36,44 @@ export function TokenFilters(props: {
   class?: string;
 }) {
   return (
-    <div class={cn("flex min-w-0 items-center gap-2", props.class)}>
-      {/* Scrolls under the fade on a phone; the padding keeps focus rings inside the scroller. */}
-      <ToggleGroup
-        aria-label="Show"
-        value={[props.filter.chip]}
-        onValueChange={(value) => {
-          if (value[0]) props.onChange("chip", value[0]);
+    // Scrolls under the fade on a phone; the padding keeps focus rings inside the scroller.
+    <ToggleGroup
+      aria-label="Show"
+      value={[props.filter.chip]}
+      onValueChange={(value) => {
+        if (value[0]) props.onChange("chip", value[0]);
+      }}
+      deselectable={false}
+      class={cn(
+        "-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:mr-0 lg:overflow-visible lg:p-0",
+        props.class,
+      )}
+    >
+      <For each={chips}>
+        {(chip) => {
+          const Icon = chipIcons[chip.value];
+          return (
+            <Tooltip>
+              <TooltipTrigger
+                render={(part) => (
+                  <Toggle
+                    {...part}
+                    value={chip.value}
+                    variant="chip"
+                    size="sm"
+                    class="h-7 shrink-0 gap-1.5 pl-2.5 text-sm lg:h-8 [&_svg]:size-3.5"
+                  >
+                    <Icon aria-hidden="true" />
+                    {chip.label}
+                  </Toggle>
+                )}
+              />
+              <TooltipContent>{chip.tip}</TooltipContent>
+            </Tooltip>
+          );
         }}
-        deselectable={false}
-        class="order-2 -my-1 -mr-4 min-w-0 flex-1 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:order-1 lg:mr-0 lg:flex-none lg:overflow-visible lg:p-0"
-      >
-        <For each={chips}>
-          {(chip) => {
-            const Icon = chipIcons[chip.value];
-            return (
-              <Toggle
-                value={chip.value}
-                variant="chip"
-                size="sm"
-                class={cn("h-7 shrink-0 gap-1.5 text-sm lg:h-8 [&_svg]:size-3.5", Icon && "pl-2.5")}
-              >
-                {Icon ? <Icon aria-hidden="true" /> : null}
-                {chip.label}
-              </Toggle>
-            );
-          }}
-        </For>
-      </ToggleGroup>
-      <Select
-        items={sorts}
-        value={props.filter.sort}
-        onValueChange={(value) => {
-          if (value) props.onChange("sort", value);
-        }}
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label="Sort"
-          class="order-1 w-auto shrink-0 gap-1.5 border-border-button max-lg:h-7 lg:order-2 pointer-coarse:text-sm"
-        >
-          {/* The phone's row is narrow: the short label, without "Sort:". */}
-          <span class="lg:hidden">{sortLabel(props.filter.sort)?.short}</span>
-          <span class="max-lg:hidden">
-            <span aria-hidden="true" class="text-text-muted">
-              Sort:{" "}
-            </span>
-            {sortLabel(props.filter.sort)?.label}
-          </span>
-        </SelectTrigger>
-        <SelectContent align="end">
-          <For each={sorts}>
-            {(sort) => <SelectItem value={sort.value}>{sort.label}</SelectItem>}
-          </For>
-        </SelectContent>
-      </Select>
-    </div>
+      </For>
+    </ToggleGroup>
   );
 }
 

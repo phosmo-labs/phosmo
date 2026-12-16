@@ -446,24 +446,30 @@ export function matchesSearch(token: Token, q: string): boolean {
   return token.name.toLowerCase().includes(term) || ticker || founder;
 }
 
-const chipTests = {
-  all: () => true,
-  today: (token: Token, now: number) => now - Date.parse(token.launchedAt) < DAY,
-  strong: (token: Token) => token.score >= STRONG_SCORE,
-  locked: (token: Token) => foundersLocked(token),
-} satisfies Record<TokenFilter["chip"], (token: Token, now: number) => boolean>;
+type Order = (a: Token, b: Token) => number;
 
-const sorters = {
-  holders24h: (a: Token, b: Token) =>
-    b.holders24h - a.holders24h || b.launchedAt.localeCompare(a.launchedAt),
-  newest: (a: Token, b: Token) => b.launchedAt.localeCompare(a.launchedAt),
-} satisfies Record<TokenFilter["sort"], (a: Token, b: Token) => number>;
+const newest: Order = (a, b) => b.launchedAt.localeCompare(a.launchedAt);
+const trending: Order = (a, b) => b.holders24h - a.holders24h || newest(a, b);
+const byBigint = (a: bigint, b: bigint) => (b > a ? 1 : b < a ? -1 : 0);
+
+// Each chip is a list of its own: which tokens it keeps, and their order.
+const lists = {
+  trending: { keep: () => true, order: trending },
+  new: { keep: () => true, order: newest },
+  top: { keep: () => true, order: (a, b) => byBigint(a.marketCap, b.marketCap) },
+  strong: {
+    keep: (token) => token.score >= STRONG_SCORE,
+    order: (a, b) => b.score - a.score || trending(a, b),
+  },
+  locked: { keep: (token) => foundersLocked(token), order: trending },
+} satisfies Record<TokenFilter["chip"], { keep: (token: Token) => boolean; order: Order }>;
 
 export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
+  const list = lists[filter.chip];
   const matches = tokens
     .map((mock) => toToken(mock, now))
-    .filter((token) => chipTests[filter.chip](token, now) && matchesSearch(token, filter.q))
-    .sort(sorters[filter.sort]);
+    .filter((token) => list.keep(token) && matchesSearch(token, filter.q))
+    .sort(list.order);
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
 
@@ -471,7 +477,7 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
 export function topTokens(now = Date.now(), count = 8): Token[] {
   return tokens
     .map((mock) => toToken(mock, now))
-    .sort((a, b) => (b.volume24h > a.volume24h ? 1 : b.volume24h < a.volume24h ? -1 : 0))
+    .sort((a, b) => byBigint(a.volume24h, b.volume24h))
     .slice(0, count);
 }
 

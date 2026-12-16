@@ -95,26 +95,27 @@ export function TokenList(props: TokenListProps) {
 }
 
 // What each chip says when it has nothing, and where it points instead.
+// Trending, New and Top list every token, so they are empty only when no
+// token has launched yet: they point to launching one.
+const noTokensYet = {
+  title: "No tokens yet",
+  description: "Tokens show up here as soon as they launch.",
+  action: undefined,
+};
+
 const empties = {
-  all: {
-    title: "No tokens yet",
-    description: "Tokens show up here as soon as they launch.",
-    action: undefined,
-  },
-  today: {
-    title: "Nothing launched today",
-    description: "Tokens launched in the last 24 hours show up here.",
-    action: { label: "Show all tokens", chip: "all" },
-  },
+  trending: noTokensYet,
+  new: noTokensYet,
+  top: noTokensYet,
   strong: {
     title: "No token has a strong score yet",
     description: `A token scoring ${STRONG_SCORE} or more shows up here.`,
-    action: { label: "Show all tokens", chip: "all" },
+    action: { label: "Show all tokens", chip: "trending" },
   },
   locked: {
     title: "No token has its founders locked",
     description: "A token shows up here once every founder's share is locked after launch.",
-    action: { label: "Show all tokens", chip: "all" },
+    action: { label: "Show all tokens", chip: "trending" },
   },
 } satisfies Record<
   TokenChip,

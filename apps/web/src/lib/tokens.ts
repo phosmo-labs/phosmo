@@ -5,14 +5,14 @@
 
 import { query } from "@solidjs/router";
 
-import type {
-  CountdownToken,
-  Token,
-  TokenChip,
-  TokenFilter,
-  TokenPage,
-  TokenSort,
-  TokenView,
+import {
+  type CountdownToken,
+  STRONG_SCORE,
+  type Token,
+  type TokenChip,
+  type TokenFilter,
+  type TokenPage,
+  type TokenView,
 } from "~/lib/token";
 import { launchingSoon, listTokens, topTokens } from "~/server/tokens-mock";
 
@@ -23,31 +23,28 @@ import { launchingSoon, listTokens, topTokens } from "~/server/tokens-mock";
 const PAGE_SIZE = 12;
 
 export const defaultFilter = {
-  chip: "all",
-  sort: "holders24h",
+  chip: "trending",
   q: "",
 } satisfies TokenFilter;
 
-// Mutable arrays: Select takes them as its `items`.
 type Option<T extends string> = { value: T; label: string };
 
-export const chips: Option<TokenChip>[] = [
-  { value: "all", label: "All" },
-  { value: "today", label: "Today" },
-  { value: "strong", label: "Strong score" },
-  { value: "locked", label: "Founders locked" },
-];
-
-/** `short` is the trigger's label on a phone, where the row is narrow. */
-export const sorts: (Option<TokenSort> & { short: string })[] = [
-  { value: "holders24h", label: "New holders (24h)", short: "New holders" },
-  { value: "newest", label: "Newest", short: "Newest" },
+/** The chips in order, each with its tip: what it lists, and in what order. */
+export const chips: (Option<TokenChip> & { tip: string })[] = [
+  { value: "trending", label: "Trending", tip: "Gaining the most holders in the last 24 hours." },
+  { value: "new", label: "New", tip: "The latest launches first." },
+  { value: "top", label: "Top", tip: "The largest by market cap." },
+  {
+    value: "strong",
+    label: "Strong score",
+    tip: `A score of ${STRONG_SCORE} or more, highest first.`,
+  },
+  { value: "locked", label: "Founders locked", tip: "Every founder's share is locked." },
 ];
 
 // The URL keys, and the value each takes. A default leaves its key out.
 const keys = {
   chip: "show",
-  sort: "sort",
   q: "q",
 } as const satisfies Record<keyof TokenFilter, string>;
 
@@ -57,7 +54,7 @@ const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
 /**
- * A URL's search string ("?show=today") as a query record. Pages read the
+ * A URL's search string ("?show=new") as a query record. Pages read the
  * filter from `location.search` rather than `location.query` or
  * `useSearchParams()`: those make a memo on the router's owner the first
  * time each key is read, which Solid flags (RUN_WITH_ANCESTOR_OWNER) as it
@@ -93,7 +90,6 @@ function pick<T extends string>(value: string, options: Option<T>[], fallback: T
 export function filterFromQuery(query: Query): TokenFilter {
   return {
     chip: pick(first(query[keys.chip]), chips, defaultFilter.chip),
-    sort: pick(first(query[keys.sort]), sorts, defaultFilter.sort),
     q: first(query[keys.q]).trim().slice(0, 64),
   };
 }

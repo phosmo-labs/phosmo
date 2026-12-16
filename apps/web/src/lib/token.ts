@@ -122,13 +122,15 @@ export const scoreHref = "/score";
 /** The "Strong score" chip's floor: the formula's strong band (`STRONG_MIN` in packages/score). */
 export const STRONG_SCORE = 75;
 
-/** Discover's filter chips, one at a time. */
-export type TokenChip = "all" | "today" | "strong" | "locked";
-export type TokenSort = "holders24h" | "newest";
+/**
+ * Discover's chips, one at a time. Each is a list of its own, with its own
+ * order: Trending (most new holders in 24h), New, Top (market cap), Strong
+ * score (highest first) and Founders locked (as Trending).
+ */
+export type TokenChip = "trending" | "new" | "top" | "strong" | "locked";
 
 export type TokenFilter = {
   chip: TokenChip;
-  sort: TokenSort;
   /** Name, ticker or founder name; "" for none. */
   q: string;
 };

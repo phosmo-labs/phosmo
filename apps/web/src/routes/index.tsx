@@ -11,6 +11,7 @@ import { showsCountdowns } from "~/lib/features";
 import { formatCount } from "~/lib/format";
 import type { TokenFilter, TokenView } from "~/lib/token";
 import {
+  defaultFilter,
   filterFromQuery,
   getLaunchingSoon,
   getTokens,
@@ -51,7 +52,7 @@ export default function Discover() {
     setParams(queryForView(next), { replace: true, scroll: false });
   const clearFilters = () =>
     setParams(
-      { ...queryFor("chip", "all"), ...queryFor("q", "") },
+      { ...queryFor("chip", defaultFilter.chip), ...queryFor("q", "") },
       { replace: true, scroll: false },
     );
 
