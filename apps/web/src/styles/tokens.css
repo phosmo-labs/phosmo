@@ -260,11 +260,12 @@
   --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1));
   /* Its top row and light line. In dark the secondary's own sit just above
      the metal's grey, both a little lighter than it, and blur into one soft
-     2px band: the top row goes about as dark as the metal (darker reads as a
-     hard black rim) and the line brighter, so the top reads as one crisp
-     line. Light keeps the secondary's. */
-  --color-edge-plate-top: light-dark(transparent, rgb(0 0 0 / 0.5));
-  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.14));
+     2px band: the top row sits a touch above the metal (darker reads as a
+     hard black rim, lighter as that soft band again) and the line clearly
+     above it, so the top reads as one crisp line. Light keeps the
+     secondary's. */
+  --color-edge-plate-top: light-dark(transparent, rgb(0 0 0 / 0.45));
+  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.16));
   /* The hero's secondary button on the brushed plate: one solid colour that
      changes on hover, as the primary beside it does. Near white in light
      and a step above the metal in dark (as surface-raised); hover moves it
@@ -348,8 +349,8 @@
      it plus a tight contact shadow. Pressed, it drops back to rest with only
      a smaller contact shadow. */
   --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
-  --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
-  --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.4));
+  --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
+  --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
   /* The hero's two buttons on the plate: in light, a tight contact shadow
      plus a short soft one below, there to set the pale key off the pale
      metal, not as an effect; the primary takes it too, so both sit alike.
