@@ -42,6 +42,7 @@ A fresh summary of the whole change: neither the branch's commit list nor the PR
 - Describe the result, not the path: no "first I tried", "addressed review", "fix typo", "wip".
 - Leave out what only served the review: the test plan, screenshots, the **Fallow** section, checklists, file-by-file listings. The `(#N)` link keeps the PR description one click away.
 - Keep every `Co-authored-by:` trailer from the branch commits, after a blank line at the end. Add none for Claude.
+- A Renovate PR needs no body: its title names the group and the PR lists the versions. Add one only when the merge needed more than the bump, such as a code fix or a skills sync.
 
 Read the material first: `gh pr view <n> --json title,body,commits,headRefOid` and `gh pr diff <n>`. Write from the diff and the PR's intent; commit messages and the description are hints, not a source to copy.
 

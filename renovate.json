@@ -112,7 +112,7 @@
       ],
       "automerge": false,
       "addLabels": ["skills"],
-      "reviewers": ["tgmaurer"],
+      "reviewers": ["tgmaurer", "notchus"],
       "prBodyNotes": [
         "This update includes a package that ships an agent skill: run `vp run skills:sync` after merging and commit the result."
       ]
