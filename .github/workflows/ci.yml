@@ -21,7 +21,7 @@ jobs:
 
       # Installs Vite+, Node from .node-version, Bun (the project's package manager),
       # runs `vp install` and caches the package manager's data.
-      - uses: voidzero-dev/setup-vp@v1.23.0
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version-file: .node-version
           cache: true
