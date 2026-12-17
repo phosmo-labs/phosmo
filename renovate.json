@@ -21,7 +21,9 @@
     "dependencyDashboardApproval": true
   },
   "lockFileMaintenance": {
+    "description": "A lockfile refresh has no release date to wait on; Bun applies the two-day age from bunfig.toml when it resolves",
     "enabled": true,
+    "minimumReleaseAge": "0 days",
     "schedule": ["before 9am on thursday"],
     "automerge": true
   },
