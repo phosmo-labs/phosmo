@@ -7,7 +7,10 @@
 //   vp run skills:sync --check   exit 1 if a copy is missing, stale or has extra files
 //
 // Re-run after upgrading any package listed below. The copies are generated:
-// edit nothing inside .claude/skills/<name> for these skills.
+// edit nothing inside .claude/skills/<name> for these skills. `vp run ready`
+// doesn't check them, so they may lag a dependency update until the next sync.
+// renovate.json lists the same packages, so their updates never automerge:
+// keep both lists in step.
 
 const root = `${import.meta.dir}/..`;
 const to = `${root}/.claude/skills`;
