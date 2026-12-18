@@ -23,7 +23,7 @@ Plan and decisions: `docs/design/` (`ui-components-plan.md` first). Write Solid 
 Four sources, each for one thing:
 
 1. **Behaviour**: the `ui-sdk` skill and the installed docs it points to (`apps/web/node_modules/@ui-sdk/solid/docs/llms.txt` first).
-2. **Structure**: `../solid-ui-reference/src/components/ui/<name>.tsx` (parts, `data-slot`s, state selectors). Read its `AGENTS.md` translation table; never copy files.
+2. **Structure**: `src/components/ui/<name>.tsx` in the `solid-ui-reference` repo (parts, `data-slot`s, state selectors). It is cloned beside the main checkout, so from any checkout or worktree it is at `$(git rev-parse --path-format=absolute --git-common-dir)/../../solid-ui-reference`. Read its `AGENTS.md` translation table; never copy files.
 3. **Visual baseline**: shadcn/ui.
 4. **Look**: Phosmo tokens only.
 

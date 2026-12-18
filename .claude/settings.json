@@ -2,5 +2,18 @@
   "attribution": false,
   "env": {
     "DISABLE_TELEMETRY": "1"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(jq -r .cwd)\" && vp install --frozen-lockfile --silent"
+          }
+        ]
+      }
+    ]
   }
 }
