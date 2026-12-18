@@ -10,7 +10,7 @@
     {
       "name": "web (LAN)",
       "runtimeExecutable": "vp",
-      "runtimeArgs": ["dev", "--host"],
+      "runtimeArgs": ["run", "dev", "--host"],
       "cwd": "apps/web",
       "port": 3000
     }
