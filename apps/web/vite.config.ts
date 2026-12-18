@@ -39,8 +39,11 @@ export default defineConfig({
     fileRoutes({ httpMethods: true, types: true }),
     tailwindcss(),
   ]),
+  // The Claude preview pane sets PORT to the port it opens. Take exactly that one:
+  // counting up from a busy port could leave the preview on another session's server.
   server: {
-    port: 3000,
+    port: Number(process.env.PORT) || 3000,
+    strictPort: Boolean(process.env.PORT),
   },
   // solid-sonner ships Solid source under the "solid" export condition; the
   // server must compile it too, or SSR loads its browser build and throws.
