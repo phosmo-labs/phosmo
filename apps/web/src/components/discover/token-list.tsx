@@ -24,7 +24,7 @@ import { TokenCard, TokenCardSkeleton } from "./token-card";
 // empty state. The table view isn't designed yet (docs/open-tasks.md): it
 // says so and leads back to the cards.
 
-const grid = "grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3";
+const grid = "grid gap-3 md:grid-cols-2 md:gap-6 min-[72rem]:grid-cols-3";
 
 /** Two rows of a wide screen's cards. */
 const CARD_SKELETONS = 6;
