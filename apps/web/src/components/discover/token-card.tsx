@@ -63,6 +63,8 @@ export function PairAmount(props: {
   /** Read before the figure and shown as its tip, when nothing on the card names it. */
   label?: string;
   class?: string;
+  /** The pair's symbol, dimmed in the table so the figures stand out. */
+  unitClass?: string;
 }) {
   const decimals = () => pairDecimals[props.pair];
   return (
@@ -79,7 +81,7 @@ export function PairAmount(props: {
         compact: props.compact,
         ...(props.compact ? { significantDigits: 3 } : { fractionDigits: 0 }),
       })}{" "}
-      {props.pair}
+      <span class={props.unitClass}>{props.pair}</span>
     </data>
   );
 }
@@ -128,9 +130,10 @@ function signals(token: Token): Signal[] {
   return list;
 }
 
-function Signals(props: { token: Token }) {
+/** The signals as icons, each with its tip; `class` sets their gap and size. */
+export function Signals(props: { token: Token; class?: string }) {
   return (
-    <ul aria-label="Signals" class="flex items-center gap-1.5">
+    <ul aria-label="Signals" class={cn("flex items-center gap-1.5", props.class)}>
       <For each={signals(props.token)}>
         {(signal) => (
           <li class="flex">

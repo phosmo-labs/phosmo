@@ -1,5 +1,8 @@
+import ArrowDown from "@lucide/solid/icons/arrow-down";
+import ArrowDownUp from "@lucide/solid/icons/arrow-down-up";
+import ArrowUp from "@lucide/solid/icons/arrow-up";
 import type { ComponentProps } from "@solidjs/web";
-import { omit } from "solid-js";
+import { Match, omit, Show, Switch } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
@@ -7,6 +10,12 @@ import { cn } from "~/lib/cn";
 // parts: Table > TableCaption, TableHeader > TableRow > TableHead, TableBody >
 // TableRow > TableCell, TableFooter. A wide table scrolls sideways on a phone
 // rather than squeezing its columns.
+//
+// A sortable column's header is a button (`onSort`), and the sorted one says
+// which way in `aria-sort`. Move the rows in place on a sort (a keyed <For>),
+// so focus stays on the header. The button keeps the column's name, so a
+// screen reader hears "Market cap, button, Sortable" and the header's sort;
+// the arrow is decoration.
 
 export function Table(props: ComponentProps<"table">) {
   const rest = omit(props, "class");
@@ -50,19 +59,71 @@ type CellProps = {
   numeric?: boolean;
 };
 
-export function TableHead(props: ComponentProps<"th"> & CellProps) {
-  const rest = omit(props, "class", "numeric");
+export type TableSort = "ascending" | "descending";
+
+type HeadProps = ComponentProps<"th"> &
+  CellProps & {
+    /** Makes the column sortable: its name becomes a button that asks for the sort. */
+    onSort?: () => void;
+    /** Set on the column the table is sorted by, and only there. */
+    sort?: TableSort;
+  };
+
+export function TableHead(props: HeadProps) {
+  const rest = omit(props, "class", "numeric", "onSort", "sort", "children");
   return (
     <th
       data-slot="table-head"
       scope="col"
+      aria-sort={props.sort}
       {...rest}
       class={cn(
         "h-10 px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-text-muted first:pl-0 last:pr-0",
         props.numeric && "text-right",
+        props.sort && "text-text",
         props.class,
       )}
-    />
+    >
+      <Show when={props.onSort} fallback={props.children}>
+        {(onSort) => (
+          // A numeric column's arrow goes before its name, so the name stays
+          // flush right over the figures.
+          <button
+            type="button"
+            aria-description="Sortable"
+            onClick={() => onSort()()}
+            class={cn(
+              "group/sort -mx-1 inline-flex min-h-6 items-center gap-1 rounded-xs px-1 align-middle transition-colors hover:text-text",
+              props.numeric && "flex-row-reverse",
+            )}
+          >
+            <span>{props.children}</span>
+            <SortArrow sort={props.sort} />
+          </button>
+        )}
+      </Show>
+    </th>
+  );
+}
+
+/** Down for descending, up for ascending; unsorted, a faint two-way arrow on hover or focus. */
+function SortArrow(props: { sort?: TableSort }) {
+  return (
+    <Switch
+      fallback={
+        <ArrowDownUp
+          aria-hidden="true"
+          class="size-3 shrink-0 opacity-0 transition-opacity group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"
+        />
+      }
+    >
+      <Match when={props.sort === "descending"}>
+        <ArrowDown aria-hidden="true" class="size-3 shrink-0" />
+      </Match>
+      <Match when={props.sort === "ascending"}>
+        <ArrowUp aria-hidden="true" class="size-3 shrink-0" />
+      </Match>
+    </Switch>
   );
 }
 

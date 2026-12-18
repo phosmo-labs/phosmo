@@ -27,17 +27,19 @@ export function pictureStyle(token: Pick<Token, "address" | "color">): JSX.CSSPr
   return { "--picture": pictureColor(token) };
 }
 
-type TokenPictureSize = "md" | "lg";
+type TokenPictureSize = "xs" | "sm" | "md" | "lg";
 
 // The letter is 60 % of the picture, as Figma sets it for 80, slanted 10°.
 const sizes = {
+  xs: "size-9 text-[1.375rem]",
+  sm: "size-10 text-2xl",
   md: "size-14 text-[2.125rem]",
   lg: "size-20 text-5xl",
 } satisfies Record<TokenPictureSize, string>;
 
 type TokenPictureProps = {
   token: PictureToken;
-  /** md 56 (Top tokens), lg 80 (the grid and Launching soon). */
+  /** xs 36 (the table), sm 40 (the phone list), md 56 (Top tokens), lg 80 (the grid and Launching soon). */
   size?: TokenPictureSize;
   class?: string;
 };

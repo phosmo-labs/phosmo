@@ -11,9 +11,11 @@ import {
   type Pair,
   pairDecimals,
   STRONG_SCORE,
+  sortOf,
   type Token,
   type TokenFilter,
   type TokenPage,
+  type TokenSortKey,
 } from "~/lib/token";
 
 const MINUTE = 60_000;
@@ -452,24 +454,36 @@ const newest: Order = (a, b) => b.launchedAt.localeCompare(a.launchedAt);
 const trending: Order = (a, b) => b.holders24h - a.holders24h || newest(a, b);
 const byBigint = (a: bigint, b: bigint) => (b > a ? 1 : b < a ? -1 : 0);
 
-// Each chip is a list of its own: which tokens it keeps, and their order.
-const lists = {
-  trending: { keep: () => true, order: trending },
-  new: { keep: () => true, order: newest },
-  top: { keep: () => true, order: (a, b) => byBigint(a.marketCap, b.marketCap) },
-  strong: {
-    keep: (token) => token.score >= STRONG_SCORE,
-    order: (a, b) => b.score - a.score || trending(a, b),
-  },
-  locked: { keep: (token) => foundersLocked(token), order: trending },
-} satisfies Record<TokenFilter["chip"], { keep: (token: Token) => boolean; order: Order }>;
+// Each column's order, most first (for Age, the oldest). A tie goes to
+// Trending's order, whichever way the column runs.
+const columns = {
+  score: (a, b) => b.score - a.score,
+  mcap: (a, b) => byBigint(a.marketCap, b.marketCap),
+  change: (a, b) => b.change24h - a.change24h,
+  volume: (a, b) => byBigint(a.volume24h, b.volume24h),
+  holders: (a, b) => b.holders - a.holders,
+  new: (a, b) => b.holders24h - a.holders24h,
+  age: (a, b) => -newest(a, b),
+} satisfies Record<TokenSortKey, Order>;
+
+// Each chip is a list of its own: which tokens it keeps. Its order is its
+// column in lib/token.ts (`chipSort`), or the table's sort.
+const keep = {
+  trending: () => true,
+  new: () => true,
+  top: () => true,
+  strong: (token) => token.score >= STRONG_SCORE,
+  locked: (token) => foundersLocked(token),
+} satisfies Record<TokenFilter["chip"], (token: Token) => boolean>;
 
 export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
-  const list = lists[filter.chip];
+  const sort = sortOf(filter);
+  const sign = sort.dir === "desc" ? 1 : -1;
+  const order: Order = (a, b) => sign * columns[sort.key](a, b) || trending(a, b);
   const matches = tokens
     .map((mock) => toToken(mock, now))
-    .filter((token) => list.keep(token) && matchesSearch(token, filter.q))
-    .sort(list.order);
+    .filter((token) => keep[filter.chip](token) && matchesSearch(token, filter.q))
+    .sort(order);
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
 

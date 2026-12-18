@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { foundersLocked, STRONG_SCORE, type TokenFilter } from "~/lib/token";
+import {
+  foundersLocked,
+  STRONG_SCORE,
+  type Token,
+  type TokenFilter,
+  type TokenSortKey,
+} from "~/lib/token";
 
 import { launchingSoon, listTokens, matchesSearch, topTokens } from "./tokens-mock";
 
@@ -57,6 +63,38 @@ describe("listTokens", () => {
     expect(names({ q: "@barn" })).toEqual(["Hoot"]);
     expect(names({ q: "@hoot" })).toEqual([]);
     expect(names({ q: "nothing like it" })).toEqual([]);
+  });
+
+  // Each column as a number, larger meaning more (for Age, older).
+  const figures = {
+    score: (token) => token.score,
+    mcap: (token) => Number(token.marketCap),
+    change: (token) => token.change24h,
+    volume: (token) => Number(token.volume24h),
+    holders: (token) => token.holders,
+    new: (token) => token.holders24h,
+    age: (token) => NOW - Date.parse(token.launchedAt),
+  } satisfies Record<TokenSortKey, (token: Token) => number>;
+
+  test.each(Object.keys(figures) as TokenSortKey[])(
+    "the table sorts every match by %s, both ways",
+    (key) => {
+      const figure = figures[key];
+      const desc = list({ sort: { key, dir: "desc" } }).tokens.map(figure);
+      expect(desc).toHaveLength(15);
+      expect(desc).toEqual(desc.toSorted((a, b) => b - a));
+      const asc = list({ sort: { key, dir: "asc" } }).tokens.map(figure);
+      expect(asc).toEqual(asc.toSorted((a, b) => a - b));
+    },
+  );
+
+  test("a sort reorders the chip's list without changing which tokens it keeps", () => {
+    const strong = list({ chip: "strong", sort: { key: "age", dir: "asc" } }).tokens;
+    expect(strong.map((token) => token.name)).toEqual(["Hoot", "Inkwell", "Glowworm", "Fernling"]);
+    // The page is cut after sorting, so a sort can bring in tokens Trending's page left out.
+    const smallest = listTokens({ ...filter, sort: { key: "mcap", dir: "asc" } }, 3, NOW);
+    expect(smallest.tokens.map((token) => token.name)).toEqual(["Soot", "Chalk", "Comet Pals"]);
+    expect(smallest.total).toBe(15);
   });
 
   test("a blank search, or a bare $ or @, matches everything", () => {

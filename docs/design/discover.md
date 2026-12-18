@@ -87,6 +87,18 @@ A switch beside the chips toggles cards (the easy view) and the table (the data 
 - **Pills on the grey table:** a tinted pill gets a faint edge in its own hue (30%), a neutral pill the border token. "Refunds open" is red.
 - **Light mode** never shows black borders on the header, the toolbar tabs or the footer.
 
+#### The token table (v1)
+
+Designed in Figma ("Token table / v1" on "Combined direction", dark and light) and built in `components/discover/token-table.tsx`.
+
+- **Columns:** Token (picture, name over ticker; the row's header) · Score · Market cap · 24h · Volume (24h) · Holders · New (24h) · Founders · Signals · Age. Figures align right, the pair's symbol muted after them. Rows are 56 px, in a bordered box rounded like a card; the hovered row takes `surface-hover`, and the founders' gap follows it.
+- **Widths:** the table from lg (1024 px), with Founders and Signals from xl (1280 px); below lg, the list.
+- **Each row is one link** to the token page, stretched from the name, with the focus ring around the row. The score and the signals keep their tips above it, as on a card.
+- **Sorting.** Each chip's order is a column, lit in the header: Trending and Founders locked by New (24h), New by Age (youngest first), Top by Market cap, Strong score by Score. A click on another sortable column re-sorts the chip's list; a second click flips it. A column's first click takes its natural direction: most first, and Age youngest first. Token, Founders and Signals don't sort. The server sorts every match, not just the 12 shown, and ties break by New (24h), then the newest.
+- **In the URL,** like the chips: `sort` and `dir`, each left out when the chip or the column already says it (`?view=table&sort=mcap` is Trending by market cap, largest first). Only the table reads them: picking a chip or the cards drops both, a search keeps them, and each change replaces the history entry.
+- **For screen readers and keyboards:** a sortable header is a button named for its column, with `aria-description="Sortable"`; only the sorted column carries `aria-sort`; the arrow is decoration. A new sort moves the rows on screen rather than redrawing them, so focus stays on the header, and one status line says "15 tokens, sorted by market cap, largest first".
+- **The phone list:** two lines a token, balanced like L1: name and ticker against the market cap, then the score and founders against the figure the list is sorted by. The headers become one sort button beside the view switch ("↓ New (24h)"), with a menu of the columns ("Sort by") and the order in the column's words ("Most first", "Newest first"). Sorted by score or market cap, which the row already shows, the figure is the 24h change. Signals and age stay on the cards and the token page.
+
 ## Loading and empty
 
 - **Loading:** skeletons at the real card and row sizes, in the cards, table, mobile cards and list.

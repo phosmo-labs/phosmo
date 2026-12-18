@@ -1,7 +1,6 @@
 import FunnelX from "@lucide/solid/icons/funnel-x";
-import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import SearchX from "@lucide/solid/icons/search-x";
-import { createMemo, For, Loading, Match, Repeat, Show, Switch } from "solid-js";
+import { createMemo, For, isPending, Loading, Match, Repeat, Show, Switch } from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
@@ -9,20 +8,23 @@ import { formatCount } from "~/lib/format";
 import {
   allTokensHref,
   launchHref,
+  sortOf,
   STRONG_SCORE,
   type TokenChip,
   type TokenFilter,
+  type TokenSort,
   type TokenView,
 } from "~/lib/token";
-import { getTokens } from "~/lib/tokens";
+import { getTokens, sortLabel } from "~/lib/tokens";
 
 import { TokenCard, TokenCardSkeleton } from "./token-card";
+import { TokenRows, TokenTable, TokenTableSkeleton } from "./token-table";
 
 // Discover's tokens: a page of cards, three across on a wide screen, two on a
-// tablet and one on a phone. A new filter or search shows skeletons at the
-// real size; the list ends in a link to every token. Each chip has its own
-// empty state. The table view isn't designed yet (docs/open-tasks.md): it
-// says so and leads back to the cards.
+// tablet and one on a phone; or the table (a list on a phone). A new chip or
+// search shows skeletons at the real size; a new sort keeps the rows and
+// moves them when the new order lands, so focus stays on the header. The
+// list ends in a link to every token. Each chip has its own empty state.
 
 const grid = "grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3";
 
@@ -34,37 +36,41 @@ type TokenListProps = {
   view: TokenView;
   /** An empty state's way out: another chip. */
   onChip: (chip: TokenChip) => void;
-  /** Clears the chip and the search, keeping the sort. */
+  /** Clears the chip and the search. */
   onClear: () => void;
-  onView: (view: TokenView) => void;
+  /** A table header or the sort menu asks for another order. */
+  onSort: (sort: TokenSort) => void;
 };
 
 export function TokenList(props: TokenListProps) {
   const page = createMemo(() => getTokens(props.filter));
-  // The filter but not the view: switching views keeps the list as it is.
-  const listKey = createMemo(() => JSON.stringify(props.filter));
+  // The chip and the search, not the view or the sort: switching views keeps
+  // the list on screen, and a sort moves the rows it has.
+  const listKey = createMemo(() => JSON.stringify([props.filter.chip, props.filter.q]));
+  const sort = () => sortOf(props.filter);
+  const count = () => (page().total === 1 ? "1 token" : `${formatCount(page().total)} tokens`);
   return (
-    <Switch>
-      <Match when={props.view === "table"}>
-        <EmptyState
-          icon={<LayoutGrid />}
-          title="The table view is on its way"
-          description="Cards show every token for now."
-          class="min-h-58"
-        >
-          <Button variant="outline" size="sm" onClick={() => props.onView("cards")}>
-            Show cards
-          </Button>
-        </EmptyState>
-      </Match>
-      <Match when>
-        <Loading on={listKey()} fallback={<TokenListSkeleton />}>
-          <Show
-            when={page().total > 0}
-            fallback={
-              <NoTokens filter={props.filter} onChip={props.onChip} onClear={props.onClear} />
-            }
-          >
+    <Loading on={listKey()} fallback={<TokenListSkeleton table={props.view === "table"} />}>
+      <Show
+        when={page().total > 0}
+        fallback={<NoTokens filter={props.filter} onChip={props.onChip} onClear={props.onClear} />}
+      >
+        <Switch>
+          <Match when={props.view === "table"}>
+            <div
+              aria-busy={isPending(() => page()) ? "true" : undefined}
+              class="transition-opacity aria-busy:opacity-70 aria-busy:delay-150"
+            >
+              <TokenTable
+                tokens={page().tokens}
+                sort={sort()}
+                onSort={props.onSort}
+                class="max-lg:hidden"
+              />
+              <TokenRows tokens={page().tokens} sort={sort()} class="lg:hidden" />
+            </div>
+          </Match>
+          <Match when>
             <ul class={grid}>
               <For each={page().tokens} keyed={(token) => token.id}>
                 {(token) => (
@@ -74,23 +80,25 @@ export function TokenList(props: TokenListProps) {
                 )}
               </For>
             </ul>
-            <div class="mt-6 flex justify-center max-md:mt-4">
-              <Button
-                href={allTokensHref}
-                variant="outline"
-                class="h-9 text-sm max-md:h-11 max-md:w-full"
-              >
-                View all tokens
-              </Button>
-            </div>
-          </Show>
-          {/* Says what a filter or search found, without moving focus. */}
-          <p role="status" class="sr-only">
-            {page().total === 1 ? "1 token" : `${formatCount(page().total)} tokens`}
-          </p>
-        </Loading>
-      </Match>
-    </Switch>
+          </Match>
+        </Switch>
+        <div class="mt-6 flex justify-center max-md:mt-4">
+          <Button
+            href={allTokensHref}
+            variant="outline"
+            class="h-9 text-sm max-md:h-11 max-md:w-full"
+          >
+            View all tokens
+          </Button>
+        </div>
+      </Show>
+      {/* Says what a filter, search or sort found, without moving focus. */}
+      <p role="status" class="sr-only">
+        {props.view === "table"
+          ? `${count()}, sorted by ${sortLabel(sort()).toLowerCase()}`
+          : count()}
+      </p>
+    </Loading>
   );
 }
 
@@ -170,7 +178,15 @@ export function NoTokens(props: {
   );
 }
 
-function TokenListSkeleton() {
+function TokenListSkeleton(props: { table?: boolean }) {
+  return (
+    <Show when={!props.table} fallback={<TokenTableSkeleton />}>
+      <CardSkeletons />
+    </Show>
+  );
+}
+
+function CardSkeletons() {
   return (
     <div aria-busy="true" class={grid}>
       <Repeat count={CARD_SKELETONS}>
