@@ -25,7 +25,9 @@ export default function Document(props: ParentProps) {
             read SVG take icon.svg, whose mark follows the light or dark
             theme; sizes on the others keeps Chromium from preferring them.
             Google Search reads no SVG and picks the 96px PNG; iOS takes the
-            apple-touch-icon; older browsers the .ico (16 and 32). */}
+            apple-touch-icon; older browsers the .ico (16 and 32). Each
+            centres the mark on its centre of mass, not its box, and widens
+            the gap at sizes where the regular one blurs. */}
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
