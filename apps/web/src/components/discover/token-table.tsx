@@ -26,8 +26,9 @@ import { TokenPicture } from "./token-picture";
 
 // Discover's table view (Figma "Token table / v1"). From lg up, a table: the
 // token, its score, market cap, 24h change, volume, holders and new holders,
-// then the founders, the signals and the age; Founders and Signals wait for
-// xl. Below lg, a list of two-line rows: the name and the market cap, then
+// then the founders, the signals and the age. Below xl the cells sit closer,
+// long names truncate sooner and the founders show as faces, their names left
+// to screen readers, so every column fits at 1024. Below lg, a list of two-line rows: the name and the market cap, then
 // the score and founders beside the figure the list is sorted by. Each row is
 // one link to the token page, as a card is; the score and the signals carry
 // tips above it for pointers that hover.
@@ -71,7 +72,7 @@ export function TokenTable(props: TokenTableProps) {
   );
   return (
     <div class={cn(frame, props.class)}>
-      <Table class="text-sm">
+      <Table class="text-sm max-xl:[&_td]:px-2.5 max-xl:[&_th]:px-2.5">
         <TableHeader>
           <TableRow>
             <TableHead class="w-full first:pl-4">Token</TableHead>
@@ -81,8 +82,8 @@ export function TokenTable(props: TokenTableProps) {
             <SortHead column="volume" numeric />
             <SortHead column="holders" numeric />
             <SortHead column="new" numeric />
-            <TableHead class="max-xl:hidden">Founders</TableHead>
-            <TableHead class="max-xl:hidden">Signals</TableHead>
+            <TableHead>Founders</TableHead>
+            <TableHead>Signals</TableHead>
             <SortHead column="age" numeric class="last:pr-4" />
           </TableRow>
         </TableHeader>
@@ -90,10 +91,13 @@ export function TokenTable(props: TokenTableProps) {
           <For each={props.tokens} keyed={(token) => token.id}>
             {(token) => (
               <TableRow class={row}>
-                <th scope="row" class="h-14 pr-3 pl-4 text-left font-normal">
+                <th scope="row" class="h-14 pr-3 text-left font-normal first:pl-4">
                   <span class="flex items-center gap-3">
                     <TokenPicture token={token()} size="xs" />
-                    <a href={tokenHref(token())} class={cn(rowLink, "flex min-w-0 flex-col")}>
+                    <a
+                      href={tokenHref(token())}
+                      class={cn(rowLink, "flex max-w-32 min-w-0 flex-col xl:max-w-56")}
+                    >
                       <span class="truncate leading-4.5 font-semibold">{token().name}</span>
                       <span class="truncate text-xs leading-4 text-text-muted">
                         ${token().ticker}
@@ -125,13 +129,16 @@ export function TokenTable(props: TokenTableProps) {
                 </TableCell>
                 <TableCell numeric>{formatCount(token().holders)}</TableCell>
                 <TableCell numeric>+{formatCount(token().holders24h)}</TableCell>
-                <TableCell class="max-xl:hidden">
+                <TableCell>
                   <span class="flex max-w-44 items-center gap-1.5">
                     <FounderFaces founders={token().founders} />
-                    <FounderName founders={token().founders} class="text-[0.8125rem]" />
+                    <FounderName
+                      founders={token().founders}
+                      class="text-[0.8125rem] max-xl:sr-only"
+                    />
                   </span>
                 </TableCell>
-                <TableCell class="text-text-muted max-xl:hidden">
+                <TableCell class="text-text-muted">
                   <Signals token={token()} class="gap-2 [&_svg]:size-3.5" />
                 </TableCell>
                 <TableCell numeric class="last:pr-4">

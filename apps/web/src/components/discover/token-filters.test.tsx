@@ -57,9 +57,9 @@ describe("<SortMenu />", () => {
 
   test("names the sort; a new column starts at its first direction", () => {
     const onChange = menu({ key: "new", dir: "desc" });
-    expect(screen.getByRole("button", { name: "Sort by New (24h), most first" })).toHaveTextContent(
-      "New (24h)",
-    );
+    expect(
+      screen.getByRole("button", { name: "Sort by New holders, most first" }),
+    ).toHaveTextContent("New holders");
     expect(screen.getByRole("menuitemradio", { name: "New holders (24h)" })).toHaveAttribute(
       "aria-checked",
       "true",

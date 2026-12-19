@@ -51,7 +51,7 @@ describe("<TokenTable />", () => {
 
   test("the sorted column says so; a click on another starts it at its first direction", () => {
     const onSort = table();
-    expect(screen.getByRole("columnheader", { name: "New (24h)" })).toHaveAttribute(
+    expect(screen.getByRole("columnheader", { name: "New holders (24h)" })).toHaveAttribute(
       "aria-sort",
       "descending",
     );
@@ -83,7 +83,7 @@ describe("<TokenTable />", () => {
       "24h",
       "Volume (24h)",
       "Holders",
-      "New (24h)",
+      "New holders (24h)",
       "Age",
     ]);
     for (const button of buttons) expect(button.tabIndex).toBe(0);

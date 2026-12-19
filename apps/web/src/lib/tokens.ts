@@ -106,6 +106,8 @@ export function queryForView(view: TokenView): Record<string, string | undefined
 type SortOption = Option<TokenSortKey> & {
   /** The sort menu's name, where the column's header is too short to say it. */
   menu?: string;
+  /** The phone's sort button, where the header's name is too long for the row. */
+  short?: string;
   /** How each direction reads, for the menu and for screen readers. */
   order: Record<SortDirection, string>;
 };
@@ -132,8 +134,8 @@ export const sorts: SortOption[] = [
   { value: "holders", label: "Holders", order: { desc: "Most first", asc: "Fewest first" } },
   {
     value: "new",
-    label: "New (24h)",
-    menu: "New holders (24h)",
+    label: "New holders (24h)",
+    short: "New holders",
     order: { desc: "Most first", asc: "Fewest first" },
   },
   { value: "age", label: "Age", order: { asc: "Newest first", desc: "Oldest first" } },

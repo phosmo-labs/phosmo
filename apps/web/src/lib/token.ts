@@ -130,7 +130,7 @@ export const STRONG_SCORE = 75;
  */
 export type TokenChip = "trending" | "new" | "top" | "strong" | "locked";
 
-/** The columns the table sorts by: Score, Market cap, 24h, Volume (24h), Holders, New (24h), Age. */
+/** The columns the table sorts by: Score, Market cap, 24h, Volume (24h), Holders, New holders (24h), Age. */
 export type TokenSortKey = "score" | "mcap" | "change" | "volume" | "holders" | "new" | "age";
 
 /** The column's own direction: "asc" for Age is the youngest first. */

@@ -93,12 +93,12 @@ export function TableHead(props: HeadProps) {
             aria-description="Sortable"
             onClick={() => onSort()()}
             class={cn(
-              "group/sort -mx-1 inline-flex min-h-6 items-center gap-1 rounded-xs px-1 align-middle transition-colors hover:text-text",
+              "group/sort relative -mx-1 inline-flex min-h-6 items-center gap-1 rounded-xs px-1 align-middle transition-colors hover:text-text",
               props.numeric && "flex-row-reverse",
             )}
           >
             <span>{props.children}</span>
-            <SortArrow sort={props.sort} />
+            <SortArrow sort={props.sort} numeric={props.numeric} />
           </button>
         )}
       </Show>
@@ -106,14 +106,22 @@ export function TableHead(props: HeadProps) {
   );
 }
 
-/** Down for descending, up for ascending; unsorted, a faint two-way arrow on hover or focus. */
-function SortArrow(props: { sort?: TableSort }) {
+/**
+ * Down for descending, up for ascending; unsorted, a faint two-way arrow on
+ * hover or focus. That one sits outside the button's flow, beside the name,
+ * so only the sorted column makes room for an arrow and the rest stay as
+ * narrow as their names.
+ */
+function SortArrow(props: { sort?: TableSort; numeric?: boolean }) {
   return (
     <Switch
       fallback={
         <ArrowDownUp
           aria-hidden="true"
-          class="size-3 shrink-0 opacity-0 transition-opacity group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"
+          class={cn(
+            "pointer-events-none absolute top-1/2 size-3 -translate-y-1/2 opacity-0 transition-opacity group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60",
+            props.numeric ? "right-full" : "left-full",
+          )}
         />
       }
     >

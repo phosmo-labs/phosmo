@@ -132,7 +132,7 @@ export function ViewSwitch(props: {
 
 /**
  * The table's sort on a phone, where its headers don't show: the column and
- * which way, named on the button ("↓ New (24h)") and picked from a menu.
+ * which way, named on the button ("↓ New holders") and picked from a menu.
  */
 export function SortMenu(props: {
   sort: TokenSort;
@@ -148,7 +148,7 @@ export function SortMenu(props: {
       {/* The name holds the visible label, so voice control finds it by what it shows. */}
       <MenuTrigger
         size="sm"
-        aria-label={`Sort by ${option().label}, ${option().order[props.sort.dir].toLowerCase()}`}
+        aria-label={`Sort by ${option().short ?? option().label}, ${option().order[props.sort.dir].toLowerCase()}`}
         class={cn("gap-1.5 px-2.5 text-[0.8125rem]", props.class)}
       >
         <Show
@@ -157,7 +157,7 @@ export function SortMenu(props: {
         >
           <ArrowUp aria-hidden="true" class="size-3.5" />
         </Show>
-        {option().label}
+        {option().short ?? option().label}
       </MenuTrigger>
       <MenuContent align="end">
         <MenuRadioGroup
