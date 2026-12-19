@@ -26,7 +26,7 @@ import { TokenRows, TokenTable, TokenTableSkeleton } from "./token-table";
 // moves them when the new order lands, so focus stays on the header. The
 // list ends in a link to every token. Each chip has its own empty state.
 
-const grid = "grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3";
+const grid = "grid gap-3 md:grid-cols-2 md:gap-6 min-[72rem]:grid-cols-3";
 
 /** Two rows of a wide screen's cards. */
 const CARD_SKELETONS = 6;
