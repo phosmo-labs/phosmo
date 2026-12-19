@@ -89,7 +89,7 @@ A switch beside the chips toggles cards (the easy view) and the table (the data 
 
 #### The token table (v1)
 
-Designed in Figma ("Token table / v1" on "Combined direction", dark and light) and built in `components/discover/token-table.tsx`. The build has since moved on from the board: the signals sit after the ticker instead of in a column, a 1h column joins 24h, New (24h) carries a tip, and Founders show from lg.
+Designed in Figma ("Token table / v1" on "Combined direction", dark and light) and built in `components/discover/token-table.tsx`. The board shows the table 1280 px wide, with the New (24h) tip and one row's signals tip drawn open; the phone list and its sort menu sit beside it.
 
 - **Columns:** Token (picture, name over ticker and signals; the row's header) · Score · Market cap · 1h · 24h · Volume (24h) · Holders · New (24h) · Founders · Age. Figures align right, the pair's symbol muted after them. Rows are 56 px, in a bordered box rounded like a card; the hovered row takes `surface-hover`, and the founders' gap follows it. The header row stays untinted: a tint reads like the hovered row, and the labels, the rule and the lit sort column already mark it.
 - **Signals after the ticker,** on the name's second line. Tickers are short, so the icons stay close to lined up, and a long name never moves them. Two other places were tried: hugging the name, as on pools.xyz, shortens the room a long name has; a cell of their own after the name lines them up, but the longest name on the page pushes every row's icons right.
