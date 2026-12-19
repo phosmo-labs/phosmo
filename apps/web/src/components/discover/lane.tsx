@@ -94,16 +94,29 @@ export function Lane(props: LaneProps) {
     settle();
   };
 
-  // Glide to the card nearest the row's start, then let snapping take over.
+  // Glide to the nearest place a card lines up with the row's start. Cards
+  // near the end can't reach it, so their place is the end itself: a drag
+  // that ends there stays there instead of pulling back to a card.
   const settle = () => {
     if (!list) return;
     const row = list;
-    const start =
-      row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).scrollPaddingLeft);
+    const style = getComputedStyle(row);
+    const rtl = style.direction === "rtl";
+    const box = row.getBoundingClientRect();
+    const start = rtl
+      ? box.right - parseFloat(style.scrollPaddingRight)
+      : box.left + parseFloat(style.scrollPaddingLeft);
+    const max = row.scrollWidth - row.clientWidth;
+    const [low, high] = rtl ? [-max, 0] : [0, max];
+    const current = row.scrollLeft;
     let nearest = Number.POSITIVE_INFINITY;
     for (const card of row.children) {
-      const offset = card.getBoundingClientRect().left - start;
-      if (Math.abs(offset) < Math.abs(nearest)) nearest = offset;
+      const edge = card.getBoundingClientRect();
+      const target = Math.min(
+        high,
+        Math.max(low, current + (rtl ? edge.right : edge.left) - start),
+      );
+      if (Math.abs(target - current) < Math.abs(nearest)) nearest = target - current;
     }
     if (!Number.isFinite(nearest)) nearest = 0;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
