@@ -74,6 +74,7 @@ The card should feel like one rigid, real card, cheaply.
 - **Idle:** the outline button's edge (surface fill, a lighter top border, a faint line at the top).
 - One weight, Medium, selected or not.
 - On a phone the chip row fades at the screen edge.
+- pools.xyz also has "Near graduation" and "Linked X" chips. Graduation doesn't apply: a token launches straight into its pool, with no bonding curve to leave. Linked accounts are an open question (`open-tasks.md`, "Linked socials").
 
 ### Past minimum
 
@@ -82,6 +83,8 @@ A filter chip after Live, for seeds whose raise has passed the minimum. Funded, 
 ### Cards and table
 
 A switch beside the chips toggles cards (the easy view) and the table (the data view, which has room for the founder count and other technical numbers). On a phone, cards and a list.
+
+- **On a phone the cards stay one column, picture on the left.** pools.xyz switches between a grid of cover tiles, three across, and a list of picture-left cards with a sparkline. Our cards already match that list, with the founders band added, and our list is a dense view it lacks, about nine tokens a screen against two or three. Covers were dropped earlier, as they crop and scale badly, and three across at 390 px would cut the name and market cap. The sparkline comes later, on the cards and the table rows (`open-tasks.md`, "Sparklines").
 
 - **Header row untinted.** Its labels, height, rule and the lit sort column already mark it, and a tint would look like the hovered row's band.
 - **Pills on the grey table:** a tinted pill gets a faint edge in its own hue (30%), a neutral pill the border token. "Refunds open" is red.
