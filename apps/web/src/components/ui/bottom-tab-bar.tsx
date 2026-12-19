@@ -3,10 +3,10 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-// The main nav on a phone: Discover, Create, Portfolio, Profile along the
-// bottom edge. Each item is a page, so this is a <nav> of links (marked by the
-// router, like NavLink), not tabs. Hidden from 768px, where the header nav
-// takes over. While it shows, `--bottom-bar-offset` (base.css) is its height,
+// A main nav on a phone, along the bottom edge. Phosmo's app has none for now
+// (its header carries the nav); this stays as a building block, on /dev/ui.
+// Each item is a page, so this is a <nav> of links (marked by the router,
+// like NavLink), not tabs. Hidden from 768px, where a header nav takes over. While it shows, `--bottom-bar-offset` (base.css) is its height,
 // so toasts, a sticky commit bar or the page's end can clear it. The page
 // shows through it, blurred; with less transparency, or `solid`, it doesn't.
 //

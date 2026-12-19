@@ -63,8 +63,8 @@
     },
     {
       // Fallow misses keyframes named in an @utility's `animation` (the
-      // fade-* ones in scroll-fade-x) and anchors the finding at line 1, where
-      // no ignore comment can sit above it.
+      // fade-* ones in scroll-fade-x, edge-b-in in scroll-edge-b) and anchors
+      // the finding at line 1, where no ignore comment can sit above it.
       "files": ["apps/web/src/styles/utilities.css"],
       "rules": { "css-dead-surface": "off" },
     },
