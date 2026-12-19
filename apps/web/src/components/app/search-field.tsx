@@ -60,10 +60,15 @@ export function SearchField(props: SearchFieldProps) {
           stands apart from the page behind the bar; always solid when
           transparency is reduced. Its border is a
           button's, softer than a form field's 3:1: the icon, placeholder and
-          "/" already mark it as a field, and it sits alone in the bar. */}
+          "/" already mark it as a field, and it sits alone in the bar.
+          A step taller than the bar's buttons (36px to their 32px), so it
+          reads as the bar's field rather than one more button. Focus turns
+          only the border blue, without the halo other fields get: the halo
+          crowds the bar. Forced colours keep an outline, as the border's
+          colour change doesn't show there. */}
       <InputGroup
         size="sm"
-        class="group/search border-border-button bg-surface/65 duration-normal focus-within:bg-surface transparency-reduce:bg-surface"
+        class="group/search h-9 border-border-button bg-surface/65 duration-normal focus-within:bg-surface has-[input:focus-visible]:outline-0 forced-colors:has-[input:focus-visible]:outline-2 transparency-reduce:bg-surface"
       >
         <InputGroupText>
           <Search aria-hidden="true" />

@@ -21,7 +21,15 @@ const hint = { scale, shift: 17 - baseline * scale };
 /** The hinted lockup's width, rounded up to a whole pixel. */
 const hintedWidth = Math.ceil(Number(lockupViewBox.split(" ")[2]) * hint.scale);
 
-export function Logo(props: { class?: string }) {
+export type LogoProps = {
+  /** Only the fin below 360px, where the header's actions need the room:
+   *  the box narrows to the fin (which ends at 22.3px; the wordmark starts at
+   *  27.3px) and `slice` crops the wordmark off. */
+  finWhenNarrow?: boolean;
+  class?: string;
+};
+
+export function Logo(props: LogoProps) {
   return (
     <a
       href={paths()}
@@ -30,8 +38,9 @@ export function Logo(props: { class?: string }) {
     >
       <svg
         viewBox={`0 0 ${hintedWidth} 18`}
+        preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        class="h-4.5 w-auto fill-current"
+        class={cn("h-4.5 w-auto fill-current", props.finWhenNarrow && "max-[22.5rem]:w-6")}
         xmlns="http://www.w3.org/2000/svg"
       >
         <g transform={`translate(0 ${hint.shift}) scale(${hint.scale})`}>

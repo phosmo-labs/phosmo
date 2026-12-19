@@ -101,6 +101,40 @@
 }
 
 /*
+ * A bar stuck to the top of the page (the app header) whose bottom border
+ * shows only once the page scrolls under it: none at the top, where the bar
+ * and the page are one colour, fading in over the first 1rem of scroll. A
+ * scroll-driven animation on the page's own scroll ties it to the scroll
+ * position with no script. A page too short to scroll has no timeline, so it
+ * keeps no border: nothing passes under the bar there. Only the colour
+ * changes; the bar keeps its `border-b`, so nothing moves.
+ *
+ * The animation moves how much of the border colour shows (--edge-b-mix),
+ * never the colour itself: Chrome resolves a colour in a keyframe once, so
+ * after a theme switch the border kept the old theme's colour. Mixed outside
+ * the keyframes, it follows the theme like any other colour.
+ */
+@property --edge-b-mix {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes edge-b-in {
+  to {
+    --edge-b-mix: 100%;
+  }
+}
+
+@utility scroll-edge-b {
+  border-bottom-color: color-mix(in oklab, var(--color-border) var(--edge-b-mix), transparent);
+  /* The shorthand resets animation-timeline, so it comes first. */
+  animation: edge-b-in linear both;
+  animation-timeline: scroll(root block);
+  animation-range: 0 1rem;
+}
+
+/*
  * A row of snapping cards that fades out at an edge the component marks:
  * `data-cut-start` and `data-cut-end` (Discover's lanes set each while there
  * is more beyond that end). The fades
