@@ -17,9 +17,9 @@ import { WalletButton } from "./wallet-button";
 // The bar on top of every page: the logo, which leads to Discover, search in
 // the middle and the actions on the right: Launch a token and the wallet.
 // Portfolio and Profile join the wallet's menu once a wallet can connect; on
-// a phone the BottomTabBar carries all four pages. From 1024px the search
-// field sits in the bar; below that a search button turns the bar into the
-// field, with Cancel beside it. It sticks while the page scrolls under it,
+// a phone the BottomTabBar carries all four pages. From 896px the search
+// field sits in the bar, narrowing with the window; below that a search
+// button turns the bar into the field, with Cancel beside it. It sticks while the page scrolls under it,
 // blurred like the BottomTabBar; the blur sits on a layer behind the content,
 // as there, so Safari tints its own bars from the bar's colour.
 //
@@ -29,8 +29,13 @@ import { WalletButton } from "./wallet-button";
 // that one has scrolled under the bar (the hero-launch variants in
 // tokens.css), and never on the Create page itself or on a phone.
 //
-// "/" focuses search (the field shows the key while empty); mod+k stays
-// free for the command palette (ui-component-inventory.md).
+// The actions are one word each, Launch and Connect, so the right side
+// weighs about as much as the logo on the left; their accessible names stay
+// full.
+//
+// "/" focuses search (the field shows the key while empty) and Escape in an
+// empty field leaves it; mod+k stays free for the command palette
+// (ui-component-inventory.md).
 //
 // The theme is picked in the footer; the header's theme button shows only in
 // development, where switching often is handy.
@@ -51,7 +56,7 @@ export function AppHeader() {
   let bar: HTMLElement | undefined;
 
   // "/" anywhere but in a text field or a dialog goes to search: the field
-  // from 1024px, the search bar below that.
+  // from 896px, the search bar below that.
   onSettled(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -68,29 +73,27 @@ export function AppHeader() {
   });
 
   return (
-    // While search has focus the bar turns solid, fading over the normal
-    // duration, so the field reads on a calm bar rather than over the page.
     <header
       ref={(el) => (bar = el)}
-      class="sticky top-0 isolate z-sticky border-b border-border bg-surface/80 transition-colors duration-normal ease-out before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) has-[form[role=search]:focus-within]:bg-surface transparency-reduce:bg-surface transparency-reduce:before:hidden"
+      class="sticky top-0 isolate z-sticky border-b border-border bg-surface/80 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) transparency-reduce:bg-surface transparency-reduce:before:hidden"
     >
       <div class="mx-auto flex h-14 max-w-[83rem] items-center gap-3 px-4 md:h-16 md:px-6">
-        {/* Three columns from 1024px, the outer two equal, so the search stays
+        {/* Three columns from 896px, the outer two equal, so the search stays
             centred however wide the actions get, as Launch comes and goes. */}
         <div
           class={cn(
-            "grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_minmax(0,24rem)_1fr]",
-            searching() && "max-lg:hidden",
+            "grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-6 min-[56rem]:grid-cols-[1fr_minmax(0,24rem)_1fr]",
+            searching() && "max-[56rem]:hidden",
           )}
         >
           <Logo class="justify-self-start" />
-          <SearchField class="w-full max-lg:hidden" />
+          <SearchField class="w-full max-[56rem]:hidden" />
           <div class="flex items-center justify-end gap-1">
             <IconButton
               label="Search"
               variant="ghost"
               size="sm"
-              class="lg:hidden"
+              class="min-[56rem]:hidden"
               onClick={() => setSearching(true)}
             >
               <Search aria-hidden="true" />
@@ -100,15 +103,16 @@ export function AppHeader() {
               href={launchHref}
               variant="tinted"
               size="sm"
+              aria-label="Launch a token"
               class="ml-2 aria-[current=page]:hidden max-md:hidden hero-launch-shown:hidden motion-safe:hero-launch-passed:animate-reveal"
             >
-              Launch a token
+              Launch
             </Button>
             <WalletButton class="ml-2" />
           </div>
         </div>
         <Show when={searching()}>
-          <div class="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+          <div class="flex min-w-0 flex-1 items-center gap-2 min-[56rem]:hidden">
             <SearchField autofocus onEscape={closeSearch} class="min-w-0 flex-1" />
             <Button variant="ghost" size="sm" onClick={closeSearch}>
               Cancel

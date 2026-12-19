@@ -13,9 +13,15 @@ export function WalletButton(props: { class?: string }) {
         render={(part) => (
           // aria-disabled, not disabled: a disabled button swallows the press
           // that opens the tip.
-          <Button {...part} variant="secondary" size="sm" aria-disabled="true" class={props.class}>
-            <span class="sm:hidden">Connect</span>
-            <span class="max-sm:hidden">Connect wallet</span>
+          <Button
+            {...part}
+            variant="secondary"
+            size="sm"
+            aria-disabled="true"
+            aria-label="Connect wallet"
+            class={props.class}
+          >
+            Connect
           </Button>
         )}
       />

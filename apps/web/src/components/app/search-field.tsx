@@ -17,7 +17,8 @@ const TYPING_PAUSE = 250;
 export type SearchFieldProps = {
   /** Focus it when it appears: the phone's search opens on a tap. */
   autofocus?: boolean;
-  /** Escape in an empty field, like closing the phone's search. */
+  /** Escape in an empty field, like closing the phone's search; without it
+   *  Escape leaves the field. */
   onEscape?: () => void;
   class?: string;
 };
@@ -54,13 +55,15 @@ export function SearchField(props: SearchFieldProps) {
         commit(draft(), false);
       }}
     >
-      {/* See-through, so the header's blur shows through it: the field has no
-          blur of its own. Solid when transparency is reduced. Its border is a
+      {/* See-through at rest, so the header's blur shows through it: the
+          field has no blur of its own. Focused, it fades to solid so it
+          stands apart from the page behind the bar; always solid when
+          transparency is reduced. Its border is a
           button's, softer than a form field's 3:1: the icon, placeholder and
           "/" already mark it as a field, and it sits alone in the bar. */}
       <InputGroup
         size="sm"
-        class="group/search border-border-button bg-surface/50 transparency-reduce:bg-surface"
+        class="group/search border-border-button bg-surface/50 duration-normal focus-within:bg-surface transparency-reduce:bg-surface"
       >
         <InputGroupText>
           <Search aria-hidden="true" />
@@ -84,7 +87,10 @@ export function SearchField(props: SearchFieldProps) {
             } else commit(value, true);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && !event.currentTarget.value) props.onEscape?.();
+            // With text, Escape first clears it (ui-sdk); empty, it leaves.
+            if (event.key !== "Escape" || event.currentTarget.value) return;
+            if (props.onEscape) props.onEscape();
+            else event.currentTarget.blur();
           }}
         />
         <InputClear label="Clear search" />
