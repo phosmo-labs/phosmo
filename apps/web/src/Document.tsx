@@ -21,10 +21,18 @@ export default function Document(props: ParentProps) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content={theme ?? "light dark"} />
-        <link rel="icon" href="/favicon.ico" />
+        {/* Favicons, from the Figma components "Favicon / …". Browsers that
+            read SVG take icon.svg, whose mark follows the light or dark
+            theme; sizes on the others keeps Chromium from preferring them.
+            Google Search reads no SVG and picks the 96px PNG; iOS takes the
+            apple-touch-icon; older browsers the .ico (16 and 32). */}
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         {/* Same URL as the @font-face in src/styles/fonts.css. */}
         <link rel="preload" href={phosmoSans} as="font" type="font/woff2" crossorigin="" />
-        <title>Solid App</title>
+        <title>Phosmo</title>
         <HydrationScript />
       </head>
       <body>{props.children}</body>

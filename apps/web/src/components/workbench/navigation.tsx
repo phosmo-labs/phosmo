@@ -23,7 +23,7 @@ const sections = ["Overview", "Score", "MON split", "Vesting", "Founders", "Cont
 const pages = [
   { href: "/", label: "Discover", icon: () => <Compass /> },
   { href: "/dev/ui", label: "Create", icon: () => <Rocket /> },
-  { href: "/users", label: "Portfolio", icon: () => <Wallet /> },
+  { href: "/dev/portfolio", label: "Portfolio", icon: () => <Wallet /> },
   { href: "/dev/profile", label: "Profile", icon: () => <UserRound /> },
 ];
 
