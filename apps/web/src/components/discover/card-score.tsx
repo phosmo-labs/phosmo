@@ -38,7 +38,9 @@ export function CardScore(props: CardScoreProps) {
           </button>
         )}
       />
-      <HoverCardContent side="top">
+      {/* Narrower than a hover card's default, so the line ends near the
+          edge instead of leaving a gap: a wrapped box keeps its full width. */}
+      <HoverCardContent side="top" class="w-61">
         <p>
           {props.soFar ? `${rates} Final at launch.` : rates}{" "}
           <Button
