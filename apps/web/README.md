@@ -30,4 +30,4 @@ Run them with `vp run <script>`, from here or from the root (`vp run @phosmo/web
 
 ## Deployment
 
-Not decided yet (step 1 tries Cloudflare Workers). The template's README, with recipes for Node, Nitro, Cloudflare Workers and Netlify, is kept in [TEMPLATE.md](TEMPLATE.md) until the template's demo code goes.
+Not decided yet (step 1 tries Cloudflare Workers). The create-solid template's README had recipes for Node, Nitro, Cloudflare Workers and Netlify: it was `apps/web/TEMPLATE.md`, removed with the template's demo code, and is still in the git history (`git show baef8d8:apps/web/TEMPLATE.md`).

@@ -2,6 +2,9 @@ import { Title } from "@solidjs/meta";
 import type { RouteDefinition } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
 
+import { Button } from "~/components/ui/button";
+import { paths } from "~/router";
+
 // The catch-all route. httpStatus() sets the response status during SSR
 // (a no-op in the browser); it runs in preload so the status code is set
 // before the response head flushes.
@@ -11,21 +14,15 @@ export const route = {
 
 export default function NotFound() {
   return (
-    <main class="px-4 py-12 text-center">
-      <Title>Not Found - Solid App</Title>
-      <h1 class="mb-4 text-3xl font-semibold">Page Not Found</h1>
-      <p>
-        Visit{" "}
-        <a
-          href="https://docs.solidjs.com"
-          target="_blank"
-          rel="noreferrer"
-          class="font-semibold text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] transition-colors duration-fast hover:decoration-accent-text"
-        >
-          docs.solidjs.com
-        </a>{" "}
-        to learn how to build Solid apps.
-      </p>
+    <main class="mx-auto flex w-full max-w-2xl flex-col items-center gap-6 px-4 pt-16 pb-24 text-center md:px-6 md:pt-24">
+      <Title>Page not found - Phosmo</Title>
+      <div class="flex flex-col gap-3">
+        <h1 class="text-3xl font-semibold">Page not found</h1>
+        <p class="text-lg text-balance text-text-muted">
+          This link leads nowhere. The page may have moved, or the address has a typo.
+        </p>
+      </div>
+      <Button href={paths()}>Back to Discover</Button>
     </main>
   );
 }

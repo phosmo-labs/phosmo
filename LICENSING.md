@@ -6,18 +6,18 @@ The Licensor is the Phosmo founders, GitHub users [@tgmaurer](https://github.com
 
 ## Which licence applies where
 
-| Folder                                                                        | Licence                                  | Why                                                                     |
-| ----------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
-| Everything not listed below (root, `docs/`, `scripts/`)                       | [BSL 1.1](LICENSE.txt), later AGPL       | The project as a whole; protects it from copycat launchpads for a while |
-| `apps/web/`                                                                   | [BSL 1.1](LICENSE.txt), later AGPL       | The web app and its server                                              |
-| `indexer/`                                                                    | BSL 1.1, later AGPL, once created        | Part of the running service                                             |
-| `contracts/`                                                                  | [MIT](contracts/LICENSE.txt)             | Anyone can audit, verify and build on what runs on-chain                |
-| `packages/score/`                                                             | [MIT](packages/score/LICENSE.txt)        | Anyone can recompute a seed's score                                     |
-| `packages/abi/`                                                               | MIT, once created                        | Integrators can use the ABIs and addresses freely                       |
-| The claims portal app                                                         | MIT, once created                        | Users can always claim, even without the Phosmo app                     |
-| `apps/web/src/brand/`, `apps/web/src/logo.svg`, `apps/web/public/favicon.ico` | All rights reserved, see `TRADEMARKS.md` | Brand files                                                             |
-| `apps/web/src/styles/fonts/`                                                  | SIL Open Font License 1.1 (files there)  | Third-party fonts                                                       |
-| Synced skills in `.claude/skills/` (header "Synced from")                     | The source package's licence             | Third-party docs copied from installed packages                         |
+| Folder                                                                                                                       | Licence                                  | Why                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| Everything not listed below (root, `docs/`, `scripts/`)                                                                      | [BSL 1.1](LICENSE.txt), later AGPL       | The project as a whole; protects it from copycat launchpads for a while |
+| `apps/web/`                                                                                                                  | [BSL 1.1](LICENSE.txt), later AGPL       | The web app and its server                                              |
+| `indexer/`                                                                                                                   | BSL 1.1, later AGPL, once created        | Part of the running service                                             |
+| `contracts/`                                                                                                                 | [MIT](contracts/LICENSE.txt)             | Anyone can audit, verify and build on what runs on-chain                |
+| `packages/score/`                                                                                                            | [MIT](packages/score/LICENSE.txt)        | Anyone can recompute a seed's score                                     |
+| `packages/abi/`                                                                                                              | MIT, once created                        | Integrators can use the ABIs and addresses freely                       |
+| The claims portal app                                                                                                        | MIT, once created                        | Users can always claim, even without the Phosmo app                     |
+| `apps/web/src/brand/`, the favicons in `apps/web/public/` (`favicon.ico`, `icon.svg`, `icon-96.png`, `apple-touch-icon.png`) | All rights reserved, see `TRADEMARKS.md` | Brand files                                                             |
+| `apps/web/src/styles/fonts/`                                                                                                 | SIL Open Font License 1.1 (files there)  | Third-party fonts                                                       |
+| Synced skills in `.claude/skills/` (header "Synced from")                                                                    | The source package's licence             | Third-party docs copied from installed packages                         |
 
 The MIT folders never import code from the BSL folders, so they stay MIT on their own. The BSL app may use the MIT packages.
 
