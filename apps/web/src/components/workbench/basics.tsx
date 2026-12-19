@@ -34,7 +34,15 @@ import { NetworkMonad } from "~/lib/web3-icons";
 
 import { Demo } from "./demo";
 
-const variants: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger", "link"];
+const variants: ButtonVariant[] = [
+  "primary",
+  "secondary",
+  "tinted",
+  "outline",
+  "ghost",
+  "danger",
+  "link",
+];
 const iconVariants = variants.filter((variant) => variant !== "link");
 const icons: { label: string; icon: () => JSX.Element }[] = [
   { label: "Add", icon: () => <Plus /> },

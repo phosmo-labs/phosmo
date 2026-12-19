@@ -6,13 +6,14 @@ import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 
 import { BottomTabBar, BottomTabBarItem } from "~/components/ui/bottom-tab-bar";
-import { NavLink } from "~/components/ui/nav-link";
 import { paths } from "~/router";
 
-// The app's four areas, once for both navs: links in the header from 768px,
-// the BottomTabBar on a phone. Create, Portfolio and Profile have no route
-// yet, so they land on the 404 page until they exist; switch them to `paths`
-// then. Profile becomes the signed-in account's /@handle.
+// The app's four areas in the BottomTabBar on a phone. The header has no
+// page links: its logo leads to Discover, its Launch to Create, and Portfolio
+// and Profile join the wallet's menu once a wallet can connect. Create,
+// Portfolio and Profile have no route yet, so they land on the 404 page until
+// they exist; switch them to `paths` then. Profile becomes the signed-in
+// account's /@handle.
 
 const pages: { href: string; label: string; icon: () => JSX.Element }[] = [
   { href: paths(), label: "Discover", icon: () => <Compass /> },
@@ -20,22 +21,6 @@ const pages: { href: string; label: string; icon: () => JSX.Element }[] = [
   { href: "/portfolio", label: "Portfolio", icon: () => <Wallet /> },
   { href: "/profile", label: "Profile", icon: () => <UserRound /> },
 ];
-
-export function MainTopNav(props: { class?: string }) {
-  return (
-    <nav aria-label="Main" class={props.class}>
-      <ul class="flex items-center gap-1">
-        <For each={pages}>
-          {(page) => (
-            <li>
-              <NavLink href={page.href}>{page.label}</NavLink>
-            </li>
-          )}
-        </For>
-      </ul>
-    </nav>
-  );
-}
 
 export function MainBottomNav() {
   return (

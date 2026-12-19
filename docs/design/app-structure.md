@@ -33,7 +33,7 @@
 - **Portfolio:** commitments, claimable now, refunds, vesting.
 - **Profile (`/@handle`):** profile score, past seeds, X link, tips given. A handle is optional but encouraged; it can be set at any time once a wallet is connected.
 - **Static and system pages:** how it works, score method, fees, risk and terms, settings, geo-block page, shutdown placeholder.
-- **Header:** logo, the four pages, search, a theme button (System, Light, Dark) and Connect wallet. Search covers name, ticker and @handle and filters Discover as you type; from another page Enter opens Discover with the search; on a phone a search icon opens the field. No language switch while the app is English only. The footer links the static pages, Settings and Theme.
+- **Header:** logo (leads to Discover), search in the middle, then Launch a token and Connect wallet (a theme button too, in development only). No page links: Portfolio and Profile join the wallet's menu once a wallet can connect, and on a phone the bottom tab bar carries all four pages. One primary per view: the header's Launch is tinted and the wallet neutral, so neither competes with a page's own primary; on Discover the hero's Launch is the primary, and the header's shows only once that one has scrolled under the bar (never on Create itself, or on a phone). Search covers name, ticker and @handle and filters Discover as you type; from another page Enter opens Discover with the search; on a phone a search icon opens the field. No language switch while the app is English only. The footer links the main pages and the static pages, then Settings and a theme switch (System, Light, Dark).
 
 ## Decisions
 
