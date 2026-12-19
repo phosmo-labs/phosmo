@@ -63,7 +63,7 @@ export function SearchField(props: SearchFieldProps) {
           "/" already mark it as a field, and it sits alone in the bar. */}
       <InputGroup
         size="sm"
-        class="group/search border-border-button bg-surface/40 duration-normal focus-within:bg-surface transparency-reduce:bg-surface"
+        class="group/search border-border-button bg-surface/60 duration-normal focus-within:bg-surface transparency-reduce:bg-surface"
       >
         <InputGroupText>
           <Search aria-hidden="true" />
