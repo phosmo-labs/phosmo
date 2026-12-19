@@ -259,19 +259,15 @@
   --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
-  /* A secondary's ring on the hero's brushed plate, whose greys sit close
-     to the button's: darker in light, so the near-white button keeps a crisp
-     outline on the light metal; light in dark, where a black ring smears
-     into the dark metal. */
-  --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1));
-  /* Its top row and light line. In dark the secondary's own sit just above
-     the metal's grey, both a little lighter than it, and blur into one soft
-     2px band: the top row sits a touch above the metal (darker reads as a
-     hard black rim, lighter as that soft band again) and the line clearly
-     above it, so the top reads as one crisp line. Light keeps the
-     secondary's. */
-  --color-edge-plate-top: light-dark(transparent, rgb(0 0 0 / 0.45));
-  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.16));
+  /* A secondary's edge on the hero's brushed plate, whose greys sit close to
+     the button's. In light a darker ring keeps the near-white button crisp
+     on the light metal, with the secondary's top row and light line. In dark
+     the ring itself is the highlight, a little lighter than a border, and
+     the top only a faint line inside it: a dark top row under a brighter
+     line read as a second, heavier edge across the top. */
+  --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.14));
+  --color-edge-plate-top: transparent;
+  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
   /* The hero's secondary button on the brushed plate: one solid colour that
      changes on hover, as the primary beside it does. Near white in light
      and a step above the metal in dark (as surface-raised); hover moves it

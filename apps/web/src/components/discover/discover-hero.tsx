@@ -37,8 +37,8 @@ const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 // about as far as the primary's blue moves, through the same colour
 // transition. A press keeps the hover fill (it only sinks), or steps below
 // rest under reduced motion. Its edge is the plate's (`edge-plate-*`): in
-// dark a top row a touch above the metal under a crisp line, so it stays sharp. In
-// light a soft shadow (`plate-key`) sets the pale key off the pale metal,
+// dark a light ring is the highlight, with only a faint line inside the top.
+// In light a soft shadow (`plate-key`) sets the pale key off the pale metal,
 // and the primary takes it too, so the two keys sit on the plate alike.
 const onPlate = [
   "shadow-plate-key [--edge-line:var(--color-edge-plate-line)] [--edge-ring:var(--color-edge-plate-ring)] [--edge-top:var(--color-edge-plate-top)]",
