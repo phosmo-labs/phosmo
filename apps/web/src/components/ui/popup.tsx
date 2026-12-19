@@ -18,9 +18,11 @@ export const asButton = (style: TriggerStyle) => (part: Record<string, unknown>)
 );
 
 // A popup beside its trigger: Select, Menu, Popover, Tooltip. Items inside
-// are rounded-md one spacing step in, so the corners nest.
+// are rounded-md one spacing step in, so the corners nest. Popups render in
+// place, so they reset what a table cell sets on its text: a tip in a
+// `nowrap` cell would run out of its box.
 export const floating =
-  "rounded-[calc(var(--radius-md)+--spacing(1))] border border-border bg-surface text-text shadow-lg outline-none";
+  "rounded-[calc(var(--radius-md)+--spacing(1))] border border-border bg-surface text-start font-normal whitespace-normal text-text shadow-lg outline-none";
 
 // Grows out of its trigger. A popup shown as a sheet moves itself, so it
 // skips this.

@@ -25,16 +25,15 @@ import { Holders, PairAmount, Signals } from "./token-card";
 import { TokenPicture } from "./token-picture";
 
 // Discover's table view (Figma "Token table / v1"). From lg up, a table: the
-// token and its signals, the score, market cap, 1h and 24h change, volume,
-// holders, new holders, the founders and the age. The signals have a cell of
-// their own after the name, under a header only screen readers get, so the
-// row header stays the token's name and the icons line up down the table.
-// Below xl the cells sit closer, long names truncate sooner and the founders
-// show as faces, their names left to screen readers, so every column fits at
-// 1024. Below lg, a list of two-line rows: the name and the market cap, then
-// the score and founders beside the figure the list is sorted by. Each row is
-// one link to the token page, as a card is; the score and the signals carry
-// tips above it for pointers that hover.
+// token, the score, market cap, 1h and 24h change, volume, holders, new
+// holders, the founders and the age. The token's cell is its name over its
+// ticker and signals; the name takes whatever width the other columns leave,
+// so a long one truncates only there. Below xl the cells sit closer and the
+// founders show as faces, their names left to screen readers, so every
+// column fits at 1024. Below lg, a list of two-line rows: the name and the
+// market cap, then the score and founders beside the figure the list is
+// sorted by. Each row is one link to the token page, as a card is; the score
+// and the signals carry tips above it for pointers that hover.
 
 /** The table's box, rounded like a card. */
 const frame = "overflow-hidden rounded-[calc(var(--radius)+6px)] border border-border bg-surface";
@@ -79,10 +78,8 @@ export function TokenTable(props: TokenTableProps) {
       <Table class="text-sm max-xl:[&_td]:px-2.5 max-xl:[&_th]:px-2.5">
         <TableHeader>
           <TableRow>
-            <TableHead class="first:pl-4">Token</TableHead>
-            <TableHead class="w-full pl-0!">
-              <span class="sr-only">Signals</span>
-            </TableHead>
+            <TableHead class="w-full first:pl-4">Token</TableHead>
+
             <SortHead column="score" />
             <SortHead column="mcap" numeric />
             <SortHead column="change1h" numeric />
@@ -98,24 +95,22 @@ export function TokenTable(props: TokenTableProps) {
           <For each={props.tokens} keyed={(token) => token.id}>
             {(token) => (
               <TableRow class={row}>
-                <th scope="row" class="h-14 pr-2.5 text-left font-normal first:pl-4">
+                {/* max-w-0 with the column's w-full: the name takes what the other
+                    columns leave and truncates there, however wide the table. */}
+                <th scope="row" class="h-14 max-w-0 pr-3 text-left font-normal first:pl-4">
                   <span class="flex items-center gap-3">
                     <TokenPicture token={token()} size="xs" />
-                    <a
-                      href={tokenHref(token())}
-                      class={cn(rowLink, "flex max-w-32 min-w-0 flex-col xl:max-w-56")}
-                    >
-                      <span class="truncate leading-4.5 font-semibold">{token().name}</span>
-                      <span class="truncate text-xs leading-4 text-text-muted">
-                        ${token().ticker}
+                    <span class="flex min-w-0 flex-col">
+                      <a href={tokenHref(token())} class={cn(rowLink, "flex min-w-0")}>
+                        <span class="truncate leading-4.5 font-semibold">{token().name}</span>
+                      </a>
+                      <span class="flex min-w-0 items-center gap-2 text-xs leading-4 text-text-muted">
+                        <span class="truncate">${token().ticker}</span>
+                        <Signals token={token()} class="shrink-0 gap-1.5 [&_svg]:size-3" />
                       </span>
-                    </a>
+                    </span>
                   </span>
                 </th>
-                <TableCell class="pl-0! text-text-muted">
-                  {/* On the name's line: the cell centres the list, and the margin lifts it by half. */}
-                  <Signals token={token()} class="mb-4 gap-1.5 [&_svg]:size-3.5" />
-                </TableCell>
                 <TableCell>
                   <CardScore score={token().score} class="gap-1.5 font-semibold" />
                 </TableCell>

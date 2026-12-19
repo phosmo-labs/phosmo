@@ -50,16 +50,17 @@ describe("<TokenTable />", () => {
     }
   });
 
-  test("the signals sit beside the name in a cell of their own, so the row header is the token alone", () => {
+  test("the signals sit after the ticker, one button named in short; they have no column", () => {
     table();
-    expect(spoken(screen.getByRole("rowheader", { name: /Fernling/ })).trim()).toBe(
-      "Fernling$FERN",
-    );
+    const header = screen.getByRole("rowheader", { name: /Fernling/ });
+    expect(
+      within(header).getByRole("button", {
+        name: "Signals: founders locked, countdown, LP support",
+      }),
+    ).toBeInTheDocument();
     const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);
-    expect(headers.slice(0, 3)).toEqual(["Token", "Signals", "Score"]);
-    const signals = within(screen.getAllByRole("row")[1]).getByRole("list", { name: "Signals" });
-    expect(signals.closest("td")).not.toBeNull();
-    expect(within(signals).getAllByRole("button")).toHaveLength(3);
+    expect(headers.slice(0, 2)).toEqual(["Token", "Score"]);
+    expect(headers).not.toContain("Signals");
   });
 
   test("the sorted column says so; a click on another starts it at its first direction", () => {

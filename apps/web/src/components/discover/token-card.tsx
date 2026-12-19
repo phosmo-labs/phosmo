@@ -106,7 +106,7 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
   );
 }
 
-type Signal = { Icon: typeof Lock; tip: string };
+type Signal = { Icon: typeof Lock; name: string; tip: string };
 
 /** What a token did at launch that the score counts, as icons: 0 to 3. */
 function signals(token: Token): Signal[] {
@@ -115,49 +115,70 @@ function signals(token: Token): Signal[] {
     const days = shortestLock(token);
     list.push({
       Icon: Lock,
+      name: "founders locked",
       tip: `Founders locked for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
     });
   }
   if (token.countdown) {
-    list.push({ Icon: Timer, tip: "Launched after a countdown" });
+    list.push({ Icon: Timer, name: "countdown", tip: "Launched after a countdown" });
   }
   if (token.lpSupport) {
     list.push({
       Icon: Droplets,
+      name: "LP support",
       tip: "LP support: part of the fee goes back into the pool",
     });
   }
   return list;
 }
 
-/** The signals as icons, each with its tip; `class` sets their gap and size. */
+/**
+ * The signals as one button of icons: resting on any of them, or focusing
+ * it, shows every signal in one tip, one line each. Its name lists them
+ * short ("Signals: founders locked, countdown"), the tip in full. With a
+ * fine pointer it sits above the card's link, as the score does; on touch a
+ * tap opens the token. No signals, no button. `class` sets the icons' gap and
+ * size.
+ */
 export function Signals(props: { token: Token; class?: string }) {
+  const list = () => signals(props.token);
   return (
-    <ul aria-label="Signals" class={cn("flex items-center gap-1.5", props.class)}>
-      <For each={signals(props.token)}>
-        {(signal) => (
-          <li class="flex">
-            <Tooltip>
-              <TooltipTrigger
-                render={(part) => (
-                  // A button, so a keyboard reaches the tip too. On touch the
-                  // card's link stays on top: a tap opens the token page.
-                  <button
-                    {...part}
-                    type="button"
-                    aria-label={signal.tip}
-                    class="flex rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help"
-                  >
-                    <signal.Icon aria-hidden="true" class="size-3" />
-                  </button>
-                )}
-              />
-              <TooltipContent>{signal.tip}</TooltipContent>
-            </Tooltip>
-          </li>
-        )}
-      </For>
-    </ul>
+    <Show when={list().length > 0}>
+      <Tooltip type="description">
+        <TooltipTrigger
+          render={(part) => (
+            <button
+              {...part}
+              type="button"
+              aria-label={`Signals: ${list()
+                .map((signal) => signal.name)
+                .join(", ")}`}
+              class={cn(
+                "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
+                props.class,
+              )}
+            >
+              <For each={list()}>
+                {(signal) => <signal.Icon aria-hidden="true" class="size-3 shrink-0" />}
+              </For>
+            </button>
+          )}
+        />
+        <TooltipContent class="flex max-w-72 flex-col gap-1.5">
+          <For each={list()}>
+            {(signal) => (
+              <div class="flex gap-2">
+                <signal.Icon aria-hidden="true" class="mt-0.75 size-3.5 shrink-0 text-text-muted" />
+                <span>
+                  {signal.tip}
+                  <span class="sr-only">.</span>
+                </span>
+              </div>
+            )}
+          </For>
+        </TooltipContent>
+      </Tooltip>
+    </Show>
   );
 }
 
