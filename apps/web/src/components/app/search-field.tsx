@@ -53,7 +53,9 @@ export function SearchField(props: SearchFieldProps) {
         commit(draft(), false);
       }}
     >
-      <InputGroup size="sm">
+      {/* See-through, so the header's blur shows through it: the field has no
+          blur of its own. Solid when transparency is reduced. */}
+      <InputGroup size="sm" class="bg-surface/50 transparency-reduce:bg-surface">
         <InputGroupText>
           <Search aria-hidden="true" />
         </InputGroupText>
