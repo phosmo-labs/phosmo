@@ -1,6 +1,6 @@
 import Search from "@lucide/solid/icons/search";
 import { useLocation, useSearchParams } from "@solidjs/router";
-import { createSignal, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
@@ -29,6 +29,9 @@ import { WalletButton } from "./wallet-button";
 // that one has scrolled under the bar (the hero-launch variants in
 // tokens.css), and never on the Create page itself or on a phone.
 //
+// "/" focuses search (the field shows the key while empty); mod+k stays
+// free for the command palette (ui-component-inventory.md).
+//
 // The theme is picked in the footer; the header's theme button shows only in
 // development, where switching often is handy.
 
@@ -45,9 +48,32 @@ export function AppHeader() {
     if (searchActive()) setParams(queryFor("q", ""), { replace: true, scroll: false });
     setSearching(false);
   };
+  let bar: HTMLElement | undefined;
+
+  // "/" anywhere but in a text field or a dialog goes to search: the field
+  // from 1024px, the search bar below that.
+  onSettled(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      event.preventDefault();
+      const field = bar?.querySelector<HTMLInputElement>('form[role="search"] input');
+      if (field?.checkVisibility()) field.focus();
+      else setSearching(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
 
   return (
-    <header class="sticky top-0 isolate z-sticky border-b border-border bg-surface/80 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) transparency-reduce:bg-surface transparency-reduce:before:hidden">
+    // While search has focus the bar turns solid, fading over the normal
+    // duration, so the field reads on a calm bar rather than over the page.
+    <header
+      ref={(el) => (bar = el)}
+      class="sticky top-0 isolate z-sticky border-b border-border bg-surface/80 transition-colors duration-normal ease-out before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) has-[form[role=search]:focus-within]:bg-surface transparency-reduce:bg-surface transparency-reduce:before:hidden"
+    >
       <div class="mx-auto flex h-14 max-w-[83rem] items-center gap-3 px-4 md:h-16 md:px-6">
         {/* Three columns from 1024px, the outer two equal, so the search stays
             centred however wide the actions get, as Launch comes and goes. */}

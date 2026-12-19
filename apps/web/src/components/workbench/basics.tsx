@@ -27,6 +27,7 @@ import {
 } from "~/components/ui/card";
 import { ChainBadge } from "~/components/ui/chain-badge";
 import { IconButton } from "~/components/ui/icon-button";
+import { Kbd } from "~/components/ui/kbd";
 import { Separator } from "~/components/ui/separator";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
@@ -157,6 +158,13 @@ export function Basics() {
           <NetworkMonad label="Monad" class="size-8" />
           <NetworkMonad variant="mono" class="size-5 text-text-muted" />
           <NetworkMonad variant="mono" class="size-8 text-accent-text" />
+        </div>
+      </Demo>
+
+      <Demo title="Kbd" hint="A key beside what it does, like the header search's /.">
+        <div class="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+          <Kbd>/</Kbd> search
+          <Kbd>Esc</Kbd> close
         </div>
       </Demo>
 
