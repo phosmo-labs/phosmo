@@ -31,6 +31,7 @@ export function testToken(change: Partial<Token> = {}): Token {
     color: "#7fa23c",
     pair: "MON",
     marketCap: mon(231_400),
+    change1h: 0.024,
     change24h: 0.217,
     volume24h: mon(48_200),
     holders: 2_310,

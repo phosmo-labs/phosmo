@@ -41,6 +41,11 @@ export type Token = {
   pair: Pair;
   /** In the pair token's base units. Stays bigint until shown. */
   marketCap: bigint;
+  /**
+   * Price change over the last hour, as a fraction: 0.024 is +2.4%. A token
+   * younger than the window changes from its launch price, here and in 24h.
+   */
+  change1h: number;
   /** Price change over 24 hours, as a fraction: 0.217 is +21.7%. */
   change24h: number;
   /** Traded in the last 24 hours, in the pair token's base units. */
@@ -130,8 +135,16 @@ export const STRONG_SCORE = 75;
  */
 export type TokenChip = "trending" | "new" | "top" | "strong" | "locked";
 
-/** The columns the table sorts by: Score, Market cap, 24h, Volume (24h), Holders, New holders (24h), Age. */
-export type TokenSortKey = "score" | "mcap" | "change" | "volume" | "holders" | "new" | "age";
+/** The columns the table sorts by: Score, Market cap, 1h, 24h, Volume (24h), Holders, New (24h), Age. */
+export type TokenSortKey =
+  | "score"
+  | "mcap"
+  | "change1h"
+  | "change24h"
+  | "volume"
+  | "holders"
+  | "new"
+  | "age";
 
 /** The column's own direction: "asc" for Age is the youngest first. */
 export type SortDirection = "asc" | "desc";
@@ -142,7 +155,8 @@ export type TokenSort = { key: TokenSortKey; dir: SortDirection };
 export const firstDirection = {
   score: "desc",
   mcap: "desc",
-  change: "desc",
+  change1h: "desc",
+  change24h: "desc",
   volume: "desc",
   holders: "desc",
   new: "desc",

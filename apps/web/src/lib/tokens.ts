@@ -106,8 +106,10 @@ export function queryForView(view: TokenView): Record<string, string | undefined
 type SortOption = Option<TokenSortKey> & {
   /** The sort menu's name, where the column's header is too short to say it. */
   menu?: string;
-  /** The phone's sort button, where the header's name is too long for the row. */
+  /** The phone's sort button, which has no column above it: clearer than the header, shorter than the menu. */
   short?: string;
+  /** What a terse header means, shown on hover and keyboard focus. */
+  tip?: string;
   /** How each direction reads, for the menu and for screen readers. */
   order: Record<SortDirection, string>;
 };
@@ -121,9 +123,17 @@ export const sorts: SortOption[] = [
     order: { desc: "Largest first", asc: "Smallest first" },
   },
   {
-    value: "change",
+    value: "change1h",
+    label: "1h",
+    menu: "1h change",
+    short: "1h change",
+    order: { desc: "Highest first", asc: "Lowest first" },
+  },
+  {
+    value: "change24h",
     label: "24h",
     menu: "24h change",
+    short: "24h change",
     order: { desc: "Highest first", asc: "Lowest first" },
   },
   {
@@ -134,8 +144,10 @@ export const sorts: SortOption[] = [
   { value: "holders", label: "Holders", order: { desc: "Most first", asc: "Fewest first" } },
   {
     value: "new",
-    label: "New holders (24h)",
+    label: "New (24h)",
+    menu: "New holders (24h)",
     short: "New holders",
+    tip: "New holders in the last 24 hours",
     order: { desc: "Most first", asc: "Fewest first" },
   },
   { value: "age", label: "Age", order: { asc: "Newest first", desc: "Oldest first" } },

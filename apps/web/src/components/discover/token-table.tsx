@@ -25,10 +25,13 @@ import { Holders, PairAmount, Signals } from "./token-card";
 import { TokenPicture } from "./token-picture";
 
 // Discover's table view (Figma "Token table / v1"). From lg up, a table: the
-// token, its score, market cap, 24h change, volume, holders and new holders,
-// then the founders, the signals and the age. Below xl the cells sit closer,
-// long names truncate sooner and the founders show as faces, their names left
-// to screen readers, so every column fits at 1024. Below lg, a list of two-line rows: the name and the market cap, then
+// token and its signals, the score, market cap, 1h and 24h change, volume,
+// holders, new holders, the founders and the age. The signals have a cell of
+// their own after the name, under a header only screen readers get, so the
+// row header stays the token's name and the icons line up down the table.
+// Below xl the cells sit closer, long names truncate sooner and the founders
+// show as faces, their names left to screen readers, so every column fits at
+// 1024. Below lg, a list of two-line rows: the name and the market cap, then
 // the score and founders beside the figure the list is sorted by. Each row is
 // one link to the token page, as a card is; the score and the signals carry
 // tips above it for pointers that hover.
@@ -49,7 +52,7 @@ const rowLink =
 const toTableSort = (sort: TokenSort): TableSort =>
   sort.dir === "asc" ? "ascending" : "descending";
 
-const label = (key: TokenSortKey) => sorts.find((option) => option.value === key)?.label;
+const option = (key: TokenSortKey) => sorts.find((sort) => sort.value === key);
 
 type TokenTableProps = {
   tokens: Token[];
@@ -66,8 +69,9 @@ export function TokenTable(props: TokenTableProps) {
       class={head.class}
       sort={props.sort.key === head.column ? toTableSort(props.sort) : undefined}
       onSort={() => props.onSort(nextSort(props.sort, head.column))}
+      tip={option(head.column)?.tip}
     >
-      {label(head.column)}
+      {option(head.column)?.label}
     </TableHead>
   );
   return (
@@ -75,15 +79,18 @@ export function TokenTable(props: TokenTableProps) {
       <Table class="text-sm max-xl:[&_td]:px-2.5 max-xl:[&_th]:px-2.5">
         <TableHeader>
           <TableRow>
-            <TableHead class="w-full first:pl-4">Token</TableHead>
+            <TableHead class="first:pl-4">Token</TableHead>
+            <TableHead class="w-full pl-0!">
+              <span class="sr-only">Signals</span>
+            </TableHead>
             <SortHead column="score" />
             <SortHead column="mcap" numeric />
-            <SortHead column="change" numeric />
+            <SortHead column="change1h" numeric />
+            <SortHead column="change24h" numeric />
             <SortHead column="volume" numeric />
             <SortHead column="holders" numeric />
             <SortHead column="new" numeric />
             <TableHead>Founders</TableHead>
-            <TableHead>Signals</TableHead>
             <SortHead column="age" numeric class="last:pr-4" />
           </TableRow>
         </TableHeader>
@@ -91,7 +98,7 @@ export function TokenTable(props: TokenTableProps) {
           <For each={props.tokens} keyed={(token) => token.id}>
             {(token) => (
               <TableRow class={row}>
-                <th scope="row" class="h-14 pr-3 text-left font-normal first:pl-4">
+                <th scope="row" class="h-14 pr-2.5 text-left font-normal first:pl-4">
                   <span class="flex items-center gap-3">
                     <TokenPicture token={token()} size="xs" />
                     <a
@@ -105,6 +112,10 @@ export function TokenTable(props: TokenTableProps) {
                     </a>
                   </span>
                 </th>
+                <TableCell class="pl-0! text-text-muted">
+                  {/* On the name's line: the cell centres the list, and the margin lifts it by half. */}
+                  <Signals token={token()} class="mb-4 gap-1.5 [&_svg]:size-3.5" />
+                </TableCell>
                 <TableCell>
                   <CardScore score={token().score} class="gap-1.5 font-semibold" />
                 </TableCell>
@@ -115,6 +126,9 @@ export function TokenTable(props: TokenTableProps) {
                     compact
                     unitClass="text-text-muted"
                   />
+                </TableCell>
+                <TableCell numeric>
+                  <PriceChange value={token().change1h} icon="triangle" class="text-[0.8125rem]" />
                 </TableCell>
                 <TableCell numeric>
                   <PriceChange value={token().change24h} icon="triangle" class="text-[0.8125rem]" />
@@ -137,9 +151,6 @@ export function TokenTable(props: TokenTableProps) {
                       class="text-[0.8125rem] max-xl:sr-only"
                     />
                   </span>
-                </TableCell>
-                <TableCell class="text-text-muted">
-                  <Signals token={token()} class="gap-2 [&_svg]:size-3.5" />
                 </TableCell>
                 <TableCell numeric class="last:pr-4">
                   <TimeAgo
@@ -173,6 +184,12 @@ function SortFigure(props: { token: Token; sort: TokenSortKey }) {
           </span>
         }
       >
+        <Match when={props.sort === "change1h"}>
+          <span class="flex">
+            <span class="sr-only">1h change </span>
+            <PriceChange value={props.token.change1h} icon="triangle" />
+          </span>
+        </Match>
         <Match when={props.sort === "new"}>
           <span class="flex items-center gap-1 tabular-nums">
             <Users aria-hidden="true" class="size-3 text-text-muted" />

@@ -38,6 +38,7 @@ describe("<TokenTable />", () => {
     for (const part of [
       "Score 84 of 100, Strong",
       "231K MON",
+      "+2.4%",
       "+21.7%",
       "48.2K MON",
       "2,310",
@@ -49,9 +50,21 @@ describe("<TokenTable />", () => {
     }
   });
 
+  test("the signals sit beside the name in a cell of their own, so the row header is the token alone", () => {
+    table();
+    expect(spoken(screen.getByRole("rowheader", { name: /Fernling/ })).trim()).toBe(
+      "Fernling$FERN",
+    );
+    const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);
+    expect(headers.slice(0, 3)).toEqual(["Token", "Signals", "Score"]);
+    const signals = within(screen.getAllByRole("row")[1]).getByRole("list", { name: "Signals" });
+    expect(signals.closest("td")).not.toBeNull();
+    expect(within(signals).getAllByRole("button")).toHaveLength(3);
+  });
+
   test("the sorted column says so; a click on another starts it at its first direction", () => {
     const onSort = table();
-    expect(screen.getByRole("columnheader", { name: "New holders (24h)" })).toHaveAttribute(
+    expect(screen.getByRole("columnheader", { name: "New (24h)" })).toHaveAttribute(
       "aria-sort",
       "descending",
     );
@@ -80,10 +93,11 @@ describe("<TokenTable />", () => {
     expect(buttons.map((button) => button.textContent)).toEqual([
       "Score",
       "Market cap",
+      "1h",
       "24h",
       "Volume (24h)",
       "Holders",
-      "New holders (24h)",
+      "New (24h)",
       "Age",
     ]);
     for (const button of buttons) expect(button.tabIndex).toBe(0);
@@ -137,7 +151,8 @@ describe("<TokenRows />", () => {
     ["holders", "Holders: 2,310"],
     ["age", "Launched 6 days ago"],
     ["volume", "24h volume 48.2K MON"],
-    ["change", "24h change +21.7%"],
+    ["change1h", "1h change +2.4%"],
+    ["change24h", "24h change +21.7%"],
     // Score and market cap are on the row already.
     ["score", "24h change +21.7%"],
     ["mcap", "24h change +21.7%"],

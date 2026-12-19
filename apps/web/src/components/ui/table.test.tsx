@@ -70,6 +70,25 @@ describe("<TableHead /> sortable", () => {
       expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
   });
+
+  test("a tip describes a terse header, which still says it sorts and still sorts", () => {
+    const onSort = vi.fn();
+    render(() => (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead numeric onSort={onSort} tip="New holders in the last 24 hours">
+              New (24h)
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>
+    ));
+    const button = screen.getByRole("button", { name: "New (24h)" });
+    expect(button).toHaveAccessibleDescription("New holders in the last 24 hours, sortable");
+    fireEvent.click(button);
+    expect(onSort).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("<EmptyState />", () => {
