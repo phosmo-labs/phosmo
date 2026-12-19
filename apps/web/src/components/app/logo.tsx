@@ -21,7 +21,7 @@ const hint = { scale, shift: 17 - baseline * scale };
 /** The hinted lockup's width, rounded up to a whole pixel. */
 const hintedWidth = Math.ceil(Number(lockupViewBox.split(" ")[2]) * hint.scale);
 
-export type LogoProps = {
+type LogoProps = {
   /** Only the fin below 360px, where the header's actions need the room:
    *  the box narrows to the fin (which ends at 22.3px; the wordmark starts at
    *  27.3px) and `slice` crops the wordmark off. */
