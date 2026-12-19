@@ -72,18 +72,17 @@ describe("<TokenCard />", () => {
     expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "/score");
   });
 
-  test("signals: what the token did at launch, each with its tip", () => {
+  test("signals: one button of icons, named in short, with every signal in full in its tip", () => {
     card();
-    const signals = screen.getByRole("list", { name: "Signals" });
-    expect(
-      [...signals.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")),
-    ).toEqual([
-      "Founders locked for 60 days or more",
-      "Launched after a countdown",
-      "LP support: part of the fee goes back into the pool",
-    ]);
+    const signals = screen.getByRole("button", {
+      name: "Signals: founders locked, countdown, LP support",
+    });
+    expect(signals).toHaveAccessibleDescription(
+      "Founders locked for 60 days or more. Launched after a countdown. LP support: part of the fee goes back into the pool.",
+    );
+    expect(signals.querySelectorAll("svg")).toHaveLength(3);
     cleanup();
     card({ countdown: false, lpSupport: false, founders: [] });
-    expect(screen.getByRole("list", { name: "Signals" }).children).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: /^Signals/ })).toBeNull();
   });
 });

@@ -41,6 +41,11 @@ export type Token = {
   pair: Pair;
   /** In the pair token's base units. Stays bigint until shown. */
   marketCap: bigint;
+  /**
+   * Price change over the last hour, as a fraction: 0.024 is +2.4%. A token
+   * younger than the window changes from its launch price, here and in 24h.
+   */
+  change1h: number;
   /** Price change over 24 hours, as a fraction: 0.217 is +21.7%. */
   change24h: number;
   /** Traded in the last 24 hours, in the pair token's base units. */
@@ -125,15 +130,60 @@ export const STRONG_SCORE = 75;
 /**
  * Discover's chips, one at a time. Each is a list of its own, with its own
  * order: Trending (most new holders in 24h), New, Top (market cap), Strong
- * score (highest first) and Founders locked (as Trending).
+ * score (highest first) and Founders locked (as Trending). The table can
+ * sort a chip's list by another column.
  */
 export type TokenChip = "trending" | "new" | "top" | "strong" | "locked";
+
+/** The columns the table sorts by: Score, Market cap, 1h, 24h, Volume (24h), Holders, New (24h), Age. */
+export type TokenSortKey =
+  | "score"
+  | "mcap"
+  | "change1h"
+  | "change24h"
+  | "volume"
+  | "holders"
+  | "new"
+  | "age";
+
+/** The column's own direction: "asc" for Age is the youngest first. */
+export type SortDirection = "asc" | "desc";
+
+export type TokenSort = { key: TokenSortKey; dir: SortDirection };
+
+/** A column's first click: the most first, and for Age the youngest. */
+export const firstDirection = {
+  score: "desc",
+  mcap: "desc",
+  change1h: "desc",
+  change24h: "desc",
+  volume: "desc",
+  holders: "desc",
+  new: "desc",
+  age: "asc",
+} satisfies Record<TokenSortKey, SortDirection>;
+
+/** Each chip's own order, as the column the table lights for it. */
+export const chipSort = {
+  trending: { key: "new", dir: "desc" },
+  new: { key: "age", dir: "asc" },
+  top: { key: "mcap", dir: "desc" },
+  strong: { key: "score", dir: "desc" },
+  locked: { key: "new", dir: "desc" },
+} satisfies Record<TokenChip, TokenSort>;
 
 export type TokenFilter = {
   chip: TokenChip;
   /** Name, ticker or founder name; "" for none. */
   q: string;
+  /** A column the table sorts by instead of the chip's own order. */
+  sort?: TokenSort;
 };
+
+/** The order a filter lists in: its column sort, or its chip's. */
+export function sortOf(filter: TokenFilter): TokenSort {
+  return filter.sort ?? chipSort[filter.chip];
+}
 
 /** Discover shows tokens as cards or as a table (a list on a phone). */
 export type TokenView = "cards" | "table";

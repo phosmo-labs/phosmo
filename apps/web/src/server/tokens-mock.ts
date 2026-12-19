@@ -11,9 +11,11 @@ import {
   type Pair,
   pairDecimals,
   STRONG_SCORE,
+  sortOf,
   type Token,
   type TokenFilter,
   type TokenPage,
+  type TokenSortKey,
 } from "~/lib/token";
 
 const MINUTE = 60_000;
@@ -54,6 +56,7 @@ type MockToken = {
   score: number;
   /** In whole units of the pair token. */
   marketCap: number;
+  change1h: number;
   change24h: number;
   volume24h: number;
   holders: number;
@@ -73,6 +76,7 @@ const tokens: MockToken[] = [
     color: "#7fa23c",
     score: 84,
     marketCap: 231_400,
+    change1h: 0.024,
     change24h: 0.217,
     volume24h: 48_200,
     holders: 2_310,
@@ -89,6 +93,7 @@ const tokens: MockToken[] = [
     color: "#d98b45",
     score: 81,
     marketCap: 108_200,
+    change1h: -0.006,
     change24h: 0.031,
     volume24h: 21_500,
     holders: 1_204,
@@ -105,6 +110,7 @@ const tokens: MockToken[] = [
     color: "#2f7bff",
     score: 79,
     marketCap: 38_500,
+    change1h: 0.011,
     change24h: 0.077,
     volume24h: 9_800,
     holders: 911,
@@ -119,6 +125,7 @@ const tokens: MockToken[] = [
     ticker: "MUST",
     score: 71,
     marketCap: 67_100,
+    change1h: 0.003,
     change24h: 0.049,
     volume24h: 7_400,
     holders: 802,
@@ -135,6 +142,7 @@ const tokens: MockToken[] = [
     color: "#8fa3b5",
     score: 62,
     marketCap: 21_400,
+    change1h: 0.058,
     change24h: 0.124,
     volume24h: 5_600,
     holders: 312,
@@ -149,6 +157,7 @@ const tokens: MockToken[] = [
     ticker: "QRRY",
     score: 66,
     marketCap: 17_000,
+    change1h: -0.004,
     change24h: 0.012,
     volume24h: 2_800,
     holders: 455,
@@ -165,6 +174,7 @@ const tokens: MockToken[] = [
     color: "#e8743b",
     score: 55,
     marketCap: 7_300,
+    change1h: -0.031,
     change24h: -0.082,
     volume24h: 4_100,
     holders: 188,
@@ -181,6 +191,7 @@ const tokens: MockToken[] = [
     color: "#d8c39a",
     score: 77,
     marketCap: 45_200,
+    change1h: 0.002,
     change24h: 0.006,
     volume24h: 6_100,
     holders: 640,
@@ -201,6 +212,7 @@ const tokens: MockToken[] = [
     color: "#3563e9",
     score: 44,
     marketCap: 9_300,
+    change1h: -0.019,
     change24h: -0.024,
     volume24h: 3_200,
     holders: 97,
@@ -215,6 +227,7 @@ const tokens: MockToken[] = [
     ticker: "SGRS",
     score: 38,
     marketCap: 11_800,
+    change1h: -0.046,
     change24h: -0.153,
     volume24h: 1_900,
     holders: 143,
@@ -231,6 +244,7 @@ const tokens: MockToken[] = [
     color: "#c86bd9",
     score: 49,
     marketCap: 6_400,
+    change1h: -0.009,
     change24h: -0.009,
     volume24h: 2_200,
     holders: 61,
@@ -250,6 +264,7 @@ const tokens: MockToken[] = [
     ticker: "SOOT",
     score: 29,
     marketCap: 2_900,
+    change1h: -0.125,
     change24h: -0.31,
     volume24h: 900,
     holders: 44,
@@ -266,6 +281,7 @@ const tokens: MockToken[] = [
     ticker: "BSLT",
     score: 68,
     marketCap: 14_600,
+    change1h: 0.017,
     change24h: 0.042,
     volume24h: 2_400,
     holders: 520,
@@ -283,6 +299,7 @@ const tokens: MockToken[] = [
     ticker: "PWTR",
     score: 57,
     marketCap: 8_900,
+    change1h: 0.005,
     change24h: -0.018,
     volume24h: 1_700,
     holders: 340,
@@ -300,6 +317,7 @@ const tokens: MockToken[] = [
     ticker: "CHLK",
     score: 61,
     marketCap: 5_200,
+    change1h: 0.036,
     change24h: 0.093,
     volume24h: 1_100,
     holders: 270,
@@ -400,6 +418,7 @@ function toToken(mock: MockToken, now: number): Token {
     color: mock.color,
     pair: "MON",
     marketCap: units(mock.marketCap),
+    change1h: mock.change1h,
     change24h: mock.change24h,
     volume24h: units(mock.volume24h),
     holders: mock.holders,
@@ -452,24 +471,37 @@ const newest: Order = (a, b) => b.launchedAt.localeCompare(a.launchedAt);
 const trending: Order = (a, b) => b.holders24h - a.holders24h || newest(a, b);
 const byBigint = (a: bigint, b: bigint) => (b > a ? 1 : b < a ? -1 : 0);
 
-// Each chip is a list of its own: which tokens it keeps, and their order.
-const lists = {
-  trending: { keep: () => true, order: trending },
-  new: { keep: () => true, order: newest },
-  top: { keep: () => true, order: (a, b) => byBigint(a.marketCap, b.marketCap) },
-  strong: {
-    keep: (token) => token.score >= STRONG_SCORE,
-    order: (a, b) => b.score - a.score || trending(a, b),
-  },
-  locked: { keep: (token) => foundersLocked(token), order: trending },
-} satisfies Record<TokenFilter["chip"], { keep: (token: Token) => boolean; order: Order }>;
+// Each column's order, most first (for Age, the oldest). A tie goes to
+// Trending's order, whichever way the column runs.
+const columns = {
+  score: (a, b) => b.score - a.score,
+  mcap: (a, b) => byBigint(a.marketCap, b.marketCap),
+  change1h: (a, b) => b.change1h - a.change1h,
+  change24h: (a, b) => b.change24h - a.change24h,
+  volume: (a, b) => byBigint(a.volume24h, b.volume24h),
+  holders: (a, b) => b.holders - a.holders,
+  new: (a, b) => b.holders24h - a.holders24h,
+  age: (a, b) => -newest(a, b),
+} satisfies Record<TokenSortKey, Order>;
+
+// Each chip is a list of its own: which tokens it keeps. Its order is its
+// column in lib/token.ts (`chipSort`), or the table's sort.
+const keep = {
+  trending: () => true,
+  new: () => true,
+  top: () => true,
+  strong: (token) => token.score >= STRONG_SCORE,
+  locked: (token) => foundersLocked(token),
+} satisfies Record<TokenFilter["chip"], (token: Token) => boolean>;
 
 export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
-  const list = lists[filter.chip];
+  const sort = sortOf(filter);
+  const sign = sort.dir === "desc" ? 1 : -1;
+  const order: Order = (a, b) => sign * columns[sort.key](a, b) || trending(a, b);
   const matches = tokens
     .map((mock) => toToken(mock, now))
-    .filter((token) => list.keep(token) && matchesSearch(token, filter.q))
-    .sort(list.order);
+    .filter((token) => keep[filter.chip](token) && matchesSearch(token, filter.q))
+    .sort(order);
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
 

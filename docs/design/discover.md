@@ -74,6 +74,7 @@ The card should feel like one rigid, real card, cheaply.
 - **Idle:** the outline button's edge (surface fill, a lighter top border, a faint line at the top).
 - One weight, Medium, selected or not.
 - On a phone the chip row fades at the screen edge.
+- pools.xyz also has "Near graduation" and "Linked X" chips. Graduation doesn't apply: a token launches straight into its pool, with no bonding curve to leave. Linked accounts are an open question (`open-tasks.md`, "Linked socials").
 
 ### Past minimum
 
@@ -83,9 +84,27 @@ A filter chip after Live, for seeds whose raise has passed the minimum. Funded, 
 
 A switch beside the chips toggles cards (the easy view) and the table (the data view, which has room for the founder count and other technical numbers). On a phone, cards and a list.
 
+- **On a phone the cards stay one column, picture on the left.** pools.xyz switches between a grid of cover tiles, three across, and a list of picture-left cards with a sparkline. Our cards already match that list, with the founders band added, and our list is a dense view it lacks, about nine tokens a screen against two or three. Covers were dropped earlier, as they crop and scale badly, and three across at 390 px would cut the name and market cap. The sparkline comes later, on the cards and the table rows (`open-tasks.md`, "Sparklines").
+
 - **Header row untinted.** Its labels, height, rule and the lit sort column already mark it, and a tint would look like the hovered row's band.
 - **Pills on the grey table:** a tinted pill gets a faint edge in its own hue (30%), a neutral pill the border token. "Refunds open" is red.
 - **Light mode** never shows black borders on the header, the toolbar tabs or the footer.
+
+#### The token table (v1)
+
+Designed in Figma ("Token table / v1" on "Combined direction", dark and light) and built in `components/discover/token-table.tsx`. The board shows the table 1280 px wide, with the New (24h) tip and one row's signals tip drawn open; the phone list and its sort menu sit beside it.
+
+- **Columns:** Token (picture, name over ticker and signals; the row's header) · Score · Market cap · 1h · 24h · Volume (24h) · Holders · New (24h) · Founders · Age. Figures align right, the pair's symbol muted after them. Rows are 56 px, in a bordered box rounded like a card; the hovered row takes `surface-hover`, and the founders' gap follows it. The header row stays untinted: a tint reads like the hovered row, and the labels, the rule and the lit sort column already mark it.
+- **Signals after the ticker,** on the name's second line. Tickers are short, so the icons stay close to lined up, and a long name never moves them. Two other places were tried: hugging the name, as on pools.xyz, shortens the room a long name has; a cell of their own after the name lines them up, but the longest name on the page pushes every row's icons right.
+- **Signals are one button,** on cards too: resting on any icon, or focusing it, opens one tip with every signal, a line each with its icon. Its name lists them short ("Signals: founders locked, countdown, LP support"), so the row's header reads them briefly; the tip is its description, in full. A grouped popover with more (missing signals, a link to the score page) was considered and left for now: the tip already says what each icon means, and the token page has the rest.
+- **1h and 24h:** most tokens are hours old, so 24h is often the change since launch, and 1h shows what is moving now. A token younger than the window shows its change since launch.
+- **New (24h)** keeps a short header, with a tip on hover and keyboard focus: "New holders in the last 24 hours". Screen readers hear it as the header's description. Touch has no hover; the phone's sort menu names it in full.
+- **Widths:** the table from lg (1024 px), every column included; below lg, the list. The name takes whatever width the other columns leave and truncates only there, at any width. Below xl (1280 px) the cells sit closer and the founders show as faces, their names left to screen readers. Only the sorted column makes room for its arrow: the others show a faint two-way arrow on hover or focus, beside the name and outside the column's width.
+- **Each row is one link** to the token page, stretched from the name, with the focus ring around the row. The score and the signals keep their tips above it, as on a card.
+- **Sorting.** Each chip's order is a column, lit in the header: Trending and Founders locked by New (24h), New by Age (youngest first), Top by Market cap, Strong score by Score. A click on another sortable column re-sorts the chip's list; a second click flips it. A column's first click takes its natural direction: most first, and Age youngest first. Token, the signals and Founders don't sort. The server sorts every match, not just the 12 shown, and ties break by new holders, then the newest.
+- **In the URL,** like the chips: `sort` and `dir`, each left out when the chip or the column already says it (`?view=table&sort=mcap` is Trending by market cap, largest first). Only the table reads them: picking a chip or the cards drops both, a search keeps them, and each change replaces the history entry.
+- **For screen readers and keyboards:** a sortable header is a button named for its column, with `aria-description="Sortable"` (a header with a tip says "sortable" at the end of the tip's description, which outranks it); only the sorted column carries `aria-sort`; the arrow is decoration. A new sort moves the rows on screen rather than redrawing them, so focus stays on the header, and one status line says "15 tokens, sorted by market cap, largest first".
+- **The phone list:** two lines a token, balanced like L1: name and ticker against the market cap, then the score and founders against the figure the list is sorted by. The headers become one sort button beside the view switch, named more fully than the header, since no column stands above it ("↓ New holders", "↓ 1h change"), with a menu of the columns ("Sort by") and the order in the column's words ("Most first", "Newest first"). Sorted by score or market cap, which the row already shows, the figure is the 24h change; sorted by 1h, the 1h change. Signals and age stay on the cards and the token page.
 
 ## Loading and empty
 

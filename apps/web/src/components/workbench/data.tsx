@@ -22,6 +22,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  type TableSort,
 } from "~/components/ui/table";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { InfoTip } from "~/components/ui/tooltip";
@@ -54,10 +55,21 @@ const wallets = Array.from(
 );
 
 const activity = [
-  { who: people[0], amount: mon(250), when: "2m ago" },
-  { who: people[2], amount: mon(1_000), when: "6m ago" },
-  { who: people[1], amount: mon(40.5), when: "11m ago" },
+  { who: people[0], amount: mon(250), when: "2m ago", minutes: 2 },
+  { who: people[2], amount: mon(1_000), when: "6m ago", minutes: 6 },
+  { who: people[1], amount: mon(40.5), when: "11m ago", minutes: 11 },
 ];
+
+type ActivitySort = { by: "amount" | "when"; sort: TableSort };
+
+function sortedActivity(order: ActivitySort) {
+  const sign = order.sort === "ascending" ? 1 : -1;
+  return activity.toSorted((a, b) =>
+    order.by === "amount"
+      ? sign * (a.amount > b.amount ? 1 : a.amount < b.amount ? -1 : 0)
+      : sign * (b.minutes - a.minutes),
+  );
+}
 
 const now = Date.now();
 const countdowns = [
@@ -196,46 +208,7 @@ export function Data() {
         </div>
       </Demo>
 
-      <Demo
-        title="Table"
-        hint="A seed's activity. Numbers align right; a wide table scrolls sideways."
-      >
-        <Table class="max-w-xl">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Backer</TableHead>
-              <TableHead numeric>Amount</TableHead>
-              <TableHead numeric>When</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <For each={activity}>
-              {(row) => (
-                <TableRow>
-                  <TableCell>
-                    <span class="flex items-center gap-2">
-                      <Avatar
-                        size="sm"
-                        name={row.who.name}
-                        address={row.who.address}
-                        src={row.who.src}
-                        decorative
-                      />
-                      <Address value={row.who.address} copyable={false} />
-                    </span>
-                  </TableCell>
-                  <TableCell numeric>
-                    <Amount value={row.amount} symbol="MON" />
-                  </TableCell>
-                  <TableCell numeric class="text-text-muted">
-                    {row.when}
-                  </TableCell>
-                </TableRow>
-              )}
-            </For>
-          </TableBody>
-        </Table>
-      </Demo>
+      <TableDemo />
 
       <Demo title="EmptyState" hint="An empty list: why it's empty and what to do next.">
         <EmptyState
@@ -248,6 +221,64 @@ export function Data() {
         </EmptyState>
       </Demo>
     </div>
+  );
+}
+
+function TableDemo() {
+  const [order, setOrder] = createSignal<ActivitySort>({ by: "when", sort: "ascending" });
+  // A second click on the sorted column flips it; another column starts largest or latest first.
+  const sortBy = (by: ActivitySort["by"]) =>
+    setOrder((current) =>
+      current.by === by
+        ? { by, sort: current.sort === "ascending" ? "descending" : "ascending" }
+        : { by, sort: by === "when" ? "ascending" : "descending" },
+    );
+  const sortOf = (by: ActivitySort["by"]) => (order().by === by ? order().sort : undefined);
+  return (
+    <Demo
+      title="Table"
+      hint="A seed's activity. Numbers align right; a wide table scrolls sideways. Amount and When sort: a header is a button, the sorted one has aria-sort."
+    >
+      <Table class="max-w-xl">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Backer</TableHead>
+            <TableHead numeric sort={sortOf("amount")} onSort={() => sortBy("amount")}>
+              Amount
+            </TableHead>
+            <TableHead numeric sort={sortOf("when")} onSort={() => sortBy("when")}>
+              When
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <For each={sortedActivity(order())} keyed={(row) => row.who.address}>
+            {(row) => (
+              <TableRow>
+                <TableCell>
+                  <span class="flex items-center gap-2">
+                    <Avatar
+                      size="sm"
+                      name={row().who.name}
+                      address={row().who.address}
+                      src={row().who.src}
+                      decorative
+                    />
+                    <Address value={row().who.address} copyable={false} />
+                  </span>
+                </TableCell>
+                <TableCell numeric>
+                  <Amount value={row().amount} symbol="MON" />
+                </TableCell>
+                <TableCell numeric class="text-text-muted">
+                  {row().when}
+                </TableCell>
+              </TableRow>
+            )}
+          </For>
+        </TableBody>
+      </Table>
+    </Demo>
   );
 }
 

@@ -4,12 +4,17 @@ import { createMemo, Loading, Show } from "solid-js";
 
 import { DiscoverHero } from "~/components/discover/discover-hero";
 import { LaneSlot } from "~/components/discover/lane-slot";
-import { type FilterChange, TokenFilters, ViewSwitch } from "~/components/discover/token-filters";
+import {
+  type FilterChange,
+  SortMenu,
+  TokenFilters,
+  ViewSwitch,
+} from "~/components/discover/token-filters";
 import { TokenList } from "~/components/discover/token-list";
 import { Skeleton } from "~/components/ui/skeleton";
 import { showsCountdowns } from "~/lib/features";
 import { formatCount } from "~/lib/format";
-import type { TokenFilter, TokenView } from "~/lib/token";
+import { sortOf, type TokenFilter, type TokenSort, type TokenView } from "~/lib/token";
 import {
   defaultFilter,
   filterFromQuery,
@@ -17,6 +22,7 @@ import {
   getTokens,
   getTopTokens,
   queryFor,
+  queryForSort,
   queryForView,
   queryFromSearch,
   viewFromQuery,
@@ -26,8 +32,9 @@ import { isWalletConnected } from "~/lib/wallet";
 // Discover, the home page: the hero for visitors without a wallet, the lane
 // (tokens launching soon, or the top tokens while countdowns are off; in
 // development `?lane=top` or `?lane=soon` picks one), then
-// every token as cards. The filter and the view live in the URL
-// (lib/tokens.ts), so a shared link or Back shows the same list.
+// every token as cards or as a table. The filter, the view and the table's
+// sort live in the URL (lib/tokens.ts), so a shared link or Back shows the
+// same list.
 
 export const route = {
   preload: ({ location }) => {
@@ -50,6 +57,8 @@ export default function Discover() {
   };
   const changeView = (next: TokenView) =>
     setParams(queryForView(next), { replace: true, scroll: false });
+  const changeSort = (sort: TokenSort) =>
+    setParams(queryForSort(sort, filter().chip), { replace: true, scroll: false });
   const clearFilters = () =>
     setParams(
       { ...queryFor("chip", defaultFilter.chip), ...queryFor("q", "") },
@@ -70,11 +79,17 @@ export default function Discover() {
         class="mt-10 flex scroll-mt-18 flex-col gap-4 md:mt-14 md:scroll-mt-20 md:gap-5"
       >
         {/* One row on a wide screen: heading, filters, view. On a phone the
-            heading shares a row with the view and the filters go below. */}
+            heading shares a row with the view (and the table's sort menu)
+            and the filters go below. */}
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
           <div class="flex items-center justify-between gap-3 lg:contents">
             <TokensHeading filter={filter()} />
-            <ViewSwitch view={view()} onChange={changeView} class="shrink-0 lg:order-3" />
+            <div class="flex shrink-0 items-center gap-2 lg:order-3">
+              <Show when={view() === "table"}>
+                <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
+              </Show>
+              <ViewSwitch view={view()} onChange={changeView} />
+            </div>
           </div>
           <TokenFilters filter={filter()} onChange={change} class="lg:order-2 lg:ml-auto" />
         </div>
@@ -83,7 +98,7 @@ export default function Discover() {
           view={view()}
           onChip={(chip) => change("chip", chip)}
           onClear={clearFilters}
-          onView={changeView}
+          onSort={changeSort}
         />
       </section>
     </main>

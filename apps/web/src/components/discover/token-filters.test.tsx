@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 import { describe, expect, test, vi } from "vite-plus/test";
 
+import type { TokenSort } from "~/lib/token";
 import { defaultFilter } from "~/lib/tokens";
 
-import { TokenFilters, ViewSwitch } from "./token-filters";
+import { SortMenu, TokenFilters, ViewSwitch } from "./token-filters";
 
 describe("<TokenFilters />", () => {
   test("one chip at a time; the pressed one stays pressed", () => {
@@ -41,5 +43,41 @@ describe("<ViewSwitch />", () => {
     expect(screen.getByRole("radio", { name: "Cards" })).toBeChecked();
     fireEvent.click(screen.getByRole("radio", { name: "Table" }));
     expect(onChange).toHaveBeenCalledWith("table");
+  });
+});
+
+describe("<SortMenu />", () => {
+  function menu(sort: TokenSort) {
+    const onChange = vi.fn();
+    render(() => <SortMenu sort={sort} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Sort by/ }));
+    flush();
+    return onChange;
+  }
+
+  test("names the sort; a new column starts at its first direction", () => {
+    const onChange = menu({ key: "new", dir: "desc" });
+    expect(
+      screen.getByRole("button", { name: "Sort by New holders, most first" }),
+    ).toHaveTextContent("New holders");
+    expect(screen.getByRole("menuitemradio", { name: "New holders (24h)" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Age" }));
+    flush();
+    expect(onChange).toHaveBeenCalledWith({ key: "age", dir: "asc" });
+  });
+
+  test("the order in the column's own words, its first direction first", () => {
+    const onChange = menu({ key: "age", dir: "asc" });
+    const orders = ["Newest first", "Oldest first"].map((name) =>
+      screen.getByRole("menuitemradio", { name }),
+    );
+    expect(orders[0]).toHaveAttribute("aria-checked", "true");
+    expect(orders[0].compareDocumentPosition(orders[1])).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    fireEvent.click(orders[1]);
+    flush();
+    expect(onChange).toHaveBeenCalledWith({ key: "age", dir: "desc" });
   });
 });

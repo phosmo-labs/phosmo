@@ -6,12 +6,17 @@
 import { query } from "@solidjs/router";
 
 import {
+  chipSort,
   type CountdownToken,
+  firstDirection,
+  type SortDirection,
   STRONG_SCORE,
   type Token,
   type TokenChip,
   type TokenFilter,
   type TokenPage,
+  type TokenSort,
+  type TokenSortKey,
   type TokenView,
 } from "~/lib/token";
 import { launchingSoon, listTokens, topTokens } from "~/server/tokens-mock";
@@ -42,11 +47,14 @@ export const chips: (Option<TokenChip> & { tip: string })[] = [
   { value: "locked", label: "Founders locked", tip: "Every founder's share is locked." },
 ];
 
+/** The filter keys a control sets on its own; the table's sort has its own helpers. */
+export type FilterKey = Exclude<keyof TokenFilter, "sort">;
+
 // The URL keys, and the value each takes. A default leaves its key out.
 const keys = {
   chip: "show",
   q: "q",
-} as const satisfies Record<keyof TokenFilter, string>;
+} as const satisfies Record<FilterKey, string>;
 
 type Query = Record<string, string | string[] | undefined>;
 
@@ -69,37 +77,137 @@ export function searchText(search: string): string {
   return new URLSearchParams(search).get(keys.q) ?? "";
 }
 
-// The view isn't part of the filter: switching it keeps the list as it is.
+// The view isn't part of the filter: switching it keeps the chip and the
+// search. The sort belongs to the table, so the cards drop it.
 const VIEW_KEY = "view";
+const SORT_KEY = "sort";
+const DIR_KEY = "dir";
+const noSort = { [SORT_KEY]: undefined, [DIR_KEY]: undefined };
 
 /** Cards unless the URL asks for the table. */
 export function viewFromQuery(query: Query): TokenView {
   return first(query[VIEW_KEY]) === "table" ? "table" : "cards";
 }
 
-/** The query change for a view, for `setSearchParams`: cards, the default, drops the key. */
+/**
+ * The query change for a view, for `setSearchParams`: cards, the default,
+ * drops the key, and the table's sort with it.
+ */
 export function queryForView(view: TokenView): Record<string, string | undefined> {
-  return { [VIEW_KEY]: view === "table" ? "table" : undefined };
+  return view === "table" ? { [VIEW_KEY]: "table" } : { [VIEW_KEY]: undefined, ...noSort };
+}
+
+// ---------------------------------------------------------------------------
+// The table's sort: a column other than the chip's own, or the chip's column
+// the other way round. `sort` is left out for the chip's column and `dir` for
+// a column's first direction, so `?view=table&sort=mcap` is Trending by
+// market cap, largest first.
+
+type SortOption = Option<TokenSortKey> & {
+  /** The sort menu's name, where the column's header is too short to say it. */
+  menu?: string;
+  /** The phone's sort button, which has no column above it: clearer than the header, shorter than the menu. */
+  short?: string;
+  /** What a terse header means, shown on hover and keyboard focus. */
+  tip?: string;
+  /** How each direction reads, for the menu and for screen readers. */
+  order: Record<SortDirection, string>;
+};
+
+/** The sortable columns in table order, with what each direction means. */
+export const sorts: SortOption[] = [
+  { value: "score", label: "Score", order: { desc: "Highest first", asc: "Lowest first" } },
+  {
+    value: "mcap",
+    label: "Market cap",
+    order: { desc: "Largest first", asc: "Smallest first" },
+  },
+  {
+    value: "change1h",
+    label: "1h",
+    menu: "1h change",
+    short: "1h change",
+    order: { desc: "Highest first", asc: "Lowest first" },
+  },
+  {
+    value: "change24h",
+    label: "24h",
+    menu: "24h change",
+    short: "24h change",
+    order: { desc: "Highest first", asc: "Lowest first" },
+  },
+  {
+    value: "volume",
+    label: "Volume (24h)",
+    order: { desc: "Highest first", asc: "Lowest first" },
+  },
+  { value: "holders", label: "Holders", order: { desc: "Most first", asc: "Fewest first" } },
+  {
+    value: "new",
+    label: "New (24h)",
+    menu: "New holders (24h)",
+    short: "New holders",
+    tip: "New holders in the last 24 hours",
+    order: { desc: "Most first", asc: "Fewest first" },
+  },
+  { value: "age", label: "Age", order: { asc: "Newest first", desc: "Oldest first" } },
+];
+
+/** A sort's column and direction in words: "Market cap, largest first". */
+export function sortLabel(sort: TokenSort): string {
+  const option = sorts.find((s) => s.value === sort.key) ?? sorts[0];
+  return `${option.menu ?? option.label}, ${option.order[sort.dir].toLowerCase()}`;
+}
+
+const sameSort = (a: TokenSort, b: TokenSort) => a.key === b.key && a.dir === b.dir;
+
+/** The sort a header click asks for: its column's first direction, or the other way round. */
+export function nextSort(current: TokenSort, key: TokenSortKey): TokenSort {
+  if (current.key !== key) return { key, dir: firstDirection[key] };
+  return { key, dir: current.dir === "asc" ? "desc" : "asc" };
+}
+
+function sortFromQuery(query: Query, chip: TokenChip): TokenSort | undefined {
+  const own = chipSort[chip];
+  const key = pick(first(query[SORT_KEY]), sorts, own.key);
+  const dir = first(query[DIR_KEY]);
+  const sort = { key, dir: dir === "asc" || dir === "desc" ? dir : firstDirection[key] };
+  return sameSort(sort, own) ? undefined : sort;
+}
+
+/** The query change for a table sort, for `setSearchParams`: the chip's own drops both keys. */
+export function queryForSort(sort: TokenSort, chip: TokenChip): Record<string, string | undefined> {
+  return {
+    [SORT_KEY]: sort.key === chipSort[chip].key ? undefined : sort.key,
+    [DIR_KEY]: sort.dir === firstDirection[sort.key] ? undefined : sort.dir,
+  };
 }
 
 function pick<T extends string>(value: string, options: Option<T>[], fallback: T): T {
   return options.find((option) => option.value === value)?.value ?? fallback;
 }
 
-/** The filter in a URL's query. Unknown values fall back to the default. */
+/**
+ * The filter in a URL's query. Unknown values fall back to the default, and
+ * the sort counts only in the table: the cards keep the chip's order.
+ */
 export function filterFromQuery(query: Query): TokenFilter {
-  return {
-    chip: pick(first(query[keys.chip]), chips, defaultFilter.chip),
-    q: first(query[keys.q]).trim().slice(0, 64),
-  };
+  const chip = pick(first(query[keys.chip]), chips, defaultFilter.chip);
+  const filter: TokenFilter = { chip, q: first(query[keys.q]).trim().slice(0, 64) };
+  const sort = viewFromQuery(query) === "table" ? sortFromQuery(query, chip) : undefined;
+  return sort ? { ...filter, sort } : filter;
 }
 
-/** The query change for one filter key, for `setSearchParams`: a default drops its key. */
-export function queryFor<K extends keyof TokenFilter>(
+/**
+ * The query change for one filter key, for `setSearchParams`: a default
+ * drops its key. A chip is a list of its own, so picking one drops the sort.
+ */
+export function queryFor<K extends FilterKey>(
   key: K,
   value: TokenFilter[K],
 ): Record<string, string | undefined> {
-  return { [keys[key]]: value === defaultFilter[key] ? undefined : String(value) };
+  const change = { [keys[key]]: value === defaultFilter[key] ? undefined : String(value) };
+  return key === "chip" ? { ...change, ...noSort } : change;
 }
 
 // ---------------------------------------------------------------------------

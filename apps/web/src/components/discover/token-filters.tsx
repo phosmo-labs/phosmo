@@ -1,3 +1,5 @@
+import ArrowDown from "@lucide/solid/icons/arrow-down";
+import ArrowUp from "@lucide/solid/icons/arrow-up";
 import Flame from "@lucide/solid/icons/flame";
 import Gauge from "@lucide/solid/icons/gauge";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
@@ -5,22 +7,39 @@ import List from "@lucide/solid/icons/list";
 import Lock from "@lucide/solid/icons/lock";
 import Sparkles from "@lucide/solid/icons/sparkles";
 import Trophy from "@lucide/solid/icons/trophy";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
+import {
+  Menu,
+  MenuContent,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "~/components/ui/menu";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Toggle, ToggleGroup } from "~/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
-import type { TokenChip, TokenFilter, TokenView } from "~/lib/token";
-import { chips } from "~/lib/tokens";
+import {
+  firstDirection,
+  type SortDirection,
+  type TokenChip,
+  type TokenFilter,
+  type TokenSort,
+  type TokenView,
+} from "~/lib/token";
+import { chips, type FilterKey, sorts } from "~/lib/tokens";
 
 // Discover's chips: one list at a time, each with its own order (as on
-// pools.xyz), so there is no separate sort. Each says what it lists in a tip
-// on hover or focus; a tap just picks it. On a wide screen they sit in one
-// row after the "Tokens" heading, as tall as the view switch beside them;
-// on a phone they scroll sideways under a fade.
+// pools.xyz). Each says what it lists in a tip on hover or focus; a tap just
+// picks it. On a wide screen they sit in one row after the "Tokens" heading,
+// as tall as the view switch beside them; on a phone they scroll sideways
+// under a fade. The table can sort a chip's list by a column: by its headers
+// on a wide screen, and by the sort menu beside the view switch on a phone.
 
-export type FilterChange = <K extends keyof TokenFilter>(key: K, value: TokenFilter[K]) => void;
+export type FilterChange = <K extends FilterKey>(key: K, value: TokenFilter[K]) => void;
 
 const chipIcons = {
   trending: Flame,
@@ -108,5 +127,66 @@ export function ViewSwitch(props: {
         <List aria-hidden="true" />
       </SegmentedControlItem>
     </SegmentedControl>
+  );
+}
+
+/**
+ * The table's sort on a phone, where its headers don't show: the column and
+ * which way, named on the button ("↓ New holders") and picked from a menu.
+ */
+export function SortMenu(props: {
+  sort: TokenSort;
+  onChange: (sort: TokenSort) => void;
+  class?: string;
+}) {
+  const option = () => sorts.find((s) => s.value === props.sort.key) ?? sorts[0];
+  // The column's first direction first: "Newest first" leads for Age.
+  const directions = (): SortDirection[] =>
+    firstDirection[props.sort.key] === "asc" ? ["asc", "desc"] : ["desc", "asc"];
+  return (
+    <Menu>
+      {/* The name holds the visible label, so voice control finds it by what it shows. */}
+      <MenuTrigger
+        size="sm"
+        aria-label={`Sort by ${option().short ?? option().label}, ${option().order[props.sort.dir].toLowerCase()}`}
+        class={cn("gap-1.5 px-2.5 text-[0.8125rem]", props.class)}
+      >
+        <Show
+          when={props.sort.dir === "asc"}
+          fallback={<ArrowDown aria-hidden="true" class="size-3.5" />}
+        >
+          <ArrowUp aria-hidden="true" class="size-3.5" />
+        </Show>
+        {option().short ?? option().label}
+      </MenuTrigger>
+      <MenuContent align="end">
+        <MenuRadioGroup
+          name="sort"
+          value={props.sort.key}
+          onValueChange={(key) => {
+            const picked = sorts.find((s) => s.value === key);
+            if (picked) props.onChange({ key: picked.value, dir: firstDirection[picked.value] });
+          }}
+        >
+          <MenuLabel>Sort by</MenuLabel>
+          <For each={sorts}>
+            {(s) => <MenuRadioItem value={s.value}>{s.menu ?? s.label}</MenuRadioItem>}
+          </For>
+        </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuRadioGroup
+          name="order"
+          value={props.sort.dir}
+          onValueChange={(dir) => {
+            if (dir === "asc" || dir === "desc") props.onChange({ key: props.sort.key, dir });
+          }}
+        >
+          <MenuLabel>Order</MenuLabel>
+          <For each={directions()}>
+            {(dir) => <MenuRadioItem value={dir}>{option().order[dir]}</MenuRadioItem>}
+          </For>
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
   );
 }
