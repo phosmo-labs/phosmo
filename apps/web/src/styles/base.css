@@ -12,6 +12,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    /* Inherited, so every scroll box gets it: no track band in the page's
+       colour, a thumb that still reads. Never transition it (WebKit flickers). */
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+
+    @media (prefers-contrast: more) {
+      --color-scrollbar-thumb: var(--color-text);
+    }
   }
 
   /* How much of a phone screen the pinned BottomTabBar covers, so toasts and

@@ -44,14 +44,14 @@ type TokenPictureProps = {
   class?: string;
 };
 
-/** Decorative: the token's name always sits beside it. */
+/** Decorative: the token's name always sits beside it, so its letter never selects. */
 export function TokenPicture(props: TokenPictureProps) {
   const ink = () => pictureInk(pictureColor(props.token));
   return (
     <span
       aria-hidden="true"
       class={cn(
-        "relative flex shrink-0 overflow-hidden rounded-md bg-surface-2 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_var(--color-icon-edge)]",
+        "relative flex shrink-0 overflow-hidden rounded-md bg-surface-2 select-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_var(--color-icon-edge)]",
         sizes[props.size ?? "lg"],
         props.class,
       )}

@@ -26,6 +26,19 @@ if (typeof document !== "undefined") {
     unobserve() {}
     disconnect() {}
   };
+  // Never reports: a test that needs an entry stubs its own and restores it.
+  globalThis.IntersectionObserver ??= class {
+    readonly root = null;
+    readonly rootMargin = "";
+    readonly scrollMargin = "";
+    readonly thresholds = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  };
   document.head.append(
     Object.assign(document.createElement("style"), {
       textContent: "[popover] { display: block !important }",

@@ -56,6 +56,9 @@ export function TokenFilters(props: {
 }) {
   return (
     // Scrolls under the fade on a phone; the padding keeps focus rings inside the scroller.
+    // From 1024px it all fits, so no fade: Safari clips a mask to the row's
+    // box (it lacks the mask's no-clip), which cut off a pressed chip's sink
+    // and shadow once the padding goes.
     <ToggleGroup
       aria-label="Show"
       value={[props.filter.chip]}
@@ -64,7 +67,7 @@ export function TokenFilters(props: {
       }}
       deselectable={false}
       class={cn(
-        "-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:mr-0 lg:overflow-visible lg:p-0",
+        "-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:mr-0 lg:overflow-visible lg:p-0 lg:[mask:none]",
         props.class,
       )}
     >

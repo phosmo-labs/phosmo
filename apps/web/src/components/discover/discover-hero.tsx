@@ -1,6 +1,6 @@
 import Compass from "@lucide/solid/icons/compass";
 import Rocket from "@lucide/solid/icons/rocket";
-import { For } from "solid-js";
+import { createSignal, For, onSettled } from "solid-js";
 
 import { markFin, markHalf, markViewBox } from "~/brand/marks";
 import { Button } from "~/components/ui/button";
@@ -13,6 +13,10 @@ import { NetworkMonad, type Web3Icon } from "~/lib/web3-icons";
 // on what every token shows, then the two ways in, with the mark pressed into
 // the plate's far end on a wide screen. On a phone the second line drops out.
 // Connected wallets skip it.
+//
+// Its Launch button is the page's one primary action, so the header's own
+// Launch stays hidden until this one has scrolled under the header
+// (data-passed; the hero-launch variants in tokens.css).
 
 /**
  * Where a token can launch, named with its logo. One today; the line is a
@@ -33,8 +37,8 @@ const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
 // about as far as the primary's blue moves, through the same colour
 // transition. A press keeps the hover fill (it only sinks), or steps below
 // rest under reduced motion. Its edge is the plate's (`edge-plate-*`): in
-// dark a top row a touch above the metal under a crisp line, so it stays sharp. In
-// light a soft shadow (`plate-key`) sets the pale key off the pale metal,
+// dark a light ring is the highlight, with only a faint line inside the top.
+// In light a soft shadow (`plate-key`) sets the pale key off the pale metal,
 // and the primary takes it too, so the two keys sit on the plate alike.
 const onPlate = [
   "shadow-plate-key [--edge-line:var(--color-edge-plate-line)] [--edge-ring:var(--color-edge-plate-ring)] [--edge-top:var(--color-edge-plate-top)]",
@@ -42,8 +46,27 @@ const onPlate = [
 ];
 
 export function DiscoverHero(props: { exploreHref: string; class?: string }) {
+  const [passed, setPassed] = createSignal(false);
+  let section: HTMLElement | undefined;
+
+  onSettled(() => {
+    const launch = section?.querySelector("[data-hero-launch]");
+    if (!launch) return;
+    // The header covers the page's top, so under it counts as out of view.
+    const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) setPassed(!entry.isIntersecting && entry.boundingClientRect.top < header);
+      },
+      { rootMargin: `-${header}px 0px 0px 0px` },
+    );
+    observer.observe(launch);
+    return () => observer.disconnect();
+  });
+
   return (
     <section
+      ref={(el) => (section = el)}
       class={cn(
         "relative flex flex-col gap-4 rounded-2xl plate p-4 md:gap-6 md:rounded-[1.25rem] md:px-9 md:py-7.5",
         props.class,
@@ -74,7 +97,12 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
         </div>
       </div>
       <div class="flex gap-2">
-        <Button href={launchHref} class={cn(heroButton, "shadow-plate-key")}>
+        <Button
+          href={launchHref}
+          data-hero-launch
+          data-passed={passed() ? "" : undefined}
+          class={cn(heroButton, "shadow-plate-key")}
+        >
           <Rocket aria-hidden="true" />
           Launch a token
         </Button>

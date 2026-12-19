@@ -6,7 +6,14 @@ import { cn } from "~/lib/cn";
 
 import { Spinner } from "./spinner";
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "link";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "tinted"
+  | "outline"
+  | "ghost"
+  | "danger"
+  | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = Omit<
@@ -40,6 +47,10 @@ const variants = {
     "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover",
   secondary:
     "bg-surface-2 text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+  // The accent, softly: for an action that stays in view, like the header's
+  // Launch, where a primary would compete with the page's own.
+  tinted:
+    "bg-accent-subtle text-accent-text popup-open:bg-accent-subtle-hover not-unavailable:hover:bg-accent-subtle-hover",
   outline:
     "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
   ghost: "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
@@ -54,6 +65,7 @@ const variants = {
 const edges = {
   primary: "edge",
   secondary: "edge-neutral",
+  tinted: "edge-neutral",
   outline: "edge-outline",
   // A hovered ghost looks like a secondary: same fill, same edge.
   ghost:
@@ -74,6 +86,8 @@ const presses = {
       "motion-safe:not-unavailable:active:bg-accent-hover motion-reduce:not-unavailable:active:bg-accent-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     secondary:
       "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    tinted:
+      "motion-safe:not-unavailable:active:bg-accent-subtle-hover motion-reduce:not-unavailable:active:bg-accent-subtle-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     outline:
       "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     ghost:
@@ -85,6 +99,7 @@ const presses = {
   fill: {
     primary: "not-unavailable:active:bg-accent-pressed",
     secondary: "not-unavailable:active:bg-surface-active",
+    tinted: "not-unavailable:active:bg-accent-subtle-pressed",
     outline: "not-unavailable:active:bg-surface-active",
     ghost: "not-unavailable:active:bg-surface-active",
     danger: "not-unavailable:active:bg-danger-pressed",

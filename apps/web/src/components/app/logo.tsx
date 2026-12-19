@@ -4,8 +4,22 @@ import { lockupFin, lockupViewBox, lockupWordmark } from "~/brand/marks";
 import { cn } from "~/lib/cn";
 import { paths } from "~/router";
 
-// The lockup in the header, linking home: the fin, then the wordmark, in the
-// text colour of either theme. The marks are brand files (~/brand).
+// The lockup in the header and footer, linking home: the fin, then the
+// wordmark, in the text colour of either theme. The marks are brand files
+// (~/brand).
+//
+// Drawn 18px tall, one unit of the mark is one pixel, but its flat edges sit
+// between pixel rows (cap tops at 1.65, baselines at 17.07), so Chromium
+// gives each a half-grey row and the logo looks soft on a 1x screen. The
+// hint below scales it so the cap tops land on 2 and the baselines on 17,
+// whole pixels at 1x and 2x alike. Only for this size: a new size needs its
+// own numbers.
+const capTop = 1.647;
+const baseline = 17.07;
+const scale = (17 - 2) / (baseline - capTop);
+const hint = { scale, shift: 17 - baseline * scale };
+/** The hinted lockup's width, rounded up to a whole pixel. */
+const hintedWidth = Math.ceil(Number(lockupViewBox.split(" ")[2]) * hint.scale);
 
 export function Logo(props: { class?: string }) {
   return (
@@ -15,13 +29,15 @@ export function Logo(props: { class?: string }) {
       class={cn("inline-flex shrink-0 items-center rounded-sm text-text", props.class)}
     >
       <svg
-        viewBox={lockupViewBox}
+        viewBox={`0 0 ${hintedWidth} 18`}
         aria-hidden="true"
         class="h-4.5 w-auto fill-current"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <path d={lockupFin} />
-        <For each={lockupWordmark}>{(d) => <path d={d} />}</For>
+        <g transform={`translate(0 ${hint.shift}) scale(${hint.scale})`}>
+          <path d={lockupFin} />
+          <For each={lockupWordmark}>{(d) => <path d={d} />}</For>
+        </g>
       </svg>
     </a>
   );

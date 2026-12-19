@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "@solidjs/router";
 import { createSignal, onSettled } from "solid-js";
 
 import { Input, InputClear, InputGroup, InputGroupText } from "~/components/ui/input";
+import { Kbd } from "~/components/ui/kbd";
 import { queryFor, searchText } from "~/lib/tokens";
 import { paths } from "~/router";
 
@@ -16,7 +17,8 @@ const TYPING_PAUSE = 250;
 export type SearchFieldProps = {
   /** Focus it when it appears: the phone's search opens on a tap. */
   autofocus?: boolean;
-  /** Escape in an empty field, like closing the phone's search. */
+  /** Escape in an empty field, like closing the phone's search; without it
+   *  Escape leaves the field. */
   onEscape?: () => void;
   class?: string;
 };
@@ -53,7 +55,16 @@ export function SearchField(props: SearchFieldProps) {
         commit(draft(), false);
       }}
     >
-      <InputGroup size="sm">
+      {/* See-through at rest, so the header's blur shows through it: the
+          field has no blur of its own. Focused, it fades to solid so it
+          stands apart from the page behind the bar; always solid when
+          transparency is reduced. Its border is a
+          button's, softer than a form field's 3:1: the icon, placeholder and
+          "/" already mark it as a field, and it sits alone in the bar. */}
+      <InputGroup
+        size="sm"
+        class="group/search border-border-button bg-surface/65 duration-normal focus-within:bg-surface transparency-reduce:bg-surface"
+      >
         <InputGroupText>
           <Search aria-hidden="true" />
         </InputGroupText>
@@ -64,6 +75,7 @@ export function SearchField(props: SearchFieldProps) {
           enterkeyhint="search"
           autocomplete="off"
           aria-label="Search tokens"
+          aria-keyshortcuts="/"
           placeholder="Search name, ticker, founder"
           value={draft()}
           onValueChange={(value, details) => {
@@ -75,10 +87,21 @@ export function SearchField(props: SearchFieldProps) {
             } else commit(value, true);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && !event.currentTarget.value) props.onEscape?.();
+            // With text, Escape first clears it (ui-sdk); empty, it leaves.
+            if (event.key !== "Escape" || event.currentTarget.value) return;
+            if (props.onEscape) props.onEscape();
+            else event.currentTarget.blur();
           }}
         />
         <InputClear label="Clear search" />
+        {/* The "/" that focuses it (AppHeader), while it is empty and not
+            focused: the input names the shortcut itself. */}
+        <Kbd
+          aria-hidden="true"
+          class="-mr-1 hidden group-[:has(input:placeholder-shown):not(:focus-within)]/search:inline-flex"
+        >
+          /
+        </Kbd>
       </InputGroup>
     </form>
   );
