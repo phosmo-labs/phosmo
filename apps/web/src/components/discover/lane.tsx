@@ -64,7 +64,15 @@ export function Lane(props: LaneProps) {
 
   const onPointerDown = (event: PointerEvent) => {
     if (!list || event.pointerType !== "mouse" || event.button !== 0) return;
-    drag = { pointer: event.pointerId, x: event.clientX, left: list.scrollLeft, moved: false };
+    // A press during a glide catches the row where it is, as a touch does,
+    // and counts as a drag: its release settles and opens no card.
+    const gliding = Boolean(stopSettling);
+    if (gliding) {
+      stopSettling?.(true);
+      list.scrollTo({ left: list.scrollLeft, behavior: "instant" });
+      list.setPointerCapture(event.pointerId);
+    }
+    drag = { pointer: event.pointerId, x: event.clientX, left: list.scrollLeft, moved: gliding };
   };
 
   const onPointerMove = (event: PointerEvent) => {
@@ -96,7 +104,11 @@ export function Lane(props: LaneProps) {
 
   // Glide to the nearest place a card lines up with the row's start. Cards
   // near the end can't reach it, so their place is the end itself: a drag
-  // that ends there stays there instead of pulling back to a card.
+  // that ends there stays there instead of pulling back to a card. Snapping
+  // stays off until the glide arrives: the drag's own scrolling ends with a
+  // scrollend too, and snapping turned on mid-glide jumps. A new press stops
+  // the glide where it is.
+  let stopSettling: ((keepDragging?: boolean) => void) | undefined;
   const settle = () => {
     if (!list) return;
     const row = list;
@@ -118,15 +130,25 @@ export function Lane(props: LaneProps) {
       );
       if (Math.abs(target - current) < Math.abs(nearest)) nearest = target - current;
     }
-    if (!Number.isFinite(nearest)) nearest = 0;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.scrollBy({ left: nearest, behavior: still ? "instant" : "smooth" });
-    const done = () => {
-      clearTimeout(fallback);
+    if (!Number.isFinite(nearest) || Math.abs(nearest) < 1) {
       setDragging(false);
+      return;
+    }
+    const target = current + nearest;
+    const arrived = () => {
+      if (Math.abs(row.scrollLeft - target) < 1) stopSettling?.();
     };
-    row.addEventListener("scrollend", done, { once: true });
-    const fallback = setTimeout(done, 500);
+    const fallback = setTimeout(() => stopSettling?.(), 1000);
+    stopSettling = (keepDragging) => {
+      row.removeEventListener("scrollend", arrived);
+      clearTimeout(fallback);
+      stopSettling = undefined;
+      if (!keepDragging) setDragging(false);
+    };
+    row.addEventListener("scrollend", arrived);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({ left: target, behavior: still ? "instant" : "smooth" });
+    if (still) stopSettling();
   };
 
   const arrows = () => (measured() ? !(atStart() && atEnd()) : props.count > props.fit);
