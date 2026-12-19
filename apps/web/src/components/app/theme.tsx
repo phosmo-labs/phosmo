@@ -14,10 +14,12 @@ import {
   MenuRadioItem,
   MenuTrigger,
 } from "~/components/ui/menu";
+import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
+import { cn } from "~/lib/cn";
 import { applyTheme, themeFromCookieHeader, type ThemePreference } from "~/lib/theme";
 
 // The theme choice for the whole app: System (the default), Light or Dark,
-// from the header's theme button and the footer's Theme link. The page
+// from the header's theme button and the footer's theme switch. The page
 // itself switches through <html data-theme> and a cookie (lib/theme.ts), so
 // the server renders the right theme on the next visit.
 
@@ -88,20 +90,27 @@ export function ThemeMenuButton(props: { class?: string }) {
   );
 }
 
-/** The footer's Theme link: the same choices from a trigger styled like the links beside it. */
-export function ThemeMenuLink(props: { class?: string }) {
+/** The footer's theme switch: the same three choices, all in view, as icons. */
+export function ThemeSwitch(props: { class?: string }) {
+  const state = useContext(ThemeContext);
   return (
-    <Menu>
-      <MenuTrigger
-        render={(part) => (
-          <button {...part} type="button" class={props.class}>
-            Theme
-          </button>
+    <SegmentedControl
+      aria-label="Theme"
+      size="sm"
+      value={state?.theme()}
+      onValueChange={(value) => state?.pick(value as ThemePreference)}
+      class={cn(
+        "border border-border-button bg-surface *:data-[slot=segmented-control-indicator]:bg-surface-active *:data-[slot=segmented-control-indicator]:shadow-none *:data-[slot=segmented-control-item]:size-6.5 *:data-[slot=segmented-control-item]:px-0 [&:not(:has(>[data-visible]))>[data-checked]]:bg-surface-active [&:not(:has(>[data-visible]))>[data-checked]]:shadow-none",
+        props.class,
+      )}
+    >
+      <For each={options}>
+        {(option) => (
+          <SegmentedControlItem value={option.value} aria-label={option.label}>
+            {option.icon()}
+          </SegmentedControlItem>
         )}
-      />
-      <MenuContent align="end" side="top">
-        <ThemeOptions />
-      </MenuContent>
-    </Menu>
+      </For>
+    </SegmentedControl>
   );
 }

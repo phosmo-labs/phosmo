@@ -1,82 +1,125 @@
 import { useLocation } from "@solidjs/router";
-import { For, Show } from "solid-js";
+import { For } from "solid-js";
 
 import { otherLaneSearch, showsCountdowns } from "~/lib/features";
+import { scoreHref } from "~/lib/token";
 import { paths } from "~/router";
 
-import { ThemeMenuLink } from "./theme";
+import { Logo } from "./logo";
+import { ThemeSwitch } from "./theme";
 
-// The end of every page: what Phosmo is and how it works, then settings and
-// the theme. None of these pages exist yet, so their links land on the 404
-// page until they do; switch them to `paths` then. In development it also
-// links the component workbench and switches Discover's lane.
+// The end of every page: the logo and what Phosmo is, the site's links in
+// three columns, then the copyright, Settings and the theme. Pages without a
+// route yet land on the 404 page until they exist; switch them to `paths`
+// then. In development a last row links the component workbench and
+// switches Discover's lane.
 
-const about = [
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/score-method", label: "Score method" },
-  { href: "/fees", label: "Fees" },
-  { href: "/terms", label: "Risk and terms" },
+type FooterLink = { href: string; label: string; external?: boolean };
+
+const columns: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Explore",
+    links: [
+      { href: paths(), label: "Discover" },
+      { href: "/create", label: "Launch a token" },
+      { href: "/portfolio", label: "Portfolio" },
+    ],
+  },
+  {
+    title: "Learn",
+    links: [
+      { href: "/how-it-works", label: "How it works" },
+      { href: scoreHref, label: "How the score works" },
+      { href: "/fees", label: "Fees" },
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      { href: "/terms", label: "Risk and terms" },
+      { href: "https://github.com/phosmo-labs/phosmo", label: "Source code", external: true },
+    ],
+  },
 ];
 
 const link =
   "rounded-sm text-text-muted transition-colors duration-fast hover:text-text cursor-pointer";
 
-// A middle dot between items, drawn by CSS so screen readers don't read it.
-const dotted =
-  "flex flex-wrap items-center gap-x-2 gap-y-2 [&>li+li]:before:mr-2 [&>li+li]:before:text-text-muted [&>li+li]:before:content-['·']";
-
 export function AppFooter() {
   return (
     <footer class="border-t border-border">
-      <div class="mx-auto flex max-w-[83rem] flex-col gap-4 px-4 py-6 text-sm md:flex-row md:items-center md:justify-between md:px-6">
-        <nav aria-label="About Phosmo">
-          <ul class={dotted}>
-            <For each={about}>
-              {(page) => (
-                <li>
-                  <a href={page.href} class={link}>
-                    {page.label}
-                  </a>
-                </li>
+      <div class="mx-auto max-w-[83rem] px-4 pt-10 pb-6 text-sm md:px-6 md:pt-12">
+        <div class="flex flex-col gap-10 md:flex-row md:justify-between">
+          <div class="max-w-72">
+            <Logo />
+            <p class="mt-3 text-text-muted">
+              Transparent, non-custodial launches for community tokens on Monad.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-16">
+            <For each={columns}>
+              {(column) => (
+                <nav aria-labelledby={`footer-${column.title.toLowerCase()}`}>
+                  <h2 id={`footer-${column.title.toLowerCase()}`} class="font-medium text-text">
+                    {column.title}
+                  </h2>
+                  <ul class="mt-3 flex flex-col gap-2.5">
+                    <For each={column.links}>
+                      {(page) => (
+                        <li>
+                          <a
+                            href={page.href}
+                            class={link}
+                            {...(page.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                          >
+                            {page.label}
+                          </a>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                </nav>
               )}
             </For>
-          </ul>
-        </nav>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Show when={import.meta.env.DEV}>
-            <DevLinks />
-          </Show>
-          <ul class={dotted}>
-            <li>
-              <a href="/settings" class={link}>
-                Settings
-              </a>
-            </li>
-            <li>
-              <ThemeMenuLink class={link} />
-            </li>
-          </ul>
+          </div>
         </div>
+        <div class="mt-10 flex flex-col-reverse gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-text-muted">© {new Date().getUTCFullYear()} Phosmo</p>
+          <div class="flex items-center gap-5">
+            <a href="/settings" class={link}>
+              Settings
+            </a>
+            <ThemeSwitch />
+          </div>
+        </div>
+        <DevLinks />
       </div>
     </footer>
   );
 }
 
 /** Development only: the /dev/ui workbench, and Discover with its other lane. */
-function DevLinks() {
-  const location = useLocation();
-  return (
-    <ul aria-label="Development" class={dotted}>
-      <li>
-        <a href={paths.dev.ui()} class={link}>
-          UI workbench
-        </a>
-      </li>
-      <li>
-        <a href={`${paths()}${otherLaneSearch(location.search)}`} class={link}>
-          {showsCountdowns(location.search) ? "Show Top tokens" : "Show Launching soon"}
-        </a>
-      </li>
-    </ul>
-  );
-}
+const DevLinks = import.meta.env.DEV
+  ? () => {
+      const location = useLocation();
+      return (
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <span class="rounded-sm border border-dashed border-border-strong px-1.5 font-medium text-text-muted">
+            Dev
+          </span>
+          <ul aria-label="Development" class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <li>
+              <a href={paths.dev.ui()} class={link}>
+                UI workbench
+              </a>
+            </li>
+            <li>
+              <a href={`${paths()}${otherLaneSearch(location.search)}`} class={link}>
+                {showsCountdowns(location.search) ? "Show Top tokens" : "Show Launching soon"}
+              </a>
+            </li>
+          </ul>
+        </div>
+      );
+    }
+  : () => null;
