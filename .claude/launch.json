@@ -5,14 +5,16 @@
       "name": "web",
       "runtimeExecutable": "vp",
       "runtimeArgs": ["run", "dev"],
-      "port": 3000
+      "port": 3000,
+      "autoPort": true
     },
     {
       "name": "web (LAN)",
       "runtimeExecutable": "vp",
       "runtimeArgs": ["run", "dev", "--host"],
       "cwd": "apps/web",
-      "port": 3000
+      "port": 3000,
+      "autoPort": true
     }
   ]
 }

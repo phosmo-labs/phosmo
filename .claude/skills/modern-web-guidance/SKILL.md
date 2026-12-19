@@ -6,7 +6,7 @@ description: |
   DO NOT trigger for: backend (SQL, ORMs, API routes), infra/scripts (CI/CD, Docker, Actions, Python/Go, Git), or tooling/trivial (Vite, tsconfig, ESLint, tests, copy/renames, 3P docs), etc.
 ---
 
-<!-- Synced from modern-web-guidance@1.0.4 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from modern-web-guidance@1.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 # Modern Web Guidance
 
