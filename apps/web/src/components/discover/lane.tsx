@@ -11,7 +11,10 @@ import { cn } from "~/lib/cn";
 // page through it, each turned off at its end; on a phone it swipes, card by
 // card, out to the screen's edges. Each end of the row fades while there is
 // more beyond it (`cut-fade-x`). It shows Launching soon, or Top tokens
-// while countdowns are off.
+// while countdowns are off. With a mouse the row also drags: past a few
+// pixels it follows the pointer (snapping off, so it doesn't fight), the
+// click that ends a drag opens nothing, and on release it glides to the
+// nearest card. Touch keeps its own swipe.
 
 type LaneProps = {
   title: string;
@@ -53,6 +56,65 @@ export function Lane(props: LaneProps) {
     if (list) observer.observe(list);
     return () => observer.disconnect();
   });
+
+  // Mouse dragging. Under the threshold a press stays a click on the card.
+  const DRAG_THRESHOLD = 5;
+  let drag: { pointer: number; x: number; left: number; moved: boolean } | undefined;
+  const [dragging, setDragging] = createSignal(false);
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (!list || event.pointerType !== "mouse" || event.button !== 0) return;
+    drag = { pointer: event.pointerId, x: event.clientX, left: list.scrollLeft, moved: false };
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    if (!list || !drag || event.pointerId !== drag.pointer) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      list.setPointerCapture(event.pointerId);
+      getSelection()?.removeAllRanges();
+      setDragging(true);
+    }
+    // The same in right to left: scrollLeft falls toward the start there too.
+    list.scrollLeft = drag.left - dx;
+  };
+
+  const onPointerEnd = (event: PointerEvent) => {
+    if (!list || !drag || event.pointerId !== drag.pointer) return;
+    const moved = drag.moved;
+    drag = undefined;
+    if (!moved) return;
+    // The click this release fires would open the card under the pointer.
+    list.addEventListener("click", (click) => click.preventDefault(), {
+      capture: true,
+      once: true,
+    });
+    settle();
+  };
+
+  // Glide to the card nearest the row's start, then let snapping take over.
+  const settle = () => {
+    if (!list) return;
+    const row = list;
+    const start =
+      row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).scrollPaddingLeft);
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const card of row.children) {
+      const offset = card.getBoundingClientRect().left - start;
+      if (Math.abs(offset) < Math.abs(nearest)) nearest = offset;
+    }
+    if (!Number.isFinite(nearest)) nearest = 0;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollBy({ left: nearest, behavior: still ? "instant" : "smooth" });
+    const done = () => {
+      clearTimeout(fallback);
+      setDragging(false);
+    };
+    row.addEventListener("scrollend", done, { once: true });
+    const fallback = setTimeout(done, 500);
+  };
 
   const arrows = () => (measured() ? !(atStart() && atEnd()) : props.count > props.fit);
 
@@ -117,10 +179,17 @@ export function Lane(props: LaneProps) {
       <ul
         ref={(el) => (list = el)}
         onScroll={measure}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        // A card is a link: the browser would drag the link itself instead.
+        onDragStart={(event) => event.preventDefault()}
+        data-dragging={dragging() ? "" : undefined}
         data-cut-start={atStart() ? undefined : ""}
         data-cut-end={atEnd() ? undefined : ""}
         class={cn(
-          "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 py-4 cut-fade-x md:gap-6",
+          "-mx-4 -my-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 py-4 cut-fade-x select-none data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:select-none data-dragging:*:pointer-events-none md:gap-6",
           props.listClass,
         )}
       >
