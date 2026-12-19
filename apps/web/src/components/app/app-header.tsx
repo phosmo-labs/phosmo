@@ -38,8 +38,11 @@ import { WalletButton } from "./wallet-button";
 //
 // The actions are one word each, Launch and Connect, so the right side
 // weighs about as much as the logo on the left; their accessible names stay
-// full. On a phone narrower than 384px Launch is the hero's rocket alone,
-// and below 360px the logo is the fin alone, so all of it fits down to 320px.
+// full. On a phone (below 480px) Launch is the hero's rocket alone, which
+// the hero's own "Launch a token" teaches, so the logo keeps room to breathe;
+// Connect keeps its word, as a wallet icon alone reads as the wallet rather
+// than connecting it. Below 360px the logo is the fin alone, so all of it
+// fits down to 320px.
 //
 // "/" focuses search (the field shows the key while empty) and Escape in an
 // empty field leaves it; mod+k stays free for the command palette
@@ -105,10 +108,10 @@ export function AppHeader() {
               variant="tinted"
               size="sm"
               aria-label="Launch a token"
-              class="ml-2 aria-[current=page]:hidden max-[24rem]:w-8 max-[24rem]:px-0 hero-launch-shown:hidden motion-safe:hero-launch-passed:animate-reveal"
+              class="ml-2 aria-[current=page]:hidden max-[30rem]:w-8 max-[30rem]:px-0 hero-launch-shown:hidden motion-safe:hero-launch-passed:animate-reveal"
             >
-              <Rocket aria-hidden="true" class="size-4 min-[24rem]:hidden" />
-              <span class="max-[24rem]:hidden">Launch</span>
+              <Rocket aria-hidden="true" class="size-4 min-[30rem]:hidden" />
+              <span class="max-[30rem]:hidden">Launch</span>
             </Button>
             <WalletButton class="ml-2" />
           </div>
