@@ -70,13 +70,16 @@ export function FounderFaces(props: FounderFacesProps) {
       aria-hidden="true"
       class={cn("pointer-events-none isolate flex shrink-0", size().list, props.class)}
     >
-      <For each={foundersForCard(props.founders).slice(0, MAX_FACES)}>
+      <For
+        each={foundersForCard(props.founders).slice(0, MAX_FACES)}
+        keyed={(founder) => founder.address}
+      >
         {(founder, i) => (
           <span class={cn("relative flex rounded-full", size().gap, stack[i()])}>
             <Avatar
-              src={founder.picture}
-              name={founder.name}
-              address={founder.address}
+              src={founder().picture}
+              name={founder().name}
+              address={founder().address}
               look="shapes"
               size="sm"
               decorative

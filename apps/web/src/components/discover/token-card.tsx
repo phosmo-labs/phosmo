@@ -3,6 +3,7 @@ import Droplets from "@lucide/solid/icons/droplets";
 import Lock from "@lucide/solid/icons/lock";
 import Timer from "@lucide/solid/icons/timer";
 import Users from "@lucide/solid/icons/users";
+import { dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
 import { PriceChange } from "~/components/ui/price";
@@ -158,23 +159,29 @@ export function Signals(props: { token: Token; class?: string }) {
                 props.class,
               )}
             >
-              <For each={list()}>
-                {(signal) => <signal.Icon aria-hidden="true" class="size-3 shrink-0" />}
+              <For each={list()} keyed={(signal) => signal.name}>
+                {(signal) => {
+                  const Icon = dynamic(() => signal().Icon);
+                  return <Icon aria-hidden="true" class="size-3 shrink-0" />;
+                }}
               </For>
             </button>
           )}
         />
         <TooltipContent class="flex max-w-72 flex-col gap-1.5">
-          <For each={list()}>
-            {(signal) => (
-              <div class="flex gap-2">
-                <signal.Icon aria-hidden="true" class="mt-0.75 size-3.5 shrink-0 text-text-muted" />
-                <span>
-                  {signal.tip}
-                  <span class="sr-only">.</span>
-                </span>
-              </div>
-            )}
+          <For each={list()} keyed={(signal) => signal.name}>
+            {(signal) => {
+              const Icon = dynamic(() => signal().Icon);
+              return (
+                <div class="flex gap-2">
+                  <Icon aria-hidden="true" class="mt-0.75 size-3.5 shrink-0 text-text-muted" />
+                  <span>
+                    {signal().tip}
+                    <span class="sr-only">.</span>
+                  </span>
+                </div>
+              );
+            }}
           </For>
         </TooltipContent>
       </Tooltip>
