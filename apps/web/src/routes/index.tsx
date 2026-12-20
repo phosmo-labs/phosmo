@@ -5,6 +5,7 @@ import { createMemo, Loading, Show } from "solid-js";
 import { DiscoverHero } from "~/components/discover/discover-hero";
 import { LaneSlot } from "~/components/discover/lane-slot";
 import {
+  ChipCaption,
   type FilterChange,
   SortMenu,
   TokenFilters,
@@ -80,18 +81,22 @@ export default function Discover() {
       >
         {/* One row on a wide screen: heading, filters, view. On a phone the
             heading shares a row with the view (and the table's sort menu)
-            and the filters go below. */}
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
-          <div class="flex items-center justify-between gap-3 lg:contents">
-            <TokensHeading filter={filter()} />
-            <div class="flex shrink-0 items-center gap-2 lg:order-3">
-              <Show when={view() === "table"}>
-                <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
-              </Show>
-              <ViewSwitch view={view()} onChange={changeView} />
+            and the filters go below. On touch, which can't hover for the
+            chips' tips, a line under it all says what the pressed chip lists. */}
+        <div class="flex flex-col gap-2.5">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
+            <div class="flex items-center justify-between gap-3 lg:contents">
+              <TokensHeading filter={filter()} />
+              <div class="flex shrink-0 items-center gap-2 lg:order-3">
+                <Show when={view() === "table"}>
+                  <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
+                </Show>
+                <ViewSwitch view={view()} onChange={changeView} />
+              </div>
             </div>
+            <TokenFilters filter={filter()} onChange={change} class="lg:order-2 lg:ml-auto" />
           </div>
-          <TokenFilters filter={filter()} onChange={change} class="lg:order-2 lg:ml-auto" />
+          <ChipCaption filter={filter()} class="pointer-fine:hidden" />
         </div>
         <TokenList
           filter={filter()}

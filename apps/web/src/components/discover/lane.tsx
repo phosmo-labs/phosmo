@@ -167,7 +167,7 @@ export function Lane(props: LaneProps) {
   return (
     <section class={cn("flex flex-col gap-5", props.class)}>
       <div class="flex h-8 items-center justify-between gap-4">
-        <div class="flex min-w-0 items-center gap-2">
+        <div class="flex min-w-0 items-center gap-1.5">
           <h2 class="flex min-w-0 items-baseline gap-2">
             <span class="truncate text-lg font-semibold md:text-xl">{props.title}</span>
             <Show when={note()}>

@@ -9,7 +9,7 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-import { asButton, floating, type TriggerStyle } from "./popup";
+import { asButton, floating, infoIcon, type TriggerStyle } from "./popup";
 
 // A few words of plain text on hover and keyboard focus. Touch has no hover,
 // so a tip that matters there goes on an info button with `toggleable`, or in
@@ -74,10 +74,7 @@ export function InfoTip(props: InfoTipProps) {
             {...part}
             type="button"
             aria-label={props.label}
-            class={cn(
-              "inline-flex size-6 shrink-0 cursor-help items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:text-text [&_svg]:size-4",
-              props.class,
-            )}
+            class={cn(infoIcon, "cursor-help", props.class)}
           >
             <Info aria-hidden="true" />
           </button>

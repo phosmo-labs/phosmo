@@ -1,12 +1,11 @@
-import Info from "@lucide/solid/icons/info";
 import { createMemo, For, Loading, Repeat, Show } from "solid-js";
 
 import {
   Popover,
   PopoverContent,
   PopoverDescription,
+  PopoverInfoTrigger,
   PopoverTitle,
-  PopoverTrigger,
 } from "~/components/ui/popover";
 import { formatCount } from "~/lib/format";
 import { getLaunchingSoon, getTopTokens } from "~/lib/tokens";
@@ -113,18 +112,7 @@ function TopTokens() {
 function CountdownInfo() {
   return (
     <Popover>
-      <PopoverTrigger
-        render={(part) => (
-          <button
-            {...part}
-            type="button"
-            aria-label="About countdowns"
-            class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:text-text"
-          >
-            <Info aria-hidden="true" class="size-4" />
-          </button>
-        )}
-      />
+      <PopoverInfoTrigger label="About countdowns" />
       <PopoverContent>
         <PopoverTitle>Countdown</PopoverTitle>
         <PopoverDescription>

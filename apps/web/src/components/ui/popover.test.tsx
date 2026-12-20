@@ -6,6 +6,7 @@ import {
   Popover,
   PopoverContent,
   PopoverDescription,
+  PopoverInfoTrigger,
   PopoverTitle,
   PopoverTrigger,
 } from "./popover";
@@ -32,5 +33,22 @@ describe("<Popover />", () => {
     flush();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(trigger).toHaveFocus();
+  });
+
+  test("PopoverInfoTrigger: a named info icon that opens it", () => {
+    render(() => (
+      <Popover>
+        <PopoverInfoTrigger label="About countdowns" />
+        <PopoverContent>
+          <PopoverTitle>Countdown</PopoverTitle>
+        </PopoverContent>
+      </Popover>
+    ));
+    const trigger = screen.getByRole("button", { name: "About countdowns" });
+    expect(trigger).toHaveAttribute("type", "button");
+    fireEvent.click(trigger);
+    flush();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("dialog", { name: "Countdown" })).toBeInTheDocument();
   });
 });

@@ -24,6 +24,12 @@ export const asButton = (style: TriggerStyle) => (part: Record<string, unknown>)
 export const floating =
   "rounded-[calc(var(--radius-md)+--spacing(1))] border border-border bg-surface text-start font-normal whitespace-normal text-text shadow-lg outline-none";
 
+// An info icon that opens a tip (InfoTip) or a popover (PopoverInfoTrigger):
+// it looks like a plain icon, but it is a button underneath, 24px square so a
+// finger finds it, with the 16px icon inside. It stays lit while its popup is open.
+export const infoIcon =
+  "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:text-text aria-expanded:text-text [&_svg]:size-4";
+
 // Grows out of its trigger. A popup shown as a sheet moves itself, so it
 // skips this.
 export const floatingMotion =
