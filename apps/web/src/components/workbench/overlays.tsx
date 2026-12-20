@@ -51,6 +51,7 @@ import {
   Popover,
   PopoverContent,
   PopoverDescription,
+  PopoverInfoTrigger,
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
@@ -257,8 +258,11 @@ function DrawerDemos() {
 
 function PopoverDemos() {
   return (
-    <Demo title="Popover" hint="Opens on press, so touch works; Tab moves into it.">
-      <div>
+    <Demo
+      title="Popover"
+      hint="Opens on press, so touch works; Tab moves into it. PopoverInfoTrigger is the InfoTip's icon, for an explanation too long for a tip or one with a link."
+    >
+      <div class="flex flex-wrap items-center gap-3">
         <Popover>
           <PopoverTrigger variant="ghost" size="sm">
             Score 88
@@ -278,6 +282,19 @@ function PopoverDemos() {
             </dl>
           </PopoverContent>
         </Popover>
+
+        <span class="inline-flex items-center gap-1 text-sm text-text-muted">
+          Countdown
+          <Popover>
+            <PopoverInfoTrigger label="About countdowns" />
+            <PopoverContent>
+              <PopoverTitle>Countdown</PopoverTitle>
+              <PopoverDescription>
+                Commits wait in escrow, and at launch everyone who committed buys at one price.
+              </PopoverDescription>
+            </PopoverContent>
+          </Popover>
+        </span>
       </div>
     </Demo>
   );

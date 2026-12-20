@@ -1,3 +1,4 @@
+import Info from "@lucide/solid/icons/info";
 import type { ComponentProps } from "@solidjs/web";
 import {
   PopoverClose as SdkPopoverClose,
@@ -15,14 +16,16 @@ import {
   asButton,
   floating,
   floatingMotion,
+  infoIcon,
   sheet,
   type SheetLook,
   type TriggerStyle,
 } from "./popup";
 
 // Rich content beside its trigger that can hold controls, like the score
-// breakdown. Popover > PopoverTrigger + PopoverContent > PopoverTitle,
-// PopoverDescription, anything else. A few words of plain text are a Tooltip.
+// breakdown. Popover > PopoverTrigger (or PopoverInfoTrigger) +
+// PopoverContent > PopoverTitle, PopoverDescription, anything else. A few
+// words of plain text are a Tooltip.
 
 export { createPopoverController } from "@ui-sdk/solid/popover";
 
@@ -36,6 +39,28 @@ export type PopoverTriggerProps = Omit<ComponentProps<typeof SdkPopoverTrigger>,
 export function PopoverTrigger(props: PopoverTriggerProps) {
   const rest = omit(props, "variant", "size", "render");
   return <SdkPopoverTrigger {...rest} render={props.render ?? asButton(props)} />;
+}
+
+export type PopoverInfoTriggerProps = {
+  /** What screen readers hear for the icon, like "About countdowns". */
+  label: string;
+  class?: string;
+};
+
+/**
+ * An info icon that opens the popover, as InfoTip opens a tip: for an
+ * explanation too long for a tip, or one that holds a link.
+ */
+export function PopoverInfoTrigger(props: PopoverInfoTriggerProps) {
+  return (
+    <SdkPopoverTrigger
+      render={(part) => (
+        <button {...part} type="button" aria-label={props.label} class={cn(infoIcon, props.class)}>
+          <Info aria-hidden="true" />
+        </button>
+      )}
+    />
+  );
 }
 
 export type PopoverContentProps = Omit<ComponentProps<typeof SdkPopoverContent>, "class"> & {

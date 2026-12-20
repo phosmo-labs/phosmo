@@ -30,14 +30,16 @@ import {
   type TokenSort,
   type TokenView,
 } from "~/lib/token";
-import { chips, type FilterKey, sorts } from "~/lib/tokens";
+import { chips, type FilterKey, sortLabel, sorts } from "~/lib/tokens";
 
 // Discover's chips: one list at a time, each with its own order (as on
 // pools.xyz). Each says what it lists in a tip on hover or focus; a tap just
-// picks it. On a wide screen they sit in one row after the "Tokens" heading,
+// picks it, so on touch a line under them (ChipCaption) says what the pressed
+// one lists. On a wide screen they sit in one row after the "Tokens" heading,
 // as tall as the view switch beside them; on a phone they scroll sideways
 // under a fade. The table can sort a chip's list by a column: by its headers
 // on a wide screen, and by the sort menu beside the view switch on a phone.
+// Pressing the pressed chip again goes back to its own order.
 
 export type FilterChange = <K extends FilterKey>(key: K, value: TokenFilter[K]) => void;
 
@@ -62,10 +64,13 @@ export function TokenFilters(props: {
     <ToggleGroup
       aria-label="Show"
       value={[props.filter.chip]}
-      onValueChange={(value) => {
-        if (value[0]) props.onChange("chip", value[0]);
+      // The pressed chip, pressed again, asks to clear the group: it stays
+      // pressed, and its list drops the table's sort for its own order.
+      onValueChange={(value, details) => {
+        if (value[0]) return props.onChange("chip", value[0]);
+        details.cancel();
+        if (props.filter.sort) props.onChange("chip", props.filter.chip);
       }}
-      deselectable={false}
       class={cn(
         "-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:mr-0 lg:overflow-visible lg:p-0 lg:[mask:none]",
         props.class,
@@ -97,6 +102,21 @@ export function TokenFilters(props: {
       </For>
     </ToggleGroup>
   );
+}
+
+/**
+ * What the pressed chip lists, in a line under the chips, for touch: it has
+ * no hover to show their tips. After the table re-sorts the chip's list, it
+ * names the sort instead, and how to go back to the chip's own order.
+ */
+export function ChipCaption(props: { filter: TokenFilter; class?: string }) {
+  const chip = () => chips.find((c) => c.value === props.filter.chip) ?? chips[0];
+  const text = () => {
+    const sort = props.filter.sort;
+    if (!sort) return chip().tip;
+    return `Sorted by ${sortLabel(sort).toLowerCase()}. Tap ${chip().label} again to reset.`;
+  };
+  return <p class={cn("text-sm text-text-muted", props.class)}>{text()}</p>;
 }
 
 /**

@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 import type { TokenSort } from "~/lib/token";
 import { defaultFilter } from "~/lib/tokens";
 
-import { SortMenu, TokenFilters, ViewSwitch } from "./token-filters";
+import { ChipCaption, SortMenu, TokenFilters, ViewSwitch } from "./token-filters";
 
 describe("<TokenFilters />", () => {
   test("one chip at a time; the pressed one stays pressed", () => {
@@ -17,6 +17,21 @@ describe("<TokenFilters />", () => {
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Strong score" }));
     expect(onChange).toHaveBeenCalledWith("chip", "strong");
+  });
+
+  test("pressing the pressed chip again drops the table's sort for its own order", () => {
+    const onChange = vi.fn();
+    render(() => (
+      <TokenFilters
+        filter={{ ...defaultFilter, chip: "new", sort: { key: "mcap", dir: "desc" } }}
+        onChange={onChange}
+      />
+    ));
+    const chip = screen.getByRole("button", { name: "New" });
+    fireEvent.click(chip);
+    flush();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("chip", "new");
+    expect(chip).toHaveAttribute("aria-pressed", "true");
   });
 
   test("Trending first and pressed by default; every chip's tip says what it lists", () => {
@@ -33,6 +48,22 @@ describe("<TokenFilters />", () => {
     expect(screen.getByRole("button", { name: "Strong score" })).toHaveAccessibleDescription(
       "A score of 75 or more, highest first.",
     );
+  });
+});
+
+describe("<ChipCaption />", () => {
+  test("says what the pressed chip lists", () => {
+    render(() => <ChipCaption filter={{ ...defaultFilter, chip: "strong" }} />);
+    expect(screen.getByText("A score of 75 or more, highest first.")).toBeInTheDocument();
+  });
+
+  test("once the table re-sorts the chip's list, names the sort and how to reset it", () => {
+    render(() => (
+      <ChipCaption filter={{ ...defaultFilter, chip: "new", sort: { key: "mcap", dir: "desc" } }} />
+    ));
+    expect(
+      screen.getByText("Sorted by market cap, largest first. Tap New again to reset."),
+    ).toBeInTheDocument();
   });
 });
 
