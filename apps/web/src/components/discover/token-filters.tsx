@@ -32,14 +32,14 @@ import {
 } from "~/lib/token";
 import { chips, type FilterKey, sortLabel, sorts } from "~/lib/tokens";
 
-// Discover's chips: one list at a time, each with its own order (as on
-// pools.xyz). Each says what it lists in a tip on hover or focus; a tap just
-// picks it, so on touch a line under them (ChipCaption) says what the pressed
-// one lists. On a wide screen they sit in one row after the "Tokens" heading,
-// as tall as the view switch beside them; on a phone they scroll sideways
-// under a fade. The table can sort a chip's list by a column: by its headers
-// on a wide screen, and by the sort menu beside the view switch on a phone.
-// Pressing the pressed chip again goes back to its own order.
+// Discover's chips: one list at a time, each with its own order. Each says
+// what it lists in a tip on hover or focus; a tap just picks it, so on touch
+// a line under them (ChipCaption) says what the pressed one lists. On a wide
+// screen they sit in one row after the "Tokens" heading, as tall as the view
+// switch beside them; on a phone they scroll sideways under a fade. The table
+// can sort a chip's list by a column: by its headers on a wide screen, and by
+// the sort menu beside the view switch on a phone. Pressing the pressed chip
+// again goes back to its own order.
 
 export type FilterChange = <K extends FilterKey>(key: K, value: TokenFilter[K]) => void;
 
