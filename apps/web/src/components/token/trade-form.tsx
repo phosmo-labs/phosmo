@@ -70,6 +70,7 @@ export function TradeForm(props: TradeFormProps) {
       >
         <SegmentedControl
           aria-label="Buy or sell"
+          tone={side() === "buy" ? "up" : "down"}
           class="w-full"
           value={side()}
           onValueChange={(value) => {

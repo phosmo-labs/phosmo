@@ -76,6 +76,8 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "price-down", bg: "bg", min: 4.5 },
       { fg: "price-up", bg: "price-up-subtle", min: 4.5 },
       { fg: "price-down", bg: "price-down-subtle", min: 4.5 },
+      { fg: "text", bg: "price-up-raised", min: 4.5 },
+      { fg: "text", bg: "price-down-raised", min: 4.5 },
     ],
   },
   {
