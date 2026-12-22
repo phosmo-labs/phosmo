@@ -36,6 +36,13 @@ describe("formatAmount", () => {
     expect(formatAmount(0n)).toBe("0");
   });
 
+  test("padded, for a column of amounts", () => {
+    const column = { fractionDigits: 2, padded: true };
+    expect(formatAmount(mon("1"), column)).toBe("1.00");
+    expect(formatAmount("68.1", column)).toBe("68.10");
+    expect(formatAmount(1n, column)).toBe("<0.01");
+  });
+
   test("compact for cards", () => {
     expect(formatAmount(mon("1250000"), { compact: true })).toBe("1.2M");
     expect(formatAmount("7290", { compact: true })).toBe("7.2K");

@@ -8,14 +8,10 @@ import { type FeeShare, SNIPER_FEE_BLOCKS, type TokenDetails, TRADING_FEE } from
 
 import { PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
+import { SplitBar, SplitSwatch } from "./split-bar";
 
 // Where the trading fee goes, as one bar split in the order of the rows
-// under it. The parts are greys, not colours: they rank nothing, and each
-// row's swatch and place tie it to its part.
-
-const shades = ["bg-split-1", "bg-split-2", "bg-split-3", "bg-split-4"];
-/** Past the fourth, parts keep the last shade; the gap still tells them apart. */
-const shade = (index: number) => shades[Math.min(index, shades.length - 1)];
+// under it.
 
 /** Everything paid out so far, in the pair token's base units. */
 export const feesPaid = (token: TokenDetails) =>
@@ -34,21 +30,12 @@ export function FeeNote(props: { token: TokenDetails }) {
 export function FeeSplit(props: { token: TokenDetails; class?: string }) {
   return (
     <>
-      <div aria-hidden="true" class="flex h-2.5 gap-0.5 overflow-hidden rounded-xs">
-        <For each={props.token.feeSplit}>
-          {(part, index) => (
-            <span
-              class={cn("h-full rounded-[2px]", shade(index()))}
-              style={{ "flex-grow": part.share, "flex-basis": 0 }}
-            />
-          )}
-        </For>
-      </div>
+      <SplitBar shares={props.token.feeSplit.map((part) => part.share)} />
       <ul class={cn(rows, props.class)}>
         <For each={props.token.feeSplit}>
           {(part, index) => (
             <li class="flex items-center gap-2.5 py-2.5">
-              <span aria-hidden="true" class={cn("size-2.5 shrink-0 rounded-xs", shade(index()))} />
+              <SplitSwatch index={index()} />
               <FeeRecipient part={part} token={props.token} />
               <span class="flex shrink-0 gap-3 tabular-nums md:gap-5">
                 <PairAmount

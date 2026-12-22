@@ -25,6 +25,7 @@ import { FeeNote, FeeSplit } from "./fee-split";
 import { FoundersList } from "./founders-list";
 import { HoldersList } from "./holders-list";
 import { lockedSummary } from "./locks";
+import { MarketCard } from "./market-card";
 import { PositionCard } from "./position-card";
 import { PriceChart } from "./price-chart";
 import { ScoreSection } from "./score-section";
@@ -83,21 +84,12 @@ export function TokenPage(props: { token: TokenDetails }) {
 const ruled = "border-t border-border";
 
 function SectionCards(props: { token: TokenDetails }) {
-  const [filter, setFilter] = createSignal<ActivityFilter>("all");
   return (
     <div class="flex flex-col gap-6 max-lg:hidden">
       <SectionCard title="Founders" note={formatCount(props.token.founders.length)}>
         <FoundersList token={props.token} />
       </SectionCard>
-      <SectionCard
-        title="Activity"
-        note={<ActivityFilterControl value={filter()} onChange={setFilter} />}
-      >
-        <ActivityList token={props.token} filter={filter()} class={ruled} />
-      </SectionCard>
-      <SectionCard title="Holders" note={formatCount(props.token.holders)}>
-        <HoldersList token={props.token} class={ruled} />
-      </SectionCard>
+      <MarketCard token={props.token} />
       <SectionCard title="Where the trading fee goes" note={<FeeNote token={props.token} />}>
         <FeeSplit token={props.token} class={ruled} />
       </SectionCard>

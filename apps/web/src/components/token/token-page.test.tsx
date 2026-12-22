@@ -33,12 +33,11 @@ describe("<TokenPage />", () => {
     expect(facts).toContain("Launched 6 days ago");
   });
 
-  test("its picture's colour lights the header and tints the band, as on its card", () => {
+  test("the founders sit on the picture's colour, as in their band on the card", () => {
     page({ color: "#7fa23c" });
-    const header = screen.getByRole("banner");
-    expect(header).toHaveClass("picture-glow");
-    expect(header.style.getPropertyValue("--picture")).toBe("#7fa23c");
-    expect(header.querySelector(".picture-band")).toHaveTextContent("mossy.eth");
+    const band = screen.getByRole("banner").querySelector<HTMLElement>(".picture-band");
+    expect(band?.style.getPropertyValue("--picture")).toBe("#7fa23c");
+    expect(band).toHaveTextContent("mossy.eth");
   });
 
   test("links out in a new tab, only where the founders gave a link", () => {
@@ -81,20 +80,31 @@ describe("<TokenPage />", () => {
     expect(other).toHaveTextContent("Co-founder.");
   });
 
-  test("holders: the pool first, the founders marked", () => {
+  test("holders: the supply as a whole, then the pool and each wallet, the founders marked", () => {
     page();
-    const holders = section("Holders");
+    const card = section("Activity and holders");
+    fireEvent.click(within(card).getByRole("tab", { name: "Holders 2,310" }));
+    flush();
+    const holders = within(card).getByRole("tabpanel", { name: "Holders 2,310" });
+    expect(within(holders).getAllByRole("listitem").map(spoken)).toEqual([
+      "Locked pool 58.4%",
+      "Founders 6.5%",
+      "Next wallet 2.2%",
+      "Everyone else 32.9%",
+    ]);
     expect(
       within(holders)
-        .getAllByRole("listitem")
-        .map((item) => item.textContent),
+        .getAllByRole("row")
+        .map((row) => [...(row as HTMLTableRowElement).cells].map((cell) => cell.textContent)),
     ).toEqual([
-      "Locked pool58.4%",
-      "mossy.eth founder, locked until Mar 84.0%",
-      "0x2222…2222 founder, locked until Mar 82.5%",
-      "0xdddd…dddd2.2%",
+      ["Wallet", "Share", "FERN", "Value"],
+      ["Locked pool", "58.4%", "584M", "135K MON"],
+      ["mossy.ethFounder, locked until Mar 8", "4.0%", "40M", "9.25K MON"],
+      ["0x2222…2222Founder, locked until Mar 8", "2.5%", "25M", "5.78K MON"],
+      ["0xdddd…dddd", "2.2%", "22M", "5.09K MON"],
     ]);
-    expect(holders).toHaveTextContent("Outside the pool, the 3 largest wallets hold 8.7%.");
+    // Its filter goes with the activity.
+    expect(within(card).queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 
   test("where the fee goes: what was paid, and each part of it", () => {

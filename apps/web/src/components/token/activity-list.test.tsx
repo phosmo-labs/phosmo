@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { NOW, spoken } from "~/components/discover/test-token";
 
-import { type ActivityFilter, ActivityList } from "./activity-list";
+import { type ActivityFilter, ActivityList, ActivityTable } from "./activity-list";
 import { buys, testDetails } from "./test-details";
 
 beforeEach(() => {
@@ -19,12 +19,12 @@ const show = (filter: ActivityFilter, token = testDetails()) =>
 const lines = () => screen.getAllByRole("listitem").map((item) => spoken(item));
 
 describe("<ActivityList />", () => {
-  test("each entry is a sentence: who, what, for how much and when", () => {
+  test("each entry says who, what, for how much and when", () => {
     show("all");
     expect(lines()).toEqual([
-      "sol.eth bought 41,200 FERN for 9.5 MON2 minutes ago",
-      "0xbbbb…bbbb sold 120,000 FERN for 27.8 MON5 minutes ago",
-      "mossy.eth claimed 92 MON of trading fees31 minutes ago",
+      "sol.ethBought 41,200 FERN9.50 MON2 minutes ago",
+      "0xbbbb…bbbbSold 120,000 FERN27.80 MON5 minutes ago",
+      "mossy.ethClaimed fees92.00 MON31 minutes ago",
     ]);
   });
 
@@ -33,7 +33,7 @@ describe("<ActivityList />", () => {
     expect(lines()).toHaveLength(2);
     unmount();
     show("founders");
-    expect(lines()).toEqual([expect.stringMatching(/^mossy\.eth claimed/)]);
+    expect(lines()).toEqual([expect.stringMatching(/^mossy\.ethClaimed/)]);
   });
 
   test("a filter with no matches says what it would show", () => {
@@ -42,14 +42,29 @@ describe("<ActivityList />", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
-  test("five rows, then the rest on request, and back", () => {
+  test("six rows, then the rest on request, and back", () => {
     show("all", testDetails({ activity: buys(8) }));
-    expect(lines()).toHaveLength(5);
+    expect(lines()).toHaveLength(6);
     const more = screen.getByRole("button", { name: "Show more activity" });
     expect(more).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(more);
     flush();
     expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(8);
     expect(screen.getByRole("button", { name: "Show less activity" })).toBe(more);
+  });
+});
+
+describe("<ActivityTable />", () => {
+  test("a column for each part, the founders marked", () => {
+    render(() => <ActivityTable token={testDetails()} filter="all" />);
+    const [head, ...body] = screen
+      .getAllByRole("row")
+      .map((row) => [...(row as HTMLTableRowElement).cells].map((cell) => spoken(cell)));
+    expect(head).toEqual(["Wallet", "Action", "FERN", "MON", "Time"]);
+    expect(body).toEqual([
+      ["sol.eth", "Bought", "41,200", "9.50", "2 minutes ago"],
+      ["0xbbbb…bbbb", "Sold", "120,000", "27.80", "5 minutes ago"],
+      ["mossy.ethFounder", "Claimed fees", "–", "92.00", "31 minutes ago"],
+    ]);
   });
 });

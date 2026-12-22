@@ -43,6 +43,7 @@ export function FoundersList(props: { token: TokenDetails; compact?: boolean }) 
                 src={founder.picture}
                 name={founder.name}
                 address={founder.address}
+                look="shapes"
                 size={props.compact ? "md" : "lg"}
                 decorative
               />

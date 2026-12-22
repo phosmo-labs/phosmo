@@ -2,7 +2,7 @@ import { For } from "solid-js";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { type ScoreLevel, ScoreBar, scoreLevel, scoreWords } from "~/components/ui/score-bar";
+import { ScoreBar, scoreFills, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
@@ -15,12 +15,6 @@ import { rows, SectionCard, smallPrint } from "./section-card";
 // The score with what makes it up: each factor in a sentence about this
 // token, and its points.
 
-const dots = {
-  weak: "bg-score-weak",
-  fair: "bg-score-fair",
-  strong: "bg-score-strong",
-} satisfies Record<ScoreLevel, string>;
-
 export function ScoreSection(props: { token: TokenDetails }) {
   const level = () => scoreLevel(props.token.score);
   return (
@@ -30,7 +24,7 @@ export function ScoreSection(props: { token: TokenDetails }) {
         // The bar under it says all of this to a screen reader.
         <span aria-hidden="true" class="flex items-center gap-2.5">
           <Badge variant={level() === "strong" ? "success" : "neutral"} class="gap-1.5">
-            <span class={cn("size-1.5 rounded-full", dots[level()])} />
+            <span class={cn("size-1.5 rounded-full", scoreFills[level()])} />
             {scoreWords[level()]}
           </Badge>
           <span class="tabular-nums">

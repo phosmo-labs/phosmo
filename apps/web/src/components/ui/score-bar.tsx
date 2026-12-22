@@ -33,7 +33,8 @@ export const scoreWords = { weak: "Weak", fair: "Fair", strong: "Strong" } satis
   string
 >;
 
-const fills = {
+/** Each level's colour, for a bar or a dot. */
+export const scoreFills = {
   weak: "bg-score-weak",
   fair: "bg-score-fair",
   strong: "bg-score-strong",
@@ -63,7 +64,7 @@ export function ScoreBar(props: ScoreBarProps) {
       class={cn("flex items-center gap-3", props.class)}
     >
       <SdkMeterTrack class="h-2 min-w-12 flex-1 overflow-hidden rounded-full bg-score-track">
-        <SdkMeterIndicator class={cn("h-full rounded-full", fills[level()])} />
+        <SdkMeterIndicator class={cn("h-full rounded-full", scoreFills[level()])} />
       </SdkMeterTrack>
       <Show when={props.showLevel}>
         <span aria-hidden="true" class="shrink-0 text-sm whitespace-nowrap">
@@ -74,12 +75,6 @@ export function ScoreBar(props: ScoreBarProps) {
     </SdkMeter>
   );
 }
-
-const dots = {
-  weak: "bg-score-weak",
-  fair: "bg-score-fair",
-  strong: "bg-score-strong",
-} satisfies Record<ScoreLevel, string>;
 
 export type ScoreDotProps = {
   value: number;
@@ -98,7 +93,7 @@ export function ScoreDot(props: ScoreDotProps) {
       data-level={level()}
       class={cn("inline-flex items-center gap-1.25 font-medium", props.class)}
     >
-      <span aria-hidden="true" class={cn("size-2 shrink-0 rounded-full", dots[level()])} />
+      <span aria-hidden="true" class={cn("size-2 shrink-0 rounded-full", scoreFills[level()])} />
       <span>
         <span class="sr-only">Score </span>
         {props.value}

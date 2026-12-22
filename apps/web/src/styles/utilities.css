@@ -257,7 +257,6 @@
  * draws it as a 240 ellipse with an 80 blur; this is the same falloff as an
  * eased radial gradient (a Gaussian edge at radius 120, σ 40), reaching zero
  * at 240px. `--glow-at` is the picture's centre in the card's padding box.
- * The token page's header draws it larger, with its picture: `--glow-size`.
  */
 @utility picture-glow {
   --glow: light-dark(
@@ -265,7 +264,7 @@
     color-mix(in srgb, var(--picture) 8%, transparent)
   );
   background-image: radial-gradient(
-    circle var(--glow-size, 240px) at var(--glow-at, 47px 47px),
+    circle 240px at var(--glow-at, 47px 47px),
     color-mix(in srgb, var(--glow) 99.9%, transparent) 0,
     color-mix(in srgb, var(--glow) 99.4%, transparent) 8.33%,
     color-mix(in srgb, var(--glow) 97.7%, transparent) 16.67%,
@@ -283,9 +282,10 @@
 }
 
 /*
- * The founders band at the foot of a token card: surface-2 tinted by the
- * picture's colour, 16 % in dark and 12 % in light. `--band` is its paint,
- * so a founder's cut ring can match it.
+ * The founders band at the foot of a token card, and the founders' tag in the
+ * token page's header: surface-2 tinted by the picture's colour, 16 % in dark
+ * and 12 % in light. `--band` is its paint, so a founder's cut ring can match
+ * it.
  */
 @utility picture-band {
   --band: light-dark(

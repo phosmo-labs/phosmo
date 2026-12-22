@@ -7,13 +7,13 @@ import { cn } from "~/lib/cn";
 import { ChartSkeleton } from "./price-chart";
 import { rows, sectionCard } from "./section-card";
 import {
-  headerBand,
-  headerCard,
+  headerBox,
+  headerFacts,
   headerGrid,
   headerLinks,
   headerName,
   headerPicture,
-  headerStats,
+  headerTicker,
 } from "./token-header";
 import { column, columns, tradeColumn } from "./token-page";
 import { statCells, statGrid } from "./token-stats";
@@ -29,30 +29,34 @@ export function TokenPageSkeleton() {
       <p role="status" class="sr-only">
         Loading the token
       </p>
-      <div aria-busy="true" class={headerCard}>
+      <div aria-busy="true" class={headerBox}>
         <div class={headerGrid}>
           <Skeleton class={headerPicture} />
-          <div class={headerName}>
-            <div class="flex flex-col gap-2 pt-1 md:h-10 md:flex-row md:items-center md:gap-3 md:pt-0">
-              <Skeleton class="h-6 w-32 md:h-8 md:w-40" />
-              <Skeleton class="h-3 w-14" />
-            </div>
-            <div class={headerLinks}>
-              <Skeleton class="size-8 rounded-lg" />
-              <Skeleton class="size-8 rounded-lg" />
-              <Skeleton class="h-8 w-8 rounded-lg md:w-21" />
-              <Skeleton class="h-3 w-11" />
-            </div>
+          <div class={cn(headerName, "h-8 md:h-10")}>
+            <Skeleton class="h-6 w-32 md:h-8 md:w-40" />
           </div>
-          <div class={cn(statGrid, headerStats)}>
-            <StatSkeleton class={statCells.marketCap} />
-            <StatSkeleton class={statCells.price} />
-            <StatSkeleton class={statCells.volume} />
-            <StatSkeleton class={statCells.liquidity} />
-            <StatSkeleton class={statCells.holders} />
+          <div class={headerLinks}>
+            <Skeleton class="size-8 rounded-lg" />
+            <Skeleton class="size-8 rounded-lg" />
+            <Skeleton class="h-8 w-8 rounded-lg md:w-21" />
+            <Skeleton class="h-3 w-11 max-md:ml-auto" />
+          </div>
+          <div class={cn(headerTicker, "h-5 md:h-7")}>
+            <Skeleton class="h-3 w-12" />
+          </div>
+          <div class={headerFacts}>
+            <Skeleton class="h-7 w-52 rounded-full" />
+            <Skeleton class="h-3 w-14 md:w-56" />
           </div>
         </div>
-        <Skeleton class={headerBand} />
+        <div class={statGrid}>
+          <StatSkeleton class={statCells.score} />
+          <StatSkeleton class={statCells.marketCap} />
+          <StatSkeleton class={statCells.price} />
+          <StatSkeleton class={statCells.volume} />
+          <StatSkeleton class={statCells.liquidity} />
+          <StatSkeleton class={statCells.holders} />
+        </div>
       </div>
       <div class={columns}>
         <div class={column}>

@@ -411,7 +411,8 @@ export function ChartPlot(props: ChartPlotProps) {
                 "absolute -translate-x-1/2 whitespace-nowrap",
                 times().length > 4 && index() % 2 === 1 && "max-md:hidden",
               )}
-              style={{ left: `${x(tick().at)}%` }}
+              // Centred on its time, but never past the plot's left edge.
+              style={{ left: `max(1.25rem, ${x(tick().at)}%)` }}
             >
               {tickText(tick())}
             </span>

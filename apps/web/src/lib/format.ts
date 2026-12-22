@@ -27,6 +27,8 @@ export type AmountFormat = {
   decimals?: number;
   /** Fraction digits shown; 4 by default, 1 when compact. */
   fractionDigits?: number;
+  /** Always that many fraction digits ("1.00"), so a column of amounts lines up. */
+  padded?: boolean;
   /** 1.2K, 3.4M: for cards and stats. */
   compact?: boolean;
   /**
@@ -58,12 +60,15 @@ export function formatAmount(value: bigint | string, options: AmountFormat = {})
   const format = formatter({
     ...(options.significantDigits
       ? { maximumSignificantDigits: options.significantDigits }
-      : { maximumFractionDigits: fractionDigits }),
+      : {
+          minimumFractionDigits: options.padded ? fractionDigits : undefined,
+          maximumFractionDigits: fractionDigits,
+        }),
     roundingMode: "trunc",
     notation: options.compact ? "compact" : "standard",
   });
   const text = format.format(decimal as Intl.StringNumericLiteral);
-  if (/^-?0$/.test(text) && /[1-9]/.test(decimal)) {
+  if (/^-?0(\.0+)?$/.test(text) && /[1-9]/.test(decimal)) {
     const smallest = format.format(10 ** -fractionDigits);
     return `${decimal.startsWith("-") ? ">-" : "<"}${smallest}`;
   }
