@@ -13,6 +13,10 @@
 import type { JSX } from "@solidjs/web";
 import monadBranded from "@web3icons/core/svgs/networks/branded/monad.svg.js";
 import monadMono from "@web3icons/core/svgs/networks/mono/monad.svg.js";
+import metamaskBackground from "@web3icons/core/svgs/wallets/background/metamask.svg.js";
+import rabbyBackground from "@web3icons/core/svgs/wallets/background/rabby.svg.js";
+import metamaskBranded from "@web3icons/core/svgs/wallets/branded/metamask.svg.js";
+import rabbyBranded from "@web3icons/core/svgs/wallets/branded/rabby.svg.js";
 
 import { cn } from "./cn";
 
@@ -69,4 +73,16 @@ function web3Icon<S extends { branded: string } & Partial<Record<Web3IconVariant
 export const NetworkMonad = /* @__PURE__ */ web3Icon("network-monad", {
   branded: monadBranded,
   mono: monadMono,
+});
+
+// Wallets: only those the connect dialog suggests installing. Any other
+// installed wallet brings its own icon (components/app/connect-dialog.tsx).
+export const WalletMetaMask = /* @__PURE__ */ web3Icon("wallet-metamask", {
+  branded: metamaskBranded,
+  background: metamaskBackground,
+});
+
+export const WalletRabby = /* @__PURE__ */ web3Icon("wallet-rabby", {
+  branded: rabbyBranded,
+  background: rabbyBackground,
 });
