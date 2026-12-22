@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import { PriceChange } from "~/components/ui/price";
+import { cn } from "~/lib/cn";
 import type { Side } from "~/lib/quote";
 import type { TokenDetails } from "~/lib/token";
 
@@ -50,7 +51,13 @@ export function TradeBar(props: { token: TokenDetails }) {
         </span>
       </div>
       <div class="flex shrink-0 gap-2">
-        <TradeSheet token={props.token} side="sell" variant="outline" label="Sell" />
+        <TradeSheet
+          token={props.token}
+          side="sell"
+          variant="outline"
+          label="Sell"
+          class="text-price-down"
+        />
         <TradeSheet token={props.token} side="buy" variant="primary" label="Buy" />
       </div>
     </TradeBarFrame>
@@ -62,10 +69,11 @@ function TradeSheet(props: {
   side: Side;
   variant: ButtonVariant;
   label: string;
+  class?: string;
 }) {
   return (
     <Dialog>
-      <DialogTrigger variant={props.variant} class="min-w-17">
+      <DialogTrigger variant={props.variant} class={cn("min-w-17", props.class)}>
         {props.label}
       </DialogTrigger>
       <DialogContent>

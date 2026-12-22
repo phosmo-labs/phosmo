@@ -30,7 +30,6 @@ import { PriceChart } from "./price-chart";
 import { ScoreSection } from "./score-section";
 import { SectionCard } from "./section-card";
 import { TokenHeader } from "./token-header";
-import { TokenStats } from "./token-stats";
 import { TradeBar } from "./trade-bar";
 import { TradeForm } from "./trade-form";
 
@@ -60,7 +59,6 @@ export function TokenPage(props: { token: TokenDetails }) {
         content={`${props.token.name} ($${props.token.ticker}) scores ${props.token.score} of 100 for how it was launched. See its founders and their locks, its market cap, its holders and where the trading fee goes.`}
       />
       <TokenHeader token={props.token} />
-      <TokenStats token={props.token} />
       <div class={columns}>
         <div class={column}>
           <PriceChart token={props.token} />

@@ -28,7 +28,7 @@ export default function TokenRoute() {
   const params = useParams<{ id: string }>();
   const token = createMemo(() => (parseTokenId(params.id) ? getToken(params.id) : null));
   return (
-    <main class="isolate mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-3 md:gap-6 md:px-6 md:pt-6 lg:pb-16">
+    <main class="mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-3 md:gap-6 md:px-6 md:pt-6 lg:pb-16">
       <BackLink />
       <Loading on={params.id} fallback={<TokenPageSkeleton />}>
         <Show when={token()} fallback={<Missing id={params.id} />}>

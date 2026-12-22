@@ -6,6 +6,15 @@ import { cn } from "~/lib/cn";
 
 import { ChartSkeleton } from "./price-chart";
 import { rows, sectionCard } from "./section-card";
+import {
+  headerBand,
+  headerCard,
+  headerGrid,
+  headerLinks,
+  headerName,
+  headerPicture,
+  headerStats,
+} from "./token-header";
 import { column, columns, tradeColumn } from "./token-page";
 import { statCells, statGrid } from "./token-stats";
 import { TradeBarFrame } from "./trade-bar";
@@ -20,30 +29,30 @@ export function TokenPageSkeleton() {
       <p role="status" class="sr-only">
         Loading the token
       </p>
-      <div
-        aria-busy="true"
-        class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <div class="flex items-center gap-3.5 md:gap-6">
-          <Skeleton class="size-16 rounded-lg md:size-24 md:rounded-2xl" />
-          <div class="flex flex-col gap-2 md:gap-3">
-            <Skeleton class="h-6 w-36 md:h-9 md:w-56" />
-            <Skeleton class="h-3 w-48 md:w-96" />
+      <div aria-busy="true" class={headerCard}>
+        <div class={headerGrid}>
+          <Skeleton class={headerPicture} />
+          <div class={headerName}>
+            <div class="flex flex-col gap-2 md:gap-3">
+              <Skeleton class="h-6 w-36 md:h-9 md:w-56" />
+              <Skeleton class="h-3 w-14" />
+            </div>
+            <div class={headerLinks}>
+              <Skeleton class="h-8 w-10 rounded-lg" />
+              <Skeleton class="h-8 w-10 rounded-lg" />
+              <Skeleton class="h-8 w-20 rounded-lg" />
+              <Skeleton class="h-3 w-11 max-md:ml-auto" />
+            </div>
+          </div>
+          <div class={cn(statGrid, headerStats)}>
+            <StatSkeleton class={statCells.marketCap} />
+            <StatSkeleton class={statCells.price} />
+            <StatSkeleton class={statCells.volume} />
+            <StatSkeleton class={statCells.liquidity} />
+            <StatSkeleton class={statCells.holders} />
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <Skeleton class="h-8 w-10 rounded-lg" />
-          <Skeleton class="h-8 w-19 rounded-lg" />
-          <Skeleton class="h-8 w-15 rounded-lg" />
-          <Skeleton class="h-3 w-11 max-lg:ml-auto" />
-        </div>
-      </div>
-      <div class={statGrid}>
-        <StatSkeleton class={statCells.marketCap} />
-        <StatSkeleton class={statCells.price} />
-        <StatSkeleton class={statCells.volume} />
-        <StatSkeleton class={statCells.liquidity} />
-        <StatSkeleton class={statCells.holders} />
+        <Skeleton class={headerBand} />
       </div>
       <div class={columns}>
         <div class={column}>

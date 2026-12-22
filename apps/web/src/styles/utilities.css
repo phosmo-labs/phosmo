@@ -257,13 +257,12 @@
  * draws it as a 240 ellipse with an 80 blur; this is the same falloff as an
  * eased radial gradient (a Gaussian edge at radius 120, σ 40), reaching zero
  * at 240px. `--glow-at` is the picture's centre in the card's padding box.
- * The token page draws it larger and stronger: `--glow-size`, `--glow-light`
- * and `--glow-dark`.
+ * The token page's header draws it larger, with its picture: `--glow-size`.
  */
 @utility picture-glow {
   --glow: light-dark(
-    color-mix(in srgb, var(--picture) var(--glow-light, 7.5%), transparent),
-    color-mix(in srgb, var(--picture) var(--glow-dark, 8%), transparent)
+    color-mix(in srgb, var(--picture) 7.5%, transparent),
+    color-mix(in srgb, var(--picture) 8%, transparent)
   );
   background-image: radial-gradient(
     circle var(--glow-size, 240px) at var(--glow-at, 47px 47px),

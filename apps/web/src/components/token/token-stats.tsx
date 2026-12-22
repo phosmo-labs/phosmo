@@ -12,20 +12,24 @@ import { priceFromCap, type TokenDetails } from "~/lib/token";
 // The page's figures in a row split by lines. A phone and a tablet leave out
 // the volume, the one figure that says least about whether to buy.
 
-/** Where each figure sits: a cross of lines on a phone, a row from the tablet up. */
-export const statGrid = "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5";
+/**
+ * Where each figure sits: a cross of lines on a phone, a row from the tablet
+ * up. A long price takes room from the others rather than run into them.
+ */
+export const statGrid =
+  "grid grid-cols-[minmax(0,1fr)_minmax(max-content,1fr)] md:grid-cols-[repeat(4,minmax(max-content,1fr))] lg:grid-cols-[repeat(5,minmax(max-content,1fr))]";
 
 export const statCells = {
   marketCap: "pr-3 pb-2.5 md:pb-0",
-  price: "border-l pb-2.5 pl-4 md:pb-0 md:pl-5",
-  volume: "border-l pl-5 max-lg:hidden",
+  price: "border-l pb-2.5 pl-4 md:px-5 md:pb-0",
+  volume: "border-l px-5 max-lg:hidden",
   liquidity: "border-t pt-2.5 pr-3 md:border-t-0 md:border-l md:pt-0 md:pl-5",
   holders: "border-t border-l pt-2.5 pl-4 md:border-t-0 md:pt-0 md:pl-5",
 };
 
-export function TokenStats(props: { token: TokenDetails }) {
+export function TokenStats(props: { token: TokenDetails; class?: string }) {
   return (
-    <dl class={statGrid}>
+    <dl class={cn(statGrid, props.class)}>
       <Stat
         label="Market cap"
         class={statCells.marketCap}
@@ -68,7 +72,9 @@ export function TokenStats(props: { token: TokenDetails }) {
         note={
           <span class="flex items-center gap-1">
             <Lock aria-hidden="true" class="size-3.5 shrink-0" />
-            Locked forever
+            <span>
+              Locked<span class="max-[22.5rem]:sr-only"> forever</span>
+            </span>
             <InfoTip label="About the locked liquidity" class="-my-0.5 [&_svg]:size-3.5">
               The pool belongs to a contract with no way to withdraw it, so nobody can pull the
               liquidity out.
@@ -96,7 +102,7 @@ function Stat(props: { label: string; value: JSX.Element; note: JSX.Element; cla
   return (
     <div class={cn("flex min-w-0 flex-col border-border tabular-nums", props.class)}>
       <dt class="text-sm text-text-muted">{props.label}</dt>
-      <dd class="text-lg font-semibold md:text-xl">{props.value}</dd>
+      <dd class="text-lg font-semibold max-[22.5rem]:text-base md:text-xl">{props.value}</dd>
       <dd class="text-sm text-text-muted">{props.note}</dd>
     </div>
   );

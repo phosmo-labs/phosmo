@@ -29,14 +29,16 @@ describe("<TokenPage />", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Fernling");
     const facts = spoken(screen.getByRole("banner"));
     expect(facts).toContain("$FERN");
-    expect(facts).toContain("by mossy.eth");
-    expect(facts).toContain("launched 6 days ago");
+    expect(facts).toContain("Founders: mossy.eth");
+    expect(facts).toContain("Launched 6 days ago");
   });
 
-  test("its picture's colour glows behind it, as on its card", () => {
+  test("its picture's colour lights the header and tints the band, as on its card", () => {
     page({ color: "#7fa23c" });
-    const glow = screen.getByRole("banner").querySelector(".picture-glow");
-    expect(glow?.parentElement?.style.getPropertyValue("--picture")).toBe("#7fa23c");
+    const header = screen.getByRole("banner");
+    expect(header).toHaveClass("picture-glow");
+    expect(header.style.getPropertyValue("--picture")).toBe("#7fa23c");
+    expect(header.querySelector(".picture-band")).toHaveTextContent("mossy.eth");
   });
 
   test("links out in a new tab, only where the founders gave a link", () => {
