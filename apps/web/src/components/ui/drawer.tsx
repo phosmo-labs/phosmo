@@ -15,6 +15,7 @@ import { omit } from "solid-js";
 import { cn } from "~/lib/cn";
 
 import { asButton, backdrop, sheet, type SheetLook, type TriggerStyle } from "./popup";
+import { snapBackRef } from "./snap-back"; // snap-back
 import { swipeCloseRoot, swipeCloseRef } from "./swipe-close"; // swipe-close
 
 // A sheet from an edge that can be dragged away, like the commit sheet on a
@@ -80,13 +81,14 @@ const detachedSides = [
 export function DrawerContent(props: DrawerContentProps) {
   const rest = omit(props, "class", "sheetLook");
   const swipeClose = swipeCloseRef(); // swipe-close
+  const snapBack = snapBackRef(); // snap-back
   return (
     <>
       <SdkDrawerBackdrop class={backdrop} />
       <SdkDrawerContent
         {...rest}
         data-sheet-look={props.sheetLook}
-        ref={[swipeClose, props.ref]} // swipe-close: without it, no ref here
+        ref={[swipeClose, snapBack, props.ref]} // swipe-close, snap-back: without both, no ref here
         class={cn(
           "relative flex flex-col gap-4 border-border bg-surface px-(--drawer-inset) pb-(--drawer-bottom) text-text shadow-xl outline-none [--drawer-bottom:var(--drawer-inset)] [--drawer-inset:--spacing(6)] [--drawer-spacing:--spacing(4)] has-[>[data-slot=drawer-footer]]:[--drawer-bottom:var(--drawer-spacing)]",
           "data-[side=top]:mr-auto data-[side=top]:ml-[round(down,calc((100%-min(100%,var(--container-lg)))/2),1px)] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-[calc(var(--radius-lg)+var(--drawer-spacing))] data-[side=top]:border-x data-[side=top]:border-b data-[side=top]:pt-[max(var(--drawer-inset),env(safe-area-inset-top))] data-[side=top]:shadow-[0_-6rem_0_-1px_var(--color-surface),0_-6rem_0_var(--color-border),var(--shadow-xl)]",

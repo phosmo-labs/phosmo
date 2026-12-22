@@ -23,6 +23,7 @@ import {
   type SheetLook,
   type TriggerStyle,
 } from "./popup";
+import { snapBackRef } from "./snap-back"; // snap-back
 import { swipeCloseRoot, swipeCloseRef } from "./swipe-close"; // swipe-close
 
 // A focused task over the page, like connecting a wallet. Dialog >
@@ -71,13 +72,14 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
 export function DialogContent(props: DialogContentProps) {
   const rest = omit(props, "class", "children", "showClose", "closeLabel", "sheetLook");
   const swipeClose = swipeCloseRef(); // swipe-close
+  const snapBack = snapBackRef(); // snap-back
   return (
     <>
       <SdkDialogBackdrop class={cn(backdrop, backdropFade)} />
       <SdkDialogContent
         {...rest}
         data-sheet-look={props.sheetLook}
-        ref={[swipeClose, props.ref]} // swipe-close: without it, no ref here
+        ref={[swipeClose, snapBack, props.ref]} // swipe-close, snap-back: without both, no ref here
         class={cn(
           "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
           "not-sheet:transition-[opacity,scale] not-sheet:duration-normal not-sheet:ease-out not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0",

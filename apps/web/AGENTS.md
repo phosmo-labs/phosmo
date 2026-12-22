@@ -13,8 +13,9 @@ Write every Solid API from the skills and the installed typings: remembered Soli
 - `agent-loops`: prove reactive code is quiet with `@solidjs/diagnostics` evidence; the dev server serves it at `/__solid/diagnostics`.
 - Beyond the skills, check the typings under `apps/web/node_modules/<pkg>` (the skills' `node_modules/...` paths resolve there), then https://v2.solidjs.com/llms.txt. Still unclear: ask before using the API.
 - For Solid and ui-sdk, the installed docs win over `ctx7`, Context7 and web search, which may describe another version: the synced skills, then `apps/web/node_modules/<pkg>` (`@ui-sdk/solid/docs/llms.txt` first for ui-sdk).
+- **A bug that may be ui-sdk's: update ui-sdk before anything else.** Before you reproduce, diagnose or work around something a ui-sdk component does (a sheet, a popup, focus, dismissal, the top layer), run `vp outdated --filter @phosmo/web "@ui-sdk/*"`. If a newer release is out, update both packages to it (`vp add -E @ui-sdk/core@<version> @ui-sdk/solid@<version> --filter @phosmo/web`, then `vp run skills:sync`) and retest the bug on it first. ui-sdk is in beta and ships every few days, and Renovate checks only weekly.
 - The Solid skills, `ui-sdk` and `modern-web-guidance` in `.claude/skills/` are generated from the installed packages (`scripts/sync-skills.ts` lists them). After upgrading one of those packages, run `vp run skills:sync`.
-- After a ui-sdk upgrade, while ui-sdk is in beta, retest swipe-to-close on an iPhone: steps in the header of `src/components/ui/swipe-close.tsx`.
+- After a ui-sdk upgrade, while ui-sdk is in beta, retest swipe-to-close and snap-back on an iPhone: steps in the headers of `src/components/ui/swipe-close.tsx` and `src/components/ui/snap-back.ts`.
 
 ## Browser support
 
