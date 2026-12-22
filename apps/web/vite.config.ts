@@ -5,6 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+// Set by the browser scripts below and in package.json. Without it, `vp test`
+// and `vp run ready` skip the browser projects: they need an installed Chromium
+// and take several times as long as all the other tests.
+const browserTests = Boolean(process.env.BROWSER_TESTS);
+
 export default defineConfig({
   // `~/` imports, defined once in tsconfig.json.
   resolve: { tsconfigPaths: true },
@@ -53,17 +58,19 @@ export default defineConfig({
     // Workers are reused across test files, which about halves the run. State a
     // test leaves behind can reach another file: see AGENTS.md, Tests.
     isolate: false,
-    setupFiles: ["./vitest-setup.ts"],
     // Two projects because they need different halves of the framework:
     // component tests run in a DOM against the browser build, server-runtime
     // tests (the session suite) run in node against the real server build.
+    // The browser tests are a third: see browserProject.
     projects: [
       {
         extends: true,
         test: {
           name: "client",
           environment: "jsdom",
+          setupFiles: ["./vitest-setup.ts"],
           include: ["src/**/*.test.tsx", "src/components/**/*.test.ts", "src/lib/**/*.test.ts"],
+          exclude: ["**/*.browser.test.tsx"],
         },
       },
       {
@@ -73,6 +80,7 @@ export default defineConfig({
           // environment:'node' projects get the server posture from the
           // plugin automatically (server conditions, framework inlined).
           environment: "node",
+          setupFiles: ["./vitest-setup.ts"],
           include: ["src/server/**/*.test.ts"],
           alias: [
             // Tests run outside the turnkey server: the plugin's env module
@@ -84,10 +92,79 @@ export default defineConfig({
           ],
         },
       },
+      ...(browserTests ? [await browserProject()] : []),
     ],
+  },
+  run: {
+    tasks: {
+      // Never cached: one writes the images the other compares with.
+      "screenshots:save": {
+        command: "BROWSER_TESTS=1 vp test --project screenshots --update",
+        cache: false,
+      },
+      "screenshots:compare": {
+        command: "BROWSER_TESTS=1 vp test --project screenshots",
+        cache: false,
+      },
+    },
   },
   build: {
     target: "esnext",
     assetsInlineLimit: 0,
   },
 });
+
+// Real Chromium, for what jsdom can't do: focus, scrolling, touch, paint. A
+// test's file name picks where it runs: `*.browser.test.tsx` on a desktop
+// screen, `*.phone.browser.test.tsx` on a touch screen, and
+// `*.screenshot.browser.test.tsx` for the screenshots.
+async function browserProject() {
+  const { playwright } = await import("vite-plus/test/browser-playwright");
+  return {
+    extends: true as const,
+    test: {
+      name: "browser",
+      // Each file gets a fresh page: focus, scroll and touch are shared state.
+      isolate: true,
+      // Not vitest-setup.ts: its jsdom stubs would switch off the real thing.
+      setupFiles: ["./vitest-browser-setup.ts"],
+      browser: {
+        enabled: true,
+        headless: true,
+        provider: playwright(),
+        expect: {
+          toMatchScreenshot: {
+            // Both images come from the same machine, so any difference counts;
+            // the blur behind a drawer can move a pixel by itself.
+            comparatorOptions: { threshold: 0, includeAA: true, allowedMismatchedPixels: 10 },
+            // Git-ignored: see AGENTS.md, Tests.
+            resolveScreenshotPath: ({ root, arg, ext }: Record<"root" | "arg" | "ext", string>) =>
+              `${root}/.vitest/references/${arg}${ext}`,
+          },
+        },
+        instances: [
+          {
+            browser: "chromium" as const,
+            name: "desktop",
+            viewport: { width: 1280, height: 800 },
+            include: ["src/**/*.browser.test.tsx"],
+            exclude: ["**/*.phone.browser.test.tsx", "**/*.screenshot.browser.test.tsx"],
+          },
+          {
+            browser: "chromium" as const,
+            name: "phone",
+            viewport: { width: 390, height: 844 },
+            include: ["src/**/*.phone.browser.test.tsx"],
+            provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
+          },
+          {
+            browser: "chromium" as const,
+            name: "screenshots",
+            viewport: { width: 720, height: 600 },
+            include: ["src/**/*.screenshot.browser.test.tsx"],
+          },
+        ],
+      },
+    },
+  };
+}

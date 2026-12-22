@@ -10,6 +10,7 @@
     "start": "bun dist/server/node.js",
     "serve": "vp preview",
     "test": "vp test",
+    "test:browser": "BROWSER_TESTS=1 vp test --project desktop --project phone",
     "lint": "vp lint src",
     "start:node": "node --env-file-if-exists=.env dist/server/node.js"
   },
@@ -38,8 +39,10 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@testing-library/jest-dom": "8.0.0",
     "@types/node": "26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
     "filesystem-routing": "0.5.0",
     "jsdom": "31.3.0",
+    "playwright": "1.66.1",
     "typescript": "7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"

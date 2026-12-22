@@ -44,7 +44,34 @@ The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baselin
 
 ## Tests
 
-Test files share a worker and its jsdom (`isolate: false`), so module state, globals (stubbed ones and fake timers too), `localStorage`, `<html>` attributes and nodes outside the rendered container carry into the next file.
+`vp test` runs the jsdom and server tests. What jsdom can't do (focus traps, scroll lock, touch, paint) is tested in a real Chromium, which `vp test` and `vp run ready` skip. Install it once: `vp exec --filter @phosmo/web playwright install chromium --only-shell`.
+
+### In a browser
+
+`vp run @phosmo/web#test:browser` takes about 10 seconds; run it after changing an overlay in `src/components/ui/` or upgrading ui-sdk. The file name picks the screen:
+
+- `*.browser.test.tsx`: desktop, 1280×800, mouse and keyboard.
+- `*.phone.browser.test.tsx`: 390×844 with touch, where overlays become bottom sheets.
+
+Writing and running them:
+
+- Use the helpers in `src/components/ui/browser-testing.tsx` for input: they send real touches, wheel turns and key presses through Chrome's debugger, while `fireEvent` only fakes the event. Checks every overlay shares are in `browser-suites.tsx`.
+- `vitest-browser-setup.ts` has none of `vitest-setup.ts`'s stubs; keep it that way, or the test checks the stub.
+- To run one file, from `apps/web`: `BROWSER_TESTS=1 vp test --project phone drawer`. `--project` matches nothing from the repo root.
+- Chromium is not Safari. Only an iPhone shows Safari's own glide and rubber band, its toolbars and its paint bugs, and whether a ui-sdk workaround can go. The header of each workaround file has the steps.
+
+### Screenshots
+
+`core.screenshot.browser.test.tsx` draws the core components in dark and light. No images are committed: macOS and Linux draw text differently, so both sides of a comparison come from one machine, and any real difference then counts.
+
+1. On the commit to compare with, before your change: `vp run @phosmo/web#screenshots:save`. It writes to the git-ignored `.vitest/references/`.
+2. After the change: `vp run @phosmo/web#screenshots:compare`. A failure prints the paths of the reference, actual and diff images. Look at them; if the change is wanted, there is nothing to update.
+
+CI does the same for a pull request against its base, in the `screenshots` job, and uploads the images when they differ. That job is red for every visible change, wanted or not, and for a new scene, so don't make it a required check. Keep scenes free of live dates, random data and animation.
+
+### State shared between files
+
+In the jsdom and server projects, test files share a worker and its jsdom (`isolate: false`), so module state, globals (stubbed ones and fake timers too), `localStorage`, `<html>` attributes and nodes outside the rendered container carry into the next file.
 
 A test that fails in the full run but passes alone (`vp test <file>`) points to such a leak:
 
@@ -54,4 +81,4 @@ A test that fails in the full run but passes alone (`vp test <file>`) points to 
 
 ## Done
 
-`vp check` and `vp test` pass, and the changed pages render with no Solid `[CODE]` warning in the browser console.
+`vp check` and `vp test` pass (and `test:browser` after an overlay change), and the changed pages render with no Solid `[CODE]` warning in the browser console.

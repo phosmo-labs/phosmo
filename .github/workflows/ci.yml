@@ -33,6 +33,88 @@ jobs:
 
       - run: vp run ready
 
+  # Beside `ready`, so a pull request doesn't wait longer (apps/web/AGENTS.md, Tests).
+  browser:
+    name: browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+
+      - name: Create apps/web/.env
+        run: echo "SESSION_SECRET=$(openssl rand -base64 32)" > apps/web/.env
+
+      # Each Playwright version drives its own Chromium build.
+      - uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('apps/web/package.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      # Only the headless build. The runner image has Chrome, so its system libraries are there.
+      - run: vp exec --filter @phosmo/web playwright install chromium --only-shell
+
+      - run: vp run @phosmo/web#test:browser
+
+  # Not a required check: it fails on every visible change, wanted or not, so
+  # someone looks at the images. Both sets come from this one machine.
+  screenshots:
+    name: screenshots
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          # The pull request merged into its base, and the base itself (HEAD^1).
+          fetch-depth: 2
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+
+      - name: Create apps/web/.env
+        run: echo "SESSION_SECRET=$(openssl rand -base64 32)" > apps/web/.env
+
+      - uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('apps/web/package.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - name: Take the base's screenshots
+        id: base
+        run: |
+          git checkout --quiet --force HEAD^1
+          if grep -q '"screenshots:save"' apps/web/vite.config.ts; then
+            vp install
+            vp exec --filter @phosmo/web playwright install chromium --only-shell
+            vp run @phosmo/web#screenshots:save
+            echo "taken=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The base has no screenshots yet, so there is nothing to compare with."
+          fi
+          git checkout --quiet --force "$GITHUB_SHA"
+
+      - name: Compare
+        if: steps.base.outputs.taken == 'true'
+        run: |
+          vp install
+          vp exec --filter @phosmo/web playwright install chromium --only-shell
+          vp run @phosmo/web#screenshots:compare
+
+      # Reference, actual and diff of each image that changed.
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: screenshots
+          path: apps/web/.vitest/
+          include-hidden-files: true
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest
