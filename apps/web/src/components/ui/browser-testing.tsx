@@ -20,7 +20,7 @@ export type OverlayProps = {
 
 // Each opens from "Open" and holds "First" and "Last". `presentation="auto"`
 // makes it a sheet in the phone project and leaves it alone in the desktop one.
-export const overlays = {
+const overlays = {
   Dialog: (props: OverlayProps) => (
     <Dialog {...props}>
       <DialogTrigger>Open</DialogTrigger>
@@ -65,7 +65,7 @@ export const overlays = {
 export type OverlayName = keyof typeof overlays;
 
 /** A page taller than the screen, with a button at the top left that no overlay covers. */
-export function Page(props: ParentProps<{ onBehind?: () => void }>) {
+function Page(props: ParentProps<{ onBehind?: () => void }>) {
   return (
     <main class="flex h-[3000px] flex-col items-start gap-4 p-4">
       <button type="button" onClick={() => props.onBehind?.()}>
@@ -118,12 +118,12 @@ export async function openSheet(name: OverlayName, props: OverlayProps = {}) {
 
 export type Point = { x: number; y: number };
 
-export function centre(el: Element): Point {
+function centre(el: Element): Point {
   const box = el.getBoundingClientRect();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-export const nextFrame = () => new Promise(requestAnimationFrame);
+const nextFrame = () => new Promise(requestAnimationFrame);
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Resolves once the element has stopped moving, for 100 ms. */
