@@ -88,7 +88,7 @@ export function sheetSuite(name: OverlayName) {
     test("a flick down closes it and gives focus back", async () => {
       const onOpenChange = vi.fn();
       const { grip } = await openSheet(name, { onOpenChange });
-      await flick(grip, 90);
+      await flick(grip, 180);
       await closed();
       expect(onOpenChange).toHaveBeenLastCalledWith(
         false,
@@ -108,7 +108,7 @@ export function sheetSuite(name: OverlayName) {
 
     test("not dismissible, the same flick leaves it where it is", async () => {
       const { sheet, grip, rest } = await openSheet(name, { dismissible: false });
-      await flick(grip, 90);
+      await flick(grip, 180);
       await settled(sheet);
       expect(Math.round(sheet.getBoundingClientRect().top - rest)).toBe(0);
       expect(overlay()).toBe(sheet);

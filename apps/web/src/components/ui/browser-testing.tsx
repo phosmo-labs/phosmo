@@ -235,7 +235,11 @@ export async function swipe(from: Point, options: Drag) {
   await finger.up();
 }
 
-/** A quick flick down: the finger lifts early and the browser carries on by itself. */
+/**
+ * A quick flick down, which the browser carries on by itself. How far differs
+ * per system (Linux adds next to nothing), so make `by` long enough to do
+ * without: past half the sheet, even if the finger ends below the page.
+ */
 export const flick = (from: Point, by: number) =>
   cdp().send("Input.synthesizeScrollGesture", {
     ...onPage(from),
