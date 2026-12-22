@@ -5,10 +5,11 @@ import { Countdown } from "~/components/ui/countdown";
 import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import { type CountdownToken, tokenHref } from "~/lib/token";
+import { type CountdownToken } from "~/lib/token";
 
 import { CardScore } from "./card-score";
 import { cardFace, cardLift, cardLink, PairAmount } from "./token-card";
+import { TokenLink } from "./token-link";
 import { TokenPicture } from "./token-picture";
 
 // A token in its countdown, in the Launching soon lane (Figma "Countdown card
@@ -46,13 +47,13 @@ export function CountdownCard(props: { token: CountdownToken; class?: string }) 
         <div class="flex min-w-0 flex-1 flex-col gap-1.75 pr-2">
           <div class="flex h-5 items-center justify-between gap-3">
             <h3 class="min-w-0 truncate">
-              <a
-                href={tokenHref(props.token)}
+              <TokenLink
+                token={props.token}
                 class={cn(cardLink, "flex min-w-0 items-baseline gap-1.5")}
               >
                 <span class="truncate text-base leading-5 font-semibold">{props.token.name}</span>
                 <span class="text-sm text-text-muted">${props.token.ticker}</span>
-              </a>
+              </TokenLink>
             </h3>
             <div class="flex shrink-0 items-center gap-1">
               <CardScore

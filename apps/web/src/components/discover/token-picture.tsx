@@ -22,7 +22,7 @@ function pictureColor(token: Pick<Token, "address" | "color">): string {
   return token.color ?? colorFromHue(addressHue(token.address));
 }
 
-/** `--picture` for a card: its glow and founders band read it. */
+/** `--picture` for a card or the token page: the glow and the founders band read it. */
 export function pictureStyle(token: Pick<Token, "address" | "color">): JSX.CSSProperties {
   return { "--picture": pictureColor(token) };
 }

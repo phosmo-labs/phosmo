@@ -257,27 +257,29 @@
  * draws it as a 240 ellipse with an 80 blur; this is the same falloff as an
  * eased radial gradient (a Gaussian edge at radius 120, σ 40), reaching zero
  * at 240px. `--glow-at` is the picture's centre in the card's padding box.
+ * The token page draws it larger and stronger: `--glow-size`, `--glow-light`
+ * and `--glow-dark`.
  */
 @utility picture-glow {
   --glow: light-dark(
-    color-mix(in srgb, var(--picture) 7.5%, transparent),
-    color-mix(in srgb, var(--picture) 8%, transparent)
+    color-mix(in srgb, var(--picture) var(--glow-light, 7.5%), transparent),
+    color-mix(in srgb, var(--picture) var(--glow-dark, 8%), transparent)
   );
   background-image: radial-gradient(
-    circle 240px at var(--glow-at, 47px 47px),
+    circle var(--glow-size, 240px) at var(--glow-at, 47px 47px),
     color-mix(in srgb, var(--glow) 99.9%, transparent) 0,
-    color-mix(in srgb, var(--glow) 99.4%, transparent) 20px,
-    color-mix(in srgb, var(--glow) 97.7%, transparent) 40px,
-    color-mix(in srgb, var(--glow) 93.3%, transparent) 60px,
-    color-mix(in srgb, var(--glow) 84.1%, transparent) 80px,
-    color-mix(in srgb, var(--glow) 69.1%, transparent) 100px,
-    color-mix(in srgb, var(--glow) 50%, transparent) 120px,
-    color-mix(in srgb, var(--glow) 30.9%, transparent) 140px,
-    color-mix(in srgb, var(--glow) 15.9%, transparent) 160px,
-    color-mix(in srgb, var(--glow) 6.7%, transparent) 180px,
-    color-mix(in srgb, var(--glow) 2.3%, transparent) 200px,
-    color-mix(in srgb, var(--glow) 0.6%, transparent) 220px,
-    transparent 240px
+    color-mix(in srgb, var(--glow) 99.4%, transparent) 8.33%,
+    color-mix(in srgb, var(--glow) 97.7%, transparent) 16.67%,
+    color-mix(in srgb, var(--glow) 93.3%, transparent) 25%,
+    color-mix(in srgb, var(--glow) 84.1%, transparent) 33.33%,
+    color-mix(in srgb, var(--glow) 69.1%, transparent) 41.67%,
+    color-mix(in srgb, var(--glow) 50%, transparent) 50%,
+    color-mix(in srgb, var(--glow) 30.9%, transparent) 58.33%,
+    color-mix(in srgb, var(--glow) 15.9%, transparent) 66.67%,
+    color-mix(in srgb, var(--glow) 6.7%, transparent) 75%,
+    color-mix(in srgb, var(--glow) 2.3%, transparent) 83.33%,
+    color-mix(in srgb, var(--glow) 0.6%, transparent) 91.67%,
+    transparent 100%
   );
 }
 

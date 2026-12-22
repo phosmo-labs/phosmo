@@ -1,6 +1,16 @@
 import FunnelX from "@lucide/solid/icons/funnel-x";
 import SearchX from "@lucide/solid/icons/search-x";
-import { createMemo, For, isPending, Loading, Match, Repeat, Show, Switch } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  For,
+  isPending,
+  Loading,
+  Match,
+  Repeat,
+  Show,
+  Switch,
+} from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
@@ -31,6 +41,13 @@ const grid = "grid gap-3 md:grid-cols-2 md:gap-6 min-[72rem]:grid-cols-3";
 /** Two rows of a wide screen's cards. */
 const CARD_SKELETONS = 6;
 
+/**
+ * The list on screen last, in this tab, and its length. Coming back to it
+ * from a token draws as many skeletons: the router restores the scroll while
+ * they show, and cuts it off where the page ends.
+ */
+let lastShown = { list: "", tokens: 0 };
+
 type TokenListProps = {
   filter: TokenFilter;
   view: TokenView;
@@ -50,7 +67,15 @@ export function TokenList(props: TokenListProps) {
   const sort = () => sortOf(props.filter);
   const count = () => (page().total === 1 ? "1 token" : `${formatCount(page().total)} tokens`);
   return (
-    <Loading on={listKey()} fallback={<TokenListSkeleton table={props.view === "table"} />}>
+    <Loading
+      on={listKey()}
+      fallback={
+        <TokenListSkeleton
+          table={props.view === "table"}
+          tokens={lastShown.list === listKey() ? lastShown.tokens : undefined}
+        />
+      }
+    >
       <Show
         when={page().total > 0}
         fallback={<NoTokens filter={props.filter} onChip={props.onChip} onClear={props.onClear} />}
@@ -91,6 +116,7 @@ export function TokenList(props: TokenListProps) {
             View all tokens
           </Button>
         </div>
+        <RememberShown list={listKey()} tokens={page().tokens.length} />
       </Show>
       {/* Says what a filter, search or sort found, without moving focus. */}
       <p role="status" class="sr-only">
@@ -178,21 +204,41 @@ export function NoTokens(props: {
   );
 }
 
-function TokenListSkeleton(props: { table?: boolean }) {
+/** An effect, so it never runs on the server, whose requests share this module. */
+function RememberShown(props: { list: string; tokens: number }) {
+  createEffect(
+    () => ({ list: props.list, tokens: props.tokens }),
+    (shown) => {
+      lastShown = shown;
+    },
+  );
+  return null;
+}
+
+/** `tokens`: how many the list will have, when that is known. */
+function TokenListSkeleton(props: { table?: boolean; tokens?: number }) {
   return (
-    <Show when={!props.table} fallback={<TokenTableSkeleton />}>
-      <CardSkeletons />
-    </Show>
+    <>
+      <Show when={!props.table} fallback={<TokenTableSkeleton rows={props.tokens} />}>
+        <CardSkeletons count={props.tokens} />
+      </Show>
+      {/* The room "View all tokens" takes. */}
+      <Show when={props.tokens}>
+        <div class="mt-6 h-9 max-md:mt-4 max-md:h-11" />
+      </Show>
+    </>
   );
 }
 
-function CardSkeletons() {
+function CardSkeletons(props: { count?: number }) {
   return (
     <div aria-busy="true" class={grid}>
-      <Repeat count={CARD_SKELETONS}>
+      <Repeat count={props.count ?? CARD_SKELETONS}>
         {(index) => (
           // A phone shows three; the rest would only push the footer away.
-          <TokenCardSkeleton class={index > 2 ? "max-md:hidden" : undefined} />
+          <TokenCardSkeleton
+            class={props.count === undefined && index > 2 ? "max-md:hidden" : undefined}
+          />
         )}
       </Repeat>
     </div>

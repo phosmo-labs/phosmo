@@ -33,6 +33,12 @@ describe("<TokenPage />", () => {
     expect(facts).toContain("launched 6 days ago");
   });
 
+  test("its picture's colour glows behind it, as on its card", () => {
+    page({ color: "#7fa23c" });
+    const glow = screen.getByRole("banner").querySelector(".picture-glow");
+    expect(glow?.parentElement?.style.getPropertyValue("--picture")).toBe("#7fa23c");
+  });
+
   test("links out in a new tab, only where the founders gave a link", () => {
     page({ links: { website: "https://example.com/fernling" } });
     const website = screen.getByRole("link", { name: /Fernling's website/ });

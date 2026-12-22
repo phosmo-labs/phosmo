@@ -3,7 +3,7 @@ import Share2 from "@lucide/solid/icons/share-2";
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 
-import { TokenPicture } from "~/components/discover/token-picture";
+import { pictureStyle, TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard } from "~/components/ui/address";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -17,17 +17,29 @@ import { ComingSoonButton } from "./coming-soon-button";
 import { PartyName } from "./party-name";
 
 // Who and what: the picture, the name and its state, then the facts in one
-// line and the links out, which take a row of their own below 1024px. The network has no chip while Monad is the only one
+// line and the links out, which take a row of their own below 1024px. The
+// network has no chip while Monad is the only one
 // (docs/design/app-structure.md).
 
 export function TokenHeader(props: { token: TokenDetails }) {
   return (
     <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div class="flex min-w-0 items-center gap-3.5 md:gap-6">
-        <TokenPicture
-          token={props.token}
-          class="size-16 rounded-lg text-[2.375rem] md:size-24 md:rounded-2xl md:text-[3.625rem]"
-        />
+        {/* The card's glow, carried over: larger and a little stronger, as it
+            has the whole page to fade into. It ends below the app's bar,
+            which is see-through and would show it cut off. Behind everything
+            on the page, whose <main> is isolated. In light a stronger one
+            behind a black picture takes the price change below 4.5:1. */}
+        <div style={pictureStyle(props.token)} class="relative shrink-0">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[calc(2*var(--glow-size))] -translate-1/2 picture-glow mask-t-from-50% mask-t-to-[calc(50%+5rem)] [--glow-at:center] [--glow-dark:14%] [--glow-light:10%] [--glow-size:240px] md:mask-t-to-[calc(50%+7.25rem)] md:[--glow-size:320px]"
+          />
+          <TokenPicture
+            token={props.token}
+            class="size-16 rounded-lg text-[2.375rem] md:size-24 md:rounded-2xl md:text-[3.625rem]"
+          />
+        </div>
         <div class="flex min-w-0 flex-col gap-0.5 md:gap-1.5">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 class="min-w-0 text-2xl font-semibold wrap-anywhere md:text-4xl">
