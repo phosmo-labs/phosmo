@@ -22,8 +22,8 @@ export const scoreFactors = {
     text: "Whether the launch opened a countdown, so anyone could join before trading started.",
   },
   spread: {
-    name: "Batch spread",
-    text: "How widely the first buy at launch is spread across the people who joined.",
+    name: "Bid spread",
+    text: "How widely the countdown's bids are spread across the people who joined.",
   },
   support: {
     name: "LP support",

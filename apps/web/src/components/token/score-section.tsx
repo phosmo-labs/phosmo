@@ -76,8 +76,8 @@ export function ScoreSection(props: { token: TokenDetails }) {
           </For>
         </ul>
         <p class={cn(smallPrint, "pt-3")}>
-          The score rates how this token was launched. It is not advice, and it can't rule out a
-          rug.
+          The score rates how this token was launched. After launch it can only go up: a founder can
+          lengthen a lock, never shorten it. It is not advice, and it can't rule out a rug.
         </p>
       </div>
       <Button href={scoreHref} variant="link" size="sm" class="self-start">
@@ -101,13 +101,13 @@ const factorText = {
       ? "1 founder, confirmed by signature"
       : `${formatCount(token.founders.length)} founders, each confirmed by signature`,
   countdown: (token) =>
-    token.batch
-      ? `A ${token.batch.minutes}-minute countdown; everyone in it bought at one price`
+    token.auction
+      ? `A ${token.auction.minutes}-minute countdown: an auction that set the launch price`
       : "Launched at once, without a countdown",
   spread: (token) =>
-    token.batch
-      ? `${formatCount(token.batch.committers)} committers; the largest held ${formatPercent(token.batch.largest)} of the batch`
-      : "No countdown, so there was no batch",
+    token.auction
+      ? `${formatCount(token.auction.bidders)} bidders; the largest put in ${formatPercent(token.auction.largest)} of the total`
+      : "No countdown, so there were no bids",
   support: (token) => {
     const pool = token.feeSplit.find((part) => part.kind === "pool");
     return pool

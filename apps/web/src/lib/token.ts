@@ -197,16 +197,19 @@ export type Holder = {
 /** A launched token with everything its page shows but the chart (`TokenChart`). */
 export type TokenDetails = Omit<Token, "founders"> & {
   founders: TokenFounder[];
-  /** The market cap at the launch price, in the pair token's base units. */
+  /**
+   * The market cap at the launch price, where the pool opened: after a
+   * countdown the auction's final price. In the pair token's base units.
+   */
   launchCap: bigint;
   trades24h: number;
   /** The pair token's side of the locked pool, in base units. */
   liquidity: bigint;
-  /** The countdown before launch; none when it launched at once. */
-  batch?: {
+  /** The countdown before launch, an auction; none when it launched at once. */
+  auction?: {
     minutes: number;
-    committers: number;
-    /** The largest commit's part of the batch, as a fraction. */
+    bidders: number;
+    /** The largest bidder's part of all bids, as a fraction. */
     largest: number;
   };
   factors: ScoreFactor[];
@@ -230,7 +233,10 @@ export type TokenDetails = Omit<Token, "founders"> & {
 };
 
 /** The trading fee, as a fraction of every trade. */
-export const TRADING_FEE = 0.01;
+export const TRADING_FEE = 0.005;
+
+/** Blocks after launch in which buying costs a sniper fee, which falls to the trading fee. */
+export const SNIPER_FEE_BLOCKS = 50;
 
 /** How far back the chart looks. */
 export type ChartRange = "1h" | "24h" | "7d" | "all";

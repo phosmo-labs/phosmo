@@ -31,9 +31,9 @@ describe("<TradeForm /> without a wallet", () => {
     const field = screen.getByRole("textbox", { name: "Buy FERN" });
     expect(row("You get")).toBe("0 FERN");
     type(field, "25");
-    expect(row("You get")).toBe("about 106,930 FERN");
+    expect(row("You get")).toBe("about 107,470 FERN");
     expect(row("Price impact")).toBe("<0.1%");
-    expect(row("Trading fee")).toBe("1%, 0.25 MON");
+    expect(row("Trading fee")).toBe("0.5%, 0.125 MON");
     expect(screen.queryByText("Balance")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Max" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Connect wallet" })).toHaveAttribute(
@@ -50,7 +50,7 @@ describe("<TradeForm /> without a wallet", () => {
     const field = screen.getByRole("textbox", { name: "Sell FERN" });
     expect(field).toHaveValue("");
     type(field, "100000");
-    expect(row("You get")).toMatch(/^about 22\.\d+ MON$/);
+    expect(row("You get")).toMatch(/^about 23\.0\d* MON$/);
   });
 
   test("opens on the side it is given", () => {

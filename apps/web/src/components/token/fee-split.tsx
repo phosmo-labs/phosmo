@@ -4,7 +4,7 @@ import { PairAmount } from "~/components/discover/token-card";
 import { shortenAddress } from "~/components/ui/address";
 import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
-import { type FeeShare, type TokenDetails, TRADING_FEE } from "~/lib/token";
+import { type FeeShare, SNIPER_FEE_BLOCKS, type TokenDetails, TRADING_FEE } from "~/lib/token";
 
 import { PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
@@ -21,7 +21,7 @@ const shade = (index: number) => shades[Math.min(index, shades.length - 1)];
 export const feesPaid = (token: TokenDetails) =>
   token.feeSplit.reduce((sum, part) => sum + part.paid, 0n);
 
-/** "1% of every trade, 5,200 MON so far". */
+/** "0.5% of every trade, 2,600 MON so far". */
 export function FeeNote(props: { token: TokenDetails }) {
   return (
     <>
@@ -63,7 +63,9 @@ export function FeeSplit(props: { token: TokenDetails; class?: string }) {
         </For>
       </ul>
       <p class={smallPrint}>
-        The split was frozen at launch and can't change. Phosmo takes no share of trades or fees.
+        The split was frozen at launch and can't change. In the first {SNIPER_FEE_BLOCKS} blocks
+        after launch, buying also costs a sniper fee that falls away; all of it goes into the locked
+        pool. Phosmo takes no share of trades or fees.
       </p>
     </>
   );

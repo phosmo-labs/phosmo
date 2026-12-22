@@ -36,7 +36,7 @@ export function lockText(token: Launch, lock: Lock, now = Date.now()): string {
     : "Unlocked";
 }
 
-/** All founders' locks at launch, as the score reads them. */
+/** All founders' locks, as the score reads them. */
 export function locksSentence(founders: Lock[]): string {
   const locked = founders.filter((founder) => founder.lockDays > 0);
   if (locked.length === 0) {

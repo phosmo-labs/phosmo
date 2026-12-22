@@ -97,7 +97,7 @@ type MockPage = {
   releaseDays?: number;
   /** The issuer's launches before this one. */
   past?: { launches: number; trading: number };
-  batch?: { minutes: number; committers: number; largest: number };
+  auction?: { minutes: number; bidders: number; largest: number };
   poolShare?: number;
   /** A team wallet's part of the trading fee. */
   teamFee?: number;
@@ -135,7 +135,7 @@ const tokens: MockToken[] = [
     ticker: "FERN",
     art: "moss",
     color: "#7fa23c",
-    points: [17, 20, 15, 12, 5, 15],
+    points: [15, 18, 15, 11, 10, 15],
     marketCap: 231_400,
     change1h: 0.024,
     change24h: 0.217,
@@ -158,7 +158,7 @@ const tokens: MockToken[] = [
       shares: [0.04, 0.025],
       releaseDays: 60,
       past: { launches: 2, trading: 2 },
-      batch: { minutes: 30, committers: 212, largest: 0.04 },
+      auction: { minutes: 30, bidders: 212, largest: 0.04 },
       poolShare: 0.584,
       teamFee: 0.18,
       about: [
@@ -710,9 +710,13 @@ function toHolders(mock: MockToken, founders: TokenFounder[], pool: string): Hol
   ];
 }
 
-/** The fee's split: LP support's part, then the founders by their share, then a team wallet. */
+/**
+ * The fee's split: LP support's part, then the founders by their share, then a
+ * team wallet. Half to the pool is the default, and takes all of LP support's
+ * points here; how less scores isn't settled.
+ */
 function toFeeSplit(mock: MockToken, founders: TokenFounder[]): FeeShare[] {
-  const support = mock.points[4] / 50;
+  const support = mock.points[4] / 20;
   const team = mock.page?.teamFee ?? 0;
   const paid = mock.volume24h * TRADING_FEE * Math.max(1, (mock.age / DAY) * 1.77);
   const held = founders.reduce((sum, founder) => sum + founder.share, 0);
@@ -755,10 +759,10 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     launchCap: units(Math.round(launchCap(mock))),
     trades24h: page.trades24h ?? Math.max(3, Math.round(mock.volume24h / (30 + 20 * random()))),
     liquidity: units(page.liquidity ?? Math.round(mock.marketCap * (0.35 + 0.1 * random()))),
-    batch: mock.countdown
-      ? (page.batch ?? {
+    auction: mock.countdown
+      ? (page.auction ?? {
           minutes: [15, 30, 60][Math.floor(random() * 3)],
-          committers: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
+          bidders: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
           largest: round(0.03 + 0.12 * random(), 2),
         })
       : undefined,

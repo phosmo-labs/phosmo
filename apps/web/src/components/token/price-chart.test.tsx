@@ -7,13 +7,13 @@ import { testChart } from "./test-details";
 
 describe("<ChartPlot />", () => {
   test("says where the line went, for a screen reader", () => {
-    render(() => <ChartPlot chart={testChart} metric="cap" pair="MON" joined={212} />);
+    render(() => <ChartPlot chart={testChart} metric="cap" pair="MON" bidders={212} />);
     expect(
       screen.getByText(
         "Market cap went from 50K MON at launch to 231.4K MON now. Lowest 50K MON, highest 298K MON.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Launch: 212 bought at one price")).toBeInTheDocument();
+    expect(screen.getByText("Launch price set by 212 bidders")).toBeInTheDocument();
     expect(screen.getByText("Launched at 50K")).toBeInTheDocument();
   });
 

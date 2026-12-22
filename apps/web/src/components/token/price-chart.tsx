@@ -104,7 +104,7 @@ export function PriceChart(props: { token: TokenDetails }) {
                   chart={data()}
                   metric={metric()}
                   pair={props.token.pair}
-                  joined={props.token.batch?.committers}
+                  bidders={props.token.auction?.bidders}
                 />
               </div>
             )}
@@ -146,8 +146,8 @@ type ChartPlotProps = {
   chart: TokenChart;
   metric: ChartMetric;
   pair: Pair;
-  /** How many bought in the launch batch, when there was one. */
-  joined?: number;
+  /** How many bid in the countdown, when there was one. */
+  bidders?: number;
 };
 
 export function ChartPlot(props: ChartPlotProps) {
@@ -290,7 +290,7 @@ export function ChartPlot(props: ChartPlotProps) {
                   Launched at {shortValue(start().marketCap, props.metric, 3)}
                 </span>
                 <Dot x={x(start().at)} y={y(start().marketCap)} class="bg-text" />
-                <Show when={props.joined !== undefined && !reading()}>
+                <Show when={props.bidders !== undefined && !reading()}>
                   <span
                     class={cn(
                       "absolute ml-2 rounded-md border border-border bg-surface px-2 py-1 font-medium whitespace-nowrap text-text max-md:hidden",
@@ -303,7 +303,7 @@ export function ChartPlot(props: ChartPlotProps) {
                       top: `${y(start().marketCap)}%`,
                     }}
                   >
-                    Launch: {formatCount(props.joined ?? 0)} bought at one price
+                    Launch price set by {formatCount(props.bidders ?? 0)} bidders
                   </span>
                 </Show>
               </>

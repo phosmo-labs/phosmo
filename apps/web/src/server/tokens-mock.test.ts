@@ -168,7 +168,7 @@ describe("the token page", () => {
 
     expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
     expect(token.feeSplit.some((part) => part.kind === "pool")).toBe(token.lpSupport);
-    expect(Boolean(token.batch)).toBe(token.countdown);
+    expect(Boolean(token.auction)).toBe(token.countdown);
 
     const held = token.topHolders.map((holder) => holder.share);
     expect(held.reduce((sum, share) => sum + share, 0)).toBeLessThan(1);

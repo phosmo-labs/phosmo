@@ -48,16 +48,19 @@ describe("<TokenPage />", () => {
     const factors = within(score)
       .getAllByRole("listitem")
       .map((item) => spoken(item));
-    expect(factors[0]).toContain("The founders hold 6.5% of the supply together17 of 20");
-    expect(factors[1]).toContain("Every founder: a 90-day cliff, then 60 days of release20 of 25");
-    expect(factors[4]).toContain("10% of the trading fee goes back into the pool5 of 10");
+    expect(factors[0]).toContain("The founders hold 6.5% of the supply together15 of 20");
+    expect(factors[1]).toContain("Every founder: a 90-day cliff, then 60 days of release18 of 25");
+    expect(factors[2]).toContain("A 30-minute countdown: an auction that set the launch price");
+    expect(factors[3]).toContain("212 bidders; the largest put in 4% of the total11 of 15");
+    expect(factors[4]).toContain("50% of the trading fee goes back into the pool10 of 10");
+    expect(score).toHaveTextContent("After launch it can only go up");
   });
 
   test("a launch without a countdown says so in its two factors", () => {
-    page({ batch: undefined });
+    page({ auction: undefined });
     const score = section("Score");
     expect(within(score).getByText("Launched at once, without a countdown")).toBeInTheDocument();
-    expect(within(score).getByText("No countdown, so there was no batch")).toBeInTheDocument();
+    expect(within(score).getByText("No countdown, so there were no bids")).toBeInTheDocument();
   });
 
   test("the founders: role, record, share and lock", () => {
@@ -89,11 +92,12 @@ describe("<TokenPage />", () => {
   test("where the fee goes: what was paid, and each part of it", () => {
     page();
     const fees = section("Where the trading fee goes");
-    expect(fees).toHaveTextContent("1% of every trade, 5,200 MON so far");
+    expect(fees).toHaveTextContent("0.5% of every trade, 2,600 MON so far");
     const parts = within(fees).getAllByRole("listitem");
     expect(parts[0]).toHaveTextContent("Back into the pool");
-    expect(parts[1]).toHaveTextContent("Fee recipient, issuer2,600 MON50%");
+    expect(parts[1]).toHaveTextContent("Fee recipient, issuer780 MON30%");
     expect(parts[2]).toHaveTextContent("Team walletFee recipient, 0x5555…5555");
+    expect(fees).toHaveTextContent("In the first 50 blocks after launch");
   });
 
   test("no description says so", () => {
