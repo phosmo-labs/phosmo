@@ -229,25 +229,15 @@ export const showOnly = (height: number) =>
     mobile: true,
   });
 
-/** Drags with a finger and lets go. */
+/**
+ * A drag that lets go while still moving, so the browser carries on by itself.
+ * How far depends on the machine: make `by` more than half the sheet. Chrome's
+ * own `Input.synthesizeScrollGesture` won't do, as on Linux it never moves.
+ */
 export async function swipe(from: Point, options: Drag) {
   await drag(from, options);
   await finger.up();
 }
-
-/**
- * A quick flick down, which the browser carries on by itself. How far differs
- * per system (Linux adds next to nothing), so make `by` long enough to do
- * without: past half the sheet, even if the finger ends below the page.
- */
-export const flick = (from: Point, by: number) =>
-  cdp().send("Input.synthesizeScrollGesture", {
-    ...onPage(from),
-    yDistance: by,
-    speed: 1200,
-    preventFling: false,
-    gestureSourceType: "touch",
-  });
 
 /** Drags with the mouse button held. The button stays down until the returned function runs. */
 export async function mouseDrag(from: Point, options: Drag) {

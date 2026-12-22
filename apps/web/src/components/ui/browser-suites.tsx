@@ -9,7 +9,6 @@ import {
   closed,
   drag,
   finger,
-  flick,
   openSheet,
   openWithKeyboard,
   overlay,
@@ -85,10 +84,10 @@ export function sheetSuite(name: OverlayName) {
       expect(Math.round(gap)).toBe(8); // --sheet-gap
     });
 
-    test("a flick down closes it and gives focus back", async () => {
+    test("a swipe down closes it and gives focus back", async () => {
       const onOpenChange = vi.fn();
       const { grip } = await openSheet(name, { onOpenChange });
-      await flick(grip, 180);
+      await swipe(grip, { by: 180 });
       await closed();
       expect(onOpenChange).toHaveBeenLastCalledWith(
         false,
@@ -99,16 +98,16 @@ export function sheetSuite(name: OverlayName) {
 
     test("let go after a short drag, it settles back open", async () => {
       const { sheet, grip, rest } = await openSheet(name);
-      await drag(grip, { by: 30 });
+      await drag(grip, { by: 30, hold: 100 }); // paused, so it isn't thrown
       await poll(() => sheet.getBoundingClientRect().top).toBeGreaterThan(rest + 10);
       await finger.up();
       await poll(() => Math.round(sheet.getBoundingClientRect().top - rest)).toBe(0);
       expect(overlay()).toBe(sheet);
     });
 
-    test("not dismissible, the same flick leaves it where it is", async () => {
+    test("not dismissible, the same swipe leaves it where it is", async () => {
       const { sheet, grip, rest } = await openSheet(name, { dismissible: false });
-      await flick(grip, 180);
+      await swipe(grip, { by: 180 });
       await settled(sheet);
       expect(Math.round(sheet.getBoundingClientRect().top - rest)).toBe(0);
       expect(overlay()).toBe(sheet);
