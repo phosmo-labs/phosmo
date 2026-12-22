@@ -1,4 +1,4 @@
-import { Title } from "@solidjs/meta";
+import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
 import { FAIR_FROM, STRONG_FROM } from "~/components/ui/score-bar";
@@ -35,6 +35,10 @@ export default function ScorePage() {
   return (
     <main class="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 pt-8 pb-16 md:px-6 md:pt-12">
       <Title>How the score works - Phosmo</Title>
+      <Meta
+        name="description"
+        content="Every token on Phosmo gets a score from 0 to 100 for how safely its launch is set up. See what it looks at, and what it doesn't say."
+      />
       <header class="flex flex-col gap-3">
         <h1 class="text-3xl font-semibold">How the score works</h1>
         <p class="text-lg text-text-muted">

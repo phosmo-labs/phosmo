@@ -52,7 +52,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Tokens from the indexer**: Discover reads mock tokens behind `lib/tokens.ts`; the indexer replaces the three query bodies, and the types in `lib/token.ts` stay the contract. With the indexer. → `apps/web/src/server/tokens-mock.ts`
 - **Token page URL**: cards link to `/token/<chain>-<address>`, "View all tokens" to `/tokens` and "Launch a token" to `/create`, each a 404 until its page exists. Settle the shapes with those pages. → `apps/web/src/lib/token.ts`
 - **Wallet connection**: Connect wallet is a disabled placeholder and `isWalletConnected()` always says no, so Discover always shows the hero. With the wallet connection. → `apps/web/src/lib/wallet.ts`
-- **Lighthouse** performance and SEO on a production build (the ui-sdk spike likely measured the dev server). → `design/ui-library-decision.md`
+- **Compress HTML in production**: the Node server compresses its assets but not the pages (about 160 to 210 KB for Discover). Check that the host does it, for streamed pages too. With the first deploy. → `apps/web/vite.config.ts`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
 - **Require pull requests on `main`** (ruleset `main`): forbid direct pushes and require a pull request. The `ready` and `gitleaks` checks are already required, with the repo admins on the bypass list so a quick fast-forward push still works. Later. → `.github/workflows/ci.yml`
 - **CODEOWNERS** (`@notchus` and the other founder), for example to ask the other founder's approval on `contracts/` and `.github/`. When two reviewers would not slow us down. → `.github/workflows/ci.yml`

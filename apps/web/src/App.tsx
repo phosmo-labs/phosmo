@@ -1,4 +1,4 @@
-import { Title } from "@solidjs/meta";
+import { Meta, Title } from "@solidjs/meta";
 import { Loading } from "solid-js";
 // Typed client env, validated and baked in at build time (see env.ts).
 import { env } from "virtual:solid-env/client";
@@ -17,6 +17,12 @@ export default function App() {
       {(props) => (
         <>
           <Title>{env.VITE_APP_NAME}</Title>
+          {/* What search results show under the title. A page with more to
+              say sets its own, which replaces this one. */}
+          <Meta
+            name="description"
+            content="Transparent, non-custodial launches for community tokens on Monad. Every pool is locked for good, and every token shows its score."
+          />
           <AppShell>
             <Loading
               fallback={

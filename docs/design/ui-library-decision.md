@@ -11,6 +11,7 @@ Use **ui-sdk** (`@ui-sdk/solid`, repo `vercel-labs/ui`, docs ui-sdk.dev/docs/sol
 - Built for Solid 2: setup requires `solid-js` and `@solidjs/web` 2.0.0 or newer.
 - Wide component set (about 55), including the form pieces (Field, Input, Textarea, Checkbox, Radio) and a forms guide.
 - Manual spike (Timothy, 2026-11-19): no significant issues in keyboard, focus or forms; VoiceOver works; Lighthouse accessibility 100.
+- Production build (Lighthouse 13.9.1, 2026-12-22, local server, one run each on phone and desktop): Discover, its table and the score page score 97 to 100 in performance and accessibility and 100 in best practices. The table's 97 in accessibility is a false alarm: the audit measures a token's name, but the whole row is its link.
 - Behavior, keyboard and accessibility compared with Kobalte: about equal.
 - Docs components look high quality. ui-sdk has an Agents section in its docs, which fits agent-built wrappers.
 - Extensive upstream test suite. License: Apache-2.0 (checked by Timothy).
