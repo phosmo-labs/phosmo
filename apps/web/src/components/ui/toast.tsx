@@ -2,6 +2,8 @@ import { bindPersistentLayer } from "@ui-sdk/core";
 import { onSettled } from "solid-js";
 import { Toaster as SonnerToaster } from "solid-sonner";
 
+import { endCancelledSwipes } from "./toast-swipe-cancel"; // swipe-cancel
+
 // A short note after something happened, like a transaction confirming:
 // `toast("Committed")`, `toast.success`, `.error`, `.loading`, or
 // `toast.promise(tx, { loading, success, error })` from anywhere. The one
@@ -64,18 +66,25 @@ export function Toaster() {
     let open = false;
     const covered = () =>
       [...document.querySelectorAll(":popover-open, :modal")].some((node) => node !== el);
-    // After a popover leaves the top layer, iOS 26 Safari keeps the band
-    // until that element leaves the page for at least one rendered frame. So
-    // once no toast shows, the wrapper steps out for two frames (one isn't
-    // rendered) and comes back. Doing it sooner would blink a showing toast.
-    let stale = false;
-    let place: Comment | undefined;
-    let frame = 0;
+    // WORKAROUND for iOS 26 Safari, every line marked `leftover-band`: after a
+    // popover leaves the top layer, Safari keeps the band until that element
+    // leaves the page for at least one rendered frame. So once no toast shows,
+    // the wrapper steps out for two frames (one isn't rendered) and comes back.
+    // Doing it sooner would blink a showing toast.
+    // Retest on each major iOS release: without those lines, press Commit in
+    // the Commit dialog on /dev/ui on an iPhone and wait until its toast has
+    // gone. If the band goes too, delete the lines and the two tests that spy
+    // on `replaceWith`.
+    let stale = false; // leftover-band
+    let place: Comment | undefined; // leftover-band
+    let frame = 0; // leftover-band
+    // leftover-band
     const restore = () => {
       cancelAnimationFrame(frame);
       place?.replaceWith(el);
       place = undefined;
     };
+    // leftover-band
     const stepOut = () => {
       place = document.createComment("");
       el.replaceWith(place);
@@ -90,15 +99,16 @@ export function Toaster() {
       if (raise !== open) {
         open = raise;
         if (open) {
-          restore();
+          restore(); // leftover-band
           el.showPopover();
           removals.observe(document.body, { childList: true, subtree: true });
         } else {
           el.hidePopover();
           removals.disconnect();
-          stale = true;
+          stale = true; // leftover-band
         }
       }
+      // leftover-band
       if (stale && !showing) {
         stale = false;
         stepOut();
@@ -109,28 +119,13 @@ export function Toaster() {
     // A popup opening or closing, in the top layer or out of it.
     document.addEventListener("toggle", sync, { capture: true });
     sync();
-    // solid-sonner ends a swipe on pointerup only. iOS Safari cancels a swipe
-    // that starts while a toast is still sliding in, which left the toast
-    // stuck mid-swipe with its timer paused, on screen for good. A cancel
-    // ends the swipe as a lift would.
-    const cancel = (event: PointerEvent) => {
-      if (!(event.target instanceof Element)) return;
-      event.target.closest("[data-sonner-toast]")?.dispatchEvent(
-        new PointerEvent("pointerup", {
-          bubbles: true,
-          pointerId: event.pointerId,
-          pointerType: event.pointerType,
-          isPrimary: event.isPrimary,
-        }),
-      );
-    };
-    el.addEventListener("pointercancel", cancel);
+    const releaseSwipes = endCancelledSwipes(el); // swipe-cancel
     return () => {
       toasts.disconnect();
       removals.disconnect();
       document.removeEventListener("toggle", sync, { capture: true });
-      el.removeEventListener("pointercancel", cancel);
-      restore();
+      releaseSwipes(); // swipe-cancel
+      restore(); // leftover-band
       release();
       if (open) el.hidePopover();
     };
