@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { flush } from "solid-js";
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
@@ -21,20 +21,18 @@ describe("<SegmentedControl />", () => {
     expect(onValueChange).toHaveBeenCalledWith("live", expect.anything());
   });
 
-  test("a tone tints what the checked item sits on, and follows a change", () => {
-    const [tone, setTone] = createSignal<"up" | "down">("up");
+  test("a tone colours the item's text while it is checked", () => {
     render(() => (
-      <SegmentedControl aria-label="Side" defaultValue="buy" tone={tone()}>
-        <SegmentedControlItem value="buy">Buy</SegmentedControlItem>
+      <SegmentedControl aria-label="Side" defaultValue="buy">
+        <SegmentedControlItem value="buy" tone="up">
+          Buy
+        </SegmentedControlItem>
+        <SegmentedControlItem value="hold">Hold</SegmentedControlItem>
       </SegmentedControl>
     ));
-    const indicator = screen
-      .getByRole("radiogroup", { name: "Side" })
-      .querySelector('[data-slot="segmented-control-indicator"]');
-    expect(indicator).toHaveClass("bg-price-up-raised");
-    setTone("down");
-    flush();
-    expect(indicator).toHaveClass("bg-price-down-raised");
-    expect(indicator).not.toHaveClass("bg-price-up-raised");
+    const buy = screen.getByRole("radio", { name: "Buy" });
+    expect(buy).toHaveClass("data-checked:text-price-up");
+    expect(buy).not.toHaveClass("data-checked:text-text");
+    expect(screen.getByRole("radio", { name: "Hold" })).toHaveClass("data-checked:text-text");
   });
 });

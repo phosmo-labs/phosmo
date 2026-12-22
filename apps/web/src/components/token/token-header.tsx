@@ -1,10 +1,16 @@
+import Globe from "@lucide/solid/icons/globe";
+import Share2 from "@lucide/solid/icons/share-2";
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 
 import { TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard } from "~/components/ui/address";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/icon-button";
 import { TimeAgo } from "~/components/ui/time-ago";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
+import { BrandX } from "~/lib/brand-icons";
 import type { TokenDetails } from "~/lib/token";
 
 import { ComingSoonButton } from "./coming-soon-button";
@@ -72,14 +78,21 @@ function TokenLinks(props: { token: TokenDetails }) {
   return (
     <div class="flex shrink-0 items-center gap-2">
       <Show when={props.token.links.x}>
-        {(href) => <ExternalLink href={href()} label={`${props.token.name} on X`} text="X" />}
+        {(href) => (
+          <ExternalLink href={href()} label={`${props.token.name} on X`}>
+            <BrandX />
+          </ExternalLink>
+        )}
       </Show>
       <Show when={props.token.links.website}>
         {(href) => (
-          <ExternalLink href={href()} label={`${props.token.name}'s website`} text="Website" />
+          <ExternalLink href={href()} label={`${props.token.name}'s website`}>
+            <Globe aria-hidden="true" />
+          </ExternalLink>
         )}
       </Show>
       <Button variant="outline" size="sm" onClick={share}>
+        <Share2 aria-hidden="true" class="size-4" />
         Share
       </Button>
       <ComingSoonButton
@@ -94,17 +107,25 @@ function TokenLinks(props: { token: TokenDetails }) {
   );
 }
 
-/** A link the founders gave: it opens in a new tab and passes on no referrer. */
-function ExternalLink(props: { href: string; label: string; text: string }) {
+/** A link the founders gave, as an icon: it opens in a new tab and passes on no referrer. */
+function ExternalLink(props: { href: string; label: string; children: JSX.Element }) {
   return (
-    <Button
-      href={props.href}
-      variant="outline"
-      size="sm"
-      aria-label={`${props.label} (opens in a new tab)`}
-      {...{ target: "_blank", rel: "noreferrer nofollow" }}
-    >
-      {props.text}
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={(part) => (
+          <IconButton
+            {...part}
+            href={props.href}
+            variant="outline"
+            size="sm"
+            label={`${props.label} (opens in a new tab)`}
+            {...{ target: "_blank", rel: "noreferrer nofollow" }}
+          >
+            {props.children}
+          </IconButton>
+        )}
+      />
+      <TooltipContent>{props.label}</TooltipContent>
+    </Tooltip>
   );
 }

@@ -186,10 +186,6 @@
   --color-price-up-subtle: var(--up-3);
   --color-price-down: var(--down-11);
   --color-price-down-subtle: var(--down-3);
-  /* surface-raised with a tint: the checked half of Buy and Sell. In dark
-     the subtle shades are darker than the control and would look sunken. */
-  --color-price-up-raised: light-dark(var(--up-3), oklch(31% 0.06 141.9));
-  --color-price-down-raised: light-dark(var(--down-3), oklch(31% 0.065 8));
   /* Success shares the up scale with prices, under its own name. */
   --color-success: var(--up-11);
   --color-success-subtle: var(--up-3);

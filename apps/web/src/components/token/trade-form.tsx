@@ -70,7 +70,6 @@ export function TradeForm(props: TradeFormProps) {
       >
         <SegmentedControl
           aria-label="Buy or sell"
-          tone={side() === "buy" ? "up" : "down"}
           class="w-full"
           value={side()}
           onValueChange={(value) => {
@@ -79,8 +78,12 @@ export function TradeForm(props: TradeFormProps) {
             setText("");
           }}
         >
-          <SegmentedControlItem value="buy">Buy</SegmentedControlItem>
-          <SegmentedControlItem value="sell">Sell</SegmentedControlItem>
+          <SegmentedControlItem value="buy" tone="up">
+            Buy
+          </SegmentedControlItem>
+          <SegmentedControlItem value="sell" tone="down">
+            Sell
+          </SegmentedControlItem>
         </SegmentedControl>
 
         <Field invalid={short()} class="gap-2">

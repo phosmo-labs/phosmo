@@ -87,7 +87,6 @@ export function Forms() {
   const [amount, setAmount] = createSignal("");
   const [split, setSplit] = createSignal<string | null>(null);
   const [submitted, setSubmitted] = createSignal("");
-  const [side, setSide] = createSignal("buy");
   const [bookmarked, setBookmarked] = createSignal(false);
   const [filters, setFilters] = createSignal<string[]>(["watching"]);
 
@@ -203,14 +202,13 @@ export function Forms() {
         hint="sm and md; disabled; toned, for buy (up) and sell (down)."
       >
         <div class="flex flex-wrap items-center gap-4">
-          <SegmentedControl
-            aria-label="Buy or sell"
-            value={side()}
-            onValueChange={(value) => setSide(value as string)}
-            tone={side() === "buy" ? "up" : "down"}
-          >
-            <SegmentedControlItem value="buy">Buy</SegmentedControlItem>
-            <SegmentedControlItem value="sell">Sell</SegmentedControlItem>
+          <SegmentedControl aria-label="Buy or sell" defaultValue="buy">
+            <SegmentedControlItem value="buy" tone="up">
+              Buy
+            </SegmentedControlItem>
+            <SegmentedControlItem value="sell" tone="down">
+              Sell
+            </SegmentedControlItem>
           </SegmentedControl>
           <SegmentedControl size="sm" aria-label="Status" defaultValue="All">
             <For each={statuses}>
