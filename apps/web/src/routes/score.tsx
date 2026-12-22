@@ -19,8 +19,8 @@ const factors = [
     text: "Whether the launch opened a countdown, so anyone could join before trading started.",
   },
   {
-    name: "Batch spread",
-    text: "How widely the first buy at launch is spread across the people who joined.",
+    name: "Bid spread",
+    text: "How widely the countdown's bids are spread across the people who joined.",
   },
   { name: "LP support", text: "Whether part of the trading fee goes back into the pool." },
 ];
@@ -80,7 +80,7 @@ export default function ScorePage() {
         <h2 class="text-xl font-semibold">During a countdown</h2>
         <p class="text-text-muted">
           A token still in its countdown shows its score so far, since how the countdown goes counts
-          too. The score is final once the token launches.
+          too. After launch it can only go up: a founder can lengthen a lock, never shorten it.
         </p>
       </section>
 

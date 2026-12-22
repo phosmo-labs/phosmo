@@ -290,7 +290,7 @@ function PopoverDemos() {
             <PopoverContent>
               <PopoverTitle>Countdown</PopoverTitle>
               <PopoverDescription>
-                Commits wait in escrow, and at launch everyone who committed buys at one price.
+                Tokens sell bit by bit and the price follows demand, so early bids usually pay less.
               </PopoverDescription>
             </PopoverContent>
           </Popover>

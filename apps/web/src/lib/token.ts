@@ -57,7 +57,7 @@ export type Token = {
   score: number;
   /** ISO time of launch. */
   launchedAt: string;
-  /** It ran a countdown before launch, so its first buyers got one price. */
+  /** It ran a countdown before launch: an auction that set its launch price. */
   countdown: boolean;
   /** Part of the trading fee goes back into the pool. */
   lpSupport: boolean;
@@ -65,7 +65,7 @@ export type Token = {
   founders: Founder[];
 };
 
-/** A token in its countdown: commits go into escrow until launch. */
+/** A token in its countdown: an auction, whose bids wait in a contract until launch. */
 export type CountdownToken = {
   id: string;
   chain: Chain;
@@ -79,7 +79,7 @@ export type CountdownToken = {
   /** Committed so far, in the pair token's base units. */
   committed: bigint;
   committers: number;
-  /** The score so far: final at launch. */
+  /** The score so far: it can change until launch. */
   score: number;
   /** ISO times: when the countdown began, and when it launches. */
   startsAt: string;

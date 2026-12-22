@@ -42,7 +42,7 @@ export function CardScore(props: CardScoreProps) {
           edge instead of leaving a gap: a wrapped box keeps its full width. */}
       <HoverCardContent side="top" class="w-61">
         <p>
-          {props.soFar ? `${rates} Final at launch.` : rates}{" "}
+          {props.soFar ? `${rates} It can change until launch.` : rates}{" "}
           <Button
             href={scoreHref}
             variant="link"
