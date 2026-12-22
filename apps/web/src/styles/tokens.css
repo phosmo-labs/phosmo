@@ -204,6 +204,12 @@
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
+  /* A bar split into parts that rank nothing (where a token's trading fee
+     goes): greys from the strongest to the faintest, in the parts' order. */
+  --color-split-1: var(--neutral-12);
+  --color-split-2: var(--neutral-11);
+  --color-split-3: var(--neutral-8);
+  --color-split-4: var(--neutral-7);
   /* Token cards. A hovered card's border goes stronger: in light a third of
      the way from border-button to border-strong; in dark border-strong,
      since its shadow barely shows on a dark page. */

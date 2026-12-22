@@ -1,0 +1,95 @@
+import { fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
+import { spoken } from "~/components/discover/test-token";
+import * as toasts from "~/components/ui/toast";
+import type { WalletBalances } from "~/lib/token";
+import * as tokens from "~/lib/tokens";
+import * as wallet from "~/lib/wallet";
+
+import { testDetails, whole } from "./test-details";
+import { TradeForm } from "./trade-form";
+
+afterEach(() => vi.restoreAllMocks());
+
+const type = (field: HTMLElement, value: string) => {
+  fireEvent.input(field, { target: { value } });
+  flush();
+};
+
+/** What a row of the form says, by its label. */
+const row = (label: string) => {
+  const value = screen.getByText(label).closest("div")?.querySelector("dd");
+  if (!value) throw new Error(`No row ${label}`);
+  return spoken(value);
+};
+
+describe("<TradeForm /> without a wallet", () => {
+  test("still says what a trade would give; only the button needs a wallet", () => {
+    render(() => <TradeForm token={testDetails()} />);
+    const field = screen.getByRole("textbox", { name: "Buy FERN" });
+    expect(row("You get")).toBe("0 FERN");
+    type(field, "25");
+    expect(row("You get")).toBe("about 106,930 FERN");
+    expect(row("Price impact")).toBe("<0.1%");
+    expect(row("Trading fee")).toBe("1%, 0.25 MON");
+    expect(screen.queryByText("Balance")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Max" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Connect wallet" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  test("Sell takes tokens and gives the pair, and starts empty", () => {
+    render(() => <TradeForm token={testDetails()} />);
+    type(screen.getByRole("textbox", { name: "Buy FERN" }), "25");
+    fireEvent.click(screen.getByRole("radio", { name: "Sell" }));
+    flush();
+    const field = screen.getByRole("textbox", { name: "Sell FERN" });
+    expect(field).toHaveValue("");
+    type(field, "100000");
+    expect(row("You get")).toMatch(/^about 22\.\d+ MON$/);
+  });
+
+  test("opens on the side it is given", () => {
+    render(() => <TradeForm token={testDetails()} side="sell" />);
+    expect(screen.getByRole("radio", { name: "Sell" })).toBeChecked();
+  });
+});
+
+describe("<TradeForm /> with a wallet", () => {
+  const balances: WalletBalances = { pair: 84_200_000_000_000_000_000n, token: whole(0) };
+
+  beforeEach(() => {
+    vi.spyOn(wallet, "isWalletConnected").mockReturnValue(true);
+    vi.spyOn(tokens, "getWalletBalances").mockResolvedValue(balances);
+  });
+
+  test("shows the balance, fills it in with Max, and says trading isn't live", async () => {
+    const toast = vi.spyOn(toasts, "toast").mockReturnValue("");
+    render(() => <TradeForm token={testDetails()} />);
+    await waitFor(() => expect(screen.getByText("Balance")).toBeInTheDocument());
+    expect(row("Balance")).toBe("84.2 MON");
+    expect(screen.getByRole("button", { name: "Enter an amount" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Max" }));
+    flush();
+    expect(screen.getByRole("textbox")).toHaveValue("84.2");
+    fireEvent.click(screen.getByRole("button", { name: "Buy FERN" }));
+    expect(toast).toHaveBeenCalledWith("Trading isn't live yet", expect.anything());
+  });
+
+  test("more than the balance is an error, and doesn't submit", async () => {
+    const toast = vi.spyOn(toasts, "toast").mockReturnValue("");
+    render(() => <TradeForm token={testDetails()} />);
+    const field = await screen.findByRole("textbox", { name: "Buy FERN" });
+    expect(screen.queryByText(/don't have that much/)).not.toBeInTheDocument();
+    type(field, "84.3");
+    await waitFor(() => expect(field).toHaveAccessibleDescription("You don't have that much MON"));
+    expect(field).toBeInvalid();
+    expect(screen.getByRole("button", { name: "Buy FERN" })).toBeDisabled();
+    fireEvent.submit(field);
+    expect(toast).not.toHaveBeenCalled();
+  });
+});

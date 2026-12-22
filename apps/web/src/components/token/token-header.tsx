@@ -1,0 +1,110 @@
+import { Show } from "solid-js";
+
+import { TokenPicture } from "~/components/discover/token-picture";
+import { Address, copyToClipboard } from "~/components/ui/address";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { TimeAgo } from "~/components/ui/time-ago";
+import type { TokenDetails } from "~/lib/token";
+
+import { ComingSoonButton } from "./coming-soon-button";
+import { PartyName } from "./party-name";
+
+// Who and what: the picture, the name and its state, then the facts in one
+// line and the links out, which take a row of their own below 1024px. The network has no chip while Monad is the only one
+// (docs/design/app-structure.md).
+
+export function TokenHeader(props: { token: TokenDetails }) {
+  return (
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <div class="flex min-w-0 items-center gap-3.5 md:gap-6">
+        <TokenPicture
+          token={props.token}
+          class="size-16 rounded-lg text-[2.375rem] md:size-24 md:rounded-2xl md:text-[3.625rem]"
+        />
+        <div class="flex min-w-0 flex-col gap-0.5 md:gap-1.5">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 class="min-w-0 text-2xl font-semibold wrap-anywhere md:text-4xl">
+              {props.token.name}
+            </h1>
+            <Badge variant="success" class="gap-1.5">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-current" />
+              Trading
+            </Badge>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 text-sm text-text-muted md:gap-x-4 md:text-base">
+            <span class="font-medium">${props.token.ticker}</span>
+            <Show when={props.token.founders[0]}>
+              {(issuer) => (
+                <span class="flex min-w-0 items-baseline gap-1">
+                  by <PartyName party={issuer()} />
+                </span>
+              )}
+            </Show>
+            <span>
+              <span class="max-md:sr-only">launched </span>
+              <TimeAgo from={props.token.launchedAt} />
+            </span>
+            <Address
+              value={props.token.address}
+              kind="token address"
+              class="max-md:hidden md:-my-1.5"
+            />
+          </div>
+        </div>
+      </div>
+      <TokenLinks token={props.token} />
+    </header>
+  );
+}
+
+function TokenLinks(props: { token: TokenDetails }) {
+  // A phone has its own share sheet; elsewhere the link goes to the clipboard.
+  const share = () => {
+    const url = location.origin + location.pathname;
+    if ("share" in navigator && matchMedia("(pointer: coarse)").matches) {
+      // Rejects when the sheet is closed without sharing, which is fine.
+      navigator.share({ title: props.token.name, url }).catch(() => {});
+    } else {
+      copyToClipboard(url, "link");
+    }
+  };
+  return (
+    <div class="flex shrink-0 items-center gap-2">
+      <Show when={props.token.links.x}>
+        {(href) => <ExternalLink href={href()} label={`${props.token.name} on X`} text="X" />}
+      </Show>
+      <Show when={props.token.links.website}>
+        {(href) => (
+          <ExternalLink href={href()} label={`${props.token.name}'s website`} text="Website" />
+        )}
+      </Show>
+      <Button variant="outline" size="sm" onClick={share}>
+        Share
+      </Button>
+      <ComingSoonButton
+        tip="Reporting is coming soon"
+        variant="ghost"
+        size="sm"
+        class="text-text-muted max-lg:-mr-3 max-lg:ml-auto"
+      >
+        Report
+      </ComingSoonButton>
+    </div>
+  );
+}
+
+/** A link the founders gave: it opens in a new tab and passes on no referrer. */
+function ExternalLink(props: { href: string; label: string; text: string }) {
+  return (
+    <Button
+      href={props.href}
+      variant="outline"
+      size="sm"
+      aria-label={`${props.label} (opens in a new tab)`}
+      {...{ target: "_blank", rel: "noreferrer nofollow" }}
+    >
+      {props.text}
+    </Button>
+  );
+}

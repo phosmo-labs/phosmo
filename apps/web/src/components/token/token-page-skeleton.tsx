@@ -1,0 +1,116 @@
+import { Repeat } from "solid-js";
+
+import { Card, CardContent } from "~/components/ui/card";
+import { Skeleton } from "~/components/ui/skeleton";
+import { cn } from "~/lib/cn";
+
+import { ChartSkeleton } from "./price-chart";
+import { rows, sectionCard } from "./section-card";
+import { column, columns, tradeColumn } from "./token-page";
+import { statCells, statGrid } from "./token-stats";
+import { TradeBarFrame } from "./trade-bar";
+import { TradeFormSkeleton } from "./trade-form";
+
+// The token page while its token loads: the same frame, with a block where
+// each thing will be, so nothing moves when it lands.
+
+export function TokenPageSkeleton() {
+  return (
+    <>
+      <p role="status" class="sr-only">
+        Loading the token
+      </p>
+      <div
+        aria-busy="true"
+        class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div class="flex items-center gap-3.5 md:gap-6">
+          <Skeleton class="size-16 rounded-lg md:size-24 md:rounded-2xl" />
+          <div class="flex flex-col gap-2 md:gap-3">
+            <Skeleton class="h-6 w-36 md:h-9 md:w-56" />
+            <Skeleton class="h-3 w-48 md:w-96" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <Skeleton class="h-8 w-10 rounded-lg" />
+          <Skeleton class="h-8 w-19 rounded-lg" />
+          <Skeleton class="h-8 w-15 rounded-lg" />
+          <Skeleton class="h-3 w-11 max-lg:ml-auto" />
+        </div>
+      </div>
+      <div class={statGrid}>
+        <StatSkeleton class={statCells.marketCap} />
+        <StatSkeleton class={statCells.price} />
+        <StatSkeleton class={statCells.volume} />
+        <StatSkeleton class={statCells.liquidity} />
+        <StatSkeleton class={statCells.holders} />
+      </div>
+      <div class={columns}>
+        <div class={column}>
+          <Card class={sectionCard}>
+            <div class="flex justify-between gap-2 px-(--card-inset)">
+              <Skeleton class="h-8 w-34 rounded-lg" />
+              <Skeleton class="h-8 w-38 rounded-lg" />
+            </div>
+            <CardContent>
+              <ChartSkeleton />
+            </CardContent>
+          </Card>
+          <Card class={sectionCard}>
+            <div class="flex h-7 items-center justify-between px-(--card-inset)">
+              <Skeleton class="h-4 w-16" />
+              <Skeleton class="h-5 w-32" />
+            </div>
+            <CardContent class="flex flex-col gap-4">
+              <Skeleton class="h-1.5 rounded-full" />
+              <div class={cn(rows, "border-t border-border")}>
+                <Repeat count={6}>
+                  {() => (
+                    <div class="flex h-16.25 items-center justify-between gap-4">
+                      <div class="flex flex-1 flex-col gap-2.5">
+                        <Skeleton class="h-3 w-28" />
+                        <Skeleton class="h-3 w-4/5 max-w-65" />
+                      </div>
+                      <Skeleton class="h-3 w-18" />
+                    </div>
+                  )}
+                </Repeat>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        <div class={tradeColumn}>
+          <Card class="rounded-2xl">
+            <CardContent>
+              <TradeFormSkeleton />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+      <TradeBarFrame>
+        <div class="flex flex-col gap-2">
+          <Skeleton class="h-3.5 w-20" />
+          <Skeleton class="h-3 w-22" />
+        </div>
+        <Skeleton class="h-10 w-38 rounded-lg" />
+      </TradeBarFrame>
+    </>
+  );
+}
+
+/** A label, a figure and the line under it. */
+function StatSkeleton(props: { class: string }) {
+  return (
+    <div class={cn("flex flex-col border-border", props.class)}>
+      <div class="flex h-5 items-center">
+        <Skeleton class="h-2.5 w-16" />
+      </div>
+      <div class="flex h-6.5 items-center md:h-7">
+        <Skeleton class="h-4.5 w-28" />
+      </div>
+      <div class="flex h-5 items-center">
+        <Skeleton class="h-2.5 w-20" />
+      </div>
+    </div>
+  );
+}

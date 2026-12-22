@@ -2,28 +2,11 @@ import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
 import { FAIR_FROM, STRONG_FROM } from "~/components/ui/score-bar";
+import { scoreFactors } from "~/lib/score-factors";
 
 // How the score works: what a card's score links to. The six things it looks
 // at, without their weights, which aren't settled yet (docs/open-tasks.md),
 // the three levels, and what it doesn't say. Plain words, no formula.
-
-const factors = [
-  {
-    name: "Founder share",
-    text: "How much of the supply the founders keep between them. Less scores higher.",
-  },
-  { name: "Founder locks", text: "Whether the founders' tokens are locked, and for how long." },
-  { name: "Founders declared", text: "Whether every founder is named and has signed the launch." },
-  {
-    name: "Countdown used",
-    text: "Whether the launch opened a countdown, so anyone could join before trading started.",
-  },
-  {
-    name: "Bid spread",
-    text: "How widely the countdown's bids are spread across the people who joined.",
-  },
-  { name: "LP support", text: "Whether part of the trading fee goes back into the pool." },
-];
 
 const levels = [
   { name: "Strong", range: `${STRONG_FROM}–100`, dot: "bg-score-strong" },
@@ -50,7 +33,7 @@ export default function ScorePage() {
       <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold">What it looks at</h2>
         <dl class="flex flex-col divide-y divide-border border-y border-border">
-          <For each={factors}>
+          <For each={Object.values(scoreFactors)}>
             {(factor) => (
               <div class="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                 <dt class="font-medium sm:w-40 sm:shrink-0">{factor.name}</dt>

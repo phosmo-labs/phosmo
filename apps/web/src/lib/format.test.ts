@@ -4,9 +4,12 @@ import {
   formatAmount,
   formatChange,
   formatClock,
+  formatDay,
   formatDuration,
-  formatTimeAgo,
+  formatPercent,
   formatPrice,
+  formatTimeAgo,
+  fromDecimal,
   nextTick,
   toDecimal,
 } from "./format";
@@ -99,4 +102,28 @@ describe("formatDuration", () => {
     expect(nextTick(2 * h)).toBe(m);
     expect(nextTick(10 * m + 250)).toBe(250);
   });
+});
+
+test("a decimal string in base units, the way back from toDecimal", () => {
+  expect(fromDecimal("12.5", 18)).toBe(12_500_000_000_000_000_000n);
+  expect(fromDecimal(".5", 6)).toBe(500_000n);
+  expect(fromDecimal("3.", 6)).toBe(3_000_000n);
+  expect(fromDecimal("", 18)).toBe(0n);
+  expect(fromDecimal(".", 18)).toBe(0n);
+  expect(fromDecimal("1.23456789", 6)).toBe(1_234_567n);
+  expect(fromDecimal("7", 0)).toBe(7n);
+});
+
+test("a part of a whole", () => {
+  expect(formatPercent(0.584)).toBe("58.4%");
+  expect(formatPercent(0.04)).toBe("4%");
+  expect(formatPercent(0.04, 1)).toBe("4.0%");
+  expect(formatPercent(0.0002)).toBe("<0.1%");
+  expect(formatPercent(0)).toBe("0%");
+});
+
+test("a day in UTC, with the year once it is far off", () => {
+  const now = Date.parse("2026-12-14T12:00:00Z");
+  expect(formatDay(new Date("2027-03-06T23:30:00Z"), now)).toBe("Mar 6");
+  expect(formatDay(new Date("2028-03-06T00:30:00Z"), now)).toBe("Mar 6, 2028");
 });

@@ -1,0 +1,148 @@
+import { fireEvent, render, screen, within } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
+import { NOW, spoken } from "~/components/discover/test-token";
+import type { TokenDetails } from "~/lib/token";
+import * as tokens from "~/lib/tokens";
+
+import { testChart, testDetails } from "./test-details";
+import { TokenNotFound } from "./token-not-found";
+import { TokenPage } from "./token-page";
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  vi.spyOn(tokens, "getTokenChart").mockResolvedValue(testChart);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const page = (change: Partial<TokenDetails> = {}) =>
+  render(() => <TokenPage token={testDetails(change)} />);
+const section = (name: string) => screen.getByRole("region", { name });
+
+describe("<TokenPage />", () => {
+  test("names the token, who launched it and when", () => {
+    page();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Fernling");
+    const facts = spoken(screen.getByRole("banner"));
+    expect(facts).toContain("$FERN");
+    expect(facts).toContain("by mossy.eth");
+    expect(facts).toContain("launched 6 days ago");
+  });
+
+  test("links out in a new tab, only where the founders gave a link", () => {
+    page({ links: { website: "https://example.com/fernling" } });
+    const website = screen.getByRole("link", { name: /Fernling's website/ });
+    expect(website).toHaveAttribute("target", "_blank");
+    expect(website).toHaveAttribute("rel", expect.stringContaining("noreferrer"));
+    expect(screen.queryByRole("link", { name: /on X/ })).not.toBeInTheDocument();
+  });
+
+  test("the score with a sentence and the points for each factor", () => {
+    page();
+    const score = section("Score");
+    expect(within(score).getByRole("meter")).toHaveAttribute("aria-valuetext", "84 of 100, Strong");
+    const factors = within(score)
+      .getAllByRole("listitem")
+      .map((item) => spoken(item));
+    expect(factors[0]).toContain("The founders hold 6.5% of the supply together17 of 20");
+    expect(factors[1]).toContain("Every founder: a 90-day cliff, then 60 days of release20 of 25");
+    expect(factors[4]).toContain("10% of the trading fee goes back into the pool5 of 10");
+  });
+
+  test("a launch without a countdown says so in its two factors", () => {
+    page({ batch: undefined });
+    const score = section("Score");
+    expect(within(score).getByText("Launched at once, without a countdown")).toBeInTheDocument();
+    expect(within(score).getByText("No countdown, so there was no batch")).toBeInTheDocument();
+  });
+
+  test("the founders: role, record, share and lock", () => {
+    page();
+    const [issuer, other] = within(section("Founders")).getAllByRole("listitem");
+    expect(issuer).toHaveTextContent("mossy.eth");
+    expect(issuer).toHaveTextContent("Issuer. 2 past launches, both still trading.");
+    expect(issuer).toHaveTextContent("4.0% of the supply");
+    expect(issuer).toHaveTextContent("Cliff ends Mar 8, then 60 days of release");
+    expect(other).toHaveTextContent("Co-founder.");
+  });
+
+  test("holders: the pool first, the founders marked", () => {
+    page();
+    const holders = section("Holders");
+    expect(
+      within(holders)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Locked pool58.4%",
+      "mossy.eth founder, locked until Mar 84.0%",
+      "0x2222…2222 founder, locked until Mar 82.5%",
+      "0xdddd…dddd2.2%",
+    ]);
+    expect(holders).toHaveTextContent("Outside the pool, the 3 largest wallets hold 8.7%.");
+  });
+
+  test("where the fee goes: what was paid, and each part of it", () => {
+    page();
+    const fees = section("Where the trading fee goes");
+    expect(fees).toHaveTextContent("1% of every trade, 5,200 MON so far");
+    const parts = within(fees).getAllByRole("listitem");
+    expect(parts[0]).toHaveTextContent("Back into the pool");
+    expect(parts[1]).toHaveTextContent("Fee recipient, issuer2,600 MON50%");
+    expect(parts[2]).toHaveTextContent("Team walletFee recipient, 0x5555…5555");
+  });
+
+  test("no description says so", () => {
+    page({ about: [], edits: 0 });
+    expect(section("About")).toHaveTextContent("The founders didn't add a description.");
+    expect(section("About")).toHaveTextContent("Not edited");
+  });
+
+  test("no founder locks, no contract for them", () => {
+    page({ contracts: { pool: `0x${"c".repeat(64)}`, poolLock: `0x${"8".repeat(40)}` } });
+    const contracts = section("Contracts");
+    expect(within(contracts).queryByText("Founder locks")).not.toBeInTheDocument();
+    expect(within(contracts).getByRole("button", { name: "Copy pool ID" })).toBeInTheDocument();
+  });
+
+  test("the small screen's sections open one by one, Founders first", () => {
+    page();
+    const holders = screen.getByRole("button", { name: /^Holders/ });
+    expect(screen.getByRole("button", { name: /^Founders 2, all locked/ })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(holders).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(holders);
+    flush();
+    expect(holders).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("its bar opens the trade form on the side pressed", async () => {
+    page();
+    fireEvent.click(screen.getByRole("button", { name: "Sell" }));
+    const dialog = await screen.findByRole("dialog", { name: "Trade Fernling" });
+    expect(within(dialog).getByRole("radio", { name: "Sell" })).toBeChecked();
+    expect(within(dialog).getByRole("textbox", { name: "Sell FERN" })).toBeInTheDocument();
+  });
+});
+
+describe("<TokenNotFound />", () => {
+  const missing = (id: string) => render(() => <TokenNotFound id={id} />);
+
+  test("names the address where nothing launched, and the way back", () => {
+    missing(`monad-0x4f2a${"0".repeat(32)}9c1e`);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("No token at this address");
+    expect(screen.getByText("0x4f2a…9c1e")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to Discover" })).toHaveAttribute("href", "/");
+  });
+
+  test("a link without an address says that instead", () => {
+    missing("nonsense");
+    expect(screen.getByText(/This link holds no token address/)).toBeInTheDocument();
+  });
+});

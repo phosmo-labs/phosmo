@@ -1,8 +1,9 @@
 // A token as the app sees it: the contract between pages and the data source.
 // Today src/server/tokens-mock.ts fills it, later the indexer. Discover's
-// filter and queries live in ./tokens.ts.
+// filter and the queries live in ./tokens.ts.
 
 import type { Chain } from "~/components/ui/chain-badge";
+import { toDecimal } from "~/lib/format";
 
 /** The token a pool pairs with: prices, commits and the score's amounts show in its unit. */
 export type Pair = "MON" | "USDC";
@@ -92,7 +93,7 @@ export function foundersLocked(token: Pick<Token, "founders">): boolean {
 }
 
 /** The shortest lock among the founders, in days: what the lock signal's tip names. */
-export function shortestLock(token: Pick<Token, "founders">): number {
+export function shortestLock(token: { founders: Pick<Founder, "lockDays">[] }): number {
   return Math.min(...token.founders.map((founder) => founder.lockDays));
 }
 
@@ -104,9 +105,15 @@ export function foundersForCard(founders: Founder[]): Founder[] {
   return [...founders.filter((f) => f.name), ...founders.filter((f) => !f.name)];
 }
 
-/** Where a token's page lives. The token page isn't built yet, so this lands on the 404 page. */
+/** Where a token's page lives (src/routes/token/[id].tsx). */
 export function tokenHref(token: Pick<Token, "id">): string {
   return `/token/${encodeURIComponent(token.id)}`;
+}
+
+/** The chain and address in a token page's id ("monad-0x…"), or nothing when it isn't one. */
+export function parseTokenId(id: string): { chain: Chain; address: string } | undefined {
+  const match = /^(monad)-(0x[\da-f]{40})$/i.exec(id);
+  return match ? { chain: match[1].toLowerCase() as Chain, address: match[2] } : undefined;
 }
 
 /**
@@ -120,6 +127,132 @@ export const launchHref = "/create";
 
 /** The page that explains the score, which a card's score links to. */
 export const scoreHref = "/score";
+
+// ---------------------------------------------------------------------------
+// The token page
+
+/** Whole tokens every launch mints, once: supply is fixed. */
+export const TOTAL_SUPPLY = 1_000_000_000n;
+
+/** Decimals of every launched token. */
+export const TOKEN_DECIMALS = 18;
+
+/** One token's price in the pair token, as an exact decimal string, from a market cap. */
+export function priceFromCap(marketCap: bigint, pair: Pair): string {
+  // A supply of 10^9 moves the point nine places.
+  return toDecimal(marketCap, pairDecimals[pair] + String(TOTAL_SUPPLY).length - 1);
+}
+
+/** A wallet as the page names it: a name when it has one, else its address. */
+export type Party = { address: string; name?: string };
+
+/** A founder with what the token page adds: their share, their role and their record. */
+export type TokenFounder = Founder & {
+  role: "issuer" | "co-founder";
+  /** Part of the supply, as a fraction: 0.04 is 4%. */
+  share: number;
+  /** Days the share unlocks over once the lock (`lockDays`, the cliff) ends; 0 is all at once. */
+  releaseDays: number;
+  /** Launches before this one, and how many still trade. */
+  past: { launches: number; trading: number };
+};
+
+export type ScoreFactorKey = "share" | "locks" | "declared" | "countdown" | "spread" | "support";
+
+/** What a factor adds to the score, out of what it can. */
+export type ScoreFactor = { key: ScoreFactorKey; points: number; max: number };
+
+/** Where part of the trading fee goes: back into the pool, or to a wallet. */
+export type FeeShare = {
+  kind: "pool" | "founder" | "team";
+  /** The wallet it is paid to; the pool has none. */
+  to?: Party;
+  /** Part of the fee, as a fraction. */
+  share: number;
+  /** Paid so far, in the pair token's base units. */
+  paid: bigint;
+};
+
+export type Activity = {
+  id: string;
+  /** ISO time. */
+  at: string;
+  kind: "buy" | "sell" | "claim";
+  who: Party;
+  /** Tokens bought or sold, in base units; a fee claim has none. */
+  tokens?: bigint;
+  /** Paid, received or claimed, in the pair token's base units. */
+  amount: bigint;
+};
+
+export type Holder = {
+  /** The locked pool, or a wallet. */
+  kind: "pool" | "wallet";
+  address: string;
+  name?: string;
+  /** Part of the supply, as a fraction. */
+  share: number;
+};
+
+/** A launched token with everything its page shows but the chart (`TokenChart`). */
+export type TokenDetails = Omit<Token, "founders"> & {
+  founders: TokenFounder[];
+  /** The market cap at the launch price, in the pair token's base units. */
+  launchCap: bigint;
+  trades24h: number;
+  /** The pair token's side of the locked pool, in base units. */
+  liquidity: bigint;
+  /** The countdown before launch; none when it launched at once. */
+  batch?: {
+    minutes: number;
+    committers: number;
+    /** The largest commit's part of the batch, as a fraction. */
+    largest: number;
+  };
+  factors: ScoreFactor[];
+  /** The pool first, then each recipient, largest first. */
+  feeSplit: FeeShare[];
+  /** The latest first; not all of it. */
+  activity: Activity[];
+  /** The pool and the largest wallets, largest first. */
+  topHolders: Holder[];
+  /** The founders' text, a paragraph each; none when they wrote nothing. */
+  about: string[];
+  /** Times the text changed since launch. */
+  edits: number;
+  links: { x?: string; website?: string };
+  contracts: {
+    pool: string;
+    poolLock: string;
+    /** None when no founder locked. */
+    founderLocks?: string;
+  };
+};
+
+/** The trading fee, as a fraction of every trade. */
+export const TRADING_FEE = 0.01;
+
+/** How far back the chart looks. */
+export type ChartRange = "1h" | "24h" | "7d" | "all";
+
+/**
+ * The chart's line. Its figures are for drawing: market caps in whole pair
+ * tokens, as numbers. Amounts that must be exact stay in `TokenDetails`.
+ */
+export type TokenChart = {
+  /** Unix ms and the market cap then, oldest first. */
+  points: [at: number, marketCap: number][];
+  /** The launch, when the range reaches back to it. */
+  launch?: { at: number; marketCap: number };
+};
+
+/** What the connected wallet has to trade with, in base units. */
+export type WalletBalances = {
+  /** Of the pair token. */
+  pair: bigint;
+  /** Of this token. */
+  token: bigint;
+};
 
 // ---------------------------------------------------------------------------
 // Lists

@@ -1,25 +1,36 @@
-// The seam between Discover and its data: the filter it keeps in the URL and
-// the queries it reads. Today they answer from mock data
+// The seam between Discover, the token page and their data: the filter Discover
+// keeps in the URL and the queries both read. Today they answer from mock data
 // (src/server/tokens-mock.ts), later from the indexer. When it lands, only
 // the query bodies change: the types in ./token.ts are the contract.
 
 import { query } from "@solidjs/router";
 
 import {
+  type ChartRange,
   chipSort,
   type CountdownToken,
   firstDirection,
   type SortDirection,
   STRONG_SCORE,
   type Token,
+  type TokenChart,
   type TokenChip,
+  type TokenDetails,
   type TokenFilter,
   type TokenPage,
   type TokenSort,
   type TokenSortKey,
   type TokenView,
+  type WalletBalances,
 } from "~/lib/token";
-import { launchingSoon, listTokens, topTokens } from "~/server/tokens-mock";
+import {
+  launchingSoon,
+  listTokens,
+  tokenChart,
+  tokenDetails,
+  topTokens,
+  walletBalances,
+} from "~/server/tokens-mock";
 
 // ---------------------------------------------------------------------------
 // Discover's filter, kept in the URL so a link or Back restores the list.
@@ -229,3 +240,24 @@ export const getTopTokens = query(async (): Promise<Token[]> => {
   "use server";
   return topTokens();
 }, "top-tokens");
+
+/** A launched token's page, or null when no token has this id. */
+export const getToken = query(async (id: string): Promise<TokenDetails | null> => {
+  "use server";
+  return tokenDetails(id) ?? null;
+}, "token");
+
+/** The token page's chart, apart from the rest: a longer read, and one per range. */
+export const getTokenChart = query(
+  async (id: string, range: ChartRange): Promise<TokenChart | null> => {
+    "use server";
+    return tokenChart(id, range) ?? null;
+  },
+  "token-chart",
+);
+
+/** What the connected wallet has to trade with. Ask only while one is connected. */
+export const getWalletBalances = query(async (id: string): Promise<WalletBalances | null> => {
+  "use server";
+  return walletBalances(id) ?? null;
+}, "wallet-balances");

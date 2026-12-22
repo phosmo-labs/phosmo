@@ -8,7 +8,15 @@ import {
   type TokenSortKey,
 } from "~/lib/token";
 
-import { launchingSoon, listTokens, matchesSearch, topTokens } from "./tokens-mock";
+import {
+  launchingSoon,
+  listTokens,
+  matchesSearch,
+  tokenChart,
+  tokenDetails,
+  topTokens,
+  walletBalances,
+} from "./tokens-mock";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
@@ -124,5 +132,84 @@ describe("launchingSoon", () => {
       expect(Date.parse(token.startsAt)).toBeLessThan(NOW);
       expect(Date.parse(token.launchesAt)).toBeGreaterThan(NOW);
     }
+  });
+});
+
+describe("the token page", () => {
+  const all = list().tokens;
+  const ids = all.map((token) => [token.name, token.id] as const);
+  const mon = (value: bigint) => Number(value / 10n ** 12n) / 1e6;
+
+  /** A token's page and its chart; the test fails without them. */
+  function page(id: string) {
+    const token = tokenDetails(id, NOW);
+    const chart = tokenChart(id, "all", NOW);
+    if (!token || !chart) throw new Error(`No token ${id}`);
+    return { token, points: chart.points, launch: chart.launch };
+  }
+
+  test.each(ids)("%s: the page and the card agree, and its parts add up", (name, id) => {
+    const card = all.find((token) => token.name === name);
+    const { token } = page(id);
+    expect(token).toMatchObject({
+      marketCap: card?.marketCap,
+      score: card?.score,
+      holders: card?.holders,
+      launchedAt: card?.launchedAt,
+    });
+    expect(token.founders.map((founder) => founder.address)).toEqual(
+      card?.founders.map((founder) => founder.address),
+    );
+    expect(token.founders[0].role).toBe("issuer");
+
+    expect(token.factors.reduce((sum, factor) => sum + factor.points, 0)).toBe(token.score);
+    expect(token.factors.reduce((sum, factor) => sum + factor.max, 0)).toBe(100);
+    for (const factor of token.factors) expect(factor.points).toBeLessThanOrEqual(factor.max);
+
+    expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
+    expect(token.feeSplit.some((part) => part.kind === "pool")).toBe(token.lpSupport);
+    expect(Boolean(token.batch)).toBe(token.countdown);
+
+    const held = token.topHolders.map((holder) => holder.share);
+    expect(held.reduce((sum, share) => sum + share, 0)).toBeLessThan(1);
+    expect(held).toEqual(held.toSorted((a, b) => b - a));
+
+    const times = token.activity.map((entry) => entry.at);
+    expect(times).toEqual(times.toSorted().toReversed());
+    for (const time of times) expect(time >= token.launchedAt).toBe(true);
+  });
+
+  test.each(ids)("%s: the chart runs from the launch to the market cap now", (_name, id) => {
+    const { token, points, launch } = page(id);
+    const last = points[points.length - 1];
+    expect(launch?.at).toBe(Date.parse(token.launchedAt));
+    expect(points[0][0]).toBe(launch?.at);
+    expect(last[0]).toBe(NOW);
+    expect(last[1]).toBeCloseTo(mon(token.marketCap), 0);
+    expect(Math.abs(points[0][1] - mon(token.launchCap))).toBeLessThanOrEqual(1);
+  });
+
+  test("a shorter range leaves the launch out once it is further back", () => {
+    const id = all.find((token) => token.name === "Fernling")?.id ?? "";
+    const day = tokenChart(id, "24h", NOW);
+    const points = day?.points ?? [];
+    expect(day?.launch).toBeUndefined();
+    expect(points[0][0]).toBe(NOW - 86_400_000);
+    // The card says +21.7% over 24 hours, and so does the line.
+    expect(points[points.length - 1][1] / points[0][1] - 1).toBeCloseTo(0.217, 3);
+    expect(tokenChart(id, "7d", NOW)?.launch).toBeDefined();
+  });
+
+  test("an id finds its token in either case; another finds nothing", () => {
+    const [name, id] = ids[0];
+    expect(tokenDetails(id.toUpperCase(), NOW)?.name).toBe(name);
+    const other = `monad-0x${"0".repeat(40)}`;
+    expect(tokenDetails(other, NOW)).toBeUndefined();
+    expect(tokenChart(other, "all", NOW)).toBeUndefined();
+    expect(walletBalances(other)).toBeUndefined();
+  });
+
+  test("the same token looks the same on every request", () => {
+    expect(page(ids[3][1])).toEqual(page(ids[3][1]));
   });
 });
