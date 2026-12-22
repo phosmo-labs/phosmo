@@ -22,23 +22,23 @@ import { TokenStats } from "./token-stats";
 
 // Who and what, as the token's card in Discover grown to the page's width: the
 // picture in its corner with the glow behind it, the name and the figures
-// beside it, and the founders band at the foot in the picture's colour. Below
-// 1024px the figures take the full width under the picture; on a phone the
-// links do too. The network has no chip while Monad is the only one
+// beside it, and the founders band at the foot in the picture's colour. It
+// stays low, so the chart starts high: nothing but the figures has a row of
+// its own, and those only below 1024px, under the picture. The network has no chip while Monad is the only one
 // (docs/design/app-structure.md).
 
 /** The card's box and its grid, for the loading state too. */
 export const headerCard =
-  "flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-surface p-2 md:gap-4 md:p-3";
+  "flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-border bg-surface p-2 md:gap-3 md:p-3";
 export const headerGrid =
-  "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 md:gap-x-5 md:gap-y-4 lg:grid-rows-[auto_auto] lg:gap-x-6";
-export const headerPicture = "size-20 rounded-lg md:size-24 lg:row-span-2 lg:size-40";
+  "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 md:gap-x-5 lg:grid-rows-[auto_auto]";
+export const headerPicture = "size-22 self-start rounded-lg md:size-20 lg:row-span-2 lg:size-32";
 export const headerName =
-  "flex min-w-0 max-md:contents md:items-start md:justify-between md:gap-6 md:pr-1 lg:self-start lg:pt-1";
-export const headerLinks = "flex shrink-0 items-center gap-2 max-md:col-span-2 max-md:px-1";
-export const headerStats = "max-lg:col-span-2 max-lg:px-1 lg:self-end lg:pb-1";
+  "flex min-w-0 flex-col justify-between gap-1 self-stretch md:flex-row md:items-center md:gap-6 md:pr-1 lg:items-start lg:self-start";
+export const headerLinks = "flex shrink-0 items-center gap-2 lg:pt-1";
+export const headerStats = "max-lg:col-span-2 max-lg:px-1 lg:self-end";
 export const headerBand =
-  "flex min-h-9 items-center justify-between gap-4 rounded-lg px-2.5 md:min-h-10 md:px-3";
+  "flex min-h-9 items-center justify-between gap-4 rounded-lg px-2.5 md:px-3";
 
 export function TokenHeader(props: { token: TokenDetails }) {
   return (
@@ -46,28 +46,26 @@ export function TokenHeader(props: { token: TokenDetails }) {
       style={pictureStyle(props.token)}
       class={cn(
         headerCard,
-        "picture-glow [--glow-at:48px_48px] md:[--glow-at:60px_60px] md:[--glow-size:288px] lg:[--glow-at:92px_92px] lg:[--glow-size:480px]",
+        "picture-glow [--glow-at:52px_52px] lg:[--glow-at:76px_76px] lg:[--glow-size:384px]",
       )}
     >
       <div class={headerGrid}>
         <TokenPicture
           token={props.token}
-          class={cn(headerPicture, "md:text-[3.625rem] lg:text-[6rem]")}
+          class={cn(headerPicture, "text-[3.25rem] md:text-5xl lg:text-[4.75rem]")}
         />
         <div class={headerName}>
-          <div class="flex min-w-0 flex-col gap-0.5 md:gap-1">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 class="min-w-0 text-2xl font-semibold wrap-anywhere md:text-4xl">
-                {props.token.name}
-              </h1>
-              <Badge variant="success" class="gap-1.5">
-                <span aria-hidden="true" class="size-1.5 rounded-full bg-current" />
-                Trading
-              </Badge>
-            </div>
+          <div class="flex min-w-0 flex-wrap items-center gap-x-2 md:items-baseline md:gap-x-3">
+            <h1 class="min-w-0 text-2xl font-semibold wrap-anywhere max-md:basis-full md:text-4xl">
+              {props.token.name}
+            </h1>
             <span class="text-sm font-medium text-text-muted md:text-base">
               ${props.token.ticker}
             </span>
+            <Badge variant="success" class="gap-1.5 max-md:-my-0.5 md:self-center">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-current" />
+              Trading
+            </Badge>
           </div>
           <TokenLinks token={props.token} />
         </div>
@@ -121,15 +119,15 @@ function TokenLinks(props: { token: TokenDetails }) {
           </ExternalLink>
         )}
       </Show>
-      <Button variant="outline" size="sm" onClick={share}>
+      <Button variant="outline" size="sm" onClick={share} class="max-md:w-8 max-md:px-0">
         <Share2 aria-hidden="true" class="size-4" />
-        Share
+        <span class="max-md:sr-only">Share</span>
       </Button>
       <ComingSoonButton
         tip="Reporting is coming soon"
         variant="ghost"
         size="sm"
-        class="text-text-muted max-md:-mr-2 max-md:ml-auto"
+        class="text-text-muted max-md:ml-auto max-md:px-1"
       >
         Report
       </ComingSoonButton>

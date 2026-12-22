@@ -22,22 +22,17 @@ function open(list?: string) {
 const link = (name: string) => screen.findByRole("link", { name });
 
 describe("<BackLink />", () => {
-  test("names the list it goes back to, with its filters", async () => {
+  test("says Back and keeps the list's address, with its filters", async () => {
     open("/?show=new&view=table");
     await waitFor(async () =>
-      expect(await link("Discover")).toHaveAttribute("href", "/?show=new&view=table"),
+      expect(await link("Back")).toHaveAttribute("href", "/?show=new&view=table"),
     );
-  });
-
-  test("a search is called that", async () => {
-    open("/?q=fern");
-    expect(await link("Search results")).toHaveAttribute("href", "/?q=fern");
   });
 
   test("a click goes back in history; one for a new tab doesn't", async () => {
     history.replaceState(null, "", "/?q=fern");
     open("/?q=fern");
-    const back = await link("Search results");
+    const back = await link("Back");
     const go = vi.spyOn(history, "go").mockImplementation(() => {});
     // jsdom can't open a link in a new tab: stop it once BackLink has seen it.
     const stop = (event: Event) => event.preventDefault();
@@ -51,7 +46,7 @@ describe("<BackLink />", () => {
   test("a new tab opened from a list leads to that list", async () => {
     vi.spyOn(document, "referrer", "get").mockReturnValue(`${location.origin}/?q=hoot`);
     open();
-    expect(await link("Search results")).toHaveAttribute("href", "/?q=hoot");
+    await waitFor(async () => expect(await link("Discover")).toHaveAttribute("href", "/?q=hoot"));
   });
 
   test.each(["", "https://example.com/?q=hoot"])("from %j it leads to Discover", async (from) => {

@@ -33,15 +33,15 @@ export function TokenPageSkeleton() {
         <div class={headerGrid}>
           <Skeleton class={headerPicture} />
           <div class={headerName}>
-            <div class="flex flex-col gap-2 md:gap-3">
-              <Skeleton class="h-6 w-36 md:h-9 md:w-56" />
+            <div class="flex flex-col gap-2 pt-1 md:h-10 md:flex-row md:items-center md:gap-3 md:pt-0">
+              <Skeleton class="h-6 w-32 md:h-8 md:w-40" />
               <Skeleton class="h-3 w-14" />
             </div>
             <div class={headerLinks}>
-              <Skeleton class="h-8 w-10 rounded-lg" />
-              <Skeleton class="h-8 w-10 rounded-lg" />
-              <Skeleton class="h-8 w-20 rounded-lg" />
-              <Skeleton class="h-3 w-11 max-md:ml-auto" />
+              <Skeleton class="size-8 rounded-lg" />
+              <Skeleton class="size-8 rounded-lg" />
+              <Skeleton class="h-8 w-8 rounded-lg md:w-21" />
+              <Skeleton class="h-3 w-11" />
             </div>
           </div>
           <div class={cn(statGrid, headerStats)}>
