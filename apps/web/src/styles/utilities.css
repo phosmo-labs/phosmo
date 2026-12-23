@@ -282,10 +282,9 @@
 }
 
 /*
- * The founders band at the foot of a token card, and the founders' tag in the
- * token page's header: surface-2 tinted by the picture's colour, 16 % in dark
- * and 12 % in light. `--band` is its paint, so a founder's cut ring can match
- * it.
+ * The founders band at the foot of a token card: surface-2 tinted by the
+ * picture's colour, 16 % in dark and 12 % in light. `--band` is its paint,
+ * so a founder's cut ring can match it.
  */
 @utility picture-band {
   --band: light-dark(

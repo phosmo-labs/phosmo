@@ -7,12 +7,13 @@ import { cn } from "~/lib/cn";
 import { ChartSkeleton } from "./price-chart";
 import { rows, sectionCard } from "./section-card";
 import {
-  headerBox,
   headerFacts,
   headerGrid,
+  headerLaunch,
   headerLinks,
   headerName,
   headerPicture,
+  headerStats,
   headerTicker,
 } from "./token-header";
 import { column, columns, tradeColumn } from "./token-page";
@@ -29,30 +30,31 @@ export function TokenPageSkeleton() {
       <p role="status" class="sr-only">
         Loading the token
       </p>
-      <div aria-busy="true" class={headerBox}>
-        <div class={headerGrid}>
-          <Skeleton class={headerPicture} />
-          <div class={cn(headerName, "h-8 md:h-10")}>
-            <Skeleton class="h-6 w-32 md:h-8 md:w-40" />
-          </div>
-          <div class={headerLinks}>
-            <Skeleton class="size-8 rounded-lg" />
-            <Skeleton class="size-8 rounded-lg" />
-            <Skeleton class="h-8 w-8 rounded-lg md:w-21" />
-            <Skeleton class="h-3 w-11 max-md:ml-auto" />
-          </div>
-          <div class={cn(headerTicker, "h-5 md:h-7")}>
-            <Skeleton class="h-3 w-12" />
-          </div>
-          <div class={headerFacts}>
-            <Skeleton class="h-7 w-52 rounded-full" />
-            <Skeleton class="h-3 w-14 md:w-56" />
-          </div>
+      <div aria-busy="true" class={headerGrid}>
+        <Skeleton class={headerPicture} />
+        <div class={cn(headerName, "h-8 md:h-10")}>
+          <Skeleton class="h-6 w-32 md:h-8 md:w-40" />
+          <Skeleton class="ml-auto h-7 w-14 rounded-md md:hidden" />
         </div>
-        <div class={statGrid}>
-          <StatSkeleton class={statCells.score} />
+        <div class={headerLinks}>
+          <Skeleton class="size-8 rounded-lg" />
+          <Skeleton class="size-8 rounded-lg" />
+          <Skeleton class="h-8 w-8 rounded-lg md:w-21" />
+          <Skeleton class="h-3 w-11 max-md:ml-auto md:mx-3" />
+        </div>
+        <div class={cn(headerTicker, "h-5 md:h-6")}>
+          <Skeleton class="h-3 w-12 md:w-40" />
+        </div>
+        <div class={headerFacts}>
+          <Skeleton class="h-3 w-28" />
+          <Skeleton class="h-3 w-14 max-md:ml-auto" />
+        </div>
+        <div class={headerLaunch}>
+          <Skeleton class="h-7 w-26 rounded-md" />
+          <Skeleton class="h-3 w-72" />
+        </div>
+        <div class={cn(statGrid, headerStats)}>
           <StatSkeleton class={statCells.marketCap} />
-          <StatSkeleton class={statCells.price} />
           <StatSkeleton class={statCells.volume} />
           <StatSkeleton class={statCells.liquidity} />
           <StatSkeleton class={statCells.holders} />
@@ -101,11 +103,14 @@ export function TokenPageSkeleton() {
         </div>
       </div>
       <TradeBarFrame>
-        <div class="flex flex-col gap-2">
-          <Skeleton class="h-3.5 w-20" />
-          <Skeleton class="h-3 w-22" />
+        <div class="flex items-center gap-2.5">
+          <Skeleton class="size-10 rounded-md" />
+          <div class="flex flex-col gap-2">
+            <Skeleton class="h-3.5 w-18" />
+            <Skeleton class="h-3 w-12" />
+          </div>
         </div>
-        <Skeleton class="h-10 w-38 rounded-lg" />
+        <Skeleton class="h-10 w-36 rounded-lg" />
       </TradeBarFrame>
     </>
   );

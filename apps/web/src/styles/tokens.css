@@ -91,6 +91,13 @@
   --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
   --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
 
+  /* The signals' icons: what a token did at launch, each in one colour
+     everywhere (brass lock, violet timer, aqua drops). None is green, red or
+     blue, which mean price and action. */
+  --signal-locks: light-dark(oklch(55% 0.115 75), oklch(82% 0.14 82));
+  --signal-countdown: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
+  --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
+
   /* Brushed metal: the hero plate and a token picture without an image
      (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
      avatar"). Six stops along the diagonal, then 1px lines, light over dark,
@@ -204,6 +211,9 @@
   --color-score-weak: var(--score-weak);
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
+  --color-signal-locks: var(--signal-locks);
+  --color-signal-countdown: var(--signal-countdown);
+  --color-signal-support: var(--signal-support);
   /* A bar split into parts that rank nothing (where a token's trading fee
      goes): greys from the strongest to the faintest, in the parts' order. */
   --color-split-1: var(--neutral-12);

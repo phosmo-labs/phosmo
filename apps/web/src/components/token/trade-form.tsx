@@ -4,13 +4,14 @@ import { createMemo, createSignal, Loading, Show } from "solid-js";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
+import { Price } from "~/components/ui/price";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Skeleton } from "~/components/ui/skeleton";
 import { toast } from "~/components/ui/toast";
 import { InfoTip } from "~/components/ui/tooltip";
 import { formatAmount, formatPercent, fromDecimal, toDecimal } from "~/lib/format";
 import { quoteTrade, type Side, tradeUnits } from "~/lib/quote";
-import { type TokenDetails, TRADING_FEE } from "~/lib/token";
+import { priceFromCap, type TokenDetails, TRADING_FEE } from "~/lib/token";
 import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
@@ -87,12 +88,16 @@ export function TradeForm(props: TradeFormProps) {
         </SegmentedControl>
 
         <Field invalid={short()} class="gap-2">
-          <div class="flex items-baseline justify-between gap-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <FieldLabel class="text-base font-semibold">
               {verb()} {props.token.ticker}
             </FieldLabel>
-            <span class="text-sm text-text-muted">
-              {side() === "buy" ? "with" : "for"} {props.token.pair}
+            <span class="text-sm whitespace-nowrap text-text-muted">
+              1 {props.token.ticker} ={" "}
+              <Price
+                value={priceFromCap(props.token.marketCap, props.token.pair)}
+                symbol={props.token.pair}
+              />
             </span>
           </div>
           <AmountInput

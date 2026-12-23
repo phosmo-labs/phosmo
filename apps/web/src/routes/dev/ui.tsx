@@ -93,6 +93,9 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "score-weak", bg: "score-track", min: 3 },
       { fg: "score-fair", bg: "score-track", min: 3 },
       { fg: "score-strong", bg: "score-track", min: 3 },
+      { fg: "signal-locks", bg: "surface-2", min: 3 },
+      { fg: "signal-countdown", bg: "surface-2", min: 3 },
+      { fg: "signal-support", bg: "surface-2", min: 3 },
     ],
   },
 ];

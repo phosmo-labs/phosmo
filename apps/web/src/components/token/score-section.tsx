@@ -6,6 +6,7 @@ import { ScoreBar, scoreFills, scoreLevel, scoreWords } from "~/components/ui/sc
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
+import { isPlainClick } from "~/lib/plain-click";
 import { scoreFactors } from "~/lib/score-factors";
 import { type ScoreFactorKey, scoreHref, type TokenDetails } from "~/lib/token";
 
@@ -15,11 +16,33 @@ import { rows, SectionCard, smallPrint } from "./section-card";
 // The score with what makes it up: each factor in a sentence about this
 // token, and its points.
 
+const anchor = "score";
+
+/**
+ * Spread on a link to this section. It is a real `#score`, so it works before
+ * any script runs and can be copied, but a click scrolls here and leaves the
+ * address alone: a new address is a new step in history, and Back would lead
+ * to the top of the token instead of the list it was opened from.
+ */
+export const scoreLink = {
+  href: `#${anchor}`,
+  onClick(event: MouseEvent) {
+    const section = document.getElementById(anchor);
+    if (!section || !isPlainClick(event)) return;
+    event.preventDefault();
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: still ? "instant" : "smooth" });
+    // Tab goes on from here, as after a jump to an anchor.
+    section.focus({ preventScroll: true });
+  },
+};
+
 export function ScoreSection(props: { token: TokenDetails }) {
   const level = () => scoreLevel(props.token.score);
   return (
     <SectionCard
       title="Score"
+      anchor={anchor}
       note={
         // The bar under it says all of this to a screen reader.
         <span aria-hidden="true" class="flex items-center gap-2.5">

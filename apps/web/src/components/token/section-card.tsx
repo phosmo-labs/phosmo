@@ -19,6 +19,8 @@ type SectionCardProps = {
   /** At the right of the title: a count, a filter. */
   note?: JSX.Element;
   children: JSX.Element;
+  /** Its id, when something on the page leads to it. */
+  anchor?: string;
   class?: string;
 };
 
@@ -28,7 +30,13 @@ export function SectionCard(props: SectionCardProps) {
   // Resolved once: `Show`'s check and the slot would each build it again.
   const note = children(() => props.note);
   return (
-    <Card role="region" aria-labelledby={id} class={cn(sectionCard, props.class)}>
+    <Card
+      role="region"
+      aria-labelledby={id}
+      id={props.anchor}
+      tabindex={props.anchor ? -1 : undefined}
+      class={cn(sectionCard, props.anchor && "scroll-mt-18 md:scroll-mt-20", props.class)}
+    >
       <div class="flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-(--card-inset)">
         <h2 id={id} class="text-base font-semibold">
           {props.title}

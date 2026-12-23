@@ -3,53 +3,30 @@ import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 
 import { PairAmount } from "~/components/discover/token-card";
-import { Price, PriceChange } from "~/components/ui/price";
-import { scoreFills, scoreLevel, scoreWords } from "~/components/ui/score-bar";
+import { PriceChange } from "~/components/ui/price";
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
-import { formatCount, formatPrice } from "~/lib/format";
-import { priceFromCap, type TokenDetails } from "~/lib/token";
+import { formatCount } from "~/lib/format";
+import type { TokenDetails } from "~/lib/token";
 
-// The page's figures in a row split by lines, the score first: it is what
-// Phosmo adds to them. A phone and a tablet show it beside the name instead,
-// and leave out the volume, which says least about whether to buy.
+// The four figures a buyer weighs first. The price is not one of them: with a
+// fixed supply it says what the market cap says, and it stands in the trade
+// box, where it is used, and on the chart.
 
-/**
- * Where each figure sits: a cross of lines on a phone, a row from the tablet
- * up. A long price takes room from the others rather than run into them.
- */
+/** Where each figure sits: a cross of lines on a phone, a row from the tablet up. */
 export const statGrid =
-  "grid grid-cols-[minmax(0,1fr)_minmax(max-content,1fr)] md:grid-cols-[repeat(4,minmax(max-content,1fr))] lg:grid-cols-[repeat(6,minmax(max-content,1fr))]";
+  "grid grid-cols-2 md:grid-cols-[repeat(4,minmax(max-content,1fr))] xl:grid-cols-[repeat(4,max-content)]";
 
 export const statCells = {
-  score: "pr-5 max-lg:hidden",
-  marketCap: "pr-3 pb-2.5 md:pr-5 md:pb-0 lg:border-l lg:pl-5",
-  price: "border-l pb-2.5 pl-4 md:px-5 md:pb-0",
-  volume: "border-l px-5 max-lg:hidden",
-  liquidity: "border-t pt-2.5 pr-3 md:border-t-0 md:border-l md:pt-0 md:pl-5",
+  marketCap: "pr-3 pb-2.5 md:pr-5 md:pb-0",
+  volume: "border-l pb-2.5 pl-4 md:px-5 md:pb-0",
+  liquidity: "border-t pt-2.5 pr-3 md:border-t-0 md:border-l md:px-5 md:pt-0",
   holders: "border-t border-l pt-2.5 pl-4 md:border-t-0 md:pt-0 md:pl-5",
 };
 
-export function TokenStats(props: { token: TokenDetails }) {
-  const level = () => scoreLevel(props.token.score);
+export function TokenStats(props: { token: TokenDetails; class?: string }) {
   return (
-    <dl class={statGrid}>
-      <Stat
-        label="Score"
-        class={statCells.score}
-        value={
-          <>
-            {props.token.score}
-            <span class="text-sm font-normal text-text-muted"> / 100</span>
-          </>
-        }
-        note={
-          <span class="flex items-center gap-1.5">
-            <span aria-hidden="true" class={cn("size-2 rounded-full", scoreFills[level()])} />
-            {scoreWords[level()]}
-          </span>
-        }
-      />
+    <dl class={cn(statGrid, props.class)}>
       <Stat
         label="Market cap"
         class={statCells.marketCap}
@@ -58,23 +35,6 @@ export function TokenStats(props: { token: TokenDetails }) {
           <span class="flex items-center gap-1">
             <PriceChange value={props.token.change24h} icon="triangle" /> today
           </span>
-        }
-      />
-      <Stat
-        label="Price"
-        class={statCells.price}
-        value={
-          <Price
-            value={priceFromCap(props.token.marketCap, props.token.pair)}
-            symbol={props.token.pair}
-            class="[&>span]:text-text"
-          />
-        }
-        note={
-          <>
-            Launch<span class="max-md:hidden"> price</span>{" "}
-            {formatPrice(priceFromCap(props.token.launchCap, props.token.pair))}
-          </>
         }
       />
       <Stat

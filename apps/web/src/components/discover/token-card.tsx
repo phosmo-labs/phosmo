@@ -101,7 +101,7 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
   );
 }
 
-type Signal = { Icon: typeof Lock; name: string; tip: string };
+type Signal = { Icon: typeof Lock; name: string; tip: string; color: string };
 
 /** What a token did at launch that the score counts, as icons: 0 to 3. */
 function signals(token: Token): Signal[] {
@@ -112,16 +112,23 @@ function signals(token: Token): Signal[] {
       Icon: Lock,
       name: "founders locked",
       tip: `Founders locked for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
+      color: "text-signal-locks",
     });
   }
   if (token.countdown) {
-    list.push({ Icon: Timer, name: "countdown", tip: "Launched after a countdown" });
+    list.push({
+      Icon: Timer,
+      name: "countdown",
+      tip: "Launched after a countdown",
+      color: "text-signal-countdown",
+    });
   }
   if (token.lpSupport) {
     list.push({
       Icon: Droplets,
       name: "LP support",
       tip: "LP support: part of the fee goes back into the pool",
+      color: "text-signal-support",
     });
   }
   return list;
@@ -133,33 +140,52 @@ function signals(token: Token): Signal[] {
  * short ("Signals: founders locked, countdown"), the tip in full. With a
  * fine pointer it sits above the card's link, as the score does; on touch a
  * tap opens the token. No signals, no button. `class` sets the icons' gap and
- * size.
+ * size. The token page, where nothing lies under them, makes them a link to
+ * the score (`href`) and has room to write each one out (`words`).
  */
-export function Signals(props: { token: Token; class?: string }) {
+export function Signals(props: {
+  token: Token;
+  words?: boolean;
+  href?: string;
+  onClick?: (event: MouseEvent) => void;
+  class?: string;
+}) {
   const list = () => signals(props.token);
+  const Trigger = dynamic(() => (props.href ? "a" : "button"));
   return (
     <Show when={list().length > 0}>
       <Tooltip type="description">
         <TooltipTrigger
           render={(part) => (
-            <button
+            <Trigger
               {...part}
-              type="button"
+              {...(props.href ? { href: props.href, onClick: props.onClick } : { type: "button" })}
               aria-label={`Signals: ${list()
                 .map((signal) => signal.name)
                 .join(", ")}`}
               class={cn(
-                "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
+                "flex items-center gap-1.5 rounded-xs",
+                !props.href && "pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
                 props.class,
               )}
             >
               <For each={list()} keyed={(signal) => signal.name}>
                 {(signal) => {
                   const Icon = dynamic(() => signal().Icon);
-                  return <Icon aria-hidden="true" class="size-3 shrink-0" />;
+                  const icon = () => (
+                    <Icon aria-hidden="true" class={cn("size-3 shrink-0", signal().color)} />
+                  );
+                  return (
+                    <Show when={props.words} fallback={icon()}>
+                      <span class="flex items-center gap-1.5 whitespace-nowrap">
+                        {icon()}
+                        <span class="first-letter:uppercase">{signal().name}</span>
+                      </span>
+                    </Show>
+                  );
                 }}
               </For>
-            </button>
+            </Trigger>
           )}
         />
         <TooltipContent class="flex max-w-72 flex-col gap-1.5">
@@ -168,7 +194,10 @@ export function Signals(props: { token: Token; class?: string }) {
               const Icon = dynamic(() => signal().Icon);
               return (
                 <div class="flex gap-2">
-                  <Icon aria-hidden="true" class="mt-0.75 size-3.5 shrink-0 text-text-muted" />
+                  <Icon
+                    aria-hidden="true"
+                    class={cn("mt-0.75 size-3.5 shrink-0", signal().color)}
+                  />
                   <span>
                     {signal().tip}
                     <span class="sr-only">.</span>

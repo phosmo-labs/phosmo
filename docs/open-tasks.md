@@ -27,7 +27,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Picture colour at upload**: cards tint with the token's picture colour; the mock tokens set it by hand, and a token without one takes its hue from its address. Take it from the picture when it is uploaded. With the create flow. → `apps/web/src/lib/picture-color.ts`
 - **Router query proxies**: `location.query` and the `useSearchParams()` params make a memo on the router's owner the first time each key is read, which Solid flags as `RUN_WITH_ANCESTOR_OWNER`; Discover, the header and search read `location.search` instead. Report it to `@solidjs/router`, and go back to `useSearchParams` once it's fixed. → `apps/web/src/lib/tokens.ts`
 - **Explorer links for Address**: link a contract, wallet or transaction to the chain's explorer. With the chain config. → `apps/web/src/components/ui/address.tsx`
-- **Token page colours to Figma**: the fee bar added `split-1` to `split-4`, four neutrals from strong to faint. Match them in "Phosmo / Product (mockups)". → `apps/web/src/styles/tokens.css`
+- **Token page colours to Figma**: the fee bar added `split-1` to `split-4`, four neutrals from strong to faint, and the signals' icons `signal-locks`, `signal-countdown` and `signal-support`. Match them in "Phosmo / Product (mockups)". → `apps/web/src/styles/tokens.css`
 
 ## Fonts
 

@@ -33,11 +33,35 @@ describe("<TokenPage />", () => {
     expect(facts).toContain("Launched 6 days ago");
   });
 
-  test("the founders sit on the picture's colour, as in their band on the card", () => {
-    page({ color: "#7fa23c" });
-    const band = screen.getByRole("banner").querySelector<HTMLElement>(".picture-band");
-    expect(band?.style.getPropertyValue("--picture")).toBe("#7fa23c");
-    expect(band).toHaveTextContent("mossy.eth");
+  test("the header's score and signals lead to the score, and the address stays", () => {
+    page();
+    const scroll = vi.fn<Element["scrollIntoView"]>();
+    // jsdom has no layout to scroll.
+    section("Score").scrollIntoView = scroll;
+    const header = within(screen.getByRole("banner"));
+    const links = [
+      ...header.getAllByRole("link", { name: /^Score ?84 ?of 100, Strong/ }),
+      ...header.getAllByRole("link", { name: "Signals: founders locked, countdown, LP support" }),
+    ];
+    // jsdom drops the spaces around the number. Each once for a phone and once for the rest; CSS shows one.
+    expect(links).toHaveLength(4);
+    for (const [i, link] of links.entries()) {
+      expect(link).toHaveAttribute("href", "#score");
+      fireEvent.click(link);
+      expect(scroll).toHaveBeenCalledTimes(i + 1);
+      expect(section("Score")).toHaveFocus();
+      (document.activeElement as HTMLElement).blur();
+    }
+    expect(location.hash).toBe("");
+  });
+
+  test("its figures leave the price to the trade box", () => {
+    page();
+    const labels = [...screen.getByRole("banner").querySelectorAll("dt")].map(spoken);
+    expect(labels).toEqual(["Market cap", "Volume (24h)", "Liquidity", "Holders"]);
+    expect(screen.getByRole("complementary", { name: "Trade" })).toHaveTextContent(
+      "1 FERN = 0.0002314 MON",
+    );
   });
 
   test("links out in a new tab, only where the founders gave a link", () => {
@@ -144,8 +168,9 @@ describe("<TokenPage />", () => {
     expect(holders).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("its bar opens the trade form on the side pressed", async () => {
-    page();
+  test("its bar names the token and opens the trade form on the side pressed", async () => {
+    const { container } = page();
+    expect(container.querySelector("[data-slot=trade-bar]")).toHaveTextContent("Fernling$FERN");
     fireEvent.click(screen.getByRole("button", { name: "Sell" }));
     const dialog = await screen.findByRole("dialog", { name: "Trade Fernling" });
     expect(within(dialog).getByRole("radio", { name: "Sell" })).toBeChecked();
