@@ -32,26 +32,25 @@ export function TokenPageSkeleton() {
       </p>
       <div aria-busy="true" class={headerGrid}>
         <Skeleton class={headerPicture} />
-        <div class={cn(headerName, "h-8 md:h-10")}>
+        <div class={cn(headerName, "flex h-8 items-center md:h-10")}>
           <Skeleton class="h-6 w-32 md:h-8 md:w-40" />
-          <Skeleton class="ml-auto h-7 w-14 rounded-md md:hidden" />
         </div>
-        <div class={headerLinks}>
+        <div class={cn(headerLinks, "max-md:hidden")}>
           <Skeleton class="size-8 rounded-lg" />
           <Skeleton class="size-8 rounded-lg" />
-          <Skeleton class="h-8 w-8 rounded-lg md:w-21" />
-          <Skeleton class="h-3 w-11 max-md:ml-auto md:mx-3" />
+          <Skeleton class="h-8 w-21 rounded-lg" />
+          <Skeleton class="mx-3 h-3 w-11" />
         </div>
         <div class={cn(headerTicker, "h-5 md:h-6")}>
-          <Skeleton class="h-3 w-12 md:w-40" />
-        </div>
-        <div class={headerFacts}>
-          <Skeleton class="h-3 w-28" />
-          <Skeleton class="h-3 w-14 max-md:ml-auto" />
+          <Skeleton class="h-3 w-28 md:w-72" />
         </div>
         <div class={headerLaunch}>
           <Skeleton class="h-7 w-26 rounded-md" />
-          <Skeleton class="h-3 w-72" />
+          <Skeleton class="h-3 w-44 max-md:hidden" />
+        </div>
+        <div class={headerFacts}>
+          <Skeleton class="h-3 w-28" />
+          <Skeleton class="ml-auto h-3 w-28" />
         </div>
         <div class={cn(statGrid, headerStats)}>
           <StatSkeleton class={statCells.marketCap} />

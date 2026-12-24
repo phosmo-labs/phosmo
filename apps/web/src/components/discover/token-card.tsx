@@ -101,14 +101,22 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
   );
 }
 
-type Signal = { Icon: typeof Lock; name: string; tip: string; color: string };
+export type Signal = {
+  key: "locks" | "countdown" | "support";
+  Icon: typeof Lock;
+  name: string;
+  tip: string;
+  /** The icon's colour, the same everywhere. */
+  color: string;
+};
 
-/** What a token did at launch that the score counts, as icons: 0 to 3. */
-function signals(token: Token): Signal[] {
+/** What a token did at launch that the score counts: 0 to 3 signals. */
+export function signalsOf(token: Token): Signal[] {
   const list: Signal[] = [];
   if (foundersLocked(token)) {
     const days = shortestLock(token);
     list.push({
+      key: "locks",
       Icon: Lock,
       name: "founders locked",
       tip: `Founders locked for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
@@ -117,6 +125,7 @@ function signals(token: Token): Signal[] {
   }
   if (token.countdown) {
     list.push({
+      key: "countdown",
       Icon: Timer,
       name: "countdown",
       tip: "Launched after a countdown",
@@ -125,6 +134,7 @@ function signals(token: Token): Signal[] {
   }
   if (token.lpSupport) {
     list.push({
+      key: "support",
       Icon: Droplets,
       name: "LP support",
       tip: "LP support: part of the fee goes back into the pool",
@@ -140,56 +150,37 @@ function signals(token: Token): Signal[] {
  * short ("Signals: founders locked, countdown"), the tip in full. With a
  * fine pointer it sits above the card's link, as the score does; on touch a
  * tap opens the token. No signals, no button. `class` sets the icons' gap and
- * size. The token page, where nothing lies under them, makes them a link to
- * the score (`href`) and has room to write each one out (`words`).
+ * size. The token page shows them as badges (token/signal-badges.tsx).
  */
-export function Signals(props: {
-  token: Token;
-  words?: boolean;
-  href?: string;
-  onClick?: (event: MouseEvent) => void;
-  class?: string;
-}) {
-  const list = () => signals(props.token);
-  const Trigger = dynamic(() => (props.href ? "a" : "button"));
+export function Signals(props: { token: Token; class?: string }) {
+  const list = () => signalsOf(props.token);
   return (
     <Show when={list().length > 0}>
       <Tooltip type="description">
         <TooltipTrigger
           render={(part) => (
-            <Trigger
+            <button
               {...part}
-              {...(props.href ? { href: props.href, onClick: props.onClick } : { type: "button" })}
+              type="button"
               aria-label={`Signals: ${list()
                 .map((signal) => signal.name)
                 .join(", ")}`}
               class={cn(
-                "flex items-center gap-1.5 rounded-xs",
-                !props.href && "pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
+                "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
                 props.class,
               )}
             >
-              <For each={list()} keyed={(signal) => signal.name}>
+              <For each={list()} keyed={(signal) => signal.key}>
                 {(signal) => {
                   const Icon = dynamic(() => signal().Icon);
-                  const icon = () => (
-                    <Icon aria-hidden="true" class={cn("size-3 shrink-0", signal().color)} />
-                  );
-                  return (
-                    <Show when={props.words} fallback={icon()}>
-                      <span class="flex items-center gap-1.5 whitespace-nowrap">
-                        {icon()}
-                        <span class="first-letter:uppercase">{signal().name}</span>
-                      </span>
-                    </Show>
-                  );
+                  return <Icon aria-hidden="true" class={cn("size-3 shrink-0", signal().color)} />;
                 }}
               </For>
-            </Trigger>
+            </button>
           )}
         />
         <TooltipContent class="flex max-w-72 flex-col gap-1.5">
-          <For each={list()} keyed={(signal) => signal.name}>
+          <For each={list()} keyed={(signal) => signal.key}>
             {(signal) => {
               const Icon = dynamic(() => signal().Icon);
               return (

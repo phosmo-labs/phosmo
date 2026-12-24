@@ -28,6 +28,7 @@ import { lockedSummary } from "./locks";
 import { MarketCard } from "./market-card";
 import { PositionCard } from "./position-card";
 import { PriceChart } from "./price-chart";
+import { ReportButton } from "./report-button";
 import { ScoreSection } from "./score-section";
 import { SectionCard } from "./section-card";
 import { TokenHeader } from "./token-header";
@@ -66,6 +67,7 @@ export function TokenPage(props: { token: TokenDetails }) {
           <ScoreSection token={props.token} />
           <SectionCards token={props.token} />
           <SectionAccordion token={props.token} />
+          <ReportButton class="self-center md:hidden">Report this token</ReportButton>
         </div>
         <aside aria-label="Trade" class={tradeColumn}>
           <Card class="rounded-2xl">

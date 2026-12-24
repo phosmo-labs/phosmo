@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
@@ -33,7 +33,7 @@ describe("<TokenPage />", () => {
     expect(facts).toContain("Launched 6 days ago");
   });
 
-  test("the header's score and signals lead to the score, and the address stays", () => {
+  test("the header's score, badges and launch lead to the score, and the address stays", () => {
     page();
     const scroll = vi.fn<Element["scrollIntoView"]>();
     // jsdom has no layout to scroll.
@@ -41,10 +41,13 @@ describe("<TokenPage />", () => {
     const header = within(screen.getByRole("banner"));
     const links = [
       ...header.getAllByRole("link", { name: /^Score ?84 ?of 100, Strong/ }),
-      ...header.getAllByRole("link", { name: "Signals: founders locked, countdown, LP support" }),
+      ...header.getAllByRole("link", { name: "Founders locked" }),
+      ...header.getAllByRole("link", { name: "LP support" }),
+      ...header.getAllByRole("link", { name: "30m countdown" }),
     ];
-    // jsdom drops the spaces around the number. Each once for a phone and once for the rest; CSS shows one.
-    expect(links).toHaveLength(4);
+    // jsdom drops the spaces around the number. All but the score stand once for a phone and once
+    // for the rest; CSS shows one.
+    expect(links).toHaveLength(7);
     for (const [i, link] of links.entries()) {
       expect(link).toHaveAttribute("href", "#score");
       fireEvent.click(link);
@@ -53,6 +56,32 @@ describe("<TokenPage />", () => {
       (document.activeElement as HTMLElement).blur();
     }
     expect(location.hash).toBe("");
+  });
+
+  test("a badge for each signal, but the countdown, which the launch names in words", () => {
+    page();
+    const badges = screen.getAllByRole("list", { name: "Signals" })[0];
+    const names = () =>
+      within(badges)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("aria-label"));
+    expect(names()).toEqual(["Founders locked", "LP support"]);
+    expect(
+      within(badges).getByRole("link", { name: "Founders locked" }),
+    ).toHaveAccessibleDescription("Founders locked for 90 days or more");
+    cleanup();
+    page({ lpSupport: false, founders: [] });
+    expect(screen.queryByRole("list", { name: "Signals" })).toBeNull();
+  });
+
+  test.each([
+    ["Instant launch", undefined],
+    ["15m countdown", 15],
+    ["1h countdown", 60],
+  ])("says how it was launched: %s", (label, minutes) => {
+    page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
+    const header = within(screen.getByRole("banner"));
+    expect(header.getAllByRole("link", { name: label })).toHaveLength(2);
   });
 
   test("its figures leave the price to the trade box", () => {

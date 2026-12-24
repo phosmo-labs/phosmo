@@ -37,7 +37,7 @@ export function BackLink() {
         event.preventDefault();
         navigate(-1);
       }}
-      class="-mx-2 -my-1 flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-base font-medium text-text-muted transition-colors duration-fast hover:text-text md:-mb-4.5"
+      class="-mx-2 -mt-1 flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-base font-medium text-text-muted transition-colors duration-fast hover:text-text md:-mb-2.5"
     >
       <ArrowLeft aria-hidden="true" class="size-4.5" />
       Back

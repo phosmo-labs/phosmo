@@ -293,3 +293,15 @@
   );
   background-color: var(--band);
 }
+
+/*
+ * A signal's round badge on the token page: the page tinted by the signal's
+ * colour, which is the element's text colour, with an edge of the same and a
+ * gap in the page's colour that parts it from the badge it overlaps.
+ */
+@utility signal-disc {
+  background-color: color-mix(in oklab, currentcolor 18%, var(--color-bg));
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    inset 0 0 0 1px color-mix(in oklab, currentcolor 34%, transparent);
+}
