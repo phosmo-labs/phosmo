@@ -33,45 +33,47 @@ describe("<TokenPage />", () => {
     expect(facts).toContain("Launched 6 days ago");
   });
 
-  test("the header's score, badges and launch lead to the score, and the address stays", () => {
+  test("the header's score leads to the score's details, and the address stays", () => {
     page();
     const scroll = vi.fn<Element["scrollIntoView"]>();
     // jsdom has no layout to scroll.
     section("Score").scrollIntoView = scroll;
-    const header = within(screen.getByRole("banner"));
-    const links = [
-      ...header.getAllByRole("link", { name: /^Score ?84 ?of 100, Strong/ }),
-      ...header.getAllByRole("link", { name: "Founders locked" }),
-      ...header.getAllByRole("link", { name: "LP support" }),
-      ...header.getAllByRole("link", { name: "30m countdown" }),
-    ];
-    // jsdom drops the spaces around the number. All but the score stand once for a phone and once
-    // for the rest; CSS shows one.
-    expect(links).toHaveLength(7);
-    for (const [i, link] of links.entries()) {
-      expect(link).toHaveAttribute("href", "#score");
-      fireEvent.click(link);
-      expect(scroll).toHaveBeenCalledTimes(i + 1);
-      expect(section("Score")).toHaveFocus();
-      (document.activeElement as HTMLElement).blur();
-    }
+    // jsdom drops the spaces around the number.
+    const link = within(screen.getByRole("banner")).getByRole("link", {
+      name: /^Score ?84 ?of 100, Strong/,
+    });
+    expect(link).toHaveAttribute("href", "#score");
+    fireEvent.click(link);
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(section("Score")).toHaveFocus();
     expect(location.hash).toBe("");
   });
 
   test("a badge for each signal, but the countdown, which the launch names in words", () => {
     page();
-    const badges = screen.getAllByRole("list", { name: "Signals" })[0];
-    const names = () =>
-      within(badges)
-        .getAllByRole("link")
-        .map((link) => link.getAttribute("aria-label"));
-    expect(names()).toEqual(["Founders locked", "LP support"]);
-    expect(
-      within(badges).getByRole("link", { name: "Founders locked" }),
-    ).toHaveAccessibleDescription("Founders locked for 90 days or more");
+    const badges = within(screen.getAllByRole("list", { name: "Signals" })[0]);
+    expect(badges.getAllByRole("button").map((badge) => badge.getAttribute("aria-label"))).toEqual([
+      "Founders locked",
+      "LP support",
+    ]);
+    expect(badges.getByRole("button", { name: "Founders locked" })).toHaveAccessibleDescription(
+      "Founders locked for 90 days or more",
+    );
     cleanup();
     page({ lpSupport: false, founders: [] });
     expect(screen.queryByRole("list", { name: "Signals" })).toBeNull();
+  });
+
+  test("a press on a badge shows its tip and stays where it is", async () => {
+    page();
+    const scroll = vi.fn<Element["scrollIntoView"]>();
+    section("Score").scrollIntoView = scroll;
+    const badges = within(screen.getAllByRole("list", { name: "Signals" })[0]);
+    fireEvent.click(badges.getByRole("button", { name: "LP support" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "LP support: part of the fee goes back into the pool",
+    );
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   test.each([
@@ -81,7 +83,9 @@ describe("<TokenPage />", () => {
   ])("says how it was launched: %s", (label, minutes) => {
     page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
     const header = within(screen.getByRole("banner"));
-    expect(header.getAllByRole("link", { name: label })).toHaveLength(2);
+    // Once for a phone and once for the rest; CSS shows one. It leads nowhere.
+    expect(header.getAllByText(label)).toHaveLength(2);
+    expect(header.queryByRole("link", { name: label })).toBeNull();
   });
 
   test("its figures leave the price to the trade box", () => {

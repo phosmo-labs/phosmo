@@ -47,9 +47,9 @@ export const headerPicture =
 export const headerName = "col-start-2 row-start-1 min-w-0";
 export const headerLinks =
   "col-start-3 row-start-1 -mr-2 flex shrink-0 items-center self-start md:mt-1 md:-mr-3 md:gap-2 md:justify-self-end";
-const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted";
+const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted md:text-base";
 export const headerTicker = cn(line, "col-start-2 col-end-4 row-start-2 md:h-6 xl:col-end-3");
-export const headerLaunch = cn(line, "col-start-2 col-end-4 row-start-3 h-7 xl:col-end-3");
+export const headerLaunch = cn(line, "col-start-2 col-end-4 row-start-3 h-7 md:h-8 xl:col-end-3");
 export const headerFacts = cn(line, "col-start-1 col-end-4 row-start-4 mt-2 h-6 md:hidden");
 export const headerStats =
   "col-start-1 col-end-4 row-start-5 mt-3 md:row-start-4 xl:col-start-3 xl:row-start-2 xl:row-end-4 xl:mt-0";
@@ -64,7 +64,7 @@ export function TokenHeader(props: { token: TokenDetails }) {
       <div class={headerName}>
         <h1
           class={cn(
-            "inline text-2xl font-semibold wrap-anywhere md:text-4xl",
+            "inline text-2xl font-semibold wrap-anywhere max-[22.5rem]:text-lg md:text-4xl",
             // Beside the links a phone has room for about twelve letters a line.
             props.token.name.length > 16 && "max-md:text-lg max-md:leading-snug",
           )}
@@ -85,7 +85,7 @@ export function TokenHeader(props: { token: TokenDetails }) {
         <Address
           value={props.token.address}
           kind="token address"
-          class="-mr-1 shrink-0 max-md:hidden [&_button]:size-6 [&_button]:rounded-sm [&_button]:text-text-muted [&_button]:hover:text-text [&_svg]:size-3.5"
+          class="-mr-1 shrink-0 max-md:hidden [&_.font-mono]:text-[0.9375em] [&_button]:size-6 [&_button]:rounded-sm [&_button]:text-text-muted [&_button]:hover:text-text"
         />
         <Rule class="max-md:hidden" />
         <Founders token={props.token} class="max-md:hidden" />
@@ -121,7 +121,7 @@ function Founders(props: { token: TokenDetails; class?: string }) {
   return (
     <p class={cn("flex min-w-0 items-center gap-2", props.class)}>
       <FounderFaces founders={props.token.founders} class="[--band:var(--color-bg)]" />
-      <FounderName founders={props.token.founders} class="text-sm" />
+      <FounderName founders={props.token.founders} class="text-sm md:text-base" />
     </p>
   );
 }
@@ -135,48 +135,27 @@ function Age(props: { token: TokenDetails; class?: string }) {
   );
 }
 
-/** At once or after a countdown, and how long that was. It leads to the score, as the badges do. */
+/** At once or after a countdown, and how long that was. */
 function LaunchKind(props: { token: TokenDetails; class?: string }) {
   return (
-    <Tooltip type="description">
-      <TooltipTrigger
-        render={(part) => (
-          <a
-            {...part}
-            {...scoreLink}
-            class={cn(
-              "flex shrink-0 items-center gap-1.5 rounded-xs whitespace-nowrap transition-colors duration-fast hover:text-text",
-              props.class,
-            )}
-          >
-            <Show
-              when={props.token.auction}
-              fallback={
-                <>
-                  <Zap aria-hidden="true" class="size-4" />
-                  Instant launch
-                </>
-              }
-            >
-              {(auction) => (
-                <>
-                  <Timer aria-hidden="true" class="size-4 text-signal-countdown" />
-                  {shortMinutes(auction().minutes)} countdown
-                </>
-              )}
-            </Show>
-          </a>
+    <p class={cn("flex shrink-0 items-center gap-1.5 whitespace-nowrap", props.class)}>
+      <Show
+        when={props.token.auction}
+        fallback={
+          <>
+            <Zap aria-hidden="true" class="size-4 md:size-4.5" />
+            Instant launch
+          </>
+        }
+      >
+        {(auction) => (
+          <>
+            <Timer aria-hidden="true" class="size-4 text-signal-countdown md:size-4.5" />
+            {shortMinutes(auction().minutes)} countdown
+          </>
         )}
-      />
-      <TooltipContent>
-        <Show
-          when={props.token.auction}
-          fallback="Trading opened at once, without a countdown before it."
-        >
-          Bids set the launch price in a countdown before trading opened.
-        </Show>
-      </TooltipContent>
-    </Tooltip>
+      </Show>
+    </p>
   );
 }
 
@@ -188,7 +167,12 @@ function shortMinutes(minutes: number) {
 /** The score in short: a press scrolls to what makes it up. */
 function ScoreButton(props: { value: number }) {
   return (
-    <Button {...scoreLink} variant="outline" size="sm" class="h-7 gap-1.5 rounded-md px-2.5">
+    <Button
+      {...scoreLink}
+      variant="outline"
+      size="sm"
+      class="h-7 gap-1.5 rounded-md px-2.5 md:h-8 md:text-base"
+    >
       <ScoreDot value={props.value} class="gap-1.5 font-semibold" />
       <span aria-hidden="true" class="font-normal text-text-muted">
         {scoreWords[scoreLevel(props.value)]}

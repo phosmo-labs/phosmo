@@ -11,7 +11,9 @@ describe("<Address />", () => {
   test("cut in the middle, full in the title, with a named copy button", () => {
     render(() => <Address value={address} />);
     expect(screen.getByText("0x71c4…2f00")).toHaveAttribute("title", address);
-    expect(screen.getByRole("button", { name: "Copy address" })).toBeInTheDocument();
+    const copy = screen.getByRole("button", { name: "Copy address" });
+    // The icon says it, so it has no tip.
+    expect(copy).not.toHaveAttribute("aria-describedby");
   });
 
   test("short values stay whole", () => {

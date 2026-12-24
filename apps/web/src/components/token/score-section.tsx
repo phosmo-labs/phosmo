@@ -51,7 +51,8 @@ export function ScoreSection(props: { token: TokenDetails }) {
             {scoreWords[level()]}
           </Badge>
           <span class="tabular-nums">
-            <span class="text-xl font-semibold text-text">{props.token.score}</span> / 100
+            <span class="text-xl font-semibold text-text md:text-2xl">{props.token.score}</span> /
+            100
           </span>
         </span>
       }

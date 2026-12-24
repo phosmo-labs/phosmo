@@ -30,7 +30,7 @@ import { PositionCard } from "./position-card";
 import { PriceChart } from "./price-chart";
 import { ReportButton } from "./report-button";
 import { ScoreSection } from "./score-section";
-import { SectionCard } from "./section-card";
+import { SectionCard, sectionTitle } from "./section-card";
 import { TokenHeader } from "./token-header";
 import { TradeBar } from "./trade-bar";
 import { TradeForm } from "./trade-form";
@@ -119,11 +119,7 @@ function SectionAccordion(props: { token: TokenDetails }) {
       <Section value="holders" title="Holders" note={formatCount(props.token.holders)}>
         <HoldersList token={props.token} />
       </Section>
-      <Section
-        value="fees"
-        title="Where the trading fee goes"
-        note={`${formatPercent(TRADING_FEE)} per trade`}
-      >
+      <Section value="fees" title="Where the trading fee goes" note={formatPercent(TRADING_FEE)}>
         <p class="text-text-muted">
           <FeeNote token={props.token} />
         </p>
@@ -153,7 +149,7 @@ function Section(props: {
   return (
     <AccordionItem value={props.value}>
       <AccordionHeader render={(part) => <h2 {...part} />}>
-        <AccordionTrigger class="text-base font-semibold">
+        <AccordionTrigger class={sectionTitle}>
           <span class="shrink-0">{props.title}</span>{" "}
           <span class="flex min-w-0 flex-1 justify-end truncate text-sm font-normal text-text-muted">
             {props.note}

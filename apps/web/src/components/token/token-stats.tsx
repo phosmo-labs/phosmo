@@ -82,7 +82,9 @@ function Stat(props: { label: string; value: JSX.Element; note: JSX.Element; cla
   return (
     <div class={cn("flex min-w-0 flex-col border-border tabular-nums", props.class)}>
       <dt class="text-sm text-text-muted">{props.label}</dt>
-      <dd class="text-lg font-semibold max-[22.5rem]:text-base md:text-xl">{props.value}</dd>
+      <dd class="text-lg font-semibold max-[22.5rem]:text-base md:text-2xl md:leading-7">
+        {props.value}
+      </dd>
       <dd class="text-sm text-text-muted">{props.note}</dd>
     </div>
   );

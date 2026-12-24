@@ -8,6 +8,9 @@ import { cn } from "~/lib/cn";
 export const sectionCard =
   "gap-4 rounded-2xl [--card-inset:--spacing(4)] md:[--card-inset:--spacing(6)] md:gap-5";
 
+/** A section's title, whether it heads a card, a tab or a line of the accordion. */
+export const sectionTitle = "text-base font-semibold md:text-lg";
+
 /** Rows split by lines, in a card or an accordion. */
 export const rows = "flex flex-col divide-y divide-border";
 
@@ -38,7 +41,7 @@ export function SectionCard(props: SectionCardProps) {
       class={cn(sectionCard, props.anchor && "scroll-mt-18 md:scroll-mt-20", props.class)}
     >
       <div class="flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-(--card-inset)">
-        <h2 id={id} class="text-base font-semibold">
+        <h2 id={id} class={sectionTitle}>
           {props.title}
         </h2>
         <Show when={note()}>

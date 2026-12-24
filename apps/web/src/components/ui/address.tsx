@@ -5,7 +5,6 @@ import { cn } from "~/lib/cn";
 
 import { IconButton } from "./icon-button";
 import { toast } from "./toast";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 // A wallet, contract or transaction hash in mono, cut in the middle with "…"
 // so both ends stay comparable, with a copy button. The full value is in the
@@ -46,23 +45,21 @@ export function Address(props: AddressProps) {
         class={cn(
           "font-mono",
           props.size === "xs" ? "text-xs" : "text-sm",
-          props.full && "break-all",
+          props.full ? "break-all" : "whitespace-nowrap",
         )}
       >
         {props.full ? props.value : shortenAddress(props.value)}
       </span>
       <Show when={props.copyable ?? true}>
-        <Tooltip>
-          <TooltipTrigger
-            onClick={() => copyToClipboard(props.value, kind())}
-            render={(part) => (
-              <IconButton {...part} label={`Copy ${kind()}`} variant="ghost" size="sm">
-                <Copy aria-hidden="true" />
-              </IconButton>
-            )}
-          />
-          <TooltipContent>Copy {kind()}</TooltipContent>
-        </Tooltip>
+        {/* No tip: the icon says it, and the toast answers the press. */}
+        <IconButton
+          label={`Copy ${kind()}`}
+          variant="ghost"
+          size="sm"
+          onClick={() => copyToClipboard(props.value, kind())}
+        >
+          <Copy aria-hidden="true" />
+        </IconButton>
       </Show>
     </span>
   );

@@ -42,11 +42,11 @@ export function TokenPageSkeleton() {
           <Skeleton class="mx-3 h-3 w-11" />
         </div>
         <div class={cn(headerTicker, "h-5 md:h-6")}>
-          <Skeleton class="h-3 w-28 md:w-72" />
+          <Skeleton class="h-3 w-28 md:w-90" />
         </div>
         <div class={headerLaunch}>
-          <Skeleton class="h-7 w-26 rounded-md" />
-          <Skeleton class="h-3 w-44 max-md:hidden" />
+          <Skeleton class="h-7 w-26 rounded-md md:h-8 md:w-29" />
+          <Skeleton class="h-3 w-52 max-md:hidden" />
         </div>
         <div class={headerFacts}>
           <Skeleton class="h-3 w-28" />
@@ -123,7 +123,7 @@ function StatSkeleton(props: { class: string }) {
         <Skeleton class="h-2.5 w-16" />
       </div>
       <div class="flex h-6.5 items-center md:h-7">
-        <Skeleton class="h-4.5 w-28" />
+        <Skeleton class="h-4.5 w-28 md:h-5" />
       </div>
       <div class="flex h-5 items-center">
         <Skeleton class="h-2.5 w-20" />

@@ -6,12 +6,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip
 import { cn } from "~/lib/cn";
 import type { Token } from "~/lib/token";
 
-import { scoreLink } from "./score-section";
-
 // The token's signals as round badges, stacked like the founders' faces: the
 // first on top. Resting on one, or focusing it, fans them out and says what it
-// means; a press leads to the score they count towards. A countdown has no
-// badge here: the header names the kind of launch in words (`LaunchKind`).
+// means, and a tap does so on touch. That is all they do: a jump to the score
+// surprised, as nothing on a badge says it. A countdown has no badge here: the
+// header names the kind of launch in words (`LaunchKind`).
 
 /** How far a badge moves per place: over the 4px overlap, to a 6px gap. */
 const STEP = 10;
@@ -35,23 +34,27 @@ export function SignalBadges(props: { token: Token; class?: string }) {
                 style={{ "--fan": `${i() * STEP}px`, "z-index": list().length - i() }}
                 class="flex ease-out group-hover/badges:translate-x-(--fan) group-has-focus-visible/badges:translate-x-(--fan) motion-safe:transition-[translate] motion-safe:duration-normal"
               >
-                <Tooltip type="description">
+                <Tooltip type="description" toggleable>
                   <TooltipTrigger
                     render={(part) => (
-                      <a
+                      <button
                         {...part}
-                        {...scoreLink}
+                        type="button"
                         aria-label={signal().name.replace(/^./, (first) => first.toUpperCase())}
                         class={cn(
-                          "flex size-7 items-center justify-center rounded-full signal-disc",
+                          "flex size-7 cursor-help items-center justify-center rounded-full signal-disc",
                           signal().color,
                         )}
                       >
                         <Icon aria-hidden="true" class="size-3.5" />
-                      </a>
+                      </button>
                     )}
                   />
-                  <TooltipContent>{signal().tip}</TooltipContent>
+                  <TooltipContent
+                    class={cn("max-w-50 border-current/40 signal-tip", signal().color)}
+                  >
+                    <span class="text-text">{signal().tip}</span>
+                  </TooltipContent>
                 </Tooltip>
               </li>
             );

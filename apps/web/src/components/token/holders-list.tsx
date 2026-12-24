@@ -85,7 +85,7 @@ export function HoldersList(props: { token: TokenDetails }) {
         <For each={firstOf(props.token, all())} keyed={(holder) => holder.address}>
           {(holder) => (
             <li class="flex items-center justify-between gap-4 py-2.5">
-              <HolderName holder={holder()} token={props.token} />
+              <HolderName holder={holder()} token={props.token} short />
               <span class="shrink-0 font-medium text-text tabular-nums">
                 {formatPercent(holder().share, 1)}
               </span>
@@ -167,14 +167,16 @@ function MoreHolders(props: {
   );
 }
 
-function HolderName(props: { holder: Holder; token: TokenDetails }) {
+/** `short` leaves out the day a founder's lock ends: a phone has no room, and Founders says it. */
+function HolderName(props: { holder: Holder; token: TokenDetails; short?: boolean }) {
   const founder = () =>
     props.token.founders.find((candidate) => candidate.address === props.holder.address);
   const note = () => {
     const match = founder();
     if (!match) return;
     const day = lockedUntil(props.token, match);
-    return day ? `Founder, locked until ${day}` : "Founder";
+    if (!day) return "Founder";
+    return props.short ? "Founder, locked" : `Founder, locked until ${day}`;
   };
   return (
     <Show

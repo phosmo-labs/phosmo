@@ -8,12 +8,11 @@ import type { TokenDetails } from "~/lib/token";
 
 import { ActivityFilterControl, type ActivityFilter, ActivityTable } from "./activity-list";
 import { HoldersTable } from "./holders-list";
-import { sectionCard } from "./section-card";
+import { sectionCard, sectionTitle } from "./section-card";
 
 // From 1024px, who trades the token and who holds it, in one card: two tables
 // of the same wallets, read one at a time, which keeps the page short.
 
-const tab = "text-base font-semibold";
 const panel = "flex flex-col gap-4 px-(--card-inset)";
 
 export function MarketCard(props: { token: TokenDetails }) {
@@ -28,10 +27,10 @@ export function MarketCard(props: { token: TokenDetails }) {
       <Tabs value={shows()} onValueChange={(value) => setShows(String(value))}>
         <div class="flex items-center justify-between gap-4 border-b border-border px-(--card-inset)">
           <TabsList aria-label="Activity and holders" class="-mb-px -ml-3 shadow-none">
-            <TabsTab value="activity" class={tab}>
+            <TabsTab value="activity" class={sectionTitle}>
               Activity
             </TabsTab>
-            <TabsTab value="holders" class={tab}>
+            <TabsTab value="holders" class={sectionTitle}>
               Holders{" "}
               <span class="text-sm font-normal text-text-muted">
                 {formatCount(props.token.holders)}

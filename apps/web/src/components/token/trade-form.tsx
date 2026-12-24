@@ -16,7 +16,7 @@ import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
 import { ComingSoonButton } from "./coming-soon-button";
-import { smallPrint } from "./section-card";
+import { sectionTitle, smallPrint } from "./section-card";
 
 // Buying and selling, in the page's right column and in the phone's sheet.
 // The amount and what it would give work without a wallet; only the button
@@ -89,7 +89,7 @@ export function TradeForm(props: TradeFormProps) {
 
         <Field invalid={short()} class="gap-2">
           <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-            <FieldLabel class="text-base font-semibold">
+            <FieldLabel class={sectionTitle}>
               {verb()} {props.token.ticker}
             </FieldLabel>
             <span class="text-sm whitespace-nowrap text-text-muted">

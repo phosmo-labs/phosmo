@@ -7,6 +7,8 @@ import { TOKEN_DECIMALS, type TokenDetails } from "~/lib/token";
 import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
+import { sectionTitle } from "./section-card";
+
 /** What the connected wallet holds of this token. */
 export function PositionCard(props: { token: TokenDetails }) {
   const balances = createMemo(() =>
@@ -15,7 +17,7 @@ export function PositionCard(props: { token: TokenDetails }) {
   return (
     <Card class="gap-1 rounded-2xl">
       <CardHeader>
-        <CardTitle role="heading" aria-level="2">
+        <CardTitle role="heading" aria-level="2" class={sectionTitle}>
           Your position
         </CardTitle>
       </CardHeader>

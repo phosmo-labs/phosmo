@@ -7,7 +7,6 @@ import LogOut from "@lucide/solid/icons/log-out";
 import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For } from "solid-js";
 
-import { copyToClipboard } from "~/components/ui/address";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import {
@@ -304,19 +303,18 @@ function TooltipDemos() {
   return (
     <Demo
       title="Tooltip"
-      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the InfoTip, and Claim while it can't be used. Copy answers a tap with a toast instead."
+      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the InfoTip, and Claim while it can't be used. A copy button has no tip: its icon says it, and a toast answers the press."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Tooltip>
           <TooltipTrigger
-            onClick={() => copyToClipboard("0x71c…9a2f", "address")}
             render={(part) => (
-              <IconButton {...part} label="Copy address" variant="ghost" size="sm">
-                <Copy aria-hidden="true" />
+              <IconButton {...part} label="Open in explorer" variant="ghost" size="sm">
+                <ExternalLink aria-hidden="true" />
               </IconButton>
             )}
           />
-          <TooltipContent>Copy address</TooltipContent>
+          <TooltipContent>Open in explorer</TooltipContent>
         </Tooltip>
 
         <span class="inline-flex items-center gap-1 text-sm text-text-muted">
