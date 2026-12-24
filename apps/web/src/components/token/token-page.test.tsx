@@ -179,17 +179,15 @@ describe("<TokenPage />", () => {
 });
 
 describe("<TokenNotFound />", () => {
-  const missing = (id: string) => render(() => <TokenNotFound id={id} />);
-
   test("names the address where nothing launched, and the way back", () => {
-    missing(`monad-0x4f2a${"0".repeat(32)}9c1e`);
+    render(() => <TokenNotFound address={`0x4f2a${"0".repeat(32)}9c1e`} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("No token at this address");
     expect(screen.getByText("0x4f2a…9c1e")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to Discover" })).toHaveAttribute("href", "/");
   });
 
-  test("a link without an address says that instead", () => {
-    missing("nonsense");
-    expect(screen.getByText(/This link holds no token address/)).toBeInTheDocument();
+  test("a link that can't be a token's says that instead", () => {
+    render(() => <TokenNotFound />);
+    expect(screen.getByText(/This link doesn't lead to a token/)).toBeInTheDocument();
   });
 });

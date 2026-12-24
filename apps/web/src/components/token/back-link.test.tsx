@@ -6,7 +6,7 @@ import { ListUrl, TokenLink, type TokenLinkState } from "~/components/discover/t
 
 import { BackLink } from "./back-link";
 
-const token = "/token/monad-0x0b9c5f502a39b0bbd1ede30d12a26eae1f03ac56";
+const token = "/token/monad/0x0b9c5f502a39b0bbd1ede30d12a26eae1f03ac56";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -16,7 +16,9 @@ afterEach(() => {
 /** A token's page in its own history entry, as opened from `list`. */
 function open(list?: string) {
   history.pushState(list ? ({ list } satisfies TokenLinkState) : null, "", token);
-  const Router = createRouter({ routes: [{ path: "/token/:id", component: BackLink }] });
+  const Router = createRouter({
+    routes: [{ path: "/token/:chain/:address", component: BackLink }],
+  });
   render(() => <Router />);
 }
 const link = () => screen.findByRole("link", { name: "Back to Discover" });
@@ -70,13 +72,13 @@ describe("<TokenLink />", () => {
     render(() => (
       <>
         <ListUrl value={() => "/?show=top"}>
-          <TokenLink token={{ id: "a" }}>In a list</TokenLink>
+          <TokenLink token={{ chain: "monad", address: "0xa" }}>In a list</TokenLink>
         </ListUrl>
-        <TokenLink token={{ id: "b" }}>On its own</TokenLink>
+        <TokenLink token={{ chain: "monad", address: "0xb" }}>On its own</TokenLink>
       </>
     ));
     const inList = screen.getByRole("link", { name: "In a list" });
-    expect(inList).toHaveAttribute("href", "/token/a");
+    expect(inList).toHaveAttribute("href", "/token/monad/0xa");
     expect(JSON.parse(inList.getAttribute("state") ?? "")).toEqual({ list: "/?show=top" });
     expect(screen.getByRole("link", { name: "On its own" })).not.toHaveAttribute("state");
   });

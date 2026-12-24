@@ -19,7 +19,7 @@ export type TokenLinkState = {
 export const ListUrl = createContext<(() => string) | null>(null);
 
 export function TokenLink(props: {
-  token: Pick<Token, "id">;
+  token: Pick<Token, "chain" | "address">;
   class?: string;
   children: JSX.Element;
 }) {

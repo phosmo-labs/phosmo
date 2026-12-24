@@ -5,11 +5,12 @@ import {
   type Founder,
   foundersForCard,
   foundersLocked,
-  parseTokenId,
   priceFromCap,
   shortestLock,
   STRONG_SCORE,
+  tokenFromParams,
   tokenHref,
+  tokenId,
 } from "./token";
 
 const founder = (lockDays: number, name?: string): Founder => ({
@@ -40,17 +41,29 @@ describe("founders", () => {
   });
 });
 
-test("the token page's URL takes the id", () => {
-  expect(tokenHref({ id: "monad-0xabc" })).toBe("/token/monad-0xabc");
-});
-
-test("a token page's id: its chain and address, in either case", () => {
+describe("the token page's URL", () => {
   const address = "0x5F1e9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8a77aa";
-  expect(parseTokenId(`monad-${address}`)).toEqual({ chain: "monad", address });
-  expect(parseTokenId(`Monad-${address}`)?.chain).toBe("monad");
-  for (const id of ["", "monad", address, `base-${address}`, "monad-0xabc", `monad-${address}0`]) {
-    expect(parseTokenId(id)).toBeUndefined();
-  }
+  const id = "monad-0x5f1e9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8a77aa";
+
+  test("is the chain, then the address", () => {
+    expect(tokenHref({ chain: "monad", address })).toBe(`/token/monad/${address}`);
+  });
+
+  test("names the same token in either case", () => {
+    expect(tokenId({ chain: "monad", address })).toBe(id);
+    expect(tokenFromParams({ chain: "monad", address })).toEqual({ id, chain: "monad", address });
+    expect(tokenFromParams({ chain: "Monad", address: address.toUpperCase() })?.id).toBe(id);
+  });
+
+  test.each([
+    [undefined, undefined],
+    ["monad", undefined],
+    ["monad", "0xabc"],
+    ["monad", `${address}0`],
+    ["base", address],
+  ])("names none for %j and %j", (chain, wrong) => {
+    expect(tokenFromParams({ chain, address: wrong })).toBeUndefined();
+  });
 });
 
 test("a token's price is its market cap over the supply, to the last digit", () => {

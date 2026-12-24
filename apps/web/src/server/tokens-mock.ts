@@ -30,6 +30,7 @@ import {
   type TokenSortKey,
   TOTAL_SUPPLY,
   TRADING_FEE,
+  tokenId,
   type WalletBalances,
 } from "~/lib/token";
 
@@ -476,8 +477,7 @@ function toFounder(founder: MockFounder, token: string, index: number): Founder 
   };
 }
 
-/** The token page's id: the chain and the token's address. */
-const idOf = (mock: MockToken) => `monad-${fakeAddress(mock.name)}`;
+const idOf = (mock: MockToken) => tokenId({ chain: "monad", address: fakeAddress(mock.name) });
 
 function toToken(mock: MockToken, now: number): Token {
   const address = fakeAddress(mock.name);
@@ -508,7 +508,7 @@ function toCountdown(mock: MockCountdown, now: number): CountdownToken {
   const address = fakeAddress(`${mock.name} escrow`);
   const launchesAt = now + mock.left;
   return {
-    id: `monad-${address}`,
+    id: tokenId({ chain: "monad", address }),
     chain: "monad",
     address,
     name: mock.name,

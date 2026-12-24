@@ -24,7 +24,7 @@ export type Founder = {
 
 /** A launched token: it trades in its locked pool. */
 export type Token = {
-  /** Stable and chain-scoped; the token page's URL segment. */
+  /** Stable and chain-scoped (`tokenId`): what lists key by and queries ask for. */
   id: string;
   chain: Chain;
   /** The token contract. */
@@ -105,15 +105,30 @@ export function foundersForCard(founders: Founder[]): Founder[] {
   return [...founders.filter((f) => f.name), ...founders.filter((f) => !f.name)];
 }
 
-/** Where a token's page lives (src/routes/token/[id].tsx). */
-export function tokenHref(token: Pick<Token, "id">): string {
-  return `/token/${encodeURIComponent(token.id)}`;
+type TokenAddress = Pick<Token, "chain" | "address">;
+
+/** A token's id: the same for an address in either case, and never shown or linked. */
+export function tokenId(token: TokenAddress): string {
+  return `${token.chain}-${token.address.toLowerCase()}`;
 }
 
-/** The chain and address in a token page's id ("monad-0x…"), or nothing when it isn't one. */
-export function parseTokenId(id: string): { chain: Chain; address: string } | undefined {
-  const match = /^(monad)-(0x[\da-f]{40})$/i.exec(id);
-  return match ? { chain: match[1].toLowerCase() as Chain, address: match[2] } : undefined;
+/**
+ * Where a token's page lives (src/routes/token/[chain]/[address].tsx). It
+ * holds no name or ticker: anyone can type one into a link, for another token.
+ */
+export function tokenHref(token: TokenAddress): string {
+  return `/token/${token.chain}/${token.address}`;
+}
+
+/** The token a page's URL names, or nothing when its chain or address can't be one. */
+export function tokenFromParams(params: {
+  chain?: string;
+  address?: string;
+}): (TokenAddress & { id: string }) | undefined {
+  const { address = "" } = params;
+  const chain = params.chain?.toLowerCase();
+  if (chain !== "monad" || !/^0x[\da-f]{40}$/i.test(address)) return undefined;
+  return { id: tokenId({ chain, address }), chain, address };
 }
 
 /**
