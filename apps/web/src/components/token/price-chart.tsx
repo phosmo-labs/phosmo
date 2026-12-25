@@ -36,7 +36,7 @@ import { sectionCard } from "./section-card";
 // draws on the server; everything with text is HTML over it, placed in
 // percent. Times are the reader's own, so they wait for the browser.
 
-export type ChartMetric = "cap" | "price";
+type ChartMetric = "cap" | "price";
 
 const metrics = [
   { value: "cap", label: "Market cap" },

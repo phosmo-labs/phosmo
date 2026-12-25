@@ -43,7 +43,7 @@ const empty = {
 } satisfies Record<ActivityFilter, { title: string; text: string }>;
 
 /** What a filter keeps: everything, trades only, or what the founders did. */
-export function filterActivity(token: TokenDetails, filter: ActivityFilter): Activity[] {
+function filterActivity(token: TokenDetails, filter: ActivityFilter): Activity[] {
   if (filter === "all") return token.activity;
   if (filter === "trades") return token.activity.filter((entry) => entry.kind !== "claim");
   const founders = new Set(token.founders.map((founder) => founder.address));

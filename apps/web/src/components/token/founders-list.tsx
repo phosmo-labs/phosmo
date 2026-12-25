@@ -20,7 +20,7 @@ const roles = { issuer: "Issuer", "co-founder": "Co-founder" } satisfies Record<
 >;
 
 /** What a founder launched before: "2 past launches, both still trading." */
-export function pastText(past: TokenFounder["past"]): string {
+function pastText(past: TokenFounder["past"]): string {
   if (past.launches === 0) return "";
   if (past.launches === 1) {
     return `1 past launch, ${past.trading === 1 ? "still" : "no longer"} trading.`;

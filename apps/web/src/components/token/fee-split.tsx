@@ -14,8 +14,7 @@ import { SplitBar, SplitSwatch } from "./split-bar";
 // under it.
 
 /** Everything paid out so far, in the pair token's base units. */
-export const feesPaid = (token: TokenDetails) =>
-  token.feeSplit.reduce((sum, part) => sum + part.paid, 0n);
+const feesPaid = (token: TokenDetails) => token.feeSplit.reduce((sum, part) => sum + part.paid, 0n);
 
 /** "0.5% of every trade, 2,600 MON so far". */
 export function FeeNote(props: { token: TokenDetails }) {
