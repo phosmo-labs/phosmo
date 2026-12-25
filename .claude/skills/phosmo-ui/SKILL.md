@@ -107,7 +107,7 @@ The wrapper's public API:
 ## Gotchas
 
 - Words line up, frames reach past: the text of a tab, a segmented control or an icon button stands on the column's edge, and its underline, frame or hover shape goes past it with a negative margin (`-ml-3`, `-mr-3`). A frame placed on the edge makes its text look inset.
-- Texts of different sizes on one row share a baseline (`items-baseline`); a pill or an icon beside them is centred. Geist Mono on a line of its own stands 1px lower than the sans text beside it: put it in a sans line as an inner `font-mono leading-none` span, as `Address` does.
+- Texts of different sizes on one row share a baseline (`items-baseline`); a pill or an icon beside them is centred. Mono text on a line of its own stands 1px lower than the sans text beside it: put it in a sans line as an inner `font-mono leading-none` span, as `Address` does.
 - The last row of a list at the bottom of a card drops its own bottom padding (`last:pb-0`), or the card's end looks larger than its sides.
 - Dev-only UI: decide at module level (`const X = import.meta.env.DEV ? () => <…/> : () => null`). Inside JSX, `{import.meta.env.DEV && …}` is wrapped in a memo and ships in the production bundle.
 - Spacing utilities take Tailwind's quarter steps only (`gap-1.25`, `-space-x-1.75`): `-space-x-1.125` makes no class and fails silently. Off the steps, use a pixel value (`-space-x-[4.5px]`), and prefer whole pixels for anything that overlaps.
