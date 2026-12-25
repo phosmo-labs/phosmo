@@ -27,21 +27,22 @@ export type LightboxProps = {
   children: JSX.Element;
 };
 
-// Slower than a dialog, since a picture is a large area to change at once. On
-// the way out `ease-out` would spend most of the fade in its first moments and
-// look rushed, so that one is even.
-const motion = "duration-slow ease-out data-closed:ease-in-out in-data-closed:ease-in-out";
+// As fast as a dialog. On the way out `ease-out` would spend most of the fade in
+// its first moments and look rushed on a picture this large, so that one is even.
+const motion = "duration-normal ease-out data-closed:ease-in-out in-data-closed:ease-in-out";
 
 export function Lightbox(props: LightboxProps) {
   return (
     <SdkDialog presentation="dialog">
       <SdkDialogTrigger
         aria-label={`Enlarge ${props.label}`}
-        // Grows by 2px a side whatever its size: `cqw` is a hundredth of the
-        // button, and `tan(atan2(a, b))` divides lengths, which `calc` can't
-        // everywhere yet.
+        // Grows by 2px a side whatever its size, and stays so while pressed and
+        // until the large one covers it: that opens on release, so any motion of
+        // its own would play into it.
+        // `cqw` is a hundredth of the button, and `tan(atan2(a, b))` divides
+        // lengths, which `calc` can't everywhere yet.
         class={cn(
-          "@container flex cursor-zoom-in *:transition-[scale] *:duration-fast *:ease-out not-active:hover:*:scale-[tan(atan2(100cqw+4px,100cqw))]",
+          "@container flex cursor-zoom-in *:transition-[scale] *:duration-fast *:ease-out hover:*:scale-[tan(atan2(100cqw+4px,100cqw))] data-open:*:delay-(--transition-duration-normal)",
           props.class,
         )}
       >
@@ -73,7 +74,7 @@ export function Lightbox(props: LightboxProps) {
           <img src={props.src} alt={props.label} class="size-full object-cover" />
         </span>
         <SdkDialogClose
-          class="fixed top-4 right-4 md:top-6 md:right-6"
+          class="fixed top-4 right-4 rounded-xl md:top-6 md:right-6"
           render={(part) => (
             <IconButton {...part} label="Close" variant="secondary">
               <X aria-hidden="true" />
