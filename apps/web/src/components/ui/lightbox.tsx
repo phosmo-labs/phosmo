@@ -82,7 +82,9 @@ export function Lightbox(props: LightboxProps) {
           <img src={props.src} alt={props.label} class="size-full object-cover" />
         </span>
         <SdkDialogClose
-          class="fixed top-4 right-[calc(--spacing(4)-var(--gutter)/2)] rounded-xl md:top-6 md:right-[calc(--spacing(6)-var(--gutter)/2)]"
+          // As far from the window's top as from its side; on a narrow screen
+          // that is the picture's own margin, so their right edges line up.
+          class="fixed top-[calc(--spacing(4)+var(--gutter)/2)] right-[calc(--spacing(4)-var(--gutter)/2)] rounded-xl md:top-6 md:right-[calc(--spacing(6)-var(--gutter))]"
           render={(part) => (
             <IconButton {...part} label="Close" variant="secondary">
               <X aria-hidden="true" />
