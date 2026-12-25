@@ -85,11 +85,9 @@ describe("<TokenPage />", () => {
     ["1h countdown", 60, "1 hour of bids, then trading"],
   ])("says how it was launched: %s", (label, minutes, tip) => {
     page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
-    const header = within(screen.getByRole("banner"));
-    // Once for a phone and once for the rest; CSS shows one. It leads nowhere, and has a tip.
-    const labels = header.getAllByRole("button", { name: label });
-    expect(labels).toHaveLength(2);
-    expect(labels[0]).toHaveAccessibleDescription(tip);
+    // A phone shows the first word alone; the name stays whole. It leads nowhere, and has a tip.
+    const kind = within(screen.getByRole("banner")).getByRole("button", { name: label });
+    expect(kind).toHaveAccessibleDescription(tip);
   });
 
   test("its picture opens large, and the letter of a token without one doesn't", () => {
@@ -199,7 +197,7 @@ describe("<TokenPage />", () => {
     page({ contracts: { pool: `0x${"c".repeat(64)}`, poolLock: `0x${"8".repeat(40)}` } });
     const contracts = section("Contracts");
     expect(within(contracts).queryByText("Founder locks")).not.toBeInTheDocument();
-    expect(within(contracts).getByRole("button", { name: /^Copy pool ID/ })).toBeInTheDocument();
+    expect(within(contracts).getByRole("button", { name: "Copy pool ID" })).toBeInTheDocument();
   });
 
   test("the small screen's sections open one by one, Founders first", () => {

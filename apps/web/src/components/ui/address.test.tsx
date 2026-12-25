@@ -19,33 +19,42 @@ afterEach(() => {
 });
 
 describe("<Address />", () => {
-  test("cut in the middle, full in the title, and one button that says what it copies", () => {
-    render(() => <Address value={address} kind="token address" />);
+  test("cut in the middle, full in the title, with a named copy button", () => {
+    render(() => <Address value={address} />);
     const text = screen.getByText("0x71c4…2f00");
     expect(text).toHaveAttribute("title", address);
-    const copy = screen.getByRole("button", { name: /^Copy token address ?0x71c4…2f00$/ });
-    expect(copy).toContainElement(text);
+    const copy = screen.getByRole("button", { name: "Copy address" });
+    expect(copy).not.toContainElement(text);
     // The icon says it, so it has no tip.
     expect(copy).not.toHaveAttribute("aria-describedby");
   });
 
-  test("a press copies the full value and marks it, without a toast", async () => {
-    const writeText = vi.fn(async () => {});
-    clipboard(writeText);
-    render(() => (
-      <>
-        <Address value={address} kind="token address" />
-        <Toaster />
-      </>
-    ));
-    const copy = screen.getByRole("button", { name: /^Copy token address/ });
-    expect(copy).not.toHaveAttribute("data-copied");
-    fireEvent.click(copy);
-    expect(await screen.findByText("Token address copied")).toHaveAttribute("role", "status");
-    expect(writeText).toHaveBeenCalledWith(address);
-    expect(copy).toHaveAttribute("data-copied");
-    expect(document.querySelector("[data-sonner-toast]")).toBeNull();
+  test("whole: the text is part of the button, and of its name", () => {
+    render(() => <Address value={address} kind="token address" whole />);
+    const copy = screen.getByRole("button", { name: /^Copy token address ?0x71c4…2f00$/ });
+    expect(copy).toContainElement(screen.getByText("0x71c4…2f00"));
   });
+
+  test.each([false, true])(
+    "a press copies the full value and marks it, whole: %s",
+    async (whole) => {
+      const writeText = vi.fn(async () => {});
+      clipboard(writeText);
+      render(() => (
+        <>
+          <Address value={address} kind="token address" whole={whole} />
+          <Toaster />
+        </>
+      ));
+      const copy = screen.getByRole("button", { name: /^Copy token address/ });
+      expect(copy).not.toHaveAttribute("data-copied");
+      fireEvent.click(copy);
+      expect(await screen.findByText("Token address copied")).toHaveAttribute("role", "status");
+      expect(writeText).toHaveBeenCalledWith(address);
+      expect(copy).toHaveAttribute("data-copied");
+      expect(document.querySelector("[data-sonner-toast]")).toBeNull();
+    },
+  );
 
   test("the check mark gives way to the copy icon again", async () => {
     vi.useFakeTimers();

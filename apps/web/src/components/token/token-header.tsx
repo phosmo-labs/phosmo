@@ -33,12 +33,12 @@ import { TokenStats } from "./token-stats";
 // two, so nothing in them competes; colour is left to the picture, the score
 // and the badges. Ticker and address both say which token it is, so no line
 // parts them, and the ticker and the founder are a step heavier: they are
-// names. The figures take the right from 1280px, so the header is
-// one band, and a row of their own below that. A phone has the links at the
-// name's right, the badges beside the score with the age at the end of that
-// line, and puts who and how on a line of their own under the picture. The network
-// has no chip while Monad is the only one, and trading no state: the figures
-// and the trade box show it (app-structure.md).
+// names. The figures take the right from 1280px, so the header is one band, and
+// a row of their own below that. A phone has the links at the name's right, says
+// how it was launched in short, with the age at the end of that line, and puts
+// who made it, and the badges, on a line of their own under the picture. The
+// network has no chip while Monad is the only one, and trading no state: the
+// figures and the trade box show it (app-structure.md).
 
 /**
  * The header's boxes, for the loading state too. Places are lines, not spans:
@@ -51,7 +51,7 @@ export const headerPicture =
 export const headerName = "col-start-2 row-start-1 min-w-0";
 export const headerLinks =
   "col-start-3 row-start-1 -mr-2 flex shrink-0 items-center self-start md:mt-1 md:-mr-3 md:gap-2 md:justify-self-end";
-const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted";
+const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted max-[22.5rem]:text-xs";
 export const headerTicker = cn(
   line,
   "col-start-2 col-end-4 row-start-2 md:h-6 md:text-base xl:col-end-3",
@@ -60,7 +60,7 @@ export const headerLaunch = cn(
   line,
   "col-start-2 col-end-4 row-start-3 h-7 md:h-5 md:self-end xl:col-end-3",
 );
-export const headerFacts = cn(line, "col-start-1 col-end-4 row-start-4 mt-2.5 h-6 md:hidden");
+export const headerFacts = cn(line, "col-start-1 col-end-4 row-start-4 mt-2 h-7 md:hidden");
 export const headerStats =
   "col-start-1 col-end-4 row-start-5 mt-4 md:row-start-4 md:mt-5 xl:col-start-3 xl:row-start-2 xl:row-end-4 xl:mt-0";
 
@@ -101,21 +101,26 @@ export function TokenHeader(props: { token: TokenDetails }) {
       <TokenLinks token={props.token} />
       <div class={headerTicker}>
         <span class="truncate font-medium">${props.token.ticker}</span>
-        <Address value={props.token.address} kind="token address" size="inherit" class="shrink-0" />
+        <Address
+          value={props.token.address}
+          kind="token address"
+          whole
+          size="inherit"
+          class="shrink-0"
+        />
         <Rule class="max-md:hidden" />
         <Founders token={props.token} class="max-md:hidden" />
       </div>
       <div class={headerLaunch}>
         <ScoreLink value={props.token.score} />
-        <Rule class="max-md:hidden" />
-        <SignalBadges token={props.token} class="md:hidden" />
-        <LaunchKind token={props.token} class="max-md:hidden" />
+        <Rule />
+        <LaunchKind token={props.token} />
         <Rule class="max-md:hidden" />
         <Age token={props.token} class="max-md:ml-auto" />
       </div>
       <div class={headerFacts}>
         <Founders token={props.token} />
-        <LaunchKind token={props.token} class="ml-auto" />
+        <SignalBadges token={props.token} class="ml-auto" />
       </div>
       <TokenStats token={props.token} class={headerStats} />
     </header>
@@ -151,8 +156,11 @@ function Age(props: { token: TokenDetails; class?: string }) {
   );
 }
 
-/** At once or after a countdown, and how long that was. Its tip says what that means. */
-function LaunchKind(props: { token: TokenDetails; class?: string }) {
+/**
+ * At once or after a countdown, and how long that was. Its tip says what that
+ * means. A phone has room for the stopwatch and the time alone.
+ */
+function LaunchKind(props: { token: TokenDetails }) {
   return (
     <Tooltip type="description" toggleable>
       <TooltipTrigger
@@ -160,17 +168,16 @@ function LaunchKind(props: { token: TokenDetails; class?: string }) {
           <button
             {...part}
             type="button"
-            class={cn(
-              "flex shrink-0 cursor-help items-center gap-1.5 rounded-xs whitespace-nowrap",
-              props.class,
-            )}
+            class="flex shrink-0 cursor-help items-center gap-1.5 rounded-xs whitespace-nowrap"
           >
             <Show
               when={props.token.auction}
               fallback={
                 <>
                   <Zap aria-hidden="true" class="size-4 -translate-y-px" />
-                  Instant launch
+                  <span>
+                    Instant <span class="max-md:sr-only">launch</span>
+                  </span>
                 </>
               }
             >
@@ -178,7 +185,9 @@ function LaunchKind(props: { token: TokenDetails; class?: string }) {
                 <>
                   {/* Lifted: its button on top pushes the dial under the middle of the text. */}
                   <Timer aria-hidden="true" class="size-4 -translate-y-0.5 text-signal-countdown" />
-                  {shortMinutes(auction().minutes)} countdown
+                  <span>
+                    {shortMinutes(auction().minutes)} <span class="max-md:sr-only">countdown</span>
+                  </span>
                 </>
               )}
             </Show>
@@ -220,8 +229,8 @@ function ScoreLink(props: { value: number }) {
       class="flex shrink-0 items-center gap-1.5 rounded-xs transition-colors duration-fast hover:text-text"
     >
       <ScoreDot value={props.value} class="gap-1.5 font-semibold text-text" />
-      {/* The narrowest phones need its room for the age; the dot says it too. */}
-      <span aria-hidden="true" class="max-[22.5rem]:hidden">
+      {/* Narrow phones need its room for the launch and the age; the dot says it too. */}
+      <span aria-hidden="true" class="max-[24.375rem]:hidden">
         {scoreWords[scoreLevel(props.value)]}
       </span>
     </a>

@@ -31,7 +31,7 @@ export function ContractsList(props: { token: TokenDetails; class?: string }) {
         {(contract) => (
           <div class="flex items-center justify-between gap-4 py-3 last:pb-0">
             <dt class="text-text-muted">{contract.label}</dt>
-            <dd class="text-text">
+            <dd class="-mr-2.25 text-text">
               <Address value={contract.address} kind={contract.kind} />
             </dd>
           </div>

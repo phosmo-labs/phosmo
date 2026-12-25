@@ -13,6 +13,7 @@ Decided 2026-12-04 (Timothy); UI font changed 2026-12-07. Commit Mono confirmed 
 
 - `--font-sans`: Phosmo Sans, system sans fallback
 - `--font-mono`: Commit Mono, `ui-monospace, SFMono-Regular, Menlo, Consolas` fallback
+- Commit Mono has `size-adjust: 102%`: its capitals are 700 of 1000 units tall to Phosmo Sans's 714, so an address beside a word looked short. An address takes the size of its line; never shrink it to save width.
 - `--font-display`: Instrument Serif, serif fallback (optional)
 - Set `font-synthesis: none` so browsers never fake a bold or italic.
 

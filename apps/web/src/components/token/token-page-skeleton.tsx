@@ -45,12 +45,12 @@ export function TokenPageSkeleton() {
           <Skeleton class="h-3 w-42 md:w-88" />
         </div>
         <div class={headerLaunch}>
-          <Skeleton class="h-3 w-22 md:w-76" />
+          <Skeleton class="h-3 w-36 md:w-76" />
           <Skeleton class="ml-auto h-3 w-11 md:hidden" />
         </div>
         <div class={headerFacts}>
           <Skeleton class="h-3 w-28" />
-          <Skeleton class="ml-auto h-3 w-28" />
+          <Skeleton class="ml-auto h-7 w-15.5 rounded-full" />
         </div>
         <div class={cn(statGrid, headerStats)}>
           <StatSkeleton class={statCells.marketCap} />
