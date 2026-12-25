@@ -192,9 +192,11 @@ function LaunchKind(props: { token: TokenDetails; class?: string }) {
         when={props.token.auction}
         fallback={<TooltipContent side="bottom">Trading opened at once</TooltipContent>}
       >
-        <TooltipContent side="bottom" class="border-current/40 signal-tip text-signal-countdown">
-          <span class="text-text">An auction set the launch price</span>
-        </TooltipContent>
+        {(auction) => (
+          <TooltipContent side="bottom" class="border-current/40 signal-tip text-signal-countdown">
+            <span class="text-text">{longMinutes(auction().minutes)} of bids, then trading</span>
+          </TooltipContent>
+        )}
       </Show>
     </Tooltip>
   );
@@ -203,6 +205,11 @@ function LaunchKind(props: { token: TokenDetails; class?: string }) {
 /** A countdown's length, which is an hour at most: "30m", "1h". */
 function shortMinutes(minutes: number) {
   return minutes === 60 ? "1h" : `${minutes}m`;
+}
+
+/** The same in words: "30 minutes", "1 hour". */
+function longMinutes(minutes: number) {
+  return minutes === 60 ? "1 hour" : `${minutes} minutes`;
 }
 
 /**

@@ -78,8 +78,8 @@ describe("<TokenPage />", () => {
 
   test.each([
     ["Instant launch", undefined, "Trading opened at once"],
-    ["15m countdown", 15, "An auction set the launch price"],
-    ["1h countdown", 60, "An auction set the launch price"],
+    ["15m countdown", 15, "15 minutes of bids, then trading"],
+    ["1h countdown", 60, "1 hour of bids, then trading"],
   ])("says how it was launched: %s", (label, minutes, tip) => {
     page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
     const header = within(screen.getByRole("banner"));
