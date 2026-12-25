@@ -158,7 +158,8 @@ function Age(props: { token: TokenDetails; class?: string }) {
 
 /**
  * At once or after a countdown, and how long that was. Its tip says what that
- * means. A phone has room for the stopwatch and the time alone.
+ * means. Below 464px its line has no room for the second word beside the
+ * score's and an age like "364d ago".
  */
 function LaunchKind(props: { token: TokenDetails }) {
   return (
@@ -176,7 +177,7 @@ function LaunchKind(props: { token: TokenDetails }) {
                 <>
                   <Zap aria-hidden="true" class="size-4 -translate-y-px" />
                   <span>
-                    Instant <span class="max-md:sr-only">launch</span>
+                    Instant <span class="max-[29rem]:sr-only">launch</span>
                   </span>
                 </>
               }
@@ -186,7 +187,8 @@ function LaunchKind(props: { token: TokenDetails }) {
                   {/* Lifted: its button on top pushes the dial under the middle of the text. */}
                   <Timer aria-hidden="true" class="size-4 -translate-y-0.5 text-signal-countdown" />
                   <span>
-                    {shortMinutes(auction().minutes)} <span class="max-md:sr-only">countdown</span>
+                    {shortMinutes(auction().minutes)}{" "}
+                    <span class="max-[29rem]:sr-only">countdown</span>
                   </span>
                 </>
               )}
@@ -237,9 +239,13 @@ function ScoreLink(props: { value: number }) {
   );
 }
 
-/** On a phone the links are bare icons: three boxes beside the name crowd it. */
+/**
+ * On a phone the links are ghosts: three boxes beside the name crowd it. A
+ * variant can't change with the width, so this turns an outline into one: bare
+ * at rest, and raised like a secondary under the pointer or a finger.
+ */
 const phoneIcon =
-  "max-md:border-0 max-md:bg-transparent max-md:text-text-muted max-md:[--color-edge-outline:transparent]";
+  "max-md:border-0 max-md:bg-transparent max-md:text-text-muted max-md:[--edge-top:transparent] max-md:not-unavailable:hover:text-text max-md:not-unavailable:hover:edge-neutral max-md:not-unavailable:active:edge-neutral";
 
 function TokenLinks(props: { token: TokenDetails }) {
   // A phone has its own share sheet; elsewhere the link goes to the clipboard.
