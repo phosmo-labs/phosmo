@@ -14,6 +14,7 @@ import { Lightbox } from "~/components/ui/lightbox";
 import { ScoreDot, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { Separator } from "~/components/ui/separator";
 import { TimeAgo } from "~/components/ui/time-ago";
+import { toast } from "~/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
@@ -30,10 +31,12 @@ import { TokenStats } from "./token-stats";
 // it earned at launch; which token it is and whose; then the score, and how
 // and when it was launched. Those facts are one shade, with a line between
 // two, so nothing in them competes; colour is left to the picture, the score
-// and the badges. The figures take the right from 1280px, so the header is
+// and the badges. Ticker and address both say which token it is, so no line
+// parts them, and the ticker and the founder are a step heavier: they are
+// names. The figures take the right from 1280px, so the header is
 // one band, and a row of their own below that. A phone has the links at the
-// name's right, the age beside the ticker and the badges beside the score,
-// and puts who and how on a line of their own under the picture. The network
+// name's right, the badges beside the score with the age at the end of that
+// line, and puts who and how on a line of their own under the picture. The network
 // has no chip while Monad is the only one, and trading no state: the figures
 // and the trade box show it (app-structure.md).
 
@@ -98,13 +101,7 @@ export function TokenHeader(props: { token: TokenDetails }) {
       <TokenLinks token={props.token} />
       <div class={headerTicker}>
         <span class="truncate font-medium">${props.token.ticker}</span>
-        <Rule />
-        <Age token={props.token} class="md:hidden" />
-        <Address
-          value={props.token.address}
-          kind="token address"
-          class="-mr-1 shrink-0 max-md:hidden [&_.font-mono]:text-[0.9375em] [&_button]:size-6 [&_button]:rounded-sm [&_button]:text-text-muted [&_button]:hover:text-text [&>span]:text-base"
-        />
+        <Address value={props.token.address} kind="token address" size="inherit" class="shrink-0" />
         <Rule class="max-md:hidden" />
         <Founders token={props.token} class="max-md:hidden" />
       </div>
@@ -114,7 +111,7 @@ export function TokenHeader(props: { token: TokenDetails }) {
         <SignalBadges token={props.token} class="md:hidden" />
         <LaunchKind token={props.token} class="max-md:hidden" />
         <Rule class="max-md:hidden" />
-        <Age token={props.token} class="max-md:hidden" />
+        <Age token={props.token} class="max-md:ml-auto" />
       </div>
       <div class={headerFacts}>
         <Founders token={props.token} />
@@ -140,7 +137,7 @@ function Founders(props: { token: TokenDetails; class?: string }) {
   return (
     <p class={cn("flex min-w-0 items-center gap-2", props.class)}>
       <FounderFaces founders={props.token.founders} class="[--band:var(--color-bg)]" />
-      <FounderName founders={props.token.founders} class="text-sm md:text-base" />
+      <FounderName founders={props.token.founders} class="text-sm font-medium md:text-base" />
     </p>
   );
 }
@@ -223,7 +220,10 @@ function ScoreLink(props: { value: number }) {
       class="flex shrink-0 items-center gap-1.5 rounded-xs transition-colors duration-fast hover:text-text"
     >
       <ScoreDot value={props.value} class="gap-1.5 font-semibold text-text" />
-      <span aria-hidden="true">{scoreWords[scoreLevel(props.value)]}</span>
+      {/* The narrowest phones need its room for the age; the dot says it too. */}
+      <span aria-hidden="true" class="max-[22.5rem]:hidden">
+        {scoreWords[scoreLevel(props.value)]}
+      </span>
     </a>
   );
 }
@@ -240,7 +240,8 @@ function TokenLinks(props: { token: TokenDetails }) {
       // Rejects when the sheet is closed without sharing, which is fine.
       navigator.share({ title: props.token.name, url }).catch(() => {});
     } else {
-      copyToClipboard(url, "link");
+      // The button says Share, so that it copied needs words.
+      void copyToClipboard(url, "link").then((copied) => copied && toast("Link copied"));
     }
   };
   return (

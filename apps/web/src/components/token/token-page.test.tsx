@@ -31,6 +31,9 @@ describe("<TokenPage />", () => {
     expect(facts).toContain("$FERN");
     expect(facts).toContain("Founders: mossy.eth");
     expect(facts).toContain("Launched 6 days ago");
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: /^Copy token address/ }),
+    ).toBeInTheDocument();
   });
 
   test("the header's score leads to the score's details, and the address stays", () => {
@@ -196,7 +199,7 @@ describe("<TokenPage />", () => {
     page({ contracts: { pool: `0x${"c".repeat(64)}`, poolLock: `0x${"8".repeat(40)}` } });
     const contracts = section("Contracts");
     expect(within(contracts).queryByText("Founder locks")).not.toBeInTheDocument();
-    expect(within(contracts).getByRole("button", { name: "Copy pool ID" })).toBeInTheDocument();
+    expect(within(contracts).getByRole("button", { name: /^Copy pool ID/ })).toBeInTheDocument();
   });
 
   test("the small screen's sections open one by one, Founders first", () => {

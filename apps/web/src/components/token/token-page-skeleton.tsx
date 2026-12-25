@@ -42,10 +42,11 @@ export function TokenPageSkeleton() {
           <Skeleton class="mx-3 h-3 w-11" />
         </div>
         <div class={cn(headerTicker, "h-5 md:h-6")}>
-          <Skeleton class="h-3 w-28 md:w-90" />
+          <Skeleton class="h-3 w-42 md:w-88" />
         </div>
         <div class={headerLaunch}>
           <Skeleton class="h-3 w-22 md:w-76" />
+          <Skeleton class="ml-auto h-3 w-11 md:hidden" />
         </div>
         <div class={headerFacts}>
           <Skeleton class="h-3 w-28" />

@@ -138,7 +138,7 @@ export function Data() {
 
       <Demo
         title="Address"
-        hint="Mono, cut in the middle; the full value is in the title and on the clipboard. A tap copies and says so in a toast. size xs for a card's small print."
+        hint="Mono, cut in the middle; the full value is in the title. A press anywhere on it copies it, and the icon turns into a check mark. size xs for a card's small print, inherit inside a line of text."
       >
         <div class="flex flex-col items-start gap-2">
           <Address value={people[0].address} />

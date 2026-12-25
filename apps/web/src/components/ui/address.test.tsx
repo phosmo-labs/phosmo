@@ -1,19 +1,88 @@
-import { render, screen } from "@solidjs/testing-library";
-import { describe, expect, test } from "vite-plus/test";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { Address, shortenAddress } from "./address";
 import { Amount } from "./amount";
 import { PriceChange } from "./price";
+import { toast, Toaster } from "./toast";
 
 const address = "0x71c4b2e19f3a8d0c6e55a2b9d1f04e7c3a9a2f00";
 
+/** jsdom has no clipboard. */
+function clipboard(writeText: (text: string) => Promise<void>) {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+}
+afterEach(() => {
+  toast.dismiss();
+  Reflect.deleteProperty(navigator, "clipboard");
+});
+
 describe("<Address />", () => {
-  test("cut in the middle, full in the title, with a named copy button", () => {
-    render(() => <Address value={address} />);
-    expect(screen.getByText("0x71c4…2f00")).toHaveAttribute("title", address);
-    const copy = screen.getByRole("button", { name: "Copy address" });
+  test("cut in the middle, full in the title, and one button that says what it copies", () => {
+    render(() => <Address value={address} kind="token address" />);
+    const text = screen.getByText("0x71c4…2f00");
+    expect(text).toHaveAttribute("title", address);
+    const copy = screen.getByRole("button", { name: /^Copy token address ?0x71c4…2f00$/ });
+    expect(copy).toContainElement(text);
     // The icon says it, so it has no tip.
     expect(copy).not.toHaveAttribute("aria-describedby");
+  });
+
+  test("a press copies the full value and marks it, without a toast", async () => {
+    const writeText = vi.fn(async () => {});
+    clipboard(writeText);
+    render(() => (
+      <>
+        <Address value={address} kind="token address" />
+        <Toaster />
+      </>
+    ));
+    const copy = screen.getByRole("button", { name: /^Copy token address/ });
+    expect(copy).not.toHaveAttribute("data-copied");
+    fireEvent.click(copy);
+    expect(await screen.findByText("Token address copied")).toHaveAttribute("role", "status");
+    expect(writeText).toHaveBeenCalledWith(address);
+    expect(copy).toHaveAttribute("data-copied");
+    expect(document.querySelector("[data-sonner-toast]")).toBeNull();
+  });
+
+  test("the check mark gives way to the copy icon again", async () => {
+    vi.useFakeTimers();
+    try {
+      clipboard(async () => {});
+      render(() => <Address value={address} />);
+      const copy = screen.getByRole("button", { name: /^Copy address/ });
+      fireEvent.click(copy);
+      await vi.advanceTimersByTimeAsync(0);
+      flush();
+      expect(copy).toHaveAttribute("data-copied");
+      await vi.advanceTimersByTimeAsync(2000);
+      flush();
+      expect(copy).not.toHaveAttribute("data-copied");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("says so when it can't copy", async () => {
+    // As on a phone off a secure origin: no clipboard at all.
+    render(() => (
+      <>
+        <Address value={address} />
+        <Toaster />
+      </>
+    ));
+    const copy = screen.getByRole("button", { name: /^Copy address/ });
+    fireEvent.click(copy);
+    expect(await screen.findByText("Couldn't copy the address")).toBeInTheDocument();
+    expect(copy).not.toHaveAttribute("data-copied");
+  });
+
+  test("is plain text where a press belongs to something else", () => {
+    render(() => <Address value={address} copyable={false} />);
+    expect(screen.getByText("0x71c4…2f00")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   test("short values stay whole", () => {
