@@ -32,7 +32,7 @@ export default function TokenRoute() {
     return id ? getToken(id) : null;
   });
   return (
-    <main class="mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-3 roomy md:gap-6 md:px-6 md:pt-4 lg:pb-16">
+    <main class="mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-5 roomy md:gap-6 md:px-6 md:pt-7 lg:pb-16">
       <BackLink />
       <Loading on={link()?.id} fallback={<TokenPageSkeleton />}>
         <Show when={token()} fallback={<Missing address={link()?.address} />}>

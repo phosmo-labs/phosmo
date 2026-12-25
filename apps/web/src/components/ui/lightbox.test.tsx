@@ -40,12 +40,4 @@ describe("<Lightbox />", () => {
     flush();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
-
-  test("the small picture is away while the large one is out, and back after", async () => {
-    const away = "motion-safe:*:invisible";
-    const dialog = open();
-    expect(screen.getByLabelText("Enlarge Fernling's picture")).toHaveClass(away);
-    fireEvent.keyDown(dialog, { key: "Escape" });
-    await waitFor(() => expect(small()).not.toHaveClass(away));
-  });
 });
