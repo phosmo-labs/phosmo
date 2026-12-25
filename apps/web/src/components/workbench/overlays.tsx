@@ -33,6 +33,7 @@ import {
 import { Field, FieldLabel } from "~/components/ui/field";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "~/components/ui/hover-card";
 import { IconButton } from "~/components/ui/icon-button";
+import { Lightbox } from "~/components/ui/lightbox";
 import {
   Menu,
   MenuCheckboxItem,
@@ -170,6 +171,19 @@ function DialogDemos() {
           </DialogContent>
         </Dialog>
       </div>
+    </Demo>
+  );
+}
+
+function LightboxDemo() {
+  return (
+    <Demo
+      title="Lightbox"
+      hint="Press the picture: it grows to the middle of the page and goes back where it came from. The X, a press beside it or Escape closes it."
+    >
+      <Lightbox src="/mock-tokens/moss.jpg" label="Fernling's picture" class="size-20 rounded-lg">
+        <img src="/mock-tokens/moss.jpg" alt="" class="size-full rounded-[inherit] object-cover" />
+      </Lightbox>
     </Demo>
   );
 }
@@ -534,6 +548,7 @@ export function Overlays() {
   return (
     <div class="flex flex-col gap-8">
       <DialogDemos />
+      <LightboxDemo />
       <DrawerDemos />
       <PopoverDemos />
       <TooltipDemos />

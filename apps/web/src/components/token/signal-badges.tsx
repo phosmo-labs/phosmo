@@ -8,7 +8,8 @@ import type { Token } from "~/lib/token";
 
 // The token's signals as round badges, stacked like the founders' faces: the
 // first on top. Resting on one, or focusing it, fans them out and says what it
-// means, and a tap does so on touch. That is all they do: a jump to the score
+// means. On a phone and on touch they always stand apart: nothing hovers there
+// to fan them out, and a finger needs the room to tap one. That is all they do: a jump to the score
 // surprised, as nothing on a badge says it. A countdown has no badge here: the
 // header names the kind of launch in words (`LaunchKind`).
 
@@ -32,7 +33,7 @@ export function SignalBadges(props: { token: Token; class?: string }) {
             return (
               <li
                 style={{ "--fan": `${i() * STEP}px`, "z-index": list().length - i() }}
-                class="flex ease-out group-hover/badges:translate-x-(--fan) group-has-focus-visible/badges:translate-x-(--fan) motion-safe:transition-[translate] motion-safe:duration-normal"
+                class="flex translate-x-(--fan) ease-out motion-safe:transition-[translate] motion-safe:duration-normal md:pointer-fine:translate-x-0 md:pointer-fine:group-hover/badges:translate-x-(--fan) md:pointer-fine:group-has-focus-visible/badges:translate-x-(--fan)"
               >
                 <Tooltip type="description" toggleable>
                   <TooltipTrigger

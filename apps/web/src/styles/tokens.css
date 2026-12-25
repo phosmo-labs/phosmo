@@ -262,6 +262,8 @@
      or Popover sheet keeps ui-sdk's 20 % without blur (--sheet-backdrop
      unset): a quick pick from a control, so the page stays readable. */
   --color-overlay: oklch(0% 0 0 / 30%);
+  /* Behind an enlarged picture (Lightbox): the page's own colour, so the page steps back behind frosted glass; black turned the light one grey. */
+  --color-overlay-picture: color-mix(in oklab, var(--color-bg) 72%, transparent);
 
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
      and a light line. "edge" for the colour fills, "edge-neutral" for the

@@ -113,7 +113,7 @@ export function TradeForm(props: TradeFormProps) {
           </Show>
         </Field>
 
-        <dl class="flex flex-col gap-2 tabular-nums">
+        <dl class="flex flex-col gap-2.5 tabular-nums">
           <Show when={balance() !== undefined}>
             <Row label="Balance">{show(balance() ?? 0n, units().in)}</Row>
           </Show>
@@ -194,7 +194,7 @@ export function TradeFormSkeleton() {
         </div>
         <Skeleton class="h-12 rounded-lg" />
       </div>
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2.5">
         <SkeletonRow label="w-14" value="w-20" />
         <SkeletonRow label="w-20" value="w-10" />
         <SkeletonRow label="w-18" value="w-8" />

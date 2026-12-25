@@ -62,7 +62,7 @@ export function ScoreSection(props: { token: TokenDetails }) {
         <ul class={cn(rows, "border-t border-border")}>
           <For each={props.token.factors}>
             {(factor) => (
-              <li class="flex items-center justify-between gap-4 py-2.5">
+              <li class="flex items-center justify-between gap-4 py-3">
                 <div class="min-w-0">
                   <h3 class="flex items-center gap-1 font-medium">
                     {scoreFactors[factor.key].name}

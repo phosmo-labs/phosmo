@@ -18,10 +18,10 @@ export const statGrid =
   "grid grid-cols-2 md:grid-cols-[repeat(4,minmax(max-content,1fr))] xl:grid-cols-[repeat(4,max-content)]";
 
 export const statCells = {
-  marketCap: "pr-3 pb-2.5 md:pr-5 md:pb-0",
-  volume: "border-l pb-2.5 pl-4 md:px-5 md:pb-0",
-  liquidity: "border-t pt-2.5 pr-3 md:border-t-0 md:border-l md:px-5 md:pt-0",
-  holders: "border-t border-l pt-2.5 pl-4 md:border-t-0 md:pt-0 md:pl-5",
+  marketCap: "pr-3 pb-3 md:pr-6 md:pb-0",
+  volume: "border-l pb-3 pl-4 md:px-6 md:pb-0",
+  liquidity: "border-t pt-3 pr-3 md:border-t-0 md:border-l md:px-6 md:pt-0",
+  holders: "border-t border-l pt-3 pl-4 md:border-t-0 md:pt-0 md:pl-6",
 };
 
 export function TokenStats(props: { token: TokenDetails; class?: string }) {
@@ -80,7 +80,7 @@ export function TokenStats(props: { token: TokenDetails; class?: string }) {
 
 function Stat(props: { label: string; value: JSX.Element; note: JSX.Element; class?: string }) {
   return (
-    <div class={cn("flex min-w-0 flex-col border-border tabular-nums", props.class)}>
+    <div class={cn("flex min-w-0 flex-col gap-0.5 border-border tabular-nums", props.class)}>
       <dt class="text-sm text-text-muted">{props.label}</dt>
       <dd class="text-lg font-semibold max-[22.5rem]:text-base md:text-2xl md:leading-7">
         {props.value}

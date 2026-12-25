@@ -29,7 +29,7 @@ export function ContractsList(props: { token: TokenDetails; class?: string }) {
     <dl class={cn(rows, props.class)}>
       <For each={contracts()}>
         {(contract) => (
-          <div class="flex items-center justify-between gap-4 py-1">
+          <div class="flex items-center justify-between gap-4 py-1.5">
             <dt class="text-text-muted">{contract.label}</dt>
             <dd class="-mr-2 text-text">
               <Address value={contract.address} kind={contract.kind} />

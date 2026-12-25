@@ -8,6 +8,9 @@ import { cn } from "~/lib/cn";
 export const sectionCard =
   "gap-4 rounded-2xl [--card-inset:--spacing(4)] md:[--card-inset:--spacing(6)] md:gap-5";
 
+/** A card of the right column, which is narrower. */
+export const sideCard = "rounded-2xl xl:[--card-inset:--spacing(5)]";
+
 /** A section's title, whether it heads a card, a tab or a line of the accordion. */
 export const sectionTitle = "text-base font-semibold md:text-lg";
 

@@ -34,7 +34,7 @@ export function FeeSplit(props: { token: TokenDetails; class?: string }) {
       <ul class={cn(rows, props.class)}>
         <For each={props.token.feeSplit}>
           {(part, index) => (
-            <li class="flex items-center gap-2.5 py-2.5">
+            <li class="flex items-center gap-2.5 py-3">
               <SplitSwatch index={index()} />
               <FeeRecipient part={part} token={props.token} />
               <span class="flex shrink-0 gap-3 tabular-nums md:gap-5">

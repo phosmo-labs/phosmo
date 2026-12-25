@@ -30,7 +30,7 @@ import { PositionCard } from "./position-card";
 import { PriceChart } from "./price-chart";
 import { ReportButton } from "./report-button";
 import { ScoreSection } from "./score-section";
-import { SectionCard, sectionTitle } from "./section-card";
+import { SectionCard, sectionTitle, sideCard } from "./section-card";
 import { TokenHeader } from "./token-header";
 import { TradeBar } from "./trade-bar";
 import { TradeForm } from "./trade-form";
@@ -70,7 +70,7 @@ export function TokenPage(props: { token: TokenDetails }) {
           <ReportButton class="self-center md:hidden">Report this token</ReportButton>
         </div>
         <aside aria-label="Trade" class={tradeColumn}>
-          <Card class="rounded-2xl">
+          <Card class={sideCard}>
             <CardContent>
               <TradeForm token={props.token} />
             </CardContent>

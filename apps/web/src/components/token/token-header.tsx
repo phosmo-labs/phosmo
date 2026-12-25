@@ -10,6 +10,7 @@ import { TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard } from "~/components/ui/address";
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
+import { Lightbox } from "~/components/ui/lightbox";
 import { ScoreDot, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { Separator } from "~/components/ui/separator";
 import { TimeAgo } from "~/components/ui/time-ago";
@@ -41,26 +42,43 @@ import { TokenStats } from "./token-stats";
  * a `md:*-span` would undo the start set for every width.
  */
 export const headerGrid =
-  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 md:gap-x-5 md:gap-y-2";
+  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 max-md:mb-1 md:mb-2 md:gap-x-5 md:gap-y-2";
 export const headerPicture =
-  "col-start-1 row-start-1 row-end-4 size-23 self-start rounded-lg md:size-27 md:rounded-xl xl:size-29";
+  "col-start-1 row-start-1 row-end-4 size-23 self-start rounded-lg md:size-28 md:rounded-xl xl:size-30";
 export const headerName = "col-start-2 row-start-1 min-w-0";
 export const headerLinks =
   "col-start-3 row-start-1 -mr-2 flex shrink-0 items-center self-start md:mt-1 md:-mr-3 md:gap-2 md:justify-self-end";
-const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted md:text-base";
-export const headerTicker = cn(line, "col-start-2 col-end-4 row-start-2 md:h-6 xl:col-end-3");
-export const headerLaunch = cn(line, "col-start-2 col-end-4 row-start-3 h-7 md:h-8 xl:col-end-3");
-export const headerFacts = cn(line, "col-start-1 col-end-4 row-start-4 mt-2 h-6 md:hidden");
+const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted";
+export const headerTicker = cn(
+  line,
+  "col-start-2 col-end-4 row-start-2 md:h-6 md:text-base xl:col-end-3",
+);
+export const headerLaunch = cn(
+  line,
+  "col-start-2 col-end-4 row-start-3 h-7 md:h-5 md:self-end xl:col-end-3",
+);
+export const headerFacts = cn(line, "col-start-1 col-end-4 row-start-4 mt-2.5 h-6 md:hidden");
 export const headerStats =
-  "col-start-1 col-end-4 row-start-5 mt-3 md:row-start-4 xl:col-start-3 xl:row-start-2 xl:row-end-4 xl:mt-0";
+  "col-start-1 col-end-4 row-start-5 mt-4 md:row-start-4 md:mt-5 xl:col-start-3 xl:row-start-2 xl:row-end-4 xl:mt-0";
 
 export function TokenHeader(props: { token: TokenDetails }) {
   return (
     <header class={headerGrid}>
-      <TokenPicture
-        token={props.token}
-        class={cn(headerPicture, "text-[3.5rem] md:text-[4.25rem]")}
-      />
+      <Show
+        when={props.token.picture}
+        fallback={
+          <TokenPicture
+            token={props.token}
+            class={cn(headerPicture, "text-[3.5rem] md:text-[4.25rem]")}
+          />
+        }
+      >
+        {(src) => (
+          <Lightbox src={src()} label={`${props.token.name}'s picture`} class={headerPicture}>
+            <TokenPicture token={props.token} class="size-full rounded-[inherit]" />
+          </Lightbox>
+        )}
+      </Show>
       <div class={headerName}>
         <h1
           class={cn(
@@ -91,7 +109,8 @@ export function TokenHeader(props: { token: TokenDetails }) {
         <Founders token={props.token} class="max-md:hidden" />
       </div>
       <div class={headerLaunch}>
-        <ScoreButton value={props.token.score} />
+        <ScoreLink value={props.token.score} />
+        <Rule class="max-md:hidden" />
         <SignalBadges token={props.token} class="md:hidden" />
         <LaunchKind token={props.token} class="max-md:hidden" />
         <Rule class="max-md:hidden" />
@@ -135,27 +154,49 @@ function Age(props: { token: TokenDetails; class?: string }) {
   );
 }
 
-/** At once or after a countdown, and how long that was. */
+/** At once or after a countdown, and how long that was. Its tip says what that means. */
 function LaunchKind(props: { token: TokenDetails; class?: string }) {
   return (
-    <p class={cn("flex shrink-0 items-center gap-1.5 whitespace-nowrap", props.class)}>
+    <Tooltip type="description" toggleable>
+      <TooltipTrigger
+        render={(part) => (
+          <button
+            {...part}
+            type="button"
+            class={cn(
+              "flex shrink-0 cursor-help items-center gap-1.5 rounded-xs whitespace-nowrap",
+              props.class,
+            )}
+          >
+            <Show
+              when={props.token.auction}
+              fallback={
+                <>
+                  <Zap aria-hidden="true" class="size-4 -translate-y-px" />
+                  Instant launch
+                </>
+              }
+            >
+              {(auction) => (
+                <>
+                  {/* Lifted: its button on top pushes the dial under the middle of the text. */}
+                  <Timer aria-hidden="true" class="size-4 -translate-y-0.5 text-signal-countdown" />
+                  {shortMinutes(auction().minutes)} countdown
+                </>
+              )}
+            </Show>
+          </button>
+        )}
+      />
       <Show
         when={props.token.auction}
-        fallback={
-          <>
-            <Zap aria-hidden="true" class="size-4 md:size-4.5" />
-            Instant launch
-          </>
-        }
+        fallback={<TooltipContent side="bottom">Trading opened at once</TooltipContent>}
       >
-        {(auction) => (
-          <>
-            <Timer aria-hidden="true" class="size-4 text-signal-countdown md:size-4.5" />
-            {shortMinutes(auction().minutes)} countdown
-          </>
-        )}
+        <TooltipContent side="bottom" class="border-current/40 signal-tip text-signal-countdown">
+          <span class="text-text">An auction set the launch price</span>
+        </TooltipContent>
       </Show>
-    </p>
+    </Tooltip>
   );
 }
 
@@ -164,20 +205,19 @@ function shortMinutes(minutes: number) {
   return minutes === 60 ? "1h" : `${minutes}m`;
 }
 
-/** The score in short: a press scrolls to what makes it up. */
-function ScoreButton(props: { value: number }) {
+/**
+ * The score in short: a press scrolls to what makes it up. Plain text like the
+ * facts beside it, since a box around it outweighed the name.
+ */
+function ScoreLink(props: { value: number }) {
   return (
-    <Button
+    <a
       {...scoreLink}
-      variant="outline"
-      size="sm"
-      class="h-7 gap-1.5 rounded-md px-2.5 md:h-8 md:text-base"
+      class="flex shrink-0 items-center gap-1.5 rounded-xs transition-colors duration-fast hover:text-text"
     >
-      <ScoreDot value={props.value} class="gap-1.5 font-semibold" />
-      <span aria-hidden="true" class="font-normal text-text-muted">
-        {scoreWords[scoreLevel(props.value)]}
-      </span>
-    </Button>
+      <ScoreDot value={props.value} class="gap-1.5 font-semibold text-text" />
+      <span aria-hidden="true">{scoreWords[scoreLevel(props.value)]}</span>
+    </a>
   );
 }
 

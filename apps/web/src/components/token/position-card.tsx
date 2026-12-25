@@ -2,12 +2,13 @@ import { createMemo, Loading, Show } from "solid-js";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Skeleton } from "~/components/ui/skeleton";
+import { cn } from "~/lib/cn";
 import { formatAmount } from "~/lib/format";
 import { TOKEN_DECIMALS, type TokenDetails } from "~/lib/token";
 import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
-import { sectionTitle } from "./section-card";
+import { sectionTitle, sideCard } from "./section-card";
 
 /** What the connected wallet holds of this token. */
 export function PositionCard(props: { token: TokenDetails }) {
@@ -15,7 +16,7 @@ export function PositionCard(props: { token: TokenDetails }) {
     isWalletConnected() ? getWalletBalances(props.token.id) : null,
   );
   return (
-    <Card class="gap-1 rounded-2xl">
+    <Card class={cn(sideCard, "gap-1")}>
       <CardHeader>
         <CardTitle role="heading" aria-level="2" class={sectionTitle}>
           Your position

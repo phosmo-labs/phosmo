@@ -5,7 +5,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/cn";
 
 import { ChartSkeleton } from "./price-chart";
-import { rows, sectionCard } from "./section-card";
+import { rows, sectionCard, sideCard } from "./section-card";
 import {
   headerFacts,
   headerGrid,
@@ -45,8 +45,7 @@ export function TokenPageSkeleton() {
           <Skeleton class="h-3 w-28 md:w-90" />
         </div>
         <div class={headerLaunch}>
-          <Skeleton class="h-7 w-26 rounded-md md:h-8 md:w-29" />
-          <Skeleton class="h-3 w-52 max-md:hidden" />
+          <Skeleton class="h-3 w-22 md:w-76" />
         </div>
         <div class={headerFacts}>
           <Skeleton class="h-3 w-28" />
@@ -94,7 +93,7 @@ export function TokenPageSkeleton() {
           </Card>
         </div>
         <div class={tradeColumn}>
-          <Card class="rounded-2xl">
+          <Card class={sideCard}>
             <CardContent>
               <TradeFormSkeleton />
             </CardContent>
@@ -118,7 +117,7 @@ export function TokenPageSkeleton() {
 /** A label, a figure and the line under it. */
 function StatSkeleton(props: { class: string }) {
   return (
-    <div class={cn("flex flex-col border-border", props.class)}>
+    <div class={cn("flex flex-col gap-0.5 border-border", props.class)}>
       <div class="flex h-5 items-center">
         <Skeleton class="h-2.5 w-16" />
       </div>
