@@ -113,7 +113,8 @@ function SectionAccordion(props: { token: TokenDetails }) {
         <FoundersList token={props.token} compact />
       </Section>
       <Section value="activity" title="Activity" note={<LatestActivity token={props.token} />}>
-        <ActivityFilterControl value={filter()} onChange={setFilter} class="-ml-3" />
+        {/* The checked item, not the faint frame around it, stands on the column. */}
+        <ActivityFilterControl value={filter()} onChange={setFilter} class="-ml-0.5" />
         <ActivityList token={props.token} filter={filter()} />
       </Section>
       <Section value="holders" title="Holders" note={formatCount(props.token.holders)}>

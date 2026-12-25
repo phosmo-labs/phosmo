@@ -106,7 +106,7 @@ The wrapper's public API:
 
 ## Gotchas
 
-- Words line up, frames reach past: the text of a tab, a segmented control or an icon button stands on the column's edge, and its underline, frame or hover shape goes past it with a negative margin (`-ml-3`, `-mr-3`). A frame placed on the edge makes its text look inset.
+- What shows at rest lines up with the column; what appears only on hover or as an underline reaches past it. So a tab's text or an icon button's icon stands on the edge, with a negative margin for its hover shape. A segmented control is a shape already: its checked item stands on the edge, so its faint frame goes only its own padding out (`-ml-0.5` for `sm`), never as far as its text. In a card's corner it keeps the same gap on all three sides instead.
 - Texts of different sizes on one row share a baseline (`items-baseline`); a pill or an icon beside them is centred. Mono text on a line of its own stands 1px lower than the sans text beside it: put it in a sans line as an inner `font-mono leading-none` span, as `Address` does.
 - The last row of a list at the bottom of a card drops its own bottom padding (`last:pb-0`), or the card's end looks larger than its sides.
 - Dev-only UI: decide at module level (`const X = import.meta.env.DEV ? () => <…/> : () => null`). Inside JSX, `{import.meta.env.DEV && …}` is wrapped in a memo and ships in the production bundle.
