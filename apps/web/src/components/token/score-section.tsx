@@ -50,9 +50,12 @@ export function ScoreSection(props: { token: TokenDetails }) {
             <span class={cn("size-1.5 rounded-full", scoreFills[level()])} />
             {scoreWords[level()]}
           </Badge>
-          <span class="tabular-nums">
-            <span class="text-xl font-semibold text-text md:text-2xl">{props.token.score}</span> /
-            100
+          {/* On the title's baseline; the badge, a shape, is centred on the figure. */}
+          <span class="self-baseline tabular-nums">
+            <span class="text-xl leading-none font-semibold text-text md:text-2xl md:leading-none">
+              {props.token.score}
+            </span>{" "}
+            / 100
           </span>
         </span>
       }
@@ -62,7 +65,7 @@ export function ScoreSection(props: { token: TokenDetails }) {
         <ul class={cn(rows, "border-t border-border")}>
           <For each={props.token.factors}>
             {(factor) => (
-              <li class="flex items-center justify-between gap-4 py-3">
+              <li class="flex items-center justify-between gap-4 py-3 last:pb-0">
                 <div class="min-w-0">
                   <h3 class="flex items-center gap-1 font-medium">
                     {scoreFactors[factor.key].name}
@@ -93,7 +96,7 @@ export function ScoreSection(props: { token: TokenDetails }) {
             )}
           </For>
         </ul>
-        <p class={cn(smallPrint, "pt-3")}>
+        <p class={cn(smallPrint, "pt-4")}>
           The score rates how this token was launched. After launch it can only go up: a founder can
           lengthen a lock, never shorten it. It is not advice, and it can't rule out a rug.
         </p>

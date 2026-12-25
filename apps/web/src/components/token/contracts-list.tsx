@@ -29,10 +29,11 @@ export function ContractsList(props: { token: TokenDetails; class?: string }) {
     <dl class={cn(rows, props.class)}>
       <For each={contracts()}>
         {(contract) => (
-          <div class="flex items-center justify-between gap-4 py-1.5">
+          <div class="flex items-center justify-between gap-4 py-3 last:pb-0">
             <dt class="text-text-muted">{contract.label}</dt>
             <dd class="-mr-2 text-text">
-              <Address value={contract.address} kind={contract.kind} />
+              {/* The copy button is taller than the line: it reaches into the row's padding. */}
+              <Address value={contract.address} kind={contract.kind} class="-my-1.5" />
             </dd>
           </div>
         )}

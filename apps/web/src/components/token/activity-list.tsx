@@ -53,11 +53,13 @@ export function filterActivity(token: TokenDetails, filter: ActivityFilter): Act
 export function ActivityFilterControl(props: {
   value: ActivityFilter;
   onChange: (value: ActivityFilter) => void;
+  class?: string;
 }) {
   return (
     <SegmentedControl
       aria-label="Activity shows"
       size="sm"
+      class={props.class}
       value={props.value}
       onValueChange={(value) => props.onChange(value as ActivityFilter)}
     >
@@ -124,7 +126,7 @@ export function ActivityList(props: ActivityProps) {
         <ul class={rows}>
           <For each={shown()} keyed={(entry) => entry.id}>
             {(entry) => (
-              <li class="flex items-center gap-3 py-2.5 tabular-nums first:pt-0">
+              <li class="flex items-center gap-3 py-2.5 tabular-nums first:pt-0 last:pb-0">
                 <Avatar
                   name={entry().who.name}
                   address={entry().who.address}

@@ -103,7 +103,7 @@ export function TokenHeader(props: { token: TokenDetails }) {
         <Address
           value={props.token.address}
           kind="token address"
-          class="-mr-1 shrink-0 max-md:hidden [&_.font-mono]:text-[0.9375em] [&_button]:size-6 [&_button]:rounded-sm [&_button]:text-text-muted [&_button]:hover:text-text"
+          class="-mr-1 shrink-0 max-md:hidden [&_.font-mono]:text-[0.9375em] [&_button]:size-6 [&_button]:rounded-sm [&_button]:text-text-muted [&_button]:hover:text-text [&>span]:text-base"
         />
         <Rule class="max-md:hidden" />
         <Founders token={props.token} class="max-md:hidden" />

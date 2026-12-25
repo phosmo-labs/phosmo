@@ -113,7 +113,7 @@ function SectionAccordion(props: { token: TokenDetails }) {
         <FoundersList token={props.token} compact />
       </Section>
       <Section value="activity" title="Activity" note={<LatestActivity token={props.token} />}>
-        <ActivityFilterControl value={filter()} onChange={setFilter} />
+        <ActivityFilterControl value={filter()} onChange={setFilter} class="-ml-3" />
         <ActivityList token={props.token} filter={filter()} />
       </Section>
       <Section value="holders" title="Holders" note={formatCount(props.token.holders)}>
@@ -150,9 +150,11 @@ function Section(props: {
     <AccordionItem value={props.value}>
       <AccordionHeader render={(part) => <h2 {...part} />}>
         <AccordionTrigger class={sectionTitle}>
-          <span class="shrink-0">{props.title}</span>{" "}
-          <span class="flex min-w-0 flex-1 justify-end truncate text-sm font-normal text-text-muted">
-            {props.note}
+          <span class="flex min-w-0 flex-1 items-baseline gap-4">
+            <span class="shrink-0">{props.title}</span>{" "}
+            <span class="flex min-w-0 flex-1 justify-end truncate text-sm font-normal text-text-muted">
+              {props.note}
+            </span>
           </span>
         </AccordionTrigger>
       </AccordionHeader>

@@ -109,14 +109,22 @@ export type AccordionPanelProps = Omit<
   children?: JSX.Element;
 };
 
-/** The padding sits on an inner box, so the animated height includes it. At the top it keeps the text off the row's fill. */
+/** The padding sits on an inner box, so the animated height includes it. At the top it keeps the text off the row's fill. Between
+ * lines the panel reaches past the text on both sides, since it clips what is
+ * outside it: a button whose icon lines up with the text has its fill there. */
 export function AccordionPanel(props: AccordionPanelProps) {
   const rest = omit(props, "class", "children");
   return (
-    <SdkAccordionPanel {...rest} class={cn("h-(--accordion-panel-height)", panelMotion)}>
+    <SdkAccordionPanel
+      {...rest}
+      class={cn(
+        "h-(--accordion-panel-height) group-data-[variant=lines]/accordion:-mx-3",
+        panelMotion,
+      )}
+    >
       <div
         class={cn(
-          "pt-2 pb-4 text-sm text-text-muted group-data-[variant=cards]/accordion:px-4",
+          "px-3 pt-2 pb-4 text-sm text-text-muted group-data-[variant=cards]/accordion:px-4",
           props.class,
         )}
       >

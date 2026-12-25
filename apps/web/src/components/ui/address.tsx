@@ -40,15 +40,15 @@ export function Address(props: AddressProps) {
   const kind = () => props.kind ?? "address";
   return (
     <span class={cn("inline-flex min-w-0 items-center gap-1", props.class)}>
-      <span
-        title={props.full ? undefined : props.value}
-        class={cn(
-          "font-mono",
-          props.size === "xs" ? "text-xs" : "text-sm",
-          props.full ? "break-all" : "whitespace-nowrap",
-        )}
-      >
-        {props.full ? props.value : shortenAddress(props.value)}
+      {/* The outer span's line is the text font's, and the mono sits on its
+          baseline: on a line of its own it stands a pixel lower than its row. */}
+      <span class={props.size === "xs" ? "text-xs" : "text-sm"}>
+        <span
+          title={props.full ? undefined : props.value}
+          class={cn("font-mono leading-none", props.full ? "break-all" : "whitespace-nowrap")}
+        >
+          {props.full ? props.value : shortenAddress(props.value)}
+        </span>
       </span>
       <Show when={props.copyable ?? true}>
         {/* No tip: the icon says it, and the toast answers the press. */}

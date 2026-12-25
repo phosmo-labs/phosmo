@@ -84,7 +84,7 @@ export function HoldersList(props: { token: TokenDetails }) {
       <ul class={cn(rows, "border-t border-border")}>
         <For each={firstOf(props.token, all())} keyed={(holder) => holder.address}>
           {(holder) => (
-            <li class="flex items-center justify-between gap-4 py-2.5">
+            <li class="flex items-center justify-between gap-4 py-2.5 last:pb-0">
               <HolderName holder={holder()} token={props.token} short />
               <span class="shrink-0 font-medium text-text tabular-nums">
                 {formatPercent(holder().share, 1)}
