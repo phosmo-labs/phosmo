@@ -212,9 +212,11 @@ describe("<TokenPage />", () => {
     expect(holders).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("its bar names the token and opens the trade form on the side pressed", async () => {
+  test("its bar says what the token is worth and opens the trade form on the side pressed", async () => {
     const { container } = page();
-    expect(container.querySelector("[data-slot=trade-bar]")).toHaveTextContent("Fernling$FERN");
+    expect(container.querySelector("[data-slot=trade-bar]")).toHaveTextContent(
+      "FernlingMarket cap 231K MON+21.7%",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Sell" }));
     const dialog = await screen.findByRole("dialog", { name: "Trade Fernling" });
     expect(within(dialog).getByRole("radio", { name: "Sell" })).toBeChecked();

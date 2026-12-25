@@ -87,7 +87,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     <SdkAccordionTrigger
       {...rest}
       class={cn(
-        "flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-4 py-3 text-left text-sm font-medium transition-colors duration-fast not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 py-3 text-left text-sm font-medium transition-colors duration-fast not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active data-disabled:cursor-not-allowed data-disabled:opacity-50",
         "group-data-[variant=cards]/accordion:px-4 group-data-[variant=lines]/accordion:-mx-2 group-data-[variant=lines]/accordion:rounded-md group-data-[variant=lines]/accordion:px-2 group-data-[variant=cards]/accordion:focus-visible:-outline-offset-2",
         props.class,
       )}
@@ -109,14 +109,14 @@ export type AccordionPanelProps = Omit<
   children?: JSX.Element;
 };
 
-/** The padding sits on an inner box, so the animated height includes it. */
+/** The padding sits on an inner box, so the animated height includes it. At the top it keeps the text off the row's fill. */
 export function AccordionPanel(props: AccordionPanelProps) {
   const rest = omit(props, "class", "children");
   return (
     <SdkAccordionPanel {...rest} class={cn("h-(--accordion-panel-height)", panelMotion)}>
       <div
         class={cn(
-          "pb-4 text-sm text-text-muted group-data-[variant=cards]/accordion:px-4",
+          "pt-2 pb-4 text-sm text-text-muted group-data-[variant=cards]/accordion:px-4",
           props.class,
         )}
       >

@@ -36,13 +36,13 @@ export function Lightbox(props: LightboxProps) {
     <SdkDialog presentation="dialog">
       <SdkDialogTrigger
         aria-label={`Enlarge ${props.label}`}
-        // Grows by 2px a side whatever its size, and stays so while pressed and
-        // until the large one covers it: that opens on release, so any motion of
-        // its own would play into it.
+        // Grows by 2px a side whatever its size. It goes back as soon as it is
+        // pressed and stays there while the large one is open, so it is still
+        // before the blur sets in.
         // `cqw` is a hundredth of the button, and `tan(atan2(a, b))` divides
         // lengths, which `calc` can't everywhere yet.
         class={cn(
-          "@container flex cursor-zoom-in *:transition-[scale] *:duration-fast *:ease-out hover:*:scale-[tan(atan2(100cqw+4px,100cqw))] data-open:*:delay-(--transition-duration-normal)",
+          "@container flex cursor-zoom-in *:transition-[scale] *:duration-fast *:ease-out not-active:not-data-open:hover:*:scale-[tan(atan2(100cqw+4px,100cqw))]",
           props.class,
         )}
       >

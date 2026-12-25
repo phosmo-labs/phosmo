@@ -105,7 +105,7 @@ export function TokenPageSkeleton() {
           <Skeleton class="size-10 rounded-md" />
           <div class="flex flex-col gap-2">
             <Skeleton class="h-3.5 w-18" />
-            <Skeleton class="h-3 w-12" />
+            <Skeleton class="h-3 w-32 max-[22.5rem]:w-16" />
           </div>
         </div>
         <Skeleton class="h-10 w-36 rounded-lg" />

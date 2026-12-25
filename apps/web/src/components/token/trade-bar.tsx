@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 
+import { PairAmount } from "~/components/discover/token-card";
 import { TokenPicture } from "~/components/discover/token-picture";
 import type { ButtonVariant } from "~/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
+import { PriceChange } from "~/components/ui/price";
 import { cn } from "~/lib/cn";
 import type { Side } from "~/lib/quote";
 import type { TokenDetails } from "~/lib/token";
@@ -17,8 +19,8 @@ import { TradeForm } from "./trade-form";
 
 // Below 1024px the trade box has no column of its own: this bar stays at the
 // bottom of the screen with Sell and Buy, each opening the box in a sheet (a
-// dialog with a mouse), and the token they trade, which the header no longer
-// names once it has scrolled away. It is the last thing in <main> and
+// dialog with a mouse), and the token they trade with what it is worth, which
+// the header no longer says once it has scrolled away. It is the last thing in <main> and
 // sticks rather than being fixed, so it stops above the footer. The blur sits
 // on a layer behind it, as in BottomTabBar, so Safari tints its own bar from
 // this one's colour. While it shows, toasts clear it (base.css).
@@ -42,7 +44,16 @@ export function TradeBar(props: { token: TokenDetails }) {
         <TokenPicture token={props.token} size="sm" />
         <div class="flex min-w-0 flex-col">
           <span class="truncate leading-5 font-semibold">{props.token.name}</span>
-          <span class="truncate text-sm leading-4.5 text-text-muted">${props.token.ticker}</span>
+          {/* One line high: where the day's change doesn't fit whole, it wraps out of sight. */}
+          <span class="flex h-4.5 flex-wrap gap-x-1.5 overflow-hidden text-sm leading-4.5 text-text-muted">
+            <PairAmount
+              value={props.token.marketCap}
+              pair={props.token.pair}
+              label="Market cap"
+              compact
+            />
+            <PriceChange value={props.token.change24h} icon="triangle" />
+          </span>
         </div>
       </div>
       <div class="flex shrink-0 gap-2">

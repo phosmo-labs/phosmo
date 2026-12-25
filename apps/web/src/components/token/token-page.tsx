@@ -156,7 +156,9 @@ function Section(props: {
           </span>
         </AccordionTrigger>
       </AccordionHeader>
-      <AccordionPanel class="flex flex-col gap-4 text-text">{props.children}</AccordionPanel>
+      <AccordionPanel class="flex flex-col gap-4 pt-3 pb-6 text-text">
+        {props.children}
+      </AccordionPanel>
     </AccordionItem>
   );
 }
