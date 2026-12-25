@@ -31,6 +31,13 @@ export type LightboxProps = {
 // its first moments and look rushed on a picture this large, so that one is even.
 const motion = "duration-normal ease-out data-closed:ease-in-out in-data-closed:ease-in-out";
 
+// The locked page keeps its scrollbar's room free, and `fixed` stops short of
+// it. The page is blurred away here, so that room looks like a wider margin on
+// the right: the picture and the X are placed in the whole window instead.
+// ui-sdk's `--scrollbar-width` is wrong on phones, which have no such room.
+const wholeWindow =
+  "[--gutter:0px] supports-[scrollbar-gutter:stable]:pointer-fine:[--gutter:clamp(0px,var(--scrollbar-width,0px),20px)]";
+
 export function Lightbox(props: LightboxProps) {
   return (
     <SdkDialog presentation="dialog">
@@ -61,7 +68,8 @@ export function Lightbox(props: LightboxProps) {
         initialFocus="content"
         class={cn(
           motion,
-          "fixed inset-0 m-auto size-[min(30rem,100vw-2rem,100dvh-9rem)] transition-opacity outline-none data-ending-style:opacity-0 data-starting-style:opacity-0",
+          wholeWindow,
+          "fixed inset-0 right-[calc(var(--gutter)*-1)] m-auto size-[min(30rem,100vw-2rem,100dvh-9rem)] transition-opacity outline-none data-ending-style:opacity-0 data-starting-style:opacity-0",
         )}
       >
         {/* The zoom is on the picture alone: a scaled dialog would take the X out of its corner. */}
@@ -74,7 +82,7 @@ export function Lightbox(props: LightboxProps) {
           <img src={props.src} alt={props.label} class="size-full object-cover" />
         </span>
         <SdkDialogClose
-          class="fixed top-4 right-4 rounded-xl md:top-6 md:right-6"
+          class="fixed top-4 right-[calc(--spacing(4)-var(--gutter)/2)] rounded-xl md:top-6 md:right-[calc(--spacing(6)-var(--gutter)/2)]"
           render={(part) => (
             <IconButton {...part} label="Close" variant="secondary">
               <X aria-hidden="true" />
