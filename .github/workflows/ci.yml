@@ -60,12 +60,17 @@ jobs:
 
       - run: vp run @phosmo/web#test:browser
 
-  # Not a required check: it fails on every visible change, wanted or not, so
-  # someone looks at the images. Both sets come from this one machine.
+  # A visible change, wanted or not, doesn't fail it: `screenshots-comment` says
+  # so on the pull request. It fails only when a scene breaks. Both sets of
+  # images come from this one machine.
   screenshots:
     name: screenshots
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      compared: ${{ steps.compare.outcome == 'success' }}
+      changed: ${{ steps.compare.outputs.changed }}
+      images: ${{ steps.images.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -101,19 +106,66 @@ jobs:
           git checkout --quiet --force "$GITHUB_SHA"
 
       - name: Compare
+        id: compare
         if: steps.base.outputs.taken == 'true'
         run: |
           vp install
           vp exec --filter @phosmo/web playwright install chromium --only-shell
-          vp run @phosmo/web#screenshots:compare
+          vp run @phosmo/web#screenshots:compare || vp run screenshots:report
 
       # Reference, actual and diff of each image that changed.
       - uses: actions/upload-artifact@v7.0.2
-        if: failure()
+        id: images
+        if: failure() || steps.compare.outputs.changed
         with:
           name: screenshots
           path: apps/web/.vitest/
           include-hidden-files: true
+
+  # One comment per pull request, from the first run that finds a difference;
+  # later runs edit it. A job of its own, because it may write comments: it runs
+  # none of the pull request's code. A fork's token can't write, so none there.
+  screenshots-comment:
+    name: screenshots comment
+    needs: screenshots
+    if: >-
+      needs.screenshots.outputs.compared == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Write or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+          BASE: ${{ github.base_ref }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          CHANGED: ${{ needs.screenshots.outputs.changed }}
+          IMAGES: ${{ needs.screenshots.outputs.images }}
+        run: |
+          marker='<!-- screenshots -->'
+          ids=$(gh api --paginate "$COMMENTS" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+          id=${ids%%$'\n'*}
+
+          if [ -n "$CHANGED" ]; then
+            body="**Some screenshots differ from \`$BASE\`** (at $COMMIT)
+
+          - ${CHANGED//; /$'\n'- }
+
+          [Download the images]($IMAGES): \`references\` has the old ones, \`attachments\` the new ones and the differences. If the change is wanted, there is nothing to do."
+          elif [ -n "$id" ]; then
+            body="The screenshots match \`$BASE\` again (at $COMMIT)."
+          else
+            exit 0
+          fi
+
+          body="$marker"$'\n'"$body"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "${COMMENTS%/*/comments}/comments/$id" -f body="$body" --silent
+          else
+            gh api "$COMMENTS" -f body="$body" --silent
+          fi
 
   secrets:
     name: gitleaks

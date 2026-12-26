@@ -69,7 +69,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Compress HTML in production**: the Node server compresses its assets but not the pages (about 160 to 210 KB for Discover). Check that the host does it, for streamed pages too. With the first deploy. → `apps/web/vite.config.ts`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
 - **Require pull requests on `main`** (ruleset `main`): forbid direct pushes and require a pull request. The `ready` and `gitleaks` checks are already required, with the repo admins on the bypass list so a quick fast-forward push still works. Later. → `.github/workflows/ci.yml`
-- **Require the `browser` check** (ruleset `main`): the overlay tests run in their own CI job, which doesn't hold back a merge until it is required beside `ready` and `gitleaks`; Renovate's automerge waits only for required checks. Leave `screenshots` out: it fails on every visible change. Once the job has run on `main`. → `.github/workflows/ci.yml`
+- **Require the `browser` check** (ruleset `main`): the overlay tests run in their own CI job, which doesn't hold back a merge until it is required beside `ready` and `gitleaks`; Renovate's automerge waits only for required checks. Leave `screenshots` out: it compares pictures, and only comments when they differ. Once the job has run on `main`. → `.github/workflows/ci.yml`
 - **CODEOWNERS** (`@notchus` and the other founder), for example to ask the other founder's approval on `contracts/` and `.github/`. When two reviewers would not slow us down. → `.github/workflows/ci.yml`
 
 ## Licensing
