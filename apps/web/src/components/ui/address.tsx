@@ -10,7 +10,11 @@ import { toast } from "./toast";
 // A wallet, contract or transaction hash in mono, cut in the middle with "…"
 // so both ends stay comparable, with a button that copies the full value, which
 // is also in the title. Its icon turns into a check mark: the answer is where
-// the eye already is, so no toast says it again.
+// the eye already is, so no toast says it again. With an `explorer` the hash
+// itself is a link to its page there.
+
+/** Where a value can be looked up: a block explorer's name and the value's page on it. */
+export type ExplorerLink = { name: string; href: string };
 
 export type AddressProps = {
   value: string;
@@ -23,6 +27,8 @@ export type AddressProps = {
    * button of its own would be a box among words. Otherwise only the icon is.
    */
   whole?: boolean;
+  /** Links the text to its page on a block explorer, in a new tab. Not with `whole`, a button already. */
+  explorer?: ExplorerLink;
   /** What the button calls the value; "address" by default. */
   kind?: string;
   /** Text size: sm (default), xs inside a dense card, or that of the line it stands in. */
@@ -74,7 +80,7 @@ export function Address(props: AddressProps) {
       when={props.copyable ?? true}
       fallback={
         <span class={cn("inline-flex min-w-0", sizes[props.size ?? "sm"], props.class)}>
-          <AddressText value={props.value} full={props.full} />
+          <LinkedAddress value={props.value} full={props.full} explorer={props.explorer} />
         </span>
       }
     >
@@ -97,6 +103,27 @@ function AddressText(props: Pick<AddressProps, "value" | "full">) {
         {props.full ? props.value : shortenAddress(props.value)}
       </span>
     </span>
+  );
+}
+
+/** The text, as a link where it has an explorer to go to. */
+function LinkedAddress(props: Pick<AddressProps, "value" | "full" | "explorer">) {
+  const text = () => (props.full ? props.value : shortenAddress(props.value));
+  return (
+    <Show when={props.explorer} fallback={<AddressText value={props.value} full={props.full} />}>
+      {(explorer) => (
+        <a
+          href={explorer().href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${text()} on ${explorer().name} (opens in a new tab)`}
+          // A finger needs more than the line's height: the press reaches past it.
+          class="relative min-w-0 rounded-xs underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:decoration-current"
+        >
+          <AddressText value={props.value} full={props.full} />
+        </a>
+      )}
+    </Show>
   );
 }
 
@@ -124,7 +151,7 @@ function CopyableAddress(props: AddressProps) {
         when={props.whole}
         fallback={
           <>
-            <AddressText value={props.value} full={props.full} />
+            <LinkedAddress value={props.value} full={props.full} explorer={props.explorer} />
             <span class={cn(onLetters, "w-8")}>
               {/* Not the button itself: a press moves that with translate too. */}
               <span class={centred}>

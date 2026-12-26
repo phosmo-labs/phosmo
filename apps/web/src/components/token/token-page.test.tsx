@@ -200,6 +200,48 @@ describe("<TokenPage />", () => {
     expect(within(contracts).getByRole("button", { name: "Copy pool ID" })).toBeInTheDocument();
   });
 
+  test("each contract opens on the explorer and copies; the pool's ID only copies", () => {
+    page();
+    const contracts = within(section("Contracts"));
+    const { address, contracts: of } = testDetails();
+    expect(contracts.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(
+      [address, of.poolLock, of.founderLocks].map(
+        (value) => `https://monadscan.com/address/${value}`,
+      ),
+    );
+    expect(
+      contracts.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+    ).toEqual([
+      "Copy token address",
+      "Copy pool ID",
+      "Copy pool lock address",
+      "Copy founder locks address",
+    ]);
+  });
+
+  test("a wallet without a name opens on the explorer; a name is plain text", () => {
+    page();
+    const links = (name: string) =>
+      within(section(name))
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"));
+    const wallet = (digit: string) => `https://monadscan.com/address/0x${digit.repeat(40)}`;
+    expect(links("Founders")).toEqual([wallet("2")]);
+    expect(links("Activity and holders")).toEqual([wallet("b")]);
+    expect(links("Where the trading fee goes")).toEqual([wallet("5")]);
+    fireEvent.click(screen.getByRole("tab", { name: "Holders 2,310" }));
+    flush();
+    expect(links("Activity and holders")).toEqual([wallet("2"), wallet("d")]);
+  });
+
+  test("a closed section's line holds no link: it is a button", () => {
+    const { activity } = testDetails();
+    page({ activity: activity.slice(1) });
+    const line = screen.getByRole("button", { name: /^Activity/ });
+    expect(line).toHaveTextContent("0xbbbb…bbbb sold");
+    expect(within(line).queryByRole("link")).toBeNull();
+  });
+
   test("the small screen's sections open one by one, Founders first", () => {
     page();
     const holders = screen.getByRole("button", { name: /^Holders/ });

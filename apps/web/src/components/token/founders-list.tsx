@@ -49,7 +49,11 @@ export function FoundersList(props: { token: TokenDetails; compact?: boolean }) 
               />
               <div class="min-w-0 flex-1">
                 <p class="flex items-baseline gap-2">
-                  <PartyName party={founder} class="font-medium text-text" />
+                  <PartyName
+                    party={founder}
+                    chain={props.token.chain}
+                    class="font-medium text-text"
+                  />
                   <Show when={props.compact}>
                     <span class="shrink-0 text-text-muted">{roles[founder.role]}</span>
                   </Show>

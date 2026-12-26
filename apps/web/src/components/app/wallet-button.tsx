@@ -1,7 +1,7 @@
 import Copy from "@lucide/solid/icons/copy";
 import LogOut from "@lucide/solid/icons/log-out";
 import { Dynamic } from "@solidjs/web";
-import { createMemo, createSignal, flush, Match, onSettled, Show, Switch } from "solid-js";
+import { flush, Match, onSettled, Show, Switch } from "solid-js";
 
 import { copyToClipboard, shortenAddress } from "~/components/ui/address";
 import { Avatar } from "~/components/ui/avatar";
@@ -19,15 +19,9 @@ import {
 import { Skeleton } from "~/components/ui/skeleton";
 import { networkInfo } from "~/lib/chains";
 import { cn } from "~/lib/cn";
-import {
-  disconnectWallet,
-  isWalletConnected,
-  startWallet,
-  type WalletConnection,
-  walletState,
-} from "~/lib/wallet";
+import { disconnectWallet, startWallet, type WalletConnection, walletState } from "~/lib/wallet";
 
-import { ConnectDialog } from "./connect-dialog";
+import { ConnectDialog, createConnectOpen } from "./connect-dialog";
 
 // The header's wallet button. Without a wallet it is Connect, which opens the
 // connect dialog; with one it is the account, which opens its menu: copy the
@@ -40,12 +34,7 @@ import { ConnectDialog } from "./connect-dialog";
 // wallet answers, on the server too (lib/wallet.ts).
 
 export function WalletButton(props: { class?: string }) {
-  const connected = createMemo(() => isWalletConnected());
-  // Closed again whenever a wallet connects or goes, from the wallet's side too.
-  const [open, setOpen] = createSignal(() => {
-    connected();
-    return false;
-  });
+  const [open, setOpen] = createConnectOpen();
   const account = () => {
     const state = walletState();
     return state.status === "connected" ? state : undefined;
@@ -76,7 +65,8 @@ export function WalletButton(props: { class?: string }) {
           {(connection) => <AccountMenu connection={connection()} class={props.class} />}
         </Match>
       </Switch>
-      <ConnectDialog open={open()} onOpenChange={setOpen} />
+      {/* By then the button may be the account's. */}
+      <ConnectDialog open={open()} onOpenChange={setOpen} finalFocus="[data-wallet-button]" />
     </>
   );
 }

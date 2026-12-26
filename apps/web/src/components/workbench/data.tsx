@@ -26,6 +26,7 @@ import {
 } from "~/components/ui/table";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { InfoTip } from "~/components/ui/tooltip";
+import { addressOnExplorer } from "~/lib/chains";
 import { formatAmount } from "~/lib/format";
 
 import { Demo } from "./demo";
@@ -138,7 +139,7 @@ export function Data() {
 
       <Demo
         title="Address"
-        hint="Mono, cut in the middle; the full value is in the title. Once copied, the icon turns into a check mark. whole makes the text part of the button, for a line of facts. size xs for a card's small print, inherit inside a line of text."
+        hint="Mono, cut in the middle; the full value is in the title. Once copied, the icon turns into a check mark. whole makes the text part of the button, for a line of facts. With an explorer the text is a link, and the button still copies. size xs for a card's small print, inherit inside a line of text."
       >
         <div class="flex flex-col items-start gap-2">
           <Address value={people[0].address} />
@@ -148,6 +149,10 @@ export function Data() {
             kind="hash"
           />
           <Address value={people[1].address} copyable={false} />
+          <Address
+            value={people[0].address}
+            explorer={addressOnExplorer("monad", people[0].address)}
+          />
           <Address value={people[0].address} full class="max-w-64" />
           <Address value={people[1].address} copyable={false} size="xs" />
         </div>

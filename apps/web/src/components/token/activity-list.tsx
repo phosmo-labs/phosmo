@@ -94,7 +94,11 @@ export function ActivityTable(props: ActivityProps) {
               {(entry) => (
                 <TableRow>
                   <TableCell>
-                    <PartyWithFace party={entry().who} note={founderNote(props.token, entry())} />
+                    <PartyWithFace
+                      party={entry().who}
+                      chain={props.token.chain}
+                      note={founderNote(props.token, entry())}
+                    />
                   </TableCell>
                   <TableCell>
                     <ActivityVerb kind={entry().kind} />
@@ -136,7 +140,11 @@ export function ActivityList(props: ActivityProps) {
                 />
                 <div class="min-w-0 flex-1">
                   <p class="flex">
-                    <PartyName party={entry().who} class="font-medium text-text" />
+                    <PartyName
+                      party={entry().who}
+                      chain={props.token.chain}
+                      class="font-medium text-text"
+                    />
                   </p>
                   <p class="truncate text-text-muted">
                     <ActivityVerb kind={entry().kind} />

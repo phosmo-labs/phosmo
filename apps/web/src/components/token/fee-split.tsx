@@ -1,7 +1,8 @@
 import { For, Match, Switch } from "solid-js";
 
 import { PairAmount } from "~/components/discover/token-card";
-import { shortenAddress } from "~/components/ui/address";
+import { Address } from "~/components/ui/address";
+import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
 import { type FeeShare, SNIPER_FEE_BLOCKS, type TokenDetails, TRADING_FEE } from "~/lib/token";
@@ -73,7 +74,7 @@ function FeeRecipient(props: { part: FeeShare; token: TokenDetails }) {
           {(to) => (
             <>
               <p class="flex font-medium text-text">
-                <PartyName party={to()} />
+                <PartyName party={to()} chain={props.token.chain} />
               </p>
               <p class="text-text-muted">Fee recipient, {role() ?? "founder"}</p>
             </>
@@ -85,7 +86,11 @@ function FeeRecipient(props: { part: FeeShare; token: TokenDetails }) {
               <p class="font-medium text-text">{to().name ?? "Team wallet"}</p>
               <p class="text-text-muted">
                 Fee recipient,{" "}
-                <span class="font-mono leading-none">{shortenAddress(to().address)}</span>
+                <Address
+                  value={to().address}
+                  copyable={false}
+                  explorer={addressOnExplorer(props.token.chain, to().address)}
+                />
               </p>
             </>
           )}

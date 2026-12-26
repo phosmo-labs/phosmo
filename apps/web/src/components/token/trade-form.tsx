@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 
+import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
@@ -15,13 +16,13 @@ import { priceFromCap, type TokenDetails, TRADING_FEE } from "~/lib/token";
 import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
-import { ComingSoonButton } from "./coming-soon-button";
 import { sectionTitle, smallPrint } from "./section-card";
 
 // Buying and selling, in the page's right column and in the phone's sheet.
 // The amount and what it would give work without a wallet; only the button
-// needs one. No transaction leaves it yet: the numbers are estimates
-// (lib/quote.ts) and the slippage is the design's, not a decision.
+// needs one, and until then it opens the connect dialog, over the sheet too.
+// No transaction leaves it yet: the numbers are estimates (lib/quote.ts) and
+// the slippage is the design's, not a decision.
 
 /** Shown only: nothing sets or uses it yet. */
 const MAX_SLIPPAGE = 0.025;
@@ -35,6 +36,8 @@ type TradeFormProps = {
 export function TradeForm(props: TradeFormProps) {
   const [side, setSide] = createSignal<Side>(() => props.side ?? "buy");
   const [text, setText] = createSignal("");
+  const [connecting, setConnecting] = createConnectOpen();
+  let form: HTMLFormElement | undefined;
   const balances = createMemo(() =>
     isWalletConnected() ? getWalletBalances(props.token.id) : null,
   );
@@ -61,100 +64,121 @@ export function TradeForm(props: TradeFormProps) {
   };
 
   return (
-    <Loading fallback={<TradeFormSkeleton />}>
-      <form
-        class="flex flex-col gap-4 text-sm"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (ready()) toast("Trading isn't live yet", { description: "Nothing was sent." });
-        }}
-      >
-        <SegmentedControl
-          aria-label="Buy or sell"
-          class="w-full"
-          value={side()}
-          onValueChange={(value) => {
-            setSide(value as Side);
-            // The amount was in the other side's unit.
-            setText("");
+    <>
+      <Loading fallback={<TradeFormSkeleton />}>
+        <form
+          ref={(el) => (form = el)}
+          class="flex flex-col gap-4 text-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (ready()) toast("Trading isn't live yet", { description: "Nothing was sent." });
           }}
         >
-          <SegmentedControlItem value="buy" tone="up">
-            Buy
-          </SegmentedControlItem>
-          <SegmentedControlItem value="sell" tone="down">
-            Sell
-          </SegmentedControlItem>
-        </SegmentedControl>
-
-        <Field invalid={short()} class="gap-2">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-            <FieldLabel class={sectionTitle}>
-              {verb()} {props.token.ticker}
-            </FieldLabel>
-            <span class="text-sm whitespace-nowrap text-text-muted">
-              1 {props.token.ticker} ={" "}
-              <Price
-                value={priceFromCap(props.token.marketCap, props.token.pair)}
-                symbol={props.token.pair}
-              />
-            </span>
-          </div>
-          <AmountInput
-            size="lg"
-            value={text()}
-            onValueChange={setText}
-            decimals={units().in.decimals}
-            symbol={units().in.symbol}
-            max={maxAmount(balance(), units().in.decimals)}
-          />
-          <Show when={short()}>
-            <FieldError match>You don't have that much {units().in.symbol}</FieldError>
-          </Show>
-        </Field>
-
-        <dl class="flex flex-col gap-2.5 tabular-nums">
-          <Show when={balance() !== undefined}>
-            <Row label="Balance">{show(balance() ?? 0n, units().in)}</Row>
-          </Show>
-          <Row label="You get">
-            <Show when={quote().out > 0n}>
-              <span aria-hidden="true">≈ </span>
-              <span class="sr-only">about </span>
-            </Show>
-            {show(quote().out, units().out)}
-          </Row>
-          <Row label="Price impact">{formatPercent(quote().impact)}</Row>
-          <Row
-            label="Trading fee"
-            tip="Part of every trade. It goes to the pool and the wallets listed under “Where the trading fee goes”."
+          <SegmentedControl
+            aria-label="Buy or sell"
+            class="w-full"
+            value={side()}
+            onValueChange={(value) => {
+              setSide(value as Side);
+              // The amount was in the other side's unit.
+              setText("");
+            }}
           >
-            {formatPercent(TRADING_FEE)}
-            <Show when={quote().fee > 0n}>
-              , {show(quote().fee, tradeUnits("buy", props.token).in)}
+            <SegmentedControlItem value="buy" tone="up">
+              Buy
+            </SegmentedControlItem>
+            <SegmentedControlItem value="sell" tone="down">
+              Sell
+            </SegmentedControlItem>
+          </SegmentedControl>
+
+          <Field invalid={short()} class="gap-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+              <FieldLabel class={sectionTitle}>
+                {verb()} {props.token.ticker}
+              </FieldLabel>
+              <span class="text-sm whitespace-nowrap text-text-muted">
+                1 {props.token.ticker} ={" "}
+                <Price
+                  value={priceFromCap(props.token.marketCap, props.token.pair)}
+                  symbol={props.token.pair}
+                />
+              </span>
+            </div>
+            <AmountInput
+              size="lg"
+              value={text()}
+              onValueChange={setText}
+              decimals={units().in.decimals}
+              symbol={units().in.symbol}
+              max={maxAmount(balance(), units().in.decimals)}
+            />
+            <Show when={short()}>
+              <FieldError match>You don't have that much {units().in.symbol}</FieldError>
             </Show>
-          </Row>
-          <Row label="Max slippage">Auto, {formatPercent(MAX_SLIPPAGE)}</Row>
-        </dl>
+          </Field>
 
-        <Show
-          when={isWalletConnected()}
-          fallback={
-            <ComingSoonButton tip="Wallet connection is coming soon" class="w-full">
-              Connect wallet
-            </ComingSoonButton>
-          }
-        >
-          <Button type="submit" disabled={!ready()} class="w-full">
-            {amount() > 0n ? `${verb()} ${props.token.ticker}` : "Enter an amount"}
-          </Button>
-        </Show>
+          <dl class="flex flex-col gap-2.5 tabular-nums">
+            <Show when={balance() !== undefined}>
+              <Row label="Balance">{show(balance() ?? 0n, units().in)}</Row>
+            </Show>
+            <Row label="You get">
+              <Show when={quote().out > 0n}>
+                <span aria-hidden="true">≈ </span>
+                <span class="sr-only">about </span>
+              </Show>
+              {show(quote().out, units().out)}
+            </Row>
+            <Row label="Price impact">{formatPercent(quote().impact)}</Row>
+            <Row
+              label="Trading fee"
+              tip="Part of every trade. It goes to the pool and the wallets listed under “Where the trading fee goes”."
+            >
+              {formatPercent(TRADING_FEE)}
+              <Show when={quote().fee > 0n}>
+                , {show(quote().fee, tradeUnits("buy", props.token).in)}
+              </Show>
+            </Row>
+            <Row label="Max slippage">Auto, {formatPercent(MAX_SLIPPAGE)}</Row>
+          </dl>
 
-        <p class={smallPrint}>
-          Your trade goes straight to the locked Uniswap pool. Phosmo takes no fee.
-        </p>
-      </form>
-    </Loading>
+          <Show
+            when={isWalletConnected()}
+            fallback={
+              <Button
+                data-trade-action
+                aria-haspopup="dialog"
+                class="w-full"
+                onClick={() => setConnecting(true)}
+              >
+                Connect wallet
+              </Button>
+            }
+          >
+            {/* Focusable while disabled: focus lands here once a wallet has connected. */}
+            <Button
+              type="submit"
+              data-trade-action
+              disabled={!ready()}
+              focusableWhenDisabled
+              class="w-full"
+            >
+              {amount() > 0n ? `${verb()} ${props.token.ticker}` : "Enter an amount"}
+            </Button>
+          </Show>
+
+          <p class={smallPrint}>
+            Your trade goes straight to the locked Uniswap pool. Phosmo takes no fee.
+          </p>
+        </form>
+      </Loading>
+      {/* Outside the form: a dialog's own buttons and keys are none of its business. */}
+      <ConnectDialog
+        open={connecting()}
+        onOpenChange={setConnecting}
+        finalFocus={() => form?.querySelector<HTMLElement>("[data-trade-action]")}
+      />
+    </>
   );
 }
 
