@@ -14,7 +14,6 @@ import { Lightbox } from "~/components/ui/lightbox";
 import { ScoreDot, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { Separator } from "~/components/ui/separator";
 import { TimeAgo } from "~/components/ui/time-ago";
-import { toast } from "~/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
@@ -256,7 +255,7 @@ function TokenLinks(props: { token: TokenDetails }) {
       navigator.share({ title: props.token.name, url }).catch(() => {});
     } else {
       // The button says Share, so that it copied needs words.
-      void copyToClipboard(url, "link").then((copied) => copied && toast("Link copied"));
+      copyToClipboard(url, "link");
     }
   };
   return (

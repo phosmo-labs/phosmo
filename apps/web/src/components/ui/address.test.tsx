@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { Address, shortenAddress } from "./address";
+import { Address, copyToClipboard, shortenAddress } from "./address";
 import { Amount } from "./amount";
 import { PriceChange } from "./price";
 import { toast, Toaster } from "./toast";
@@ -16,6 +16,21 @@ function clipboard(writeText: (text: string) => Promise<void>) {
 afterEach(() => {
   toast.dismiss();
   Reflect.deleteProperty(navigator, "clipboard");
+});
+
+describe("copyToClipboard", () => {
+  test("says so in a toast, since a menu item has nowhere to show a check mark", async () => {
+    clipboard(async () => {});
+    render(() => <Toaster />);
+    copyToClipboard(address, "address");
+    expect(await screen.findByText("Address copied")).toBeInTheDocument();
+  });
+
+  test("says so when it can't", async () => {
+    render(() => <Toaster />);
+    copyToClipboard(address, "address");
+    expect(await screen.findByText("Couldn't copy the address")).toBeInTheDocument();
+  });
 });
 
 describe("<Address />", () => {

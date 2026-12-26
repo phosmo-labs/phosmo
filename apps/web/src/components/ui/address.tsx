@@ -50,8 +50,15 @@ export function shortenAddress(value: string) {
   return value.length > 13 ? `${value.slice(0, 6)}…${value.slice(-4)}` : value;
 }
 
-/** Copies text, and says so when it can't: a phone off a secure origin has no clipboard. */
-export async function copyToClipboard(text: string, what: string) {
+/** Copies text and says so in a toast. */
+export function copyToClipboard(text: string, what: string) {
+  void writeClipboard(text, what).then(
+    (copied) => copied && toast(`${what[0].toUpperCase()}${what.slice(1)} copied`),
+  );
+}
+
+/** Copies text, with a toast only when it can't: a phone off a secure origin has no clipboard. */
+async function writeClipboard(text: string, what: string) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -103,7 +110,7 @@ function CopyableAddress(props: AddressProps) {
     return () => clearTimeout(timer);
   });
   const copy = async () => {
-    if (await copyToClipboard(props.value, kind())) setCopiedAt(Date.now());
+    if (await writeClipboard(props.value, kind())) setCopiedAt(Date.now());
   };
   return (
     <span
