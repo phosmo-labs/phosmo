@@ -27,6 +27,17 @@ describe("<Toaster />", () => {
     expect(onUndo).toHaveBeenCalled();
   });
 
+  test("clears a bar at the bottom at any width, not only Sonner's mobile one", async () => {
+    render(() => <Toaster />);
+    toast("Token address copied");
+    flush();
+    const title = await screen.findByText("Token address copied");
+    const style = title.closest<HTMLElement>("[data-sonner-toaster]")?.style;
+    for (const offset of ["--offset-bottom", "--mobile-offset-bottom"]) {
+      expect(style?.getPropertyValue(offset)).toContain("var(--bottom-bar-offset, 0px)");
+    }
+  });
+
   // iOS 26 Safari stops the page above its tab bar while anything is in the
   // top layer, so the wrapper joins it only to stay above another popup there.
   // jsdom's popovers never match :popover-open, so that query is stubbed.

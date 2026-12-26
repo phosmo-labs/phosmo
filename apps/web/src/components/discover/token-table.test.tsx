@@ -33,7 +33,10 @@ describe("<TokenTable />", () => {
     const rows = screen.getAllByRole("row");
     expect(rows).toHaveLength(3);
     const header = screen.getByRole("rowheader", { name: /Fernling/ });
-    expect(within(header).getByRole("link")).toHaveAttribute("href", "/token/monad-0xabc");
+    expect(within(header).getByRole("link")).toHaveAttribute(
+      "href",
+      "/token/monad/0x5f1e9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8a77aa",
+    );
     const text = spoken(rows[1]);
     for (const part of [
       "Score 84 of 100, Strong",
@@ -139,7 +142,7 @@ describe("<TokenRows />", () => {
     expect(screen.getByRole("heading", { name: "Fernling$FERN" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Fernling$FERN" })).toHaveAttribute(
       "href",
-      "/token/monad-0xabc",
+      "/token/monad/0x5f1e9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8a77aa",
     );
     const text = spoken(container);
     expect(text).toContain("Market cap 231K MON");

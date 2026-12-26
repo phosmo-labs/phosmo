@@ -16,12 +16,13 @@ import {
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import { type Token, type TokenSort, type TokenSortKey, tokenHref } from "~/lib/token";
+import { type Token, type TokenSort, type TokenSortKey } from "~/lib/token";
 import { nextSort, sorts } from "~/lib/tokens";
 
 import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
 import { Holders, PairAmount, Signals } from "./token-card";
+import { TokenLink } from "./token-link";
 import { TokenPicture } from "./token-picture";
 
 // Discover's table view (Figma "Token table / v1"). From lg up, a table: the
@@ -101,9 +102,9 @@ export function TokenTable(props: TokenTableProps) {
                   <span class="flex items-center gap-3">
                     <TokenPicture token={token()} size="xs" />
                     <span class="flex min-w-0 flex-col">
-                      <a href={tokenHref(token())} class={cn(rowLink, "flex min-w-0")}>
+                      <TokenLink token={token()} class={cn(rowLink, "flex min-w-0")}>
                         <span class="truncate leading-4.5 font-semibold">{token().name}</span>
-                      </a>
+                      </TokenLink>
                       <span class="flex min-w-0 items-center gap-2 text-xs leading-4 text-text-muted">
                         <span class="truncate">${token().ticker}</span>
                         <Signals token={token()} class="shrink-0 gap-1.5 [&_svg]:size-3" />
@@ -231,15 +232,15 @@ export function TokenRows(props: { tokens: Token[]; sort: TokenSort; class?: str
             <div class="flex min-w-0 flex-1 flex-col gap-1.25">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="min-w-0">
-                  <a
-                    href={tokenHref(token())}
+                  <TokenLink
+                    token={token()}
                     class={cn(rowLink, "flex min-w-0 items-baseline gap-1.5")}
                   >
                     <span class="truncate text-[0.9375rem] leading-4.75 font-semibold">
                       {token().name}
                     </span>
                     <span class="text-[0.8125rem] text-text-muted">${token().ticker}</span>
-                  </a>
+                  </TokenLink>
                 </h3>
                 <PairAmount
                   value={token().marketCap}
@@ -268,19 +269,19 @@ export function TokenRows(props: { tokens: Token[]; sort: TokenSort; class?: str
   );
 }
 
-/** Rows while tokens load: the table's shape from lg up, the list's below. */
-export function TokenTableSkeleton(props: { class?: string }) {
+/** Rows while tokens load, `rows` if their number is known: the table's shape from lg up, the list's below. */
+export function TokenTableSkeleton(props: { rows?: number; class?: string }) {
   return (
     <div aria-busy="true" class={cn(frame, props.class)}>
       <div class="flex h-10 items-center border-b border-border px-4 max-lg:hidden">
         <Skeleton class="h-2.5 w-10 rounded-full" />
       </div>
-      <Repeat count={8}>
+      <Repeat count={props.rows ?? 8}>
         {(index) => (
           <div
             class={cn(
               "flex h-16 items-center gap-3 border-b border-border px-3 last:border-0 lg:h-14 lg:px-4",
-              index > 5 && "max-lg:hidden",
+              props.rows === undefined && index > 5 && "max-lg:hidden",
             )}
           >
             <Skeleton class="size-10 shrink-0 rounded-md lg:size-9" />

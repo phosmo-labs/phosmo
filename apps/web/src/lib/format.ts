@@ -13,11 +13,22 @@ export function toDecimal(value: bigint, decimals: number): string {
   return `${negative ? "-" : ""}${whole}${fraction ? `.${fraction}` : ""}`;
 }
 
+/**
+ * A decimal string ("12.5") in base units, the way back from `toDecimal`.
+ * Nothing yet ("" or ".") is 0; digits past the token's own are cut.
+ */
+export function fromDecimal(text: string, decimals: number): bigint {
+  const [whole = "", fraction = ""] = text.split(".");
+  return BigInt(whole + fraction.slice(0, decimals).padEnd(decimals, "0") || "0");
+}
+
 export type AmountFormat = {
   /** Base-unit decimals of a bigint value; 18 for MON. */
   decimals?: number;
   /** Fraction digits shown; 4 by default, 1 when compact. */
   fractionDigits?: number;
+  /** Always that many fraction digits ("1.00"), so a column of amounts lines up. */
+  padded?: boolean;
   /** 1.2K, 3.4M: for cards and stats. */
   compact?: boolean;
   /**
@@ -49,12 +60,15 @@ export function formatAmount(value: bigint | string, options: AmountFormat = {})
   const format = formatter({
     ...(options.significantDigits
       ? { maximumSignificantDigits: options.significantDigits }
-      : { maximumFractionDigits: fractionDigits }),
+      : {
+          minimumFractionDigits: options.padded ? fractionDigits : undefined,
+          maximumFractionDigits: fractionDigits,
+        }),
     roundingMode: "trunc",
     notation: options.compact ? "compact" : "standard",
   });
   const text = format.format(decimal as Intl.StringNumericLiteral);
-  if (/^-?0$/.test(text) && /[1-9]/.test(decimal)) {
+  if (/^-?0(\.0+)?$/.test(text) && /[1-9]/.test(decimal)) {
     const smallest = format.format(10 ** -fractionDigits);
     return `${decimal.startsWith("-") ? ">-" : "<"}${smallest}`;
   }
@@ -77,6 +91,20 @@ export function formatChange(fraction: number): string {
     style: "percent",
     maximumFractionDigits: 1,
     signDisplay: "exceptZero",
+  }).format(fraction);
+}
+
+/**
+ * A part of a whole, from a fraction: 0.584 reads "58.4%", and a small one
+ * that isn't zero "<0.1%". `digits` pins the fraction digits, so a column of
+ * shares lines up ("4.0%").
+ */
+export function formatPercent(fraction: number, digits?: number): string {
+  if (fraction > 0 && fraction < 0.001) return "<0.1%";
+  return formatter({
+    style: "percent",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits ?? 1,
   }).format(fraction);
 }
 
@@ -140,4 +168,17 @@ const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyl
 
 export function formatDateTime(date: Date): string {
   return dateTime.format(date);
+}
+
+const day = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+const dayAndYear = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+
+/**
+ * A day, like the end of a lock: "Mar 6", with the year when it is ten months
+ * away or more ("Mar 6, 2028"). In UTC, so the server and every reader print
+ * the same day.
+ */
+export function formatDay(date: Date, now = Date.now()): string {
+  const away = Math.abs(date.getTime() - now) / 86_400_000;
+  return (away < 300 ? day : dayAndYear).format(date);
 }

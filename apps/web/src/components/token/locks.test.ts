@@ -1,0 +1,48 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import { lockedSummary, lockedUntil, locksSentence, lockText } from "./locks";
+
+const DAY = 86_400_000;
+const launchedAt = "2026-12-06T12:00:00Z";
+const token = { launchedAt };
+const now = Date.parse(launchedAt) + 8 * DAY;
+const lock = (lockDays: number, releaseDays = 0) => ({ lockDays, releaseDays });
+
+describe("one founder's lock", () => {
+  test("before the cliff: its day, and the release after it", () => {
+    expect(lockText(token, lock(90, 60), now)).toBe("Cliff ends Mar 6, then 60 days of release");
+    expect(lockText(token, lock(90), now)).toBe("Locked until Mar 6");
+    expect(lockedUntil(token, lock(90, 60), now)).toBe("Mar 6");
+  });
+
+  test("past the cliff: unlocking, then unlocked", () => {
+    expect(lockText(token, lock(3, 30), now)).toBe("Cliff ended Dec 9, unlocking over 30 days");
+    expect(lockText(token, lock(3), now)).toBe("Unlocked");
+    expect(lockedUntil(token, lock(3, 30), now)).toBeUndefined();
+  });
+
+  test("no lock says so", () => {
+    expect(lockText(token, lock(0), now)).toBe("Not locked");
+    expect(lockedUntil(token, lock(0), now)).toBeUndefined();
+  });
+});
+
+describe("every founder's", () => {
+  test.each([
+    [[lock(90, 60), lock(90, 60)], "Every founder: a 90-day cliff, then 60 days of release"],
+    [[lock(90, 60), lock(60, 60)], "Every founder: locked for 60 days or more"],
+    [[lock(30)], "The founder: a 30-day cliff"],
+    [[lock(7), lock(7), lock(0), lock(0)], "2 of 4 founders: a 7-day cliff"],
+    [[lock(0), lock(0)], "No founder's share is locked"],
+    [[lock(0)], "The founder's share isn't locked"],
+  ])("%j", (founders, text) => {
+    expect(locksSentence(founders)).toBe(text);
+  });
+
+  test("the short form for a closed section", () => {
+    expect(lockedSummary([lock(90), lock(60)])).toBe("2, all locked");
+    expect(lockedSummary([lock(90), lock(0)])).toBe("2, 1 locked");
+    expect(lockedSummary([lock(90)])).toBe("1, locked");
+    expect(lockedSummary([lock(0)])).toBe("1, not locked");
+  });
+});

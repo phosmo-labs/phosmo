@@ -9,7 +9,7 @@ describe("<TopTokenCard />", () => {
     const { container } = render(() => <TopTokenCard token={testToken()} />);
     expect(screen.getByRole("link", { name: /^Fernling/ })).toHaveAttribute(
       "href",
-      "/token/monad-0xabc",
+      "/token/monad/0x5f1e9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8a77aa",
     );
     const text = spoken(container);
     expect(text).toContain("24h volume 48.2K MON");

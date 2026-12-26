@@ -197,8 +197,19 @@ export function Forms() {
         </div>
       </Demo>
 
-      <Demo title="SegmentedControl" hint="sm and md; disabled.">
+      <Demo
+        title="SegmentedControl"
+        hint="sm and md; disabled; toned, for buy (up) and sell (down)."
+      >
         <div class="flex flex-wrap items-center gap-4">
+          <SegmentedControl aria-label="Buy or sell" defaultValue="buy">
+            <SegmentedControlItem value="buy" tone="up">
+              Buy
+            </SegmentedControlItem>
+            <SegmentedControlItem value="sell" tone="down">
+              Sell
+            </SegmentedControlItem>
+          </SegmentedControl>
           <SegmentedControl size="sm" aria-label="Status" defaultValue="All">
             <For each={statuses}>
               {(status) => <SegmentedControlItem value={status}>{status}</SegmentedControlItem>}

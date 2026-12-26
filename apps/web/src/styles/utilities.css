@@ -266,18 +266,18 @@
   background-image: radial-gradient(
     circle 240px at var(--glow-at, 47px 47px),
     color-mix(in srgb, var(--glow) 99.9%, transparent) 0,
-    color-mix(in srgb, var(--glow) 99.4%, transparent) 20px,
-    color-mix(in srgb, var(--glow) 97.7%, transparent) 40px,
-    color-mix(in srgb, var(--glow) 93.3%, transparent) 60px,
-    color-mix(in srgb, var(--glow) 84.1%, transparent) 80px,
-    color-mix(in srgb, var(--glow) 69.1%, transparent) 100px,
-    color-mix(in srgb, var(--glow) 50%, transparent) 120px,
-    color-mix(in srgb, var(--glow) 30.9%, transparent) 140px,
-    color-mix(in srgb, var(--glow) 15.9%, transparent) 160px,
-    color-mix(in srgb, var(--glow) 6.7%, transparent) 180px,
-    color-mix(in srgb, var(--glow) 2.3%, transparent) 200px,
-    color-mix(in srgb, var(--glow) 0.6%, transparent) 220px,
-    transparent 240px
+    color-mix(in srgb, var(--glow) 99.4%, transparent) 8.33%,
+    color-mix(in srgb, var(--glow) 97.7%, transparent) 16.67%,
+    color-mix(in srgb, var(--glow) 93.3%, transparent) 25%,
+    color-mix(in srgb, var(--glow) 84.1%, transparent) 33.33%,
+    color-mix(in srgb, var(--glow) 69.1%, transparent) 41.67%,
+    color-mix(in srgb, var(--glow) 50%, transparent) 50%,
+    color-mix(in srgb, var(--glow) 30.9%, transparent) 58.33%,
+    color-mix(in srgb, var(--glow) 15.9%, transparent) 66.67%,
+    color-mix(in srgb, var(--glow) 6.7%, transparent) 75%,
+    color-mix(in srgb, var(--glow) 2.3%, transparent) 83.33%,
+    color-mix(in srgb, var(--glow) 0.6%, transparent) 91.67%,
+    transparent 100%
   );
 }
 
@@ -292,4 +292,34 @@
     color-mix(in srgb, var(--picture) 16%, var(--color-surface-2))
   );
   background-color: var(--band);
+}
+
+/*
+ * Text for a page about one thing, a step larger than the dense lists' (the
+ * ramp in tokens.css): 14, 16 and 18px for sm, base and lg, at the same line
+ * heights, so rows keep their height. It reaches everything inside, dialogs
+ * and tips included, since they render in place.
+ */
+@utility roomy {
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  font-size: var(--text-base);
+}
+
+/*
+ * A signal's round badge on the token page: the page tinted by the signal's
+ * colour, which is the element's text colour, with an edge of the same and a
+ * gap in the page's colour that parts it from the badge it overlaps.
+ */
+@utility signal-disc {
+  background-color: color-mix(in oklab, currentcolor 18%, var(--color-bg));
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    inset 0 0 0 1px color-mix(in oklab, currentcolor 34%, transparent);
+}
+
+/* The badge's tip: a trace of the same colour over its surface, so it is clear whose tip it is. */
+@utility signal-tip {
+  background-image: linear-gradient(color-mix(in oklab, currentcolor 8%, transparent) 0 0);
 }

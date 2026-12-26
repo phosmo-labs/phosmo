@@ -4,6 +4,8 @@
  * Fontsource variable file by ./fonts/phosmo-sans.py. wght 400–900.
  * Preloaded in src/Document.tsx.
  * Commit Mono: 400 and 500, alternates baked in, built by ./fonts/commit-mono.py.
+ * Its capitals are 2% shorter than Phosmo Sans's (700 to 714 of 1000), so
+ * `size-adjust` makes an address stand as tall as the words beside it.
  */
 
 @font-face {
@@ -23,6 +25,7 @@
   font-display: swap;
   font-weight: 400;
   src: url("./fonts/commit-mono-400.woff2") format("woff2");
+  size-adjust: 102%;
   unicode-range: U+0020-007E, U+00B7, U+2026;
 }
 
@@ -32,5 +35,6 @@
   font-display: swap;
   font-weight: 500;
   src: url("./fonts/commit-mono-500.woff2") format("woff2");
+  size-adjust: 102%;
   unicode-range: U+0020-007E, U+00B7, U+2026;
 }

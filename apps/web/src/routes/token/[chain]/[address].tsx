@@ -1,0 +1,50 @@
+import { type RouteDefinition, useParams } from "@solidjs/router";
+import { httpStatus } from "@solidjs/web";
+import { createMemo, Loading, Show } from "solid-js";
+
+import { BackLink } from "~/components/token/back-link";
+import { TokenNotFound } from "~/components/token/token-not-found";
+import { TokenPage } from "~/components/token/token-page";
+import { TokenPageSkeleton } from "~/components/token/token-page-skeleton";
+import { tokenFromParams } from "~/lib/token";
+import { getToken, getTokenChart } from "~/lib/tokens";
+
+// A token's page, `/token/<chain>/<address>` (tokenHref in lib/token.ts). One
+// query fills it, with skeletons until it answers; the chart streams in by
+// its own. A token in its countdown has no page yet, so its link ends in the
+// not-found state.
+
+export const route = {
+  preload: ({ params }) => {
+    const link = tokenFromParams(params);
+    // A link that can't be a token's is a 404 before anything is asked.
+    if (!link) return httpStatus(404);
+    void getToken(link.id);
+    void getTokenChart(link.id, "all");
+  },
+} satisfies RouteDefinition;
+
+export default function TokenRoute() {
+  const params = useParams<{ chain: string; address: string }>();
+  const link = createMemo(() => tokenFromParams(params));
+  const token = createMemo(() => {
+    const id = link()?.id;
+    return id ? getToken(id) : null;
+  });
+  return (
+    <main class="mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-5 roomy md:gap-6 md:px-6 md:pt-7 lg:pb-16">
+      <BackLink />
+      <Loading on={link()?.id} fallback={<TokenPageSkeleton />}>
+        <Show when={token()} fallback={<Missing address={link()?.address} />}>
+          {(found) => <TokenPage token={found()} />}
+        </Show>
+      </Loading>
+    </main>
+  );
+}
+
+function Missing(props: { address?: string }) {
+  // During SSR only, and only while the response hasn't started.
+  httpStatus(404);
+  return <TokenNotFound address={props.address} />;
+}

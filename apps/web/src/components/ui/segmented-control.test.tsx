@@ -20,4 +20,19 @@ describe("<SegmentedControl />", () => {
     expect(screen.getByRole("radio", { name: "Live" })).toBeChecked();
     expect(onValueChange).toHaveBeenCalledWith("live", expect.anything());
   });
+
+  test("a tone colours the item's text while it is checked", () => {
+    render(() => (
+      <SegmentedControl aria-label="Side" defaultValue="buy">
+        <SegmentedControlItem value="buy" tone="up">
+          Buy
+        </SegmentedControlItem>
+        <SegmentedControlItem value="hold">Hold</SegmentedControlItem>
+      </SegmentedControl>
+    ));
+    const buy = screen.getByRole("radio", { name: "Buy" });
+    expect(buy).toHaveClass("data-checked:text-price-up");
+    expect(buy).not.toHaveClass("data-checked:text-text");
+    expect(screen.getByRole("radio", { name: "Hold" })).toHaveClass("data-checked:text-text");
+  });
 });

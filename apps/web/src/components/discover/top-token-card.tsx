@@ -1,10 +1,11 @@
 import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/cn";
-import { type Token, tokenHref } from "~/lib/token";
+import { type Token } from "~/lib/token";
 
 import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
 import { cardFace, cardLift, cardLink, Holders, PairAmount } from "./token-card";
+import { TokenLink } from "./token-link";
 import { pictureStyle, TokenPicture } from "./token-picture";
 
 // A token in the Top tokens lane (Figma "Top tokens card"), shown when
@@ -27,13 +28,13 @@ export function TopTokenCard(props: { token: Token; class?: string }) {
         <div class="flex min-w-0 flex-1 flex-col gap-1.75">
           <div class="flex items-center justify-between gap-3 pr-1.5">
             <h3 class="min-w-0 truncate">
-              <a
-                href={tokenHref(props.token)}
+              <TokenLink
+                token={props.token}
                 class={cn(cardLink, "flex min-w-0 items-baseline gap-1.5")}
               >
                 <span class="truncate text-base leading-4.5 font-semibold">{props.token.name}</span>
                 <span class="text-xs text-text-muted">${props.token.ticker}</span>
-              </a>
+              </TokenLink>
             </h3>
             <CardScore score={props.token.score} class="text-sm leading-4 font-semibold" />
           </div>

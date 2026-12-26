@@ -12,17 +12,11 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatAmount, formatCount, toDecimal } from "~/lib/format";
-import {
-  foundersLocked,
-  pairDecimals,
-  type Pair,
-  shortestLock,
-  type Token,
-  tokenHref,
-} from "~/lib/token";
+import { foundersLocked, pairDecimals, type Pair, shortestLock, type Token } from "~/lib/token";
 
 import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
+import { TokenLink } from "./token-link";
 import { pictureStyle, TokenPicture } from "./token-picture";
 
 // A token in Discover's grid (Figma "Token card", d + f): the picture, the
@@ -107,27 +101,44 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
   );
 }
 
-type Signal = { Icon: typeof Lock; name: string; tip: string };
+export type Signal = {
+  key: "locks" | "countdown" | "support";
+  Icon: typeof Lock;
+  name: string;
+  tip: string;
+  /** The icon's colour, the same everywhere. */
+  color: string;
+};
 
-/** What a token did at launch that the score counts, as icons: 0 to 3. */
-function signals(token: Token): Signal[] {
+/** What a token did at launch that the score counts: 0 to 3 signals. */
+export function signalsOf(token: Token): Signal[] {
   const list: Signal[] = [];
   if (foundersLocked(token)) {
     const days = shortestLock(token);
     list.push({
+      key: "locks",
       Icon: Lock,
       name: "founders locked",
       tip: `Founders locked for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
+      color: "text-signal-locks",
     });
   }
   if (token.countdown) {
-    list.push({ Icon: Timer, name: "countdown", tip: "Launched after a countdown" });
+    list.push({
+      key: "countdown",
+      Icon: Timer,
+      name: "countdown",
+      tip: "Launched after a countdown",
+      color: "text-signal-countdown",
+    });
   }
   if (token.lpSupport) {
     list.push({
+      key: "support",
       Icon: Droplets,
       name: "LP support",
       tip: "LP support: part of the fee goes back into the pool",
+      color: "text-signal-support",
     });
   }
   return list;
@@ -139,10 +150,10 @@ function signals(token: Token): Signal[] {
  * short ("Signals: founders locked, countdown"), the tip in full. With a
  * fine pointer it sits above the card's link, as the score does; on touch a
  * tap opens the token. No signals, no button. `class` sets the icons' gap and
- * size.
+ * size. The token page shows them as badges (token/signal-badges.tsx).
  */
 export function Signals(props: { token: Token; class?: string }) {
-  const list = () => signals(props.token);
+  const list = () => signalsOf(props.token);
   return (
     <Show when={list().length > 0}>
       <Tooltip type="description">
@@ -159,22 +170,25 @@ export function Signals(props: { token: Token; class?: string }) {
                 props.class,
               )}
             >
-              <For each={list()} keyed={(signal) => signal.name}>
+              <For each={list()} keyed={(signal) => signal.key}>
                 {(signal) => {
                   const Icon = dynamic(() => signal().Icon);
-                  return <Icon aria-hidden="true" class="size-3 shrink-0" />;
+                  return <Icon aria-hidden="true" class={cn("size-3 shrink-0", signal().color)} />;
                 }}
               </For>
             </button>
           )}
         />
         <TooltipContent class="flex max-w-72 flex-col gap-1.5">
-          <For each={list()} keyed={(signal) => signal.name}>
+          <For each={list()} keyed={(signal) => signal.key}>
             {(signal) => {
               const Icon = dynamic(() => signal().Icon);
               return (
                 <div class="flex gap-2">
-                  <Icon aria-hidden="true" class="mt-0.75 size-3.5 shrink-0 text-text-muted" />
+                  <Icon
+                    aria-hidden="true"
+                    class={cn("mt-0.75 size-3.5 shrink-0", signal().color)}
+                  />
                   <span>
                     {signal().tip}
                     <span class="sr-only">.</span>
@@ -206,14 +220,14 @@ export function TokenCard(props: TokenCardProps) {
           <div class="flex min-w-0 flex-1 flex-col justify-between pt-px pb-0.5">
             <div class="flex items-start justify-between gap-3 pr-2">
               <h3 class="min-w-0">
-                <a href={tokenHref(props.token)} class={cn(cardLink, "flex flex-col gap-px")}>
+                <TokenLink token={props.token} class={cn(cardLink, "flex flex-col gap-px")}>
                   <span class="truncate text-lg leading-5.25 font-semibold">
                     {props.token.name}
                   </span>
                   <span class="truncate text-sm leading-4 text-text-muted">
                     ${props.token.ticker}
                   </span>
-                </a>
+                </TokenLink>
               </h3>
               <CardScore
                 score={props.token.score}

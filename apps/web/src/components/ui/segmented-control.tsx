@@ -9,6 +9,7 @@ import { omit } from "solid-js";
 import { cn } from "~/lib/cn";
 
 export type SegmentedControlSize = "sm" | "md";
+export type SegmentedControlTone = "neutral" | "up" | "down";
 
 export type SegmentedControlProps = Omit<
   ComponentProps<typeof SdkSegmentedControl>,
@@ -54,16 +55,26 @@ export type SegmentedControlItemProps = Omit<
   ComponentProps<typeof SdkSegmentedControlItem>,
   "class"
 > & {
+  /** Its text while checked: `up` and `down` colour it like a price, for buy and sell. */
+  tone?: SegmentedControlTone;
   class?: string;
 };
 
+// The checked text keeps its colour under the pointer.
+const tones = {
+  neutral: "data-checked:text-text",
+  up: "data-checked:text-price-up data-checked:not-data-disabled:hover:text-price-up",
+  down: "data-checked:text-price-down data-checked:not-data-disabled:hover:text-price-down",
+} satisfies Record<SegmentedControlTone, string>;
+
 export function SegmentedControlItem(props: SegmentedControlItemProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "tone");
   return (
     <SdkSegmentedControlItem
       {...rest}
       class={cn(
-        "relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap text-text-muted transition-colors duration-fast ease-out select-none not-data-disabled:hover:text-text data-checked:text-text data-disabled:cursor-not-allowed data-disabled:opacity-50 [&>svg]:size-4",
+        "relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap text-text-muted transition-colors duration-fast ease-out select-none not-data-disabled:hover:text-text data-disabled:cursor-not-allowed data-disabled:opacity-50 [&>svg]:size-4",
+        tones[props.tone ?? "neutral"],
         props.class,
       )}
     />

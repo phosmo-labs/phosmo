@@ -20,7 +20,7 @@ describe("<TokenCard />", () => {
   test("the name links to the token page; every figure named for screen readers", () => {
     const container = card();
     const link = screen.getByRole("link", { name: /^Fernling/ });
-    expect(link).toHaveAttribute("href", "/token/monad-0xabc");
+    expect(link).toHaveAttribute("href", "/token/monad/0x5f1e9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8a77aa");
     expect(link).toHaveTextContent("Fernling$FERN");
     const text = spoken(container);
     expect(text).toContain("Score 84 of 100, Strong");

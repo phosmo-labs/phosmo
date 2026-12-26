@@ -45,6 +45,9 @@ const colours = {
   "--border-radius": "var(--radius-xl)",
 };
 
+/** Above a bar at the bottom of the screen while one shows (base.css). */
+const aboveBar = "max(calc(var(--bottom-bar-offset, 0px) + 16px), env(safe-area-inset-bottom))";
+
 /** Shows the toasts, bottom right; across a phone's width. Once, in App.tsx. */
 export function Toaster() {
   let layer: HTMLDivElement | undefined;
@@ -138,13 +141,10 @@ export function Toaster() {
     >
       <SonnerToaster
         position="bottom-right"
-        offset={16}
-        mobileOffset={{
-          // Above the BottomTabBar while it shows (base.css).
-          bottom: "max(calc(var(--bottom-bar-offset, 0px) + 16px), env(safe-area-inset-bottom))",
-          left: 16,
-          right: 16,
-        }}
+        // Sonner calls 600px and less mobile, but a bar at the bottom can
+        // show on wider screens too, so both offsets clear it.
+        offset={{ bottom: aboveBar, right: 16 }}
+        mobileOffset={{ bottom: aboveBar, left: 16, right: 16 }}
         gap={8}
         style={colours}
         toastOptions={{ classNames }}

@@ -7,7 +7,6 @@ import LogOut from "@lucide/solid/icons/log-out";
 import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For } from "solid-js";
 
-import { copyToClipboard } from "~/components/ui/address";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import {
@@ -34,6 +33,7 @@ import {
 import { Field, FieldLabel } from "~/components/ui/field";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "~/components/ui/hover-card";
 import { IconButton } from "~/components/ui/icon-button";
+import { Lightbox } from "~/components/ui/lightbox";
 import {
   Menu,
   MenuCheckboxItem,
@@ -175,6 +175,19 @@ function DialogDemos() {
   );
 }
 
+function LightboxDemo() {
+  return (
+    <Demo
+      title="Lightbox"
+      hint="Press the picture: it grows to the middle of the page and goes back where it came from. The X, a press beside it or Escape closes it."
+    >
+      <Lightbox src="/mock-tokens/moss.jpg" label="Fernling's picture" class="size-20 rounded-lg">
+        <img src="/mock-tokens/moss.jpg" alt="" class="size-full rounded-[inherit] object-cover" />
+      </Lightbox>
+    </Demo>
+  );
+}
+
 function DrawerDemos() {
   // ui-sdk's "auto" driver moves a bottom sheet by native scrolling on a
   // touch screen and with a spring otherwise; "pointer" always springs. The
@@ -304,19 +317,18 @@ function TooltipDemos() {
   return (
     <Demo
       title="Tooltip"
-      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the InfoTip, and Claim while it can't be used. Copy answers a tap with a toast instead."
+      hint="Hover or Tab to a trigger. A tap never shows a tip, unless the trigger is toggleable: the InfoTip, and Claim while it can't be used. A copy button has no tip: its icon says it, and a toast answers the press."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Tooltip>
           <TooltipTrigger
-            onClick={() => copyToClipboard("0x71c…9a2f", "address")}
             render={(part) => (
-              <IconButton {...part} label="Copy address" variant="ghost" size="sm">
-                <Copy aria-hidden="true" />
+              <IconButton {...part} label="Open in explorer" variant="ghost" size="sm">
+                <ExternalLink aria-hidden="true" />
               </IconButton>
             )}
           />
-          <TooltipContent>Copy address</TooltipContent>
+          <TooltipContent>Open in explorer</TooltipContent>
         </Tooltip>
 
         <span class="inline-flex items-center gap-1 text-sm text-text-muted">
@@ -536,6 +548,7 @@ export function Overlays() {
   return (
     <div class="flex flex-col gap-8">
       <DialogDemos />
+      <LightboxDemo />
       <DrawerDemos />
       <PopoverDemos />
       <TooltipDemos />
