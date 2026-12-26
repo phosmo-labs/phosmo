@@ -103,7 +103,9 @@ export default defineConfig({
         cache: false,
       },
       "screenshots:compare": {
-        command: "BROWSER_TESTS=1 vp test --project screenshots",
+        // The JSON is for scripts/screenshot-report.ts.
+        command:
+          "BROWSER_TESTS=1 vp test --project screenshots --reporter=default --reporter=json --outputFile.json=.vitest/screenshots.json",
         cache: false,
       },
     },

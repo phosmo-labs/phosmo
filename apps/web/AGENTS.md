@@ -68,7 +68,7 @@ Writing and running them:
 1. On the commit to compare with, before your change: `vp run @phosmo/web#screenshots:save`. It writes to the git-ignored `.vitest/references/`.
 2. After the change: `vp run @phosmo/web#screenshots:compare`. A failure prints the paths of the reference, actual and diff images. Look at them; if the change is wanted, there is nothing to update.
 
-CI does the same for a pull request against its base, in the `screenshots` job, and uploads the images when they differ. That job is red for every visible change, wanted or not, and for a new scene, so don't make it a required check. Keep scenes free of live dates, random data and animation.
+CI does the same for a pull request against its base, in the `screenshots` job, and uploads the images when they differ. A visible change, wanted or not, and a new scene are a warning on the run, not a failure (`scripts/screenshot-report.ts`): look at the images before merging. The job is red only when a scene breaks. Keep scenes free of live dates, random data and animation.
 
 ### State shared between files
 

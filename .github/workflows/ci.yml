@@ -60,8 +60,8 @@ jobs:
 
       - run: vp run @phosmo/web#test:browser
 
-  # Not a required check: it fails on every visible change, wanted or not, so
-  # someone looks at the images. Both sets come from this one machine.
+  # A visible change, wanted or not, is a warning, so someone looks at the
+  # images; it fails only when a scene breaks. Both sets come from this one machine.
   screenshots:
     name: screenshots
     if: github.event_name == 'pull_request'
@@ -101,15 +101,16 @@ jobs:
           git checkout --quiet --force "$GITHUB_SHA"
 
       - name: Compare
+        id: compare
         if: steps.base.outputs.taken == 'true'
         run: |
           vp install
           vp exec --filter @phosmo/web playwright install chromium --only-shell
-          vp run @phosmo/web#screenshots:compare
+          vp run @phosmo/web#screenshots:compare || vp run screenshots:report
 
       # Reference, actual and diff of each image that changed.
       - uses: actions/upload-artifact@v7.0.2
-        if: failure()
+        if: failure() || steps.compare.outputs.changed == 'true'
         with:
           name: screenshots
           path: apps/web/.vitest/
