@@ -15,7 +15,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "eslint-plugin-solid": "0.20.1",
     "fallow": "3.58.0",
     "modern-web-guidance": "1.0.5",
