@@ -1,6 +1,6 @@
 // Reads what `screenshots:compare` found, for CI: pictures that changed or are
-// new become a warning, since most of those changes are wanted and someone only
-// has to look. Anything else that went wrong, such as a scene that doesn't
+// new don't fail it, since most of those changes are wanted and someone only
+// has to look. CI lists them in a comment on the pull request. Anything else that went wrong, such as a scene that doesn't
 // render, still fails.
 //
 //   vp run screenshots:report   after vp run @phosmo/web#screenshots:compare
@@ -38,17 +38,12 @@ if (broken.length > 0 || changed.length === 0) {
 
 const count =
   changed.length === 1 ? "1 screenshot differs" : `${changed.length} screenshots differ`;
-const { GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
+const list = changed.join("; ");
+const output = process.env.GITHUB_OUTPUT;
 console.log(
-  GITHUB_OUTPUT
-    ? `::warning title=${count} from the base::${changed.join("; ")}. The images are in this run's "screenshots" artifact.`
-    : `${count}: ${changed.join("; ")}`,
+  output
+    ? `::warning title=${count} from the base::${list}. The images are in this run's "screenshots" artifact.`
+    : `${count}: ${list}`,
 );
-const append = async (path: string | undefined, text: string) => {
-  if (path) await Bun.write(path, `${await Bun.file(path).text()}${text}\n`);
-};
-await append(GITHUB_OUTPUT, "changed=true");
-await append(
-  GITHUB_STEP_SUMMARY,
-  `### ${count} from the base\n\n${changed.map((name) => `- ${name}`).join("\n")}\n\nLook at the images in the **screenshots** artifact below. If the change is wanted, there is nothing to update.`,
-);
+// The workflow puts the list in a comment on the pull request.
+if (output) await Bun.write(output, `${await Bun.file(output).text()}changed=${list}\n`);
