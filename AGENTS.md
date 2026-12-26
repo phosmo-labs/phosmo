@@ -43,6 +43,8 @@ Fallow reports dead code, duplication, complexity and import cycles. Its finding
 
 Conventional Commits: `type: lowercase description` (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`). PR titles capitalise the description.
 
+Branches are named the same way, `type/kebab-description` (`feat/token-page-wallet`). Rename a generated `claude/…` branch before its first push: renaming it later closes its PR.
+
 Format with `vp fmt` before each commit, not after every edit.
 
 PRs land as one squash commit with a freshly written summary, not the branch's commit list or the PR description. `main` stays linear: never merge a branch into it locally and push. Load the `commit-and-merge` skill before writing a commit message or merging a PR.
