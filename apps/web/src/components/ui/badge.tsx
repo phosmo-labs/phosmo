@@ -13,7 +13,7 @@ export const badgeBase =
   "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap [&>svg]:size-3.5 [&>svg]:shrink-0";
 
 const variants = {
-  neutral: "bg-surface-2 text-text-muted",
+  neutral: "bg-surface-3 text-text-muted",
   accent: "bg-accent-subtle text-accent-text",
   success: "bg-success-subtle text-success",
   danger: "bg-danger-subtle text-danger-text",
