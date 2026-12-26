@@ -30,7 +30,7 @@ import { AuctionStats, TokenStats } from "./token-stats";
 // it earned at launch; which token it is and whose; then the score, and how
 // and when it was launched. Those facts are one shade, with a line between
 // two, so nothing in them competes; colour is left to the picture, the score,
-// the badges and a countdown. Ticker and address both say which token it is, so
+// the badges and how it was launched. Ticker and address both say which token it is, so
 // no line parts them, and the ticker and the founder are a step heavier: they
 // are names. The figures take the right from 1280px, so the header is one band,
 // and a row of their own below that. A phone has the links at the name's right,
@@ -188,13 +188,14 @@ function auctionMinutes(token: PageToken): number | undefined {
 
 /**
  * At once or after a countdown, and how long that was; while it runs, just
- * that it does. A countdown is violet in both, like its icon on Discover's
- * cards, so only the word changes at launch. The tip says what it means. Below
- * 464px a launched token's line has no room for the second word beside the
- * score's and an age like "364d ago".
+ * that it does. Each has the colour of its icon on Discover's cards, lime or
+ * violet, so at a countdown's launch only the word changes. The tip says what
+ * it means. Below 464px a launched token's line has no room for the second word
+ * beside the score's and an age like "364d ago".
  */
 function LaunchKind(props: { token: PageToken }) {
   const minutes = () => auctionMinutes(props.token);
+  const color = () => (minutes() === undefined ? "text-signal-instant" : "text-signal-countdown");
   return (
     <Tooltip type="description" toggleable>
       <TooltipTrigger
@@ -204,7 +205,7 @@ function LaunchKind(props: { token: PageToken }) {
             type="button"
             class={cn(
               "flex shrink-0 cursor-help items-center gap-1.5 rounded-xs whitespace-nowrap",
-              minutes() !== undefined && "text-signal-countdown",
+              color(),
             )}
           >
             <Show
@@ -233,16 +234,13 @@ function LaunchKind(props: { token: PageToken }) {
           </button>
         )}
       />
-      <Show
-        when={minutes()}
-        fallback={<TooltipContent side="bottom">Trading opened at once</TooltipContent>}
-      >
-        {(length) => (
-          <TooltipContent side="bottom" class="border-current/40 signal-tip text-signal-countdown">
-            <span class="text-text">{longMinutes(length())} of bids, then trading</span>
-          </TooltipContent>
-        )}
-      </Show>
+      <TooltipContent side="bottom" class={cn("border-current/40 signal-tip", color())}>
+        <span class="text-text">
+          <Show when={minutes()} fallback="Trading opened at once">
+            {(length) => <>{longMinutes(length())} of bids, then trading</>}
+          </Show>
+        </span>
+      </TooltipContent>
     </Tooltip>
   );
 }

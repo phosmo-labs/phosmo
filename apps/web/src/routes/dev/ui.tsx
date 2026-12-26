@@ -81,8 +81,11 @@ const pairs: { group: string; items: Pair[] }[] = [
     ],
   },
   {
-    group: "Countdown",
-    items: [{ fg: "signal-countdown", bg: "bg", min: 4.5, note: "words in the token header" }],
+    group: "How it launched",
+    items: [
+      { fg: "signal-countdown", bg: "bg", min: 4.5, note: "words in the token header" },
+      { fg: "signal-instant", bg: "bg", min: 4.5, note: "words in the token header" },
+    ],
   },
   {
     group: "Non-text (3:1)",
@@ -99,6 +102,7 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "score-strong", bg: "score-track", min: 3 },
       { fg: "signal-locks", bg: "surface-2", min: 3 },
       { fg: "signal-countdown", bg: "surface-2", min: 3 },
+      { fg: "signal-instant", bg: "surface-2", min: 3 },
       { fg: "signal-support", bg: "surface-2", min: 3 },
     ],
   },
