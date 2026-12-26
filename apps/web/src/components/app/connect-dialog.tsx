@@ -1,7 +1,16 @@
 import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
 import Wallet from "@lucide/solid/icons/wallet";
-import { Dynamic, type JSX } from "@solidjs/web";
-import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
+import { Dynamic, isServer, type JSX } from "@solidjs/web";
+import {
+  type ComponentProps,
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  onSettled,
+  Show,
+  Switch,
+} from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -19,6 +28,7 @@ import {
   connectWallet,
   findWallets,
   installedWallets,
+  isWalletConnected,
   type WalletOption,
 } from "~/lib/wallet";
 import { WalletMetaMask, WalletRabby, type Web3Icon } from "~/lib/web3-icons";
@@ -27,7 +37,7 @@ import { WalletMetaMask, WalletRabby, type Web3Icon } from "~/lib/web3-icons";
 // one. Picking a wallet hands over to it, so the dialog only says what is
 // going on: waiting for an answer, declined, already asking, or failed. Every
 // one of those leaves the list usable. It closes once a wallet connects
-// (wallet-button.tsx).
+// (createConnectOpen). The header and the trade box each have their own.
 
 /** Wallets with a logo of ours and their site; both support Monad (docs.monad.xyz). */
 const suggested: { id: string; name: string; href: string; Icon: Web3Icon<"background"> }[] = [
@@ -49,11 +59,35 @@ const messages = {
   failed: (name) => `${name} couldn't connect. Try again, or unlock it first.`,
 } satisfies Record<Attempt["status"], (name: string) => string>;
 
-export function ConnectDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
+/**
+ * Whether a connect dialog is open: closed again whenever a wallet connects
+ * or goes, from the wallet's side too.
+ */
+export function createConnectOpen() {
+  const connected = createMemo(() => isWalletConnected());
+  return createSignal(() => {
+    connected();
+    return false;
+  });
+}
+
+type ConnectDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /**
+   * Where focus goes as it closes. Name it: the button that opened the dialog
+   * may have become something else by then, and Safari doesn't focus a pressed one.
+   */
+  finalFocus: ComponentProps<typeof DialogContent>["finalFocus"];
+};
+
+export function ConnectDialog(props: ConnectDialogProps) {
   return (
     <Dialog open={props.open} onOpenChange={(open) => props.onOpenChange(open)}>
-      {/* The button that opened it may have become the account's by now. */}
-      <DialogContent finalFocus="[data-wallet-button]">
+      {/* In <body>, not in place: the token page hides its trade column on a
+          narrow window, and a dialog in there would go with it while the page
+          stays locked (a tablet turned upright). */}
+      <DialogContent container={isServer ? undefined : document.body} finalFocus={props.finalFocus}>
         <DialogHeader>
           <DialogTitle>Connect a wallet</DialogTitle>
           <DialogDescription>

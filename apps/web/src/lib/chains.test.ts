@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { chains, networkInfo } from "./chains";
+import { addressOnExplorer, chains, networkInfo } from "./chains";
+
+test("an address's page on its network's explorer", () => {
+  expect(addressOnExplorer("monad", "0x1234")).toEqual({
+    name: "Monadscan",
+    href: "https://monadscan.com/address/0x1234",
+  });
+});
 
 describe("networkInfo", () => {
   test("Monad comes first, with its key and logo", () => {

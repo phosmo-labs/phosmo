@@ -190,7 +190,7 @@ function HolderName(props: { holder: Holder; token: TokenDetails; short?: boolea
         </span>
       }
     >
-      <PartyWithFace party={props.holder} note={note()} />
+      <PartyWithFace party={props.holder} chain={props.token.chain} note={note()} />
     </Show>
   );
 }

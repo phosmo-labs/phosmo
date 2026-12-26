@@ -118,7 +118,7 @@ export async function openSheet(name: OverlayName, props: OverlayProps = {}) {
 
 export type Point = { x: number; y: number };
 
-function centre(el: Element): Point {
+export function centre(el: Element): Point {
   const box = el.getBoundingClientRect();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }

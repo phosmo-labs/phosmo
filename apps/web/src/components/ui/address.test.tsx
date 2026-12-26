@@ -109,6 +109,24 @@ describe("<Address />", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  test("with an explorer the text is a link, and the button still copies", async () => {
+    const writeText = vi.fn(async () => {});
+    clipboard(writeText);
+    const explorer = { name: "Monadscan", href: `https://monadscan.com/address/${address}` };
+    render(() => <Address value={address} explorer={explorer} />);
+    const link = screen.getByRole("link", {
+      name: "0x71c4…2f00 on Monadscan (opens in a new tab)",
+    });
+    expect(link).toHaveAttribute("href", explorer.href);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer");
+    const copy = screen.getByRole("button", { name: "Copy address" });
+    expect(link).not.toContainElement(copy);
+    fireEvent.click(copy);
+    expect(await screen.findByText("Address copied")).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(address);
+  });
+
   test("short values stay whole", () => {
     expect(shortenAddress("0x1234")).toBe("0x1234");
   });

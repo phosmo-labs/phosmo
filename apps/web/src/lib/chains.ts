@@ -1,8 +1,9 @@
 // The networks Phosmo runs on, Monad first. The one place a network is set up:
-// wagmi's config (wallet-client.ts) and the wallet menu read it, and
-// contracts and explorer links will. To add an EVM network, import it from
-// viem/chains into `chains` and give it its key and logo in `networks`; the
-// types ask for both. The key is the one tokens and ChainBadge use.
+// wagmi's config (wallet-client.ts), the wallet menu and the explorer links
+// read it, and contracts will. To add an EVM network, import it from
+// viem/chains into `chains` and give it its key and logo in `networks` and its
+// explorer in `explorers`; the types ask for all three. The key is the one
+// tokens and ChainBadge use.
 //
 // There is no app-wide "current network": each action names its own
 // (docs/design/app-structure.md, "Networks").
@@ -10,6 +11,7 @@
 import type { Chain as ChainConfig } from "viem";
 import { monad } from "viem/chains";
 
+import type { ExplorerLink } from "~/components/ui/address";
 import type { Chain as ChainKey } from "~/components/ui/chain-badge";
 
 import { NetworkMonad, type Web3Icon } from "./web3-icons";
@@ -21,6 +23,16 @@ export type ChainId = (typeof chains)[number]["id"];
 const networks: Record<ChainId, { key: ChainKey; name: string; Icon: Web3Icon }> = {
   [monad.id]: { key: "monad", name: "Monad", Icon: NetworkMonad },
 };
+
+const explorers: Record<ChainKey, { name: string; url: string }> = {
+  monad: monad.blockExplorers.default,
+};
+
+/** A wallet's or a contract's page on its network's block explorer. */
+export function addressOnExplorer(chain: ChainKey, address: string): ExplorerLink {
+  const { name, url } = explorers[chain];
+  return { name, href: `${url}/address/${address}` };
+}
 
 // Networks a wallet is often on that Phosmo doesn't run on: names only, for
 // the wallet menu.
