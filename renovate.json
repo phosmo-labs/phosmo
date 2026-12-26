@@ -51,7 +51,8 @@
       "automerge": true
     },
     {
-      "matchPackageNames": ["vite", "vite-plus", "@voidzero-dev/**"],
+      "description": "Vite+ pins the exact version of @vitest/browser-playwright it works with",
+      "matchPackageNames": ["vite", "vite-plus", "@voidzero-dev/**", "@vitest/browser-playwright"],
       "groupName": "Vite+",
       "groupSlug": "vite-plus",
       "automerge": true

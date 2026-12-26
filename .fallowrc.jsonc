@@ -19,6 +19,8 @@
         "apps/web/src/middleware.ts",
         "apps/web/src/server-config.ts",
         "apps/web/src/routes/**/*.{ts,tsx}",
+        // A setup file named in vite.config.ts, inside the browser project's function.
+        "apps/web/vitest-browser-setup.ts",
       ],
       // Route modules export what the router reads, not what other files import.
       "usedExports": [
