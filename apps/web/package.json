@@ -15,7 +15,7 @@
     "start:node": "node --env-file-if-exists=.env dist/server/node.js"
   },
   "dependencies": {
-    "@lucide/solid": "1.91.0",
+    "@lucide/solid": "1.96.0",
     "@remix-run/cookie": "1.0.4",
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "2.0.1",
@@ -24,13 +24,13 @@
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/solid": "0.1.0-beta.26",
     "@wagmi/core": "3.6.10",
-    "@web3icons/core": "4.0.62",
+    "@web3icons/core": "4.1.1",
     "cn": "0.5.2",
     "solid-js": "2.0.6",
     "solid-sonner": "1.0.0",
     "tailwindcss": "4.3.5",
     "valibot": "1.6.0",
-    "viem": "2.58.14"
+    "viem": "2.58.15"
   },
   "devDependencies": {
     "@fontsource-variable/zalando-sans": "5.3.1",
