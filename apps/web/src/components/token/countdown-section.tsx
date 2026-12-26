@@ -49,7 +49,7 @@ export function CountdownSection(props: { token: CountdownDetails }) {
             left<span class="max-md:sr-only"> until launch</span>
           </span>
         }
-        class="text-5xl leading-none font-extrabold md:text-[3.5rem]"
+        class="text-5xl leading-none font-semibold md:text-[3.5rem]"
       />
       <AuctionChart token={props.token} now={now()} ended={ended()} />
       <ol class="grid max-md:divide-y max-md:divide-border md:mt-1 md:grid-cols-3 md:gap-4">
@@ -92,7 +92,7 @@ export function CountdownSection(props: { token: CountdownDetails }) {
 function ClockOver(props: { token: CountdownDetails }) {
   return (
     <span class="flex min-h-12 flex-col justify-center whitespace-normal md:min-h-14">
-      <span class="text-2xl leading-7 font-semibold">{afterCountdown(props.token)}</span>
+      <span class="text-2xl leading-7">{afterCountdown(props.token)}</span>
       <span class="text-sm leading-5 font-normal tracking-normal text-text-muted">
         {minimumReached(props.token)
           ? "Bidding has ended, and the pool opens next."

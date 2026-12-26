@@ -36,9 +36,12 @@ describe("<CountdownPage />", () => {
     const header = screen.getByRole("banner");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tidepool");
     const facts = spoken(header);
-    // Between the score and the age, where a launched token says "30m countdown".
-    expect(facts).toMatch(/74.*so farCountdownStarted 17 minutes ago/);
+    // Between the score and the age, where a launched token says "30m countdown", with the same tip.
+    expect(facts).toMatch(/74.*so farCountdown.*Started 17 minutes ago/);
     expect(facts).not.toContain("Launched");
+    expect(within(header).getByRole("button", { name: "Countdown" })).toHaveAccessibleDescription(
+      "30 minutes of bids, then trading",
+    );
   });
 
   test("its figures: what it raised of all bids, by how many, and the price they set", () => {
