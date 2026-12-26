@@ -225,15 +225,19 @@ describe("the wallet's bid", () => {
 
 describe("connecting a wallet", () => {
   const installed = createTestWallet({ name: "Tidal Wallet" });
+  let stopWallet: () => void;
   beforeEach(() => {
     localStorage.clear();
     installed.install();
+    stopWallet = wallet.startWallet();
     vi.spyOn(tokens, "getWalletBalances").mockResolvedValue(balances);
   });
   afterEach(() => {
     cleanup();
-    // The wallet's state is the module's, which the next test file shares.
+    // The wallet's state is the module's, which the next test file shares: the
+    // wallets it found too, so its own would stay hidden behind this one.
     wallet.disconnectWallet();
+    stopWallet();
     installed.uninstall();
     localStorage.clear();
   });

@@ -61,14 +61,18 @@ const balances: WalletBalances = { pair: 84_200_000_000_000_000_000n, token: who
 
 describe("<TradeForm /> connecting a wallet", () => {
   const installed = createTestWallet({ name: "Fernweh Wallet" });
+  let stopWallet: () => void;
   beforeEach(() => {
     localStorage.clear();
     installed.install();
+    stopWallet = wallet.startWallet();
   });
   afterEach(() => {
     cleanup();
-    // The wallet's state is the module's, which the next test file shares.
+    // The wallet's state is the module's, which the next test file shares: the
+    // wallets it found too, so its own would stay hidden behind this one.
     wallet.disconnectWallet();
+    stopWallet();
     installed.uninstall();
     localStorage.clear();
   });
