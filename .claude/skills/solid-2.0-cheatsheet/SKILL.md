@@ -3,7 +3,7 @@ name: solid-2.0-cheatsheet
 description: The complete Solid 2.0 API cheatsheet (solid-js 2.x, @solidjs/web). Use to look up the exact signature or form of a Solid 2.0 primitive, component, store setter, prop, attribute or SSR entry, and for the full list of 1.x APIs that no longer exist and their replacements.
 ---
 
-<!-- Synced from solid-js@2.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from solid-js@2.0.6 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 <!-- Generated from CHEATSHEET.md by scripts/build-cheatsheet-skill.mjs. Edit CHEATSHEET.md, not this file. -->
 
@@ -598,6 +598,20 @@ import { renderToString, renderToStream, isServer, isDev } from "@solidjs/web";
 Hydration adopts each async read the server answered (value or error) and never asks again; a hydrated `<Errored>` keeps the server's fallback until an input changes or `reset()`. Adopted computes still run once to track reads, with the global `Promise` and `fetch` faked (never settle): don't cache promises or `import()`s created in a compute.
 
 `Portal` throws on the server. `Reveal` `order="together"` and `collapsed` require streaming (`renderToStream` — awaiting it yields the fully settled HTML string).
+
+---
+
+## Server functions
+
+Place `"use server"` at the start of a function body in an app configured for Solid server functions. Import the declaration helpers from `@solidjs/web/server-functions`.
+
+- `GET(fn)` allows HTTP GET for a safe read.
+- `live(fn)` declares a read that yields successive values of the same query and reconnects after a dropped connection.
+- `broadcast(fn)` shares one live producer across callers with the same arguments. Use it when the answer is the same for every viewer with those arguments.
+
+On a page render, Solid reads the first value of a live iterable and closes its iterator. Each SSR call to a broadcast uses its own producer. With streaming SSR, an enclosing `<Loading>` can send its fallback in the initial HTML when the first value is still pending.
+
+[Server functions guide](https://docs.solidjs.com/building-apps/server-functions/) · [Reads, streams, and live data](https://docs.solidjs.com/building-apps/server-functions/reads-and-live-data/)
 
 ---
 

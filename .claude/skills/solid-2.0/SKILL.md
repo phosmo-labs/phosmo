@@ -3,7 +3,7 @@ name: solid-2.0
 description: Solid 2.0 primer for coding agents. Use when writing, reviewing or migrating Solid 2.0 code (solid-js 2.x, @solidjs/web). The API differs from Solid 1.x and from React; read this before generating, then check unfamiliar names against node_modules/solid-js/CHEATSHEET.md.
 ---
 
-<!-- Synced from solid-js@2.0.5 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
+<!-- Synced from solid-js@2.0.6 by scripts/sync-skills.ts (vp run skills:sync). Do not edit. -->
 
 # Solid 2.0 for agents
 
@@ -112,6 +112,7 @@ Also:
 
 - Full reference: `node_modules/solid-js/CHEATSHEET.md`; the same text is
   the `solid-2.0-cheatsheet` skill in `node_modules/solid-js/skills/`.
+- For `"use server"`, `GET`, `live`, and `broadcast`, see [Server functions in the cheatsheet](../../CHEATSHEET.md#server-functions) and the [server functions guide](https://docs.solidjs.com/building-apps/server-functions/).
 - Diagnostics: dev builds print `[CODE] message` plus an `in <App> › …`
   owner line and, when the build wrote source locations, an
   `at src/App.tsx:18:3` line. The first report of each code ends with a
