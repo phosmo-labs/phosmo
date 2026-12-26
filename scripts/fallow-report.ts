@@ -20,13 +20,18 @@ const git = (...args: string[]) => {
 };
 
 // Exit 0 means no findings and 1 means findings: both are a finished analysis.
-// Anything higher is a config, setup or runtime error.
+// Anything higher is a config, setup or runtime error, and null means a signal
+// killed fallow before it finished.
 const run = (...args: string[]) => {
   const result = Bun.spawnSync([fallow, ...args, "--format", "markdown", "--quiet"], {
     cwd: root,
     env,
     stderr: "inherit",
   });
+  if (result.exitCode === null) {
+    console.error(`fallow ${args.join(" ")} was killed by signal ${result.signalCode}.`);
+    process.exit(1);
+  }
   if (result.exitCode > 1) {
     console.error(`fallow ${args.join(" ")} failed with exit code ${result.exitCode}.`);
     process.exit(result.exitCode);
