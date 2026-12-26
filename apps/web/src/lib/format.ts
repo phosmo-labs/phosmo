@@ -170,6 +170,17 @@ export function formatDateTime(date: Date): string {
   return dateTime.format(date);
 }
 
+const timeOfDay = new Intl.DateTimeFormat(locale, {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** A time of day in the reader's own time zone: "14:32". It waits for the browser (`LocalTime`). */
+export function formatTime(date: Date | number): string {
+  return timeOfDay.format(date);
+}
+
 const day = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
 const dayAndYear = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
 

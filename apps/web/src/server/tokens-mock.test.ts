@@ -1,14 +1,19 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { averageCap } from "~/lib/bid";
 import {
+  countdownMinutes,
   foundersLocked,
+  pairDecimals,
   STRONG_SCORE,
   type Token,
   type TokenFilter,
+  tokenFromParams,
   type TokenSortKey,
 } from "~/lib/token";
 
 import {
+  countdownDetails,
   launchingSoon,
   listTokens,
   matchesSearch,
@@ -16,6 +21,7 @@ import {
   tokenDetails,
   topTokens,
   walletBalances,
+  walletBid,
 } from "./tokens-mock";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
@@ -211,5 +217,68 @@ describe("the token page", () => {
 
   test("the same token looks the same on every request", () => {
     expect(page(ids[3][1])).toEqual(page(ids[3][1]));
+  });
+});
+
+describe("the page of a token in its countdown", () => {
+  const soon = launchingSoon(NOW);
+  const names = soon.map((token) => [token.name, token.id] as const);
+
+  function page(id: string) {
+    const token = countdownDetails(id, NOW);
+    if (!token) throw new Error(`No countdown ${id}`);
+    return token;
+  }
+
+  test.each(names)("%s: the page and the card agree, and its parts add up", (name, id) => {
+    const token = page(id);
+    const card = soon.find((other) => other.name === name);
+    expect(token).toMatchObject(card ?? {});
+    // The link on the card leads here.
+    expect(tokenFromParams(card ?? {})?.id).toBe(id);
+    expect(tokenDetails(id, NOW)).toBeUndefined();
+
+    expect(token.factors.reduce((sum, factor) => sum + factor.points, 0)).toBe(token.score);
+    for (const factor of token.factors) expect(factor.points).toBeLessThanOrEqual(factor.max);
+    expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
+    expect(token.feeSplit.every((part) => part.paid === 0n)).toBe(true);
+
+    expect(token.raised).toBeLessThanOrEqual(token.bids);
+    expect(token.newBidders).toBeLessThanOrEqual(token.bidders);
+    expect(countdownMinutes(token)).toBeLessThanOrEqual(60);
+
+    const times = token.activity.map((entry) => entry.at);
+    expect(times).toEqual(times.toSorted().toReversed());
+    expect(token.activity.every((entry) => entry.kind === "bid")).toBe(true);
+    for (const time of times) expect(time >= token.startsAt).toBe(true);
+  });
+
+  test.each(names)("%s: the price only rises, from its start to the price now", (_name, id) => {
+    const token = page(id);
+    const caps = token.steps.map(([, cap]) => cap);
+    const times = token.steps.map(([at]) => at);
+    expect(times[0]).toBe(Date.parse(token.startsAt));
+    expect(times).toEqual(times.toSorted((a, b) => a - b));
+    expect(times.at(-1)).toBeLessThanOrEqual(NOW);
+    expect(caps).toEqual(caps.toSorted((a, b) => a - b));
+    expect(BigInt(caps[0]) * 10n ** BigInt(pairDecimals[token.pair])).toBe(token.startCap);
+    expect(BigInt(caps[caps.length - 1]) * 10n ** BigInt(pairDecimals[token.pair])).toBe(
+      token.marketCap,
+    );
+  });
+
+  test("a wallet has a balance for each, and a bid whose average price the auction passed", () => {
+    for (const [, id] of names) {
+      expect(walletBalances(id)?.pair).toBeGreaterThan(0n);
+      const bid = walletBid(id);
+      if (!bid) continue;
+      const token = page(id);
+      expect(bid.spent).toBeLessThan(bid.amount);
+      const average = averageCap(bid) ?? 0n;
+      expect(average).toBeGreaterThanOrEqual(token.startCap);
+      expect(average).toBeLessThanOrEqual(bid.maxCap ?? token.marketCap);
+    }
+    // One for each state of the bid box (tokens-mock.ts).
+    expect(names.filter(([, id]) => walletBid(id)).length).toBe(3);
   });
 });

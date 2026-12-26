@@ -91,11 +91,14 @@
   --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
   --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
 
-  /* The signals' icons: what a token did at launch, each in one colour
-     everywhere (brass lock, violet timer, aqua drops). None is green, red or
-     blue, which mean price and action. */
+  /* The signals' icons, each in one colour everywhere: a brass lock and aqua
+     drops for what a token did at launch, a violet timer or a lime bolt for
+     how it launched. None is the green, red or blue of prices, scores and
+     actions; lime is as yellow as keeps it off that green. The two launches
+     are words in the token's header too, so they keep 4.5:1 there. */
   --signal-locks: light-dark(oklch(55% 0.115 75), oklch(82% 0.14 82));
   --signal-countdown: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
+  --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
 
   /* Brushed metal: the hero plate and a token picture without an image
@@ -213,6 +216,7 @@
   --color-score-strong: var(--score-strong);
   --color-signal-locks: var(--signal-locks);
   --color-signal-countdown: var(--signal-countdown);
+  --color-signal-instant: var(--signal-instant);
   --color-signal-support: var(--signal-support);
   /* A bar split into parts that rank nothing (where a token's trading fee
      goes): greys from the strongest to the faintest, in the parts' order. */

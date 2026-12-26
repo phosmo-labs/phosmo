@@ -14,8 +14,8 @@ import { formatClock, formatDateTime, formatDuration, nextTick } from "~/lib/for
 export type CountdownProps = {
   /** The moment it counts down to. In its last hour the element gets `data-soon`, to stand out in a list. */
   to: Date | number | string;
-  /** Shown once that moment has passed, in place of the prefix and the time; "Ended" by default. */
-  ended?: string;
+  /** Shown once that moment has passed, in place of the prefix and the time; "Ended" by default. An element to style it apart. */
+  ended?: JSX.Element;
   /** Words before the time while it counts, like "Ends in ". */
   prefix?: string;
   /** Words after the time while it counts, like " left"; an element to style them apart. */
@@ -32,9 +32,11 @@ const HOUR = 3_600_000;
 export function Countdown(props: CountdownProps) {
   const end = () => new Date(props.to).getTime();
   const [now, setNow] = createSignal(Date.now());
-  // The server's time zone isn't the reader's: the full date waits for the browser.
+  // The server's time zone isn't the reader's: the full date waits for the
+  // browser. So does the end: when it passes while the page is on its way, the
+  // browser would look for markup the server never sent.
   const [local, setLocal] = createSignal(false);
-  const left = () => end() - now();
+  const left = () => Math.max(0, end() - now());
 
   onSettled(() => {
     setLocal(true);
@@ -56,7 +58,7 @@ export function Countdown(props: CountdownProps) {
       title={local() ? formatDateTime(new Date(end())) : undefined}
       class={cn("whitespace-nowrap tabular-nums", props.class)}
     >
-      <Show when={left() > 0} fallback={props.ended ?? "Ended"}>
+      <Show when={left() > 0 || !local()} fallback={props.ended ?? "Ended"}>
         {props.prefix}
         <span aria-hidden="true">
           {props.clock ? formatClock(left()) : formatDuration(left(), false, props.units)}

@@ -1,8 +1,8 @@
-import Clock from "@lucide/solid/icons/clock";
 import Droplets from "@lucide/solid/icons/droplets";
 import Lock from "@lucide/solid/icons/lock";
 import Timer from "@lucide/solid/icons/timer";
 import Users from "@lucide/solid/icons/users";
+import Zap from "@lucide/solid/icons/zap";
 import { dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
@@ -22,8 +22,8 @@ import { pictureStyle, TokenPicture } from "./token-picture";
 // A token in Discover's grid (Figma "Token card", d + f): the picture, the
 // name over the ticker paired with the score, the market cap and its 24h
 // change paired with the holders, then the founders band, tinted with the
-// picture's colour: the founders on the left, the signals and the age on the
-// right. A faint glow of the same colour sits behind the picture. The card is
+// picture's colour: the founders on the left; on the right the signals, then
+// how and when it launched, one icon and the age. A faint glow of the same colour sits behind the picture. The card is
 // one link to the token page; the signals carry tips above it for pointers
 // that hover.
 
@@ -101,8 +101,8 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
   );
 }
 
-export type Signal = {
-  key: "locks" | "countdown" | "support";
+type Signal = {
+  key: "locks" | "support" | "countdown" | "instant";
   Icon: typeof Lock;
   name: string;
   tip: string;
@@ -110,8 +110,13 @@ export type Signal = {
   color: string;
 };
 
-/** What a token did at launch that the score counts: 0 to 3 signals. */
-export function signalsOf(token: Token): Signal[] {
+/** What the signals say: `launchesAt` for a token still in its countdown, whose locks haven't begun. */
+export type SignalToken = Pick<Token, "founders" | "lpSupport"> & {
+  launchesAt?: string;
+};
+
+/** What a token did at launch for its buyers: 0 to 2 signals. How it launched is `launchSignal`. */
+export function signalsOf(token: SignalToken): Signal[] {
   const list: Signal[] = [];
   if (foundersLocked(token)) {
     const days = shortestLock(token);
@@ -119,17 +124,8 @@ export function signalsOf(token: Token): Signal[] {
       key: "locks",
       Icon: Lock,
       name: "founders locked",
-      tip: `Founders locked for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
+      tip: `Founders ${token.launchesAt ? "lock at launch" : "locked"} for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
       color: "text-signal-locks",
-    });
-  }
-  if (token.countdown) {
-    list.push({
-      key: "countdown",
-      Icon: Timer,
-      name: "countdown",
-      tip: "Launched after a countdown",
-      color: "text-signal-countdown",
     });
   }
   if (token.lpSupport) {
@@ -144,63 +140,82 @@ export function signalsOf(token: Token): Signal[] {
   return list;
 }
 
+/** How a token launched: after a countdown or at once. Every token has one of the two. */
+function launchSignal(token: Pick<Token, "countdown">): Signal {
+  return token.countdown
+    ? {
+        key: "countdown",
+        Icon: Timer,
+        name: "countdown",
+        tip: "Launched after a countdown",
+        color: "text-signal-countdown",
+      }
+    : {
+        key: "instant",
+        Icon: Zap,
+        name: "instant launch",
+        tip: "Launched at once, without a countdown",
+        color: "text-signal-instant",
+      };
+}
+
 /**
- * The signals as one button of icons: resting on any of them, or focusing
- * it, shows every signal in one tip, one line each. Its name lists them
- * short ("Signals: founders locked, countdown"), the tip in full. With a
- * fine pointer it sits above the card's link, as the score does; on touch a
- * tap opens the token. No signals, no button. `class` sets the icons' gap and
- * size. The token page shows them as badges (token/signal-badges.tsx).
+ * The signals as one button of icons, then a line and how it launched, as on
+ * the token page: resting on any of them, or focusing it, shows them all in
+ * one tip, one line each. Its name lists them short ("Signals: founders
+ * locked, countdown"), the tip in full. With a fine pointer it sits above the
+ * card's link, as the score does; on touch a tap opens the token. `class` sets
+ * the icons' gap and size. The token page shows the signals as badges
+ * (token/signal-badges.tsx) and the launch in words (token/token-header.tsx).
  */
 export function Signals(props: { token: Token; class?: string }) {
-  const list = () => signalsOf(props.token);
+  const signals = () => signalsOf(props.token);
+  const all = () => [...signals(), launchSignal(props.token)];
   return (
-    <Show when={list().length > 0}>
-      <Tooltip type="description">
-        <TooltipTrigger
-          render={(part) => (
-            <button
-              {...part}
-              type="button"
-              aria-label={`Signals: ${list()
-                .map((signal) => signal.name)
-                .join(", ")}`}
-              class={cn(
-                "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
-                props.class,
-              )}
-            >
-              <For each={list()} keyed={(signal) => signal.key}>
-                {(signal) => {
-                  const Icon = dynamic(() => signal().Icon);
-                  return <Icon aria-hidden="true" class={cn("size-3 shrink-0", signal().color)} />;
-                }}
-              </For>
-            </button>
+    <Tooltip type="description">
+      <TooltipTrigger
+        render={(part) => (
+          <button
+            {...part}
+            type="button"
+            aria-label={`Signals: ${all()
+              .map((signal) => signal.name)
+              .join(", ")}`}
+            class={cn(
+              "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
+              props.class,
+            )}
+          >
+            <For each={signals()} keyed={(signal) => signal.key}>
+              {(signal) => <SignalIcon signal={signal()} class="size-3" />}
+            </For>
+            <Show when={signals().length > 0}>
+              <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-current/30" />
+            </Show>
+            <SignalIcon signal={launchSignal(props.token)} class="size-3" />
+          </button>
+        )}
+      />
+      <TooltipContent class="flex max-w-72 flex-col gap-1.5">
+        <For each={all()} keyed={(signal) => signal.key}>
+          {(signal) => (
+            <div class="flex gap-2">
+              <SignalIcon signal={signal()} class="mt-0.75 size-3.5" />
+              <span>
+                {signal().tip}
+                <span class="sr-only">.</span>
+              </span>
+            </div>
           )}
-        />
-        <TooltipContent class="flex max-w-72 flex-col gap-1.5">
-          <For each={list()} keyed={(signal) => signal.key}>
-            {(signal) => {
-              const Icon = dynamic(() => signal().Icon);
-              return (
-                <div class="flex gap-2">
-                  <Icon
-                    aria-hidden="true"
-                    class={cn("mt-0.75 size-3.5 shrink-0", signal().color)}
-                  />
-                  <span>
-                    {signal().tip}
-                    <span class="sr-only">.</span>
-                  </span>
-                </div>
-              );
-            }}
-          </For>
-        </TooltipContent>
-      </Tooltip>
-    </Show>
+        </For>
+      </TooltipContent>
+    </Tooltip>
   );
+}
+
+function SignalIcon(props: { signal: Signal; class: string }) {
+  const Icon = dynamic(() => props.signal.Icon);
+  return <Icon aria-hidden="true" class={cn("shrink-0", props.class, props.signal.color)} />;
 }
 
 type TokenCardProps = {
@@ -261,12 +276,12 @@ export function TokenCard(props: TokenCardProps) {
             <FounderFaces founders={props.token.founders} />
             <FounderName founders={props.token.founders} class="text-band-text" />
           </div>
-          <div class="flex shrink-0 items-center gap-2.5 text-band-text">
+          {/* The launch's icon stands in a clock's place. "ago", or a stopwatch beside "3h" reads as time left. */}
+          <div class="flex shrink-0 items-center gap-1 text-band-text">
             <Signals token={props.token} />
-            <p class="flex items-center gap-1 text-xs">
-              <Clock aria-hidden="true" class="size-3" />
+            <p class="text-xs">
               <span class="sr-only">Launched </span>
-              <TimeAgo from={props.token.launchedAt} short />
+              <TimeAgo from={props.token.launchedAt} />
             </p>
           </div>
         </div>

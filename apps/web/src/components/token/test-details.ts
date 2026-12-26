@@ -1,8 +1,9 @@
-// A token for the token page's tests: Fernling of the Figma designs with
-// everything its page shows, launched six days before NOW.
+// Tokens for the token page's tests: Fernling of the Figma designs with
+// everything its page shows, launched six days before NOW, and Tidepool, whose
+// countdown has 12:41 left.
 
-import { NOW, testToken } from "~/components/discover/test-token";
-import type { Activity, TokenChart, TokenDetails } from "~/lib/token";
+import { NOW, testCountdown, testToken } from "~/components/discover/test-token";
+import type { Activity, CountdownDetails, TokenChart, TokenDetails } from "~/lib/token";
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -70,6 +71,7 @@ export function testDetails(change: Partial<TokenDetails> = {}): TokenDetails {
   ];
   return {
     ...testToken(),
+    state: "launched",
     id: `monad-${testToken().address}`,
     founders,
     launchCap: whole(50_000),
@@ -116,3 +118,76 @@ export const testChart: TokenChart = {
   ]),
   launch: { at: NOW.getTime() - 6 * DAY, marketCap: 50_000 },
 };
+
+/** 2,080 of the 3,000 MON it must raise, and a price that rose from 0.000004 to 0.000013 MON. */
+export function testCountdownDetails(change: Partial<CountdownDetails> = {}): CountdownDetails {
+  const base = testCountdown();
+  const started = Date.parse(base.startsAt);
+  const founders: CountdownDetails["founders"] = [
+    {
+      address: address("1"),
+      name: "kel.eth",
+      role: "issuer",
+      share: 0.035,
+      bid: whole(300),
+      lockDays: 30,
+      releaseDays: 30,
+      past: { launches: 0, trading: 0 },
+    },
+    {
+      address: address("2"),
+      name: "rua.eth",
+      role: "co-founder",
+      share: 0,
+      bid: 0n,
+      lockDays: 30,
+      releaseDays: 30,
+      past: { launches: 0, trading: 0 },
+    },
+  ];
+  return {
+    ...base,
+    state: "countdown",
+    countdown: true,
+    lpSupport: true,
+    founders,
+    raised: whole(2_080),
+    minimum: whole(3_000),
+    newBidders: 6,
+    largest: 0.09,
+    marketCap: whole(13_000),
+    startCap: whole(4_000),
+    steps: [
+      [started, 4_000],
+      [started + 5 * MINUTE, 6_000],
+      [started + 15 * MINUTE, 13_000],
+    ],
+    factors: [
+      { key: "share", points: 15, max: 20 },
+      { key: "locks", points: 10, max: 25 },
+      { key: "countdown", points: 15, max: 15 },
+      { key: "spread", points: 9, max: 15 },
+      { key: "support", points: 10, max: 10 },
+      { key: "declared", points: 15, max: 15 },
+    ],
+    feeSplit: [
+      { kind: "pool", share: 0.5, paid: 0n },
+      { kind: "founder", to: founders[0], share: 0.5, paid: 0n },
+    ],
+    activity: [
+      {
+        id: "1",
+        at: ago(1),
+        kind: "bid",
+        who: { name: "sol.eth", address: address("a") },
+        amount: whole(12),
+      },
+      { id: "2", at: ago(3), kind: "bid", who: founders[0], amount: whole(300) },
+    ],
+    about: ["Tidepool maps rock pools along the west coast."],
+    edits: 0,
+    links: { x: "https://example.com/x/tidepool" },
+    contracts: { auction: address("7"), poolLock: address("8") },
+    ...change,
+  };
+}

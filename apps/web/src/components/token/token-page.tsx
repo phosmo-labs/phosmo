@@ -1,27 +1,17 @@
 import { Meta, Title } from "@solidjs/meta";
-import type { JSX } from "@solidjs/web";
 import { createSignal } from "solid-js";
 
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  AccordionTrigger,
-} from "~/components/ui/accordion";
+import { Accordion } from "~/components/ui/accordion";
 import { Card, CardContent } from "~/components/ui/card";
-import { formatCount, formatPercent } from "~/lib/format";
-import { type TokenDetails, TRADING_FEE } from "~/lib/token";
+import { formatCount } from "~/lib/format";
+import type { TokenDetails } from "~/lib/token";
 
-import { AboutText, editsText } from "./about-text";
 import {
   ActivityFilterControl,
   type ActivityFilter,
   ActivityList,
   LatestActivity,
 } from "./activity-list";
-import { ContractsList, contractsOf } from "./contracts-list";
-import { FeeNote, FeeSplit } from "./fee-split";
 import { FoundersList } from "./founders-list";
 import { HoldersList } from "./holders-list";
 import { lockedSummary } from "./locks";
@@ -30,15 +20,18 @@ import { PositionCard } from "./position-card";
 import { PriceChart } from "./price-chart";
 import { ReportButton } from "./report-button";
 import { ScoreSection } from "./score-section";
-import { SectionCard, sectionTitle, sideCard } from "./section-card";
+import { FoldedSection, SectionCard, sideCard } from "./section-card";
+import { TermsCards, TermsRows } from "./terms-sections";
 import { TokenHeader } from "./token-header";
 import { TradeBar } from "./trade-bar";
 import { TradeForm } from "./trade-form";
 
-// A launched token. From 1024px two columns: the sections as cards on the
-// left, the trade box beside them, which stays in view as they scroll. Below
-// that one column: the chart and the score, then the other sections closed
-// behind one line each, and Buy and Sell in a bar at the bottom.
+// A launched token; one in its countdown has a page of its own
+// (countdown-page.tsx), on the same frame. From 1024px two columns: the
+// sections as cards on the left, the trade box beside them, which stays in
+// view as they scroll. Below that one column: the chart and the score, then
+// the other sections closed behind one line each, and Buy and Sell in a bar at
+// the bottom.
 //
 // The sections past the score are on the page twice, as cards and as an
 // accordion, and CSS shows one: which one is known before any script runs,
@@ -83,8 +76,6 @@ export function TokenPage(props: { token: TokenDetails }) {
   );
 }
 
-const ruled = "border-t border-border";
-
 function SectionCards(props: { token: TokenDetails }) {
   return (
     <div class="flex flex-col gap-6 max-lg:hidden">
@@ -92,15 +83,7 @@ function SectionCards(props: { token: TokenDetails }) {
         <FoundersList token={props.token} />
       </SectionCard>
       <MarketCard token={props.token} />
-      <SectionCard title="Where the trading fee goes" note={<FeeNote token={props.token} />}>
-        <FeeSplit token={props.token} class={ruled} />
-      </SectionCard>
-      <SectionCard title="About" note={editsText(props.token.edits)}>
-        <AboutText token={props.token} />
-      </SectionCard>
-      <SectionCard title="Contracts">
-        <ContractsList token={props.token} class={ruled} />
-      </SectionCard>
+      <TermsCards token={props.token} />
     </div>
   );
 }
@@ -109,59 +92,22 @@ function SectionAccordion(props: { token: TokenDetails }) {
   const [filter, setFilter] = createSignal<ActivityFilter>("all");
   return (
     <Accordion multiple defaultValue={["founders"]} class="mt-2 border-t border-border lg:hidden">
-      <Section value="founders" title="Founders" note={lockedSummary(props.token.founders)}>
+      <FoldedSection value="founders" title="Founders" note={lockedSummary(props.token.founders)}>
         <FoundersList token={props.token} compact />
-      </Section>
-      <Section value="activity" title="Activity" note={<LatestActivity token={props.token} />}>
+      </FoldedSection>
+      <FoldedSection
+        value="activity"
+        title="Activity"
+        note={<LatestActivity token={props.token} />}
+      >
         {/* The checked item, not the faint frame around it, stands on the column. */}
         <ActivityFilterControl value={filter()} onChange={setFilter} class="-ml-0.5" />
         <ActivityList token={props.token} filter={filter()} />
-      </Section>
-      <Section value="holders" title="Holders" note={formatCount(props.token.holders)}>
+      </FoldedSection>
+      <FoldedSection value="holders" title="Holders" note={formatCount(props.token.holders)}>
         <HoldersList token={props.token} />
-      </Section>
-      <Section value="fees" title="Where the trading fee goes" note={formatPercent(TRADING_FEE)}>
-        <p class="text-text-muted">
-          <FeeNote token={props.token} />
-        </p>
-        <FeeSplit token={props.token} />
-      </Section>
-      <Section value="about" title="About" note={editsText(props.token.edits)}>
-        <AboutText token={props.token} />
-      </Section>
-      <Section
-        value="contracts"
-        title="Contracts"
-        note={formatCount(contractsOf(props.token).length)}
-      >
-        <ContractsList token={props.token} />
-      </Section>
+      </FoldedSection>
+      <TermsRows token={props.token} />
     </Accordion>
-  );
-}
-
-/** One line that opens into a section; the note says the main thing while it is closed. */
-function Section(props: {
-  value: string;
-  title: string;
-  note: JSX.Element;
-  children: JSX.Element;
-}) {
-  return (
-    <AccordionItem value={props.value}>
-      <AccordionHeader render={(part) => <h2 {...part} />}>
-        <AccordionTrigger class={sectionTitle}>
-          <span class="flex min-w-0 flex-1 items-baseline gap-4">
-            <span class="shrink-0">{props.title}</span>{" "}
-            <span class="flex min-w-0 flex-1 justify-end truncate text-sm font-normal text-text-muted">
-              {props.note}
-            </span>
-          </span>
-        </AccordionTrigger>
-      </AccordionHeader>
-      <AccordionPanel class="flex flex-col gap-4 pt-3 pb-6 text-text">
-        {props.children}
-      </AccordionPanel>
-    </AccordionItem>
   );
 }

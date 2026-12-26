@@ -1,7 +1,7 @@
 import { For } from "solid-js";
 
 import { formatCount } from "~/lib/format";
-import type { TokenDetails } from "~/lib/token";
+import type { PageToken } from "~/lib/token";
 
 import { smallPrint } from "./section-card";
 
@@ -13,7 +13,7 @@ export function editsText(edits: number): string {
 }
 
 /** The founders' own words about the token. */
-export function AboutText(props: { token: TokenDetails }) {
+export function AboutText(props: { token: PageToken }) {
   return (
     <>
       <div class="flex max-w-prose flex-col gap-3 text-base text-text">

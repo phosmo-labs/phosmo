@@ -10,6 +10,7 @@ import "server-only";
 import {
   type Activity,
   type ChartRange,
+  type CountdownDetails,
   type CountdownToken,
   type FeeShare,
   type Founder,
@@ -18,6 +19,7 @@ import {
   type Pair,
   pairDecimals,
   type Party,
+  type ScoreFactor,
   type ScoreFactorKey,
   STRONG_SCORE,
   sortOf,
@@ -28,10 +30,12 @@ import {
   type TokenFounder,
   type TokenPage,
   type TokenSortKey,
+  TOKEN_DECIMALS,
   TOTAL_SUPPLY,
   TRADING_FEE,
   tokenId,
   type WalletBalances,
+  type WalletBid,
 } from "~/lib/token";
 
 const MINUTE = 60_000;
@@ -407,22 +411,70 @@ type MockCountdown = {
   name: string;
   ticker: string;
   pair: Pair;
-  score: number;
-  committed: number;
-  committers: number;
+  /** The score so far is their sum. */
+  points: Points;
+  /** Amounts in whole units of the pair token, from here on. */
+  bids: number;
+  bidders: number;
+  newBidders: number;
+  largest: number;
+  raised: number;
+  minimum?: number;
+  startCap: number;
+  marketCap: number;
+  /** The prices between those two: how far into the time gone (0 to 1), and the market cap there. */
+  path?: [progress: number, cap: number][];
+  founders: (MockFounder & { bid: number; share: number })[];
+  releaseDays: number;
+  about?: string[];
+  links?: { x?: string; website?: string };
+  /** What any connected wallet has bid; none shows the bid form. */
+  walletBid?: { amount: number; spent: number; tokens: number; maxCap?: number };
   /** Countdown length and time left, in ms. */
   window: number;
   left: number;
 };
 
+// Between them they show each state of the bid box: Tidepool and Cinder have
+// the form, Bramble a bid that is buying, Larkspur one that stopped and can be
+// taken back, Saltmarsh one that stopped before the minimum raise is reached.
 const countdowns: MockCountdown[] = [
   {
     name: "Tidepool",
     ticker: "TIDE",
     pair: "MON",
-    score: 74,
-    committed: 4_820,
-    committers: 38,
+    points: [15, 10, 15, 9, 10, 15],
+    bids: 4_820,
+    bidders: 38,
+    newBidders: 6,
+    largest: 0.09,
+    raised: 2_080,
+    minimum: 3_000,
+    startCap: 4_000,
+    marketCap: 13_000,
+    path: [
+      [0.145, 4_600],
+      [0.23, 5_200],
+      [0.316, 5_600],
+      [0.4, 6_300],
+      [0.49, 6_900],
+      [0.576, 7_400],
+      [0.65, 8_100],
+      [0.775, 8_900],
+      [0.825, 11_000],
+      [0.885, 11_300],
+      [0.94, 12_400],
+    ],
+    founders: [
+      { name: "kel.eth", lockDays: 30, bid: 300, share: 0.035 },
+      { name: "rua.eth", lockDays: 30, bid: 200, share: 0.016 },
+    ],
+    releaseDays: 30,
+    about: [
+      "Tidepool funds a small team mapping rock pools along the west coast. Holders pick the next stretch of shore to survey.",
+      "Every survey is posted with photos and a map, so you can see what the fees paid for.",
+    ],
+    links: { x: "https://example.com/x/tidepool", website: "https://example.com/tidepool" },
     window: 30 * MINUTE,
     left: 12 * MINUTE + 41_000,
   },
@@ -430,9 +482,18 @@ const countdowns: MockCountdown[] = [
     name: "Larkspur",
     ticker: "LARK",
     pair: "MON",
-    score: 81,
-    committed: 1_960,
-    committers: 21,
+    points: [18, 18, 15, 10, 5, 15],
+    bids: 1_960,
+    bidders: 21,
+    newBidders: 4,
+    largest: 0.12,
+    raised: 1_730,
+    minimum: 1_500,
+    startCap: 4_000,
+    marketCap: 5_200,
+    founders: [{ name: "petal.eth", lockDays: 60, bid: 90, share: 0.018 }],
+    releaseDays: 30,
+    walletBid: { amount: 25, spent: 9.2, tokens: 2_090_000, maxCap: 5_000 },
     window: 15 * MINUTE,
     left: 3 * MINUTE + 12_000,
   },
@@ -440,9 +501,20 @@ const countdowns: MockCountdown[] = [
     name: "Bramble",
     ticker: "BRMB",
     pair: "USDC",
-    score: 58,
-    committed: 2_140,
-    committers: 9,
+    points: [16, 8, 15, 4, 0, 15],
+    bids: 2_140,
+    bidders: 9,
+    newBidders: 5,
+    largest: 0.34,
+    raised: 495,
+    startCap: 4_000,
+    marketCap: 5_600,
+    founders: [
+      { name: "thorn.eth", lockDays: 14, bid: 150, share: 0.012 },
+      { lockDays: 14, bid: 60, share: 0.005 },
+    ],
+    releaseDays: 0,
+    walletBid: { amount: 40, spent: 6.4, tokens: 1_255_000 },
     window: HOUR,
     left: 47 * MINUTE + 5_000,
   },
@@ -450,9 +522,18 @@ const countdowns: MockCountdown[] = [
     name: "Saltmarsh",
     ticker: "SALT",
     pair: "MON",
-    score: 63,
-    committed: 1_310,
-    committers: 14,
+    points: [14, 12, 15, 7, 0, 15],
+    bids: 1_310,
+    bidders: 14,
+    newBidders: 14,
+    largest: 0.18,
+    raised: 270,
+    minimum: 2_000,
+    startCap: 4_000,
+    marketCap: 4_800,
+    founders: [{ name: "reed.eth", lockDays: 45, bid: 120, share: 0.006 }],
+    releaseDays: 0,
+    walletBid: { amount: 25, spent: 1.1, tokens: 256_000, maxCap: 4_500 },
     window: HOUR,
     left: 52 * MINUTE + 30_000,
   },
@@ -460,9 +541,18 @@ const countdowns: MockCountdown[] = [
     name: "Cinder",
     ticker: "CNDR",
     pair: "MON",
-    score: 46,
-    committed: 420,
-    committers: 5,
+    points: [12, 0, 15, 4, 0, 15],
+    bids: 420,
+    bidders: 5,
+    newBidders: 5,
+    largest: 0.45,
+    raised: 61,
+    minimum: 800,
+    startCap: 4_000,
+    marketCap: 4_000,
+    founders: [{ lockDays: 0, bid: 40, share: 0.001 }],
+    releaseDays: 0,
+    about: [],
     window: HOUR,
     left: 58 * MINUTE + 10_000,
   },
@@ -477,7 +567,8 @@ function toFounder(founder: MockFounder, token: string, index: number): Founder 
   };
 }
 
-const idOf = (mock: MockToken) => tokenId({ chain: "monad", address: fakeAddress(mock.name) });
+const idOf = (mock: { name: string }) =>
+  tokenId({ chain: "monad", address: fakeAddress(mock.name) });
 
 function toToken(mock: MockToken, now: number): Token {
   const address = fakeAddress(mock.name);
@@ -496,7 +587,7 @@ function toToken(mock: MockToken, now: number): Token {
     volume24h: units(mock.volume24h),
     holders: mock.holders,
     holders24h: mock.holders24h,
-    score: mock.points.reduce((sum, points) => sum + points),
+    score: scoreOf(mock.points),
     launchedAt: new Date(now - mock.age).toISOString(),
     countdown: mock.countdown,
     lpSupport: mock.points[4] > 0,
@@ -504,19 +595,20 @@ function toToken(mock: MockToken, now: number): Token {
   };
 }
 
+const scoreOf = (points: Points) => points.reduce((sum, part) => sum + part);
+
 function toCountdown(mock: MockCountdown, now: number): CountdownToken {
-  const address = fakeAddress(`${mock.name} escrow`);
   const launchesAt = now + mock.left;
   return {
-    id: tokenId({ chain: "monad", address }),
+    id: idOf(mock),
     chain: "monad",
-    address,
+    address: fakeAddress(mock.name),
     name: mock.name,
     ticker: mock.ticker,
     pair: mock.pair,
-    committed: units(mock.committed, mock.pair),
-    committers: mock.committers,
-    score: mock.score,
+    bids: units(mock.bids, mock.pair),
+    bidders: mock.bidders,
+    score: scoreOf(mock.points),
     startsAt: new Date(launchesAt - mock.window).toISOString(),
     launchesAt: new Date(launchesAt).toISOString(),
   };
@@ -650,7 +742,7 @@ function capOverTime(mock: MockToken): (at: number) => number {
 const people = ["sol.eth", "finn.eth", "mo.eth", "wren.eth", "iris.eth"];
 
 /** Someone who trades: named about half the time. */
-function trader(mock: MockToken, index: number, random: () => number): Party {
+function trader(mock: { name: string }, index: number, random: () => number): Party {
   const name = random() < 0.5 ? people[Math.floor(random() * people.length)] : undefined;
   return { name, address: fakeAddress(name ?? `${mock.name} trader ${index}`) };
 }
@@ -713,12 +805,16 @@ function toHolders(mock: MockToken, founders: TokenFounder[], pool: string): Hol
 /**
  * The fee's split: LP support's part, then the founders by their share, then a
  * team wallet. Half to the pool is the default, and takes all of LP support's
- * points here; how less scores isn't settled.
+ * points here; how less scores isn't settled. `paid` is all of it so far, in
+ * whole pair tokens.
  */
-function toFeeSplit(mock: MockToken, founders: TokenFounder[]): FeeShare[] {
+function toFeeSplit(
+  mock: { name: string; points: Points; teamFee?: number },
+  founders: TokenFounder[],
+  paid: number,
+): FeeShare[] {
   const support = mock.points[4] / 20;
-  const team = mock.page?.teamFee ?? 0;
-  const paid = mock.volume24h * TRADING_FEE * Math.max(1, (mock.age / DAY) * 1.77);
+  const team = mock.teamFee ?? 0;
   const held = founders.reduce((sum, founder) => sum + founder.share, 0);
   let left = 1 - support - team;
   const split: Omit<FeeShare, "paid">[] = support > 0 ? [{ kind: "pool", share: support }] : [];
@@ -735,6 +831,13 @@ function toFeeSplit(mock: MockToken, founders: TokenFounder[]): FeeShare[] {
 }
 
 const factorKeys = Object.keys(factorMax) as ScoreFactorKey[];
+
+const toFactors = (points: Points): ScoreFactor[] =>
+  factorKeys.map((key, index) => ({ key, points: points[index], max: factorMax[key] }));
+
+const placeholderAbout = (name: string) => [
+  `${name} is a mock token for building this page. Here its founders say what it is and what the trading fees pay for.`,
+];
 
 /** A launched token's page, or nothing when no token has this id. */
 export function tokenDetails(id: string, now = Date.now()): TokenDetails | undefined {
@@ -755,6 +858,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
   const pool = fakeAddress(`${mock.name} pool`, 64);
   return {
     ...token,
+    state: "launched",
     founders,
     launchCap: units(Math.round(launchCap(mock))),
     trades24h: page.trades24h ?? Math.max(3, Math.round(mock.volume24h / (30 + 20 * random()))),
@@ -766,17 +870,15 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
           largest: round(0.03 + 0.12 * random(), 2),
         })
       : undefined,
-    factors: factorKeys.map((key, index) => ({
-      key,
-      points: mock.points[index],
-      max: factorMax[key],
-    })),
-    feeSplit: toFeeSplit(mock, founders),
+    factors: toFactors(mock.points),
+    feeSplit: toFeeSplit(
+      { ...mock, teamFee: page.teamFee },
+      founders,
+      mock.volume24h * TRADING_FEE * Math.max(1, (mock.age / DAY) * 1.77),
+    ),
     activity: toActivity(mock, founders, now),
     topHolders: toHolders(mock, founders, pool),
-    about: page.about ?? [
-      `${mock.name} is a mock token for building this page. Here its founders say what it is and what the trading fees pay for.`,
-    ],
+    about: page.about ?? placeholderAbout(mock.name),
     edits: page.edits ?? 0,
     links: page.links ?? {},
     contracts: {
@@ -786,6 +888,84 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
         ? fakeAddress("founder locks")
         : undefined,
     },
+  };
+}
+
+/** Each price the auction reached, the last one now: `path`, or steps drawn from the name. */
+function toSteps(mock: MockCountdown, now: number): CountdownDetails["steps"] {
+  const elapsed = mock.window - mock.left;
+  const started = now - elapsed;
+  const random = seeded(`${mock.name} auction`);
+  const rise = mock.marketCap / mock.startCap;
+  const count = rise > 1 ? 6 : 0;
+  const path =
+    mock.path ??
+    Array.from({ length: count }, (_, index): [number, number] => {
+      const progress = (index + 0.4 + 0.5 * random()) / (count + 1);
+      return [progress, mock.startCap * rise ** (progress ** 1.5)];
+    });
+  const steps: CountdownDetails["steps"] = [[started, mock.startCap]];
+  for (const [progress, cap] of path) {
+    steps.push([Math.round(started + progress * elapsed), Math.round(cap)]);
+  }
+  if (rise > 1) steps.push([Math.round(started + 0.98 * elapsed), mock.marketCap]);
+  return steps;
+}
+
+/** The latest bids, each founder's own among them. */
+function toBids(mock: MockCountdown, founders: TokenFounder[], now: number): Activity[] {
+  const random = seeded(`${mock.name} bids`);
+  const count = Math.min(mock.bidders, ACTIVITY);
+  const step = (mock.window - mock.left) / (count + 1);
+  let ago = 0;
+  return Array.from({ length: count }, (_, index): Activity => {
+    ago += step * (0.2 + 0.8 * random());
+    // The issuer bids first, so theirs is the oldest here.
+    const founder = founders[count - 1 - index];
+    return {
+      id: `${mock.ticker}-bid-${index}`,
+      at: new Date(now - ago).toISOString(),
+      kind: "bid",
+      who: founder ?? trader(mock, index, random),
+      amount: founder?.bid ?? units(Math.round(2 + 80 * random() ** 2), mock.pair),
+    };
+  });
+}
+
+const findCountdown = (id: string) => countdowns.find((mock) => idOf(mock) === id.toLowerCase());
+
+/** The page of a token in its countdown, or nothing when none has this id. */
+export function countdownDetails(id: string, now = Date.now()): CountdownDetails | undefined {
+  const mock = findCountdown(id);
+  if (!mock) return undefined;
+  const founders = mock.founders.map((founder, index): TokenFounder => ({
+    ...toFounder(founder, mock.name, index),
+    role: index === 0 ? "issuer" : "co-founder",
+    share: founder.share,
+    bid: units(founder.bid, mock.pair),
+    releaseDays: founder.lockDays > 0 ? mock.releaseDays : 0,
+    past: { launches: 0, trading: 0 },
+  }));
+  return {
+    ...toCountdown(mock, now),
+    state: "countdown",
+    countdown: true,
+    lpSupport: mock.points[4] > 0,
+    founders,
+    raised: units(mock.raised, mock.pair),
+    minimum: mock.minimum === undefined ? undefined : units(mock.minimum, mock.pair),
+    newBidders: mock.newBidders,
+    largest: mock.largest,
+    marketCap: units(mock.marketCap, mock.pair),
+    startCap: units(mock.startCap, mock.pair),
+    steps: toSteps(mock, now),
+    factors: toFactors(mock.points),
+    feeSplit: toFeeSplit(mock, founders, 0),
+    activity: toBids(mock, founders, now),
+    about: mock.about ?? placeholderAbout(mock.name),
+    edits: 0,
+    links: mock.links ?? {},
+    contracts: { auction: fakeAddress(`${mock.name} auction`), poolLock: fakeAddress("pool lock") },
   };
 }
 
@@ -820,7 +1000,21 @@ export function tokenChart(
 
 /** What a connected wallet has: the Figma design's figures, for whichever wallet asks. */
 export function walletBalances(id: string): WalletBalances | undefined {
-  return tokens.some((token) => idOf(token) === id.toLowerCase())
-    ? { pair: units(84.2), token: 0n }
-    : undefined;
+  const pair = tokens.some((token) => idOf(token) === id.toLowerCase())
+    ? "MON"
+    : findCountdown(id)?.pair;
+  return pair && { pair: units(84.2, pair), token: 0n };
+}
+
+/** What a connected wallet has bid, for whichever wallet asks. */
+export function walletBid(id: string): WalletBid | undefined {
+  const mock = findCountdown(id);
+  const bid = mock?.walletBid;
+  if (!mock || !bid) return undefined;
+  return {
+    amount: units(bid.amount, mock.pair),
+    spent: units(bid.spent, mock.pair),
+    bought: BigInt(bid.tokens) * 10n ** BigInt(TOKEN_DECIMALS),
+    maxCap: bid.maxCap === undefined ? undefined : units(bid.maxCap, mock.pair),
+  };
 }

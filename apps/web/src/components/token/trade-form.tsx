@@ -1,4 +1,3 @@
-import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
@@ -9,13 +8,13 @@ import { Price } from "~/components/ui/price";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Skeleton } from "~/components/ui/skeleton";
 import { toast } from "~/components/ui/toast";
-import { InfoTip } from "~/components/ui/tooltip";
-import { formatAmount, formatPercent, fromDecimal, toDecimal } from "~/lib/format";
+import { formatPercent, fromDecimal } from "~/lib/format";
 import { quoteTrade, type Side, tradeUnits } from "~/lib/quote";
 import { priceFromCap, type TokenDetails, TRADING_FEE } from "~/lib/token";
 import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
+import { amountText, BoxRow, maxAmount } from "./box-row";
 import { sectionTitle, smallPrint } from "./section-card";
 
 // Buying and selling, in the page's right column and in the phone's sheet.
@@ -56,12 +55,6 @@ export function TradeForm(props: TradeFormProps) {
   };
   const ready = () => isWalletConnected() && amount() > 0n && !short();
   const verb = () => (side() === "buy" ? "Buy" : "Sell");
-
-  const show = (value: bigint, unit: { symbol: string; decimals: number }) => {
-    // Whole tokens once there are thousands of them: the rest is noise.
-    const large = value >= 1_000n * 10n ** BigInt(unit.decimals);
-    return `${formatAmount(value, { decimals: unit.decimals, fractionDigits: large ? 0 : 4 })} ${unit.symbol}`;
-  };
 
   return (
     <>
@@ -120,26 +113,26 @@ export function TradeForm(props: TradeFormProps) {
 
           <dl class="flex flex-col gap-2.5 tabular-nums">
             <Show when={balance() !== undefined}>
-              <Row label="Balance">{show(balance() ?? 0n, units().in)}</Row>
+              <BoxRow label="Balance">{amountText(balance() ?? 0n, units().in)}</BoxRow>
             </Show>
-            <Row label="You get">
+            <BoxRow label="You get">
               <Show when={quote().out > 0n}>
                 <span aria-hidden="true">≈ </span>
                 <span class="sr-only">about </span>
               </Show>
-              {show(quote().out, units().out)}
-            </Row>
-            <Row label="Price impact">{formatPercent(quote().impact)}</Row>
-            <Row
+              {amountText(quote().out, units().out)}
+            </BoxRow>
+            <BoxRow label="Price impact">{formatPercent(quote().impact)}</BoxRow>
+            <BoxRow
               label="Trading fee"
               tip="Part of every trade. It goes to the pool and the wallets listed under “Where the trading fee goes”."
             >
               {formatPercent(TRADING_FEE)}
               <Show when={quote().fee > 0n}>
-                , {show(quote().fee, tradeUnits("buy", props.token).in)}
+                , {amountText(quote().fee, tradeUnits("buy", props.token).in)}
               </Show>
-            </Row>
-            <Row label="Max slippage">Auto, {formatPercent(MAX_SLIPPAGE)}</Row>
+            </BoxRow>
+            <BoxRow label="Max slippage">Auto, {formatPercent(MAX_SLIPPAGE)}</BoxRow>
           </dl>
 
           <Show
@@ -179,31 +172,6 @@ export function TradeForm(props: TradeFormProps) {
         finalFocus={() => form?.querySelector<HTMLElement>("[data-trade-action]")}
       />
     </>
-  );
-}
-
-/** The whole balance as the field takes it; nothing when there is none to fill in. */
-const maxAmount = (balance: bigint | undefined, decimals: number) =>
-  balance ? toDecimal(balance, decimals) : undefined;
-
-function Row(props: { label: string; tip?: string; children: JSX.Element }) {
-  return (
-    <div class="flex items-center justify-between gap-4">
-      <dt class="flex items-center gap-0.5 text-text-muted">
-        {props.label}
-        <Show when={props.tip}>
-          {(tip) => (
-            <InfoTip
-              label={`About the ${props.label.toLowerCase()}`}
-              class="-my-0.5 [&_svg]:size-3.5"
-            >
-              {tip()}
-            </InfoTip>
-          )}
-        </Show>
-      </dt>
-      <dd class="min-w-0 truncate text-right font-medium">{props.children}</dd>
-    </div>
   );
 }
 

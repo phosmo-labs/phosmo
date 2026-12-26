@@ -1,18 +1,18 @@
 import { type RouteDefinition, useParams } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
-import { createMemo, Loading, Show } from "solid-js";
+import { createMemo, Loading, Match, Show, Switch } from "solid-js";
 
 import { BackLink } from "~/components/token/back-link";
+import { CountdownPage } from "~/components/token/countdown-page";
 import { TokenNotFound } from "~/components/token/token-not-found";
 import { TokenPage } from "~/components/token/token-page";
 import { TokenPageSkeleton } from "~/components/token/token-page-skeleton";
-import { tokenFromParams } from "~/lib/token";
+import { asCountdown, asLaunched, tokenFromParams } from "~/lib/token";
 import { getToken, getTokenChart } from "~/lib/tokens";
 
 // A token's page, `/token/<chain>/<address>` (tokenHref in lib/token.ts). One
 // query fills it, with skeletons until it answers; the chart streams in by
-// its own. A token in its countdown has no page yet, so its link ends in the
-// not-found state.
+// its own. The token's state picks the page: launched, or in its countdown.
 
 export const route = {
   preload: ({ params }) => {
@@ -36,7 +36,16 @@ export default function TokenRoute() {
       <BackLink />
       <Loading on={link()?.id} fallback={<TokenPageSkeleton />}>
         <Show when={token()} fallback={<Missing address={link()?.address} />}>
-          {(found) => <TokenPage token={found()} />}
+          {(found) => (
+            <Switch>
+              <Match when={asLaunched(found())}>
+                {(launched) => <TokenPage token={launched()} />}
+              </Match>
+              <Match when={asCountdown(found())}>
+                {(running) => <CountdownPage token={running()} />}
+              </Match>
+            </Switch>
+          )}
         </Show>
       </Loading>
     </main>

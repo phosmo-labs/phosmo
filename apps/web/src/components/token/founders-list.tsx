@@ -1,18 +1,26 @@
 import Lock from "@lucide/solid/icons/lock";
 import LockOpen from "@lucide/solid/icons/lock-open";
-import { For, Show } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 
 import { Avatar } from "~/components/ui/avatar";
 import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
-import type { TokenDetails, TokenFounder } from "~/lib/token";
+import {
+  asLaunched,
+  FOUNDERS_CAP,
+  pairDecimals,
+  type PageToken,
+  type TokenFounder,
+} from "~/lib/token";
 
-import { lockedUntil, lockText } from "./locks";
+import { amountText } from "./box-row";
+import { lockedUntil, lockTerms, lockText } from "./locks";
 import { PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
 
 // Who launched it: each founder's part of the supply, how it is locked and
-// what they launched before.
+// what they launched before. During the countdown their part is what their
+// bids have bought so far, and the locks start at launch.
 
 const roles = { issuer: "Issuer", "co-founder": "Co-founder" } satisfies Record<
   TokenFounder["role"],
@@ -32,7 +40,7 @@ function pastText(past: TokenFounder["past"]): string {
 }
 
 /** `compact` is the phone's: the role beside the name, the lock under both. */
-export function FoundersList(props: { token: TokenDetails; compact?: boolean }) {
+export function FoundersList(props: { token: PageToken; compact?: boolean }) {
   return (
     <>
       <ul class={rows}>
@@ -66,16 +74,15 @@ export function FoundersList(props: { token: TokenDetails; compact?: boolean }) 
                     </p>
                   }
                 >
-                  <LockLine token={props.token} founder={founder} />
+                  <LockLine token={props.token} founder={founder} compact={props.compact} />
                 </Show>
               </div>
               <div class="flex shrink-0 flex-col items-end">
                 <p class="font-medium text-text tabular-nums">
-                  {formatPercent(founder.share, 1)}
-                  <span class={cn(props.compact && "sr-only")}> of the supply</span>
+                  <Share token={props.token} founder={founder} compact={props.compact} />
                 </p>
                 <Show when={!props.compact}>
-                  <LockLine token={props.token} founder={founder} />
+                  <LockLine token={props.token} founder={founder} compact={props.compact} />
                 </Show>
               </div>
             </li>
@@ -83,23 +90,72 @@ export function FoundersList(props: { token: TokenDetails; compact?: boolean }) 
         </For>
       </ul>
       <p class={smallPrint}>
-        Each founder confirmed their wallet by signature before launch. Locks can be extended, never
-        shortened.
+        <Show
+          when={asLaunched(props.token)}
+          fallback={
+            <>
+              Founders bid like everyone else, at the same price as anyone bidding then. Together
+              they can get {formatPercent(FOUNDERS_CAP)} of the supply at most.
+            </>
+          }
+        >
+          Each founder confirmed their wallet by signature before launch. Locks can be extended,
+          never shortened.
+        </Show>
       </p>
     </>
   );
 }
 
-function LockLine(props: { token: TokenDetails; founder: TokenFounder }) {
+type FounderProps = { token: PageToken; founder: TokenFounder; compact?: boolean };
+
+/** "4.0% of the supply", or in a countdown "Bid 300 MON, ≈ 3.5% of supply so far". */
+function Share(props: FounderProps) {
+  const pair = () => ({ symbol: props.token.pair, decimals: pairDecimals[props.token.pair] });
+  return (
+    <Switch>
+      <Match when={props.founder.bid === undefined}>
+        {formatPercent(props.founder.share, 1)}
+        <span class={cn(props.compact && "sr-only")}> of the supply</span>
+      </Match>
+      <Match when={props.founder.bid === 0n}>No bid yet</Match>
+      <Match when={props.founder.bid}>
+        {(bid) => (
+          <>
+            Bid {amountText(bid(), pair())}
+            <span class={cn(props.compact && "sr-only")}>
+              , <span aria-hidden="true">≈ </span>
+              <span class="sr-only">about </span>
+              {formatPercent(props.founder.share, 1)} of supply so far
+            </span>
+          </>
+        )}
+      </Match>
+    </Switch>
+  );
+}
+
+function LockLine(props: FounderProps) {
+  const launched = () => asLaunched(props.token);
+  const locked = () => {
+    const token = launched();
+    return token ? Boolean(lockedUntil(token, props.founder)) : props.founder.lockDays > 0;
+  };
+  const text = () => {
+    const token = launched();
+    if (token) return lockText(token, props.founder);
+    if (!locked()) return "Not locked";
+    return `${props.compact ? "At" : "Locked at"} launch: ${lockTerms(props.founder)}`;
+  };
   return (
     <p class="flex items-start gap-1.5 text-text-muted">
       <Show
-        when={lockedUntil(props.token, props.founder)}
+        when={locked()}
         fallback={<LockOpen aria-hidden="true" class="mt-0.75 size-3.5 shrink-0" />}
       >
         <Lock aria-hidden="true" class="mt-0.75 size-3.5 shrink-0" />
       </Show>
-      {lockText(props.token, props.founder)}
+      {text()}
     </p>
   );
 }

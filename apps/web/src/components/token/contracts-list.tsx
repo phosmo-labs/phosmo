@@ -1,23 +1,37 @@
-import { createMemo, For } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
 import { Address, type ExplorerLink } from "~/components/ui/address";
 import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
-import type { TokenDetails } from "~/lib/token";
+import type { PageToken } from "~/lib/token";
 
 import { rows } from "./section-card";
 
-type Contract = { label: string; kind: string; address: string; explorer?: ExplorerLink };
+type Contract = {
+  label: string;
+  kind: string;
+  /** None before the launch creates it. */
+  address?: string;
+  explorer?: ExplorerLink;
+};
 
 /** The contracts behind the token, those it has. */
-export function contractsOf(token: TokenDetails): Contract[] {
-  const { pool, poolLock, founderLocks } = token.contracts;
+export function contractsOf(token: PageToken): Contract[] {
   const contract = (label: string, kind: string, address: string): Contract => ({
     label,
     kind,
     address,
     explorer: addressOnExplorer(token.chain, address),
   });
+  if (token.state === "countdown") {
+    return [
+      contract("Auction", "auction address", token.contracts.auction),
+      contract("Token", "token address", token.address),
+      { label: "Pool, Uniswap v4", kind: "pool ID" },
+      contract("Pool lock", "pool lock address", token.contracts.poolLock),
+    ];
+  }
+  const { pool, poolLock, founderLocks } = token.contracts;
   const list: Contract[] = [
     contract("Token", "token address", token.address),
     // Every v4 pool lives in one contract: its ID is no address an explorer knows.
@@ -29,7 +43,7 @@ export function contractsOf(token: TokenDetails): Contract[] {
 }
 
 /** Each with its address, to open on the explorer or to copy. */
-export function ContractsList(props: { token: TokenDetails; class?: string }) {
+export function ContractsList(props: { token: PageToken; class?: string }) {
   const contracts = createMemo(() => contractsOf(props.token));
   return (
     <dl class={cn(rows, props.class)}>
@@ -37,9 +51,16 @@ export function ContractsList(props: { token: TokenDetails; class?: string }) {
         {(contract) => (
           <div class="flex items-center justify-between gap-4 py-3 last:pb-0">
             <dt class="text-text-muted">{contract.label}</dt>
-            <dd class="-mr-2.25 text-text">
-              <Address value={contract.address} kind={contract.kind} explorer={contract.explorer} />
-            </dd>
+            <Show
+              when={contract.address}
+              fallback={<dd class="text-text-muted">Created at launch</dd>}
+            >
+              {(address) => (
+                <dd class="-mr-2.25 text-text">
+                  <Address value={address()} kind={contract.kind} explorer={contract.explorer} />
+                </dd>
+              )}
+            </Show>
           </div>
         )}
       </For>
