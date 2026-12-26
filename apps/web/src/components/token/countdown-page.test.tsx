@@ -35,10 +35,9 @@ describe("<CountdownPage />", () => {
     page();
     const header = screen.getByRole("banner");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tidepool");
-    expect(within(header).getAllByText("Countdown").length).toBeGreaterThan(0);
     const facts = spoken(header);
-    expect(facts).toContain("Started 17 minutes ago");
-    expect(facts).toMatch(/74.*so far/);
+    // Between the score and the age, where a launched token says "30m countdown".
+    expect(facts).toMatch(/74.*so farCountdownStarted 17 minutes ago/);
     expect(facts).not.toContain("Launched");
   });
 
@@ -93,6 +92,11 @@ describe("<CountdownPage />", () => {
   });
 
   test("when the time is up it is launching, or over when it missed its minimum", () => {
+    // The clock ticks on timeouts.
+    vi.useFakeTimers({
+      now: NOW,
+      toFake: ["Date", "setInterval", "clearInterval", "setTimeout", "clearTimeout"],
+    });
     const { unmount } = page({ raised: whole(3_000) });
     vi.advanceTimersByTime(13 * MINUTE);
     flush();
@@ -101,12 +105,19 @@ describe("<CountdownPage />", () => {
         .getAllByRole("listitem")
         .findIndex((step) => step.getAttribute("aria-current"));
     expect(current()).toBe(1);
+    expect(section("Countdown")).toHaveTextContent(`A 30-minute auction, ended ${time(12)}`);
+    expect(section("Countdown")).toHaveTextContent(
+      "LaunchingBidding has ended, and the pool opens next.",
+    );
     expect(section("Countdown")).toHaveTextContent("The auction's last price");
     unmount();
 
     vi.setSystemTime(NOW.getTime() + 13 * MINUTE);
     page();
-    expect(section("Countdown")).toHaveTextContent("Ended");
+    expect(section("Countdown")).toHaveTextContent("EndedIt didn't reach its minimum raise.");
+    expect(section("Countdown")).toHaveTextContent(
+      "The minimum wasn't reached, so every bid can be claimed back in full.",
+    );
     expect(section("Countdown")).not.toHaveTextContent("Launching");
     expect(current()).toBe(-1);
   });

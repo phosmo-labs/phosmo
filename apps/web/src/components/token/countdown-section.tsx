@@ -31,11 +31,11 @@ export function CountdownSection(props: { token: CountdownDetails }) {
       note={
         <>
           <span class="max-md:hidden">
-            A {countdownMinutes(props.token)}-minute auction, live since{" "}
-            <LocalTime at={props.token.startsAt} />
+            A {countdownMinutes(props.token)}-minute auction, {ended() ? "ended" : "live since"}{" "}
+            <LocalTime at={ended() ? props.token.launchesAt : props.token.startsAt} />
           </span>
           <span class="md:hidden">
-            Auction, launches <LocalTime at={props.token.launchesAt} />
+            Auction, {ended() ? "ended" : "launches"} <LocalTime at={props.token.launchesAt} />
           </span>
         </>
       }
@@ -43,7 +43,7 @@ export function CountdownSection(props: { token: CountdownDetails }) {
       <Countdown
         to={props.token.launchesAt}
         clock
-        ended={afterCountdown(props.token)}
+        ended={<ClockOver token={props.token} />}
         suffix={
           <span class="ml-2.5 text-lg font-normal tracking-normal text-text-muted">
             left<span class="max-md:sr-only"> until launch</span>
@@ -79,8 +79,26 @@ export function CountdownSection(props: { token: CountdownDetails }) {
           Claim your {props.token.ticker} and any {props.token.pair} left over. Trading is open.
         </Step>
       </ol>
-      <MinimumRaise token={props.token} />
+      <MinimumRaise token={props.token} ended={ended()} />
     </SectionCard>
+  );
+}
+
+/**
+ * In the clock's place once it has run out. A word doesn't carry a clock's
+ * size, so it takes the figures' and says what comes next, in the clock's
+ * height: nothing under it moves.
+ */
+function ClockOver(props: { token: CountdownDetails }) {
+  return (
+    <span class="flex min-h-12 flex-col justify-center whitespace-normal md:min-h-14">
+      <span class="text-2xl leading-7 font-semibold">{afterCountdown(props.token)}</span>
+      <span class="text-sm leading-5 font-normal tracking-normal text-text-muted">
+        {minimumReached(props.token)
+          ? "Bidding has ended, and the pool opens next."
+          : "It didn't reach its minimum raise."}
+      </span>
+    </span>
   );
 }
 
@@ -120,11 +138,19 @@ function Step(props: {
   );
 }
 
-/**
- * What it must raise to launch, how far it is, and whether bids can come back:
- * only a missed minimum refunds them (docs/design/launch-rules.md).
- */
-function MinimumRaise(props: { token: CountdownDetails }) {
+/** Whether bids can come back: only a missed minimum refunds them (docs/design/launch-rules.md). */
+function refundRule(token: CountdownDetails, ended: boolean): string {
+  if (token.minimum === undefined)
+    return "The token can launch whatever it raises. Bids aren't refunded.";
+  if (minimumReached(token))
+    return "The minimum is reached, so the token can launch. Bids aren't refunded.";
+  return ended
+    ? "The minimum wasn't reached, so every bid can be claimed back in full."
+    : "If the minimum isn't reached, every bid can be claimed back in full.";
+}
+
+/** What it must raise to launch, how far it is, and what that means for the bids. */
+function MinimumRaise(props: { token: CountdownDetails; ended: boolean }) {
   return (
     <div class="flex flex-col gap-2 rounded-lg bg-surface-2 p-3.5">
       <Show when={props.token.minimum} fallback={<p class="font-medium">No minimum raise</p>}>
@@ -143,21 +169,7 @@ function MinimumRaise(props: { token: CountdownDetails }) {
           </Progress>
         )}
       </Show>
-      <p class="text-text-muted">
-        <Show
-          when={!minimumReached(props.token)}
-          fallback={
-            <>
-              {props.token.minimum === undefined
-                ? "The token can launch whatever it raises."
-                : "The minimum is reached, so the token can launch."}{" "}
-              Bids aren't refunded.
-            </>
-          }
-        >
-          If the minimum isn't reached, every bid can be claimed back in full.
-        </Show>
-      </p>
+      <p class="text-text-muted">{refundRule(props.token, props.ended)}</p>
     </div>
   );
 }

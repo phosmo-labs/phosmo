@@ -14,8 +14,8 @@ import { formatClock, formatDateTime, formatDuration, nextTick } from "~/lib/for
 export type CountdownProps = {
   /** The moment it counts down to. In its last hour the element gets `data-soon`, to stand out in a list. */
   to: Date | number | string;
-  /** Shown once that moment has passed, in place of the prefix and the time; "Ended" by default. */
-  ended?: string;
+  /** Shown once that moment has passed, in place of the prefix and the time; "Ended" by default. An element to style it apart. */
+  ended?: JSX.Element;
   /** Words before the time while it counts, like "Ends in ". */
   prefix?: string;
   /** Words after the time while it counts, like " left"; an element to style them apart. */

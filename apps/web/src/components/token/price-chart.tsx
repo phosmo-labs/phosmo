@@ -24,6 +24,7 @@ import {
 } from "~/lib/token";
 import { getTokenChart } from "~/lib/tokens";
 
+import { ChartCrosshair, ChartDot, chartPlot, ChartSlider, ChartTag, pct } from "./chart-reading";
 import { timeTicks, type TimeTick, valueScale } from "./chart-scale";
 import { sectionCard } from "./section-card";
 
@@ -134,9 +135,6 @@ const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 const tickText = (tick: TimeTick) => (tick.day ? dayFormat.format(tick.at) : formatTime(tick.at));
 const momentText = (at: number) => `${dayFormat.format(at)}, ${formatTime(at)}`;
 
-/** Two decimals of a percent: a tenth of a pixel on the widest chart. */
-const pct = (value: number) => Number(value.toFixed(2));
-
 type ChartPlotProps = {
   chart: TokenChart;
   metric: ChartMetric;
@@ -217,9 +215,8 @@ export function ChartPlot(props: ChartPlotProps) {
         <p class="sr-only">{summary()}</p>
       </Show>
       <div class={cn("flex text-xs text-text-muted tabular-nums", plotHeight)}>
-        {/* pan-y: a finger moving sideways reads the chart, up or down scrolls the page. */}
         <div
-          class="relative min-w-0 flex-1 touch-pan-y rounded-xs outline-offset-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-focus-ring"
+          class={cn(chartPlot, "min-w-0 flex-1")}
           onPointerDown={readAt}
           onPointerMove={readAt}
           onPointerLeave={() => setActive(undefined)}
@@ -267,7 +264,7 @@ export function ChartPlot(props: ChartPlotProps) {
                 vector-effect="non-scaling-stroke"
               />
             </svg>
-            <Dot x={100} y={y(last()[1])} class="bg-accent" />
+            <ChartDot x={100} y={y(last()[1])} class="bg-accent" />
           </Show>
 
           <Show when={launch()}>
@@ -284,7 +281,7 @@ export function ChartPlot(props: ChartPlotProps) {
                 >
                   Launched at {shortValue(start().marketCap, props.metric, 3)}
                 </span>
-                <Dot x={x(start().at)} y={y(start().marketCap)} class="bg-text" />
+                <ChartDot x={x(start().at)} y={y(start().marketCap)} class="bg-text" />
                 <Show when={props.bidders !== undefined && !reading()}>
                   <span
                     class={cn(
@@ -315,48 +312,30 @@ export function ChartPlot(props: ChartPlotProps) {
           <Show when={reading()}>
             {(at) => (
               <>
-                <div
-                  aria-hidden="true"
-                  class="absolute inset-y-0 border-l border-border-strong"
-                  style={{ left: `${x(at().at)}%` }}
-                />
-                <Dot x={x(at().at)} y={y(at().cap)} class="bg-accent" />
-                <div
-                  aria-hidden="true"
+                <ChartCrosshair x={x(at().at)} y={y(at().cap)} />
+                <ChartTag
+                  value={value(at().cap)}
+                  moment={momentText(at().at)}
                   class={cn(
-                    "pointer-events-none absolute top-0 flex flex-col rounded-md border border-border bg-surface px-2.5 py-1.5 whitespace-nowrap shadow-md",
+                    "top-0 flex-col",
                     x(at().at) > 60 ? "-translate-x-[calc(100%+0.5rem)]" : "translate-x-2",
                   )}
                   style={{ left: `${x(at().at)}%` }}
-                >
-                  <span class="text-sm font-semibold text-text">{value(at().cap)}</span>
-                  <span>{momentText(at().at)}</span>
-                </div>
+                />
               </>
             )}
           </Show>
 
-          {/* The keyboard's way through the line: a slider nobody sees, whose
-              place shows as the reading above. */}
           <Show when={!empty()}>
-            <input
-              type="range"
-              min="0"
-              max={points().length - 1}
-              step="1"
-              value={active() ?? points().length - 1}
-              aria-label={`${name()} over time`}
-              aria-valuetext={
-                local()
-                  ? ((point) => `${value(point[1])}, ${momentText(point[0])}`)(
-                      points()[active() ?? points().length - 1] ?? last(),
-                    )
-                  : undefined
-              }
-              onFocus={() => setActive(points().length - 1)}
-              onBlur={() => setActive(undefined)}
-              onInput={(event) => setActive(Number(event.currentTarget.value))}
-              class="sr-only"
+            <ChartSlider
+              label={`${name()} over time`}
+              count={points().length}
+              active={active()}
+              text={(index) => {
+                const [at, cap] = points()[index];
+                return `${value(cap)}, ${momentText(at)}`;
+              }}
+              onRead={setActive}
             />
           </Show>
         </div>
@@ -415,18 +394,5 @@ export function ChartPlot(props: ChartPlotProps) {
         </For>
       </div>
     </div>
-  );
-}
-
-function Dot(props: { x: number; y: number; class?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      class={cn(
-        "pointer-events-none absolute size-2 -translate-1/2 rounded-full ring-2 ring-surface",
-        props.class,
-      )}
-      style={{ left: `${props.x}%`, top: `${props.y}%` }}
-    />
   );
 }

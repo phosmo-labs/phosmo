@@ -87,6 +87,9 @@ The wrapper's public API:
 - **Data**: values on screen go through `lib/format.ts` (`formatAmount`, `formatPrice`, `formatChange`, `formatDuration`), or the `Amount`, `Price`, `PriceChange` and `Countdown` components that use it: one locale, so the server and the browser print the same text.
   - Token amounts stay `bigint` until shown; never `Number()` one. An amount is cut, never rounded up, so a balance never reads as more than it is; a price rounds. The exact value goes in a `<data value>`.
   - Mono (`font-mono`) is for addresses, hashes and code only, through `Address`; amounts, scores and prices use the sans with `tabular-nums`.
+  - A number can be the largest thing on a page, a word can't: what replaces a big clock or figure once it is over ("Launching") drops to the figures' size (`text-2xl`), says in a sentence what comes next, and keeps the old height so nothing below moves.
+  - A state among facts on a line is coloured words with an icon (`text-accent-text` while something is live), not a Badge: a pill beside a name reads as one more thing the token earned.
+  - Every chart can be read: pointer, finger and arrow keys show the value at a moment, through the parts in `components/token/chart-reading.tsx`.
   - Up and down never rely on colour alone: `PriceChange` adds an arrow and a sign.
   - A reading in a range (the score) is a Meter, `ScoreBar`; a way toward a goal (the raise) is `Progress`. Both draw their empty part in `bg-track`.
   - An avatar without a picture shows squares from the address by default: they tell lookalike addresses apart, and a wallet may have no name for initials. `look="shapes"` is one bold shape on a disc of the address's hue, for small or dimmed faces; `look="gradient"` is the calmest, with initials when there's a name, but gradients look alike when small.

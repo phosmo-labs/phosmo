@@ -8,7 +8,6 @@ import { Match, Show, Switch } from "solid-js";
 import { FounderFaces, FounderName } from "~/components/discover/founder-faces";
 import { TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard } from "~/components/ui/address";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { Lightbox } from "~/components/ui/lightbox";
@@ -38,9 +37,8 @@ import { AuctionStats, TokenStats } from "./token-stats";
 // how it was launched in short, with the age at the end of that line, and puts
 // who made it, and the badges, on a line of their own under the picture. The
 // network has no chip while Monad is the only one, and trading no state: the
-// figures and the trade box show it (app-structure.md). A countdown is a
-// state, and has a pill: after the name, and on a phone, whose name has no
-// room beside it, in place of how it was launched.
+// figures and the trade box show it (app-structure.md). A countdown is one:
+// blue words in place of how it was launched.
 
 /**
  * The header's boxes, for the loading state too. Places are lines, not spans:
@@ -94,9 +92,6 @@ export function TokenHeader(props: { token: PageToken }) {
         >
           {props.token.name}
         </h1>
-        <Show when={asCountdown(props.token)}>
-          <CountdownPill class="mt-2 ml-3.5 align-top max-md:hidden" />
-        </Show>
         {/* In the text's flow, so they follow the last word of a name that wraps. */}
         <SignalBadges
           token={props.token}
@@ -118,18 +113,9 @@ export function TokenHeader(props: { token: PageToken }) {
       </div>
       <div class={headerLaunch}>
         <ScoreLink value={props.token.score} soFar={Boolean(asCountdown(props.token))} />
-        <Show
-          when={asLaunched(props.token)}
-          fallback={
-            <CountdownPill class="px-2 max-[22.5rem]:px-1.5 md:hidden max-[22.5rem]:[&_svg]:hidden" />
-          }
-        >
-          {(token) => (
-            <>
-              <Rule />
-              <LaunchKind token={token()} />
-            </>
-          )}
+        <Rule />
+        <Show when={asLaunched(props.token)} fallback={<InCountdown />}>
+          {(token) => <LaunchKind token={token()} />}
         </Show>
         <Rule class="max-md:hidden" />
         <Age token={props.token} class="max-md:ml-auto" />
@@ -196,12 +182,16 @@ function Age(props: { token: PageToken; class?: string }) {
   );
 }
 
-function CountdownPill(props: { class?: string }) {
+/**
+ * Where a launched token says how it was launched, so the word keeps its place
+ * at launch and only loses its blue, the colour of what is live.
+ */
+function InCountdown() {
   return (
-    <Badge variant="accent" class={props.class}>
-      <Timer aria-hidden="true" />
+    <p class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-accent-text">
+      <Timer aria-hidden="true" class="size-4 -translate-y-0.5 max-[21rem]:hidden" />
       Countdown
-    </Badge>
+    </p>
   );
 }
 
@@ -280,7 +270,7 @@ function ScoreLink(props: { value: number; soFar?: boolean }) {
       class="flex shrink-0 items-center gap-1.5 rounded-xs transition-colors duration-fast hover:text-text"
     >
       <ScoreDot value={props.value} class="gap-1.5 font-semibold text-text" />
-      {/* Phones need its room for the launch and the age, a countdown's pill more; the dot says it too. */}
+      {/* Phones need its room for the launch and the age, and "Countdown" takes more; the dot says it too. */}
       <span
         aria-hidden="true"
         class={props.soFar ? "max-[26.5rem]:hidden" : "max-[24.375rem]:hidden"}
