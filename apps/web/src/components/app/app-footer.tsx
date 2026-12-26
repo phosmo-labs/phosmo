@@ -36,7 +36,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: "Project",
     links: [
-      { href: "/terms", label: "Risk and terms" },
+      { href: paths.terms(), label: "Risk and terms" },
       { href: "https://github.com/phosmo-labs/phosmo", label: "Source code", external: true },
     ],
   },
