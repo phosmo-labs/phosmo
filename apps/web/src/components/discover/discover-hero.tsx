@@ -12,7 +12,7 @@ import { NetworkMonad, type Web3Icon } from "~/lib/web3-icons";
 // metal from the logo's materials, the headline, a line on launching and one
 // on what every token shows, then the two ways in, with the mark pressed into
 // the plate's far end on a wide screen. On a phone the second line drops out.
-// Connected wallets skip it.
+// Anyone with a wallet skips it, a locked one included (showsHero, lib/wallet.ts).
 //
 // Its Launch button is the page's one primary action, so the header's own
 // Launch stays hidden until this one has scrolled under the header

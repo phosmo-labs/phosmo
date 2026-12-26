@@ -2,6 +2,7 @@ import { getRequestEvent, HydrationScript } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 
 import { themeFromCookieHeader } from "~/lib/theme";
+import { walletFromCookieHeader } from "~/lib/wallet";
 import phosmoSans from "~/styles/fonts/phosmo-sans.woff2?url";
 
 // The document shell (the index.html replacement), picked up by the
@@ -12,11 +13,17 @@ import phosmoSans from "~/styles/fonts/phosmo-sans.woff2?url";
 //
 // The theme comes from the `theme` cookie, read here on the server so the
 // first paint is already right; without a cookie, <html> carries no
-// data-theme and CSS follows the system (src/styles/theme.css).
+// data-theme and CSS follows the system (src/styles/theme.css). data-wallet
+// says the page was rendered for a visitor with a wallet (src/lib/wallet.ts).
 export default function Document(props: ParentProps) {
-  const theme = themeFromCookieHeader(getRequestEvent()?.request.headers.get("cookie"));
+  const cookies = getRequestEvent()?.request.headers.get("cookie");
+  const theme = themeFromCookieHeader(cookies);
   return (
-    <html lang="en" data-theme={theme}>
+    <html
+      lang="en"
+      data-theme={theme}
+      data-wallet={walletFromCookieHeader(cookies) ? "" : undefined}
+    >
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

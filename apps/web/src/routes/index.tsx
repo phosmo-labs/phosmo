@@ -28,7 +28,7 @@ import {
   queryFromSearch,
   viewFromQuery,
 } from "~/lib/tokens";
-import { isWalletConnected } from "~/lib/wallet";
+import { showsHero } from "~/lib/wallet";
 
 // Discover, the home page: the hero for visitors without a wallet, the lane
 // (tokens launching soon, or the top tokens while countdowns are off; in
@@ -69,7 +69,7 @@ export default function Discover() {
   return (
     <main class="mx-auto flex w-full max-w-[83rem] flex-col px-4 pt-4 pb-16 md:px-6 md:pt-7">
       <Title>Discover - Phosmo</Title>
-      <Show when={!isWalletConnected()} fallback={<h1 class="sr-only">Discover</h1>}>
+      <Show when={showsHero()} fallback={<h1 class="sr-only">Discover</h1>}>
         <DiscoverHero exploreHref="#tokens" class="mb-4 md:mb-7" />
       </Show>
       <div class="pt-2">

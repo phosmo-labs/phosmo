@@ -17,7 +17,7 @@ import { WalletButton } from "./wallet-button";
 // The bar on top of every page: the logo, which leads to Discover, search in
 // the middle and the actions on the right: Launch a token and the wallet.
 // It is the app's only nav, on a phone too: Portfolio and Profile join the
-// wallet's menu once a wallet can connect. From 896px the search field sits
+// wallet's menu once they exist. From 896px the search field sits
 // in the bar, narrowing with the window; below that a search button turns
 // the bar into the field, with Cancel beside it. It sticks while the page
 // scrolls under it, blurred; the blur sits on a layer behind the content
@@ -41,7 +41,7 @@ import { WalletButton } from "./wallet-button";
 // full. On a phone (below 480px) Launch is the hero's rocket alone, which
 // the hero's own "Launch a token" teaches, so the logo keeps room to breathe;
 // Connect keeps its word, as a wallet icon alone reads as the wallet rather
-// than connecting it. Below 360px the logo is the fin alone, so all of it
+// than connecting it; once connected, the account is its avatar alone. Below 360px the logo is the fin alone, so all of it
 // fits down to 320px.
 //
 // "/" focuses search (the field shows the key while empty) and Escape in an

@@ -40,6 +40,7 @@ The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baselin
 - Declare every environment variable in `env.ts`: `server` keys are validated when the server boots, `VITE_` `client` keys are baked into the bundle at build time and are public.
 - `file-routes.d.ts` and `solid-env.d.ts` are generated on every dev run and build: commit them, edit neither.
 - UI: read the `phosmo-ui` skill before building or styling a component or page, and the `ui-sdk` skill for component behaviour. Wrappers live in `src/components/ui/`, tokens and theme in `src/styles/`, the dev-only workbench at `/dev/ui`.
+- The wallet: `src/lib/wallet.ts` is the one place to ask about it and to connect. It loads `wallet-client.ts` (wagmi, viem) on demand, in the browser: never import that file, `@wagmi/core` or viem's clients statically from a page. Networks live in `src/lib/chains.ts`. Tests use the mock wallet in `src/lib/test-wallet.ts`.
 - `src/server/session.ts` is signed cookie sessions (`SESSION_SECRET`), kept from the create-solid template for sign-in; nothing reads it yet.
 
 ## Tests
