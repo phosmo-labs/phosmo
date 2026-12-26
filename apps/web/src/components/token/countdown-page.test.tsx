@@ -68,22 +68,27 @@ describe("<CountdownPage />", () => {
     expect(Number(raise.getAttribute("aria-valuenow"))).toBeCloseTo(69.3);
     expect(countdown).toHaveTextContent("2,080 MON of 3,000 MON");
     expect(countdown).toHaveTextContent(
-      `If the minimum isn't reached, or the launch hasn't happened by ${time(42)}, every bid can be claimed back in full.`,
+      "If the minimum isn't reached, every bid can be claimed back in full.",
     );
   });
 
-  test("a minimum already reached, or none, leaves only the late launch to refund", () => {
-    const refund = `If the launch hasn't happened by ${time(42)}, every bid`;
+  test("a minimum already reached, or none, promises no refund", () => {
     const { unmount } = page({ raised: whole(3_100) });
     expect(screen.getByRole("progressbar", { name: "Minimum raise" })).toHaveAttribute(
       "aria-valuenow",
       "100",
     );
-    expect(section("Countdown")).toHaveTextContent(refund);
+    expect(section("Countdown")).toHaveTextContent(
+      "The minimum is reached, so the token can launch. Bids aren't refunded.",
+    );
+    expect(section("Countdown")).not.toHaveTextContent("claimed back");
     unmount();
     page({ minimum: undefined });
     expect(section("Countdown")).toHaveTextContent("No minimum raise");
-    expect(section("Countdown")).toHaveTextContent(refund);
+    expect(section("Countdown")).toHaveTextContent(
+      "The token can launch whatever it raises. Bids aren't refunded.",
+    );
+    expect(section("Countdown")).not.toHaveTextContent("claimed back");
     expect(screen.queryByRole("progressbar", { name: "Minimum raise" })).not.toBeInTheDocument();
   });
 

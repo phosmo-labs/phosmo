@@ -294,14 +294,6 @@ export function countdownMinutes(token: Pick<CountdownToken, "startsAt" | "launc
   return Math.round((Date.parse(token.launchesAt) - Date.parse(token.startsAt)) / 60_000);
 }
 
-/** Minutes after the countdown in which a token must launch, or every bid can be claimed back. A value to test (docs/design/launch-rules.md). */
-const LAUNCH_DEADLINE_MINUTES = 30;
-
-/** When a token that still hasn't launched has missed its launch, in Unix ms. */
-export function launchDeadline(token: Pick<CountdownToken, "launchesAt">): number {
-  return Date.parse(token.launchesAt) + LAUNCH_DEADLINE_MINUTES * 60_000;
-}
-
 /** The most the founders can get between them, as a fraction. A value to test (docs/design/launch-rules.md). */
 export const FOUNDERS_CAP = 0.2;
 

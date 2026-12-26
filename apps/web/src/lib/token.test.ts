@@ -7,7 +7,6 @@ import {
   type Founder,
   foundersForCard,
   foundersLocked,
-  launchDeadline,
   minimumReached,
   priceFromCap,
   shortestLock,
@@ -81,11 +80,10 @@ test("the Strong score chip starts where the formula's strong band does", () => 
 });
 
 describe("a countdown", () => {
-  const times = { startsAt: "2026-12-14T14:02:00Z", launchesAt: "2026-12-14T14:32:00Z" };
-
-  test("its length, and the moment a late launch turns into refunds", () => {
-    expect(countdownMinutes(times)).toBe(30);
-    expect(new Date(launchDeadline(times)).toISOString()).toBe("2026-12-14T15:02:00.000Z");
+  test("its length", () => {
+    expect(
+      countdownMinutes({ startsAt: "2026-12-14T14:02:00Z", launchesAt: "2026-12-14T14:32:00Z" }),
+    ).toBe(30);
   });
 
   test("launches only with its minimum raise, when it has one", () => {
