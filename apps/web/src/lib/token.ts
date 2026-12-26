@@ -70,16 +70,16 @@ export type Token = {
 export type CountdownToken = {
   id: string;
   chain: Chain;
-  /** The escrow contract; the token's own address exists only after launch. */
+  /** The token contract. It exists before the auction sells it, so its page keeps one address. */
   address: string;
   name: string;
   ticker: string;
   picture?: string;
   color?: string;
   pair: Pair;
-  /** Committed so far, in the pair token's base units. */
-  committed: bigint;
-  committers: number;
+  /** Every bid added up, spent or not, in the pair token's base units. */
+  bids: bigint;
+  bidders: number;
   /** The score so far: it can change until launch. */
   score: number;
   /** ISO times: when the countdown began, and when it launches. */
@@ -164,8 +164,10 @@ export type Party = { address: string; name?: string };
 /** A founder with what the token page adds: their share, their role and their record. */
 export type TokenFounder = Founder & {
   role: "issuer" | "co-founder";
-  /** Part of the supply, as a fraction: 0.04 is 4%. */
+  /** Part of the supply, as a fraction: 0.04 is 4%. In a countdown, what their bid has bought so far. */
   share: number;
+  /** While the countdown runs: what they bid, in the pair token's base units; 0 for nothing yet. */
+  bid?: bigint;
   /** Days the share unlocks over once the lock (`lockDays`, the cliff) ends; 0 is all at once. */
   releaseDays: number;
   /** Launches before this one, and how many still trade. */
@@ -192,11 +194,11 @@ export type Activity = {
   id: string;
   /** ISO time. */
   at: string;
-  kind: "buy" | "sell" | "claim";
+  kind: "buy" | "sell" | "claim" | "bid";
   who: Party;
-  /** Tokens bought or sold, in base units; a fee claim has none. */
+  /** Tokens bought or sold, in base units; a fee claim or a bid has none. */
   tokens?: bigint;
-  /** Paid, received or claimed, in the pair token's base units. */
+  /** Paid, received, claimed or bid, in the pair token's base units. */
   amount: bigint;
 };
 
@@ -211,6 +213,7 @@ export type Holder = {
 
 /** A launched token with everything its page shows but the chart (`TokenChart`). */
 export type TokenDetails = Omit<Token, "founders"> & {
+  state: "launched";
   founders: TokenFounder[];
   /**
    * The market cap at the launch price, where the pool opened: after a
@@ -245,6 +248,85 @@ export type TokenDetails = Omit<Token, "founders"> & {
     /** None when no founder locked. */
     founderLocks?: string;
   };
+};
+
+/** A token in its countdown with everything its page shows. Its amounts are in the pair token's base units. */
+export type CountdownDetails = CountdownToken &
+  Pick<
+    TokenDetails,
+    "lpSupport" | "founders" | "factors" | "feeSplit" | "activity" | "about" | "edits" | "links"
+  > & {
+    state: "countdown";
+    /** Always: the signals read it from a launched token too. */
+    countdown: true;
+    /** What the bids have spent on tokens so far. */
+    raised: bigint;
+    /** The least the auction must raise to launch, when the founders set one. */
+    minimum?: bigint;
+    /** Bidders who joined in the last five minutes. */
+    newBidders: number;
+    /** The largest bidder's part of all bids, as a fraction. */
+    largest: number;
+    /** The market cap at the auction's price now, and at the price it started at. */
+    marketCap: bigint;
+    startCap: bigint;
+    /**
+     * Each price the auction reached, oldest first: Unix ms and the market cap
+     * from then on, in whole pair tokens. For drawing, like `TokenChart`.
+     */
+    steps: [at: number, marketCap: number][];
+    contracts: { auction: string; poolLock: string };
+  };
+
+/** What `/token/<chain>/<address>` shows: one token, in the state it is in. */
+export type PageToken = TokenDetails | CountdownDetails;
+
+/** The token when it has launched, or nothing: narrows a `PageToken` for `<Show>` and `<Match>`. */
+export const asLaunched = (token: PageToken): TokenDetails | undefined =>
+  token.state === "launched" ? token : undefined;
+
+/** The token while its countdown runs, or nothing. */
+export const asCountdown = (token: PageToken): CountdownDetails | undefined =>
+  token.state === "countdown" ? token : undefined;
+
+/** How long a countdown runs, in minutes: an hour at most. */
+export function countdownMinutes(token: Pick<CountdownToken, "startsAt" | "launchesAt">): number {
+  return Math.round((Date.parse(token.launchesAt) - Date.parse(token.startsAt)) / 60_000);
+}
+
+/** Minutes after the countdown in which a token must launch, or every bid can be claimed back. A value to test (docs/design/launch-rules.md). */
+const LAUNCH_DEADLINE_MINUTES = 30;
+
+/** When a token that still hasn't launched has missed its launch, in Unix ms. */
+export function launchDeadline(token: Pick<CountdownToken, "launchesAt">): number {
+  return Date.parse(token.launchesAt) + LAUNCH_DEADLINE_MINUTES * 60_000;
+}
+
+/** The most the founders can get between them, as a fraction. A value to test (docs/design/launch-rules.md). */
+export const FOUNDERS_CAP = 0.2;
+
+/** Whether the auction has raised enough to launch. */
+export function minimumReached(token: Pick<CountdownDetails, "raised" | "minimum">): boolean {
+  return token.minimum === undefined || token.raised >= token.minimum;
+}
+
+/**
+ * What follows once the countdown is over, in a word. A token that missed its
+ * minimum raise never launches; its refund screen isn't built yet.
+ */
+export function afterCountdown(token: Pick<CountdownDetails, "raised" | "minimum">): string {
+  return minimumReached(token) ? "Launching" : "Ended";
+}
+
+/** The connected wallet's bid in a countdown. */
+export type WalletBid = {
+  /** The budget, and what is spent of it so far, in the pair token's base units. */
+  amount: bigint;
+  spent: bigint;
+  /** Tokens bought so far, in base units. */
+  bought: bigint;
+  /** The highest price it pays, as the market cap at that price; none buys at any price. */
+  maxCap?: bigint;
 };
 
 /** The trading fee, as a fraction of every trade. */

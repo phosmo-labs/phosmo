@@ -9,7 +9,7 @@ describe("<CountdownCard />", () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW }));
   afterEach(() => vi.useRealTimers());
 
-  test("the time left as a clock, the score so far, what is committed and by how many", () => {
+  test("the time left as a clock, the score so far, the bids and by how many", () => {
     const { container } = render(() => <CountdownCard token={testCountdown()} />);
     flush();
     expect(screen.getByRole("link", { name: /^Tidepool/ })).toHaveTextContent("Tidepool$TIDE");
@@ -19,8 +19,8 @@ describe("<CountdownCard />", () => {
     expect(container).toHaveTextContent("Score 74 of 100, Fair");
     expect(container).toHaveTextContent("so far");
     expect(screen.getByRole("button", { name: /^Score ?74 ?of 100, Fair$/ })).toBeVisible();
-    expect(container).toHaveTextContent("4,820 MON");
-    expect(container).toHaveTextContent("Committed by 38");
+    expect(container).toHaveTextContent("Bids 4,820 MON");
+    expect(container).toHaveTextContent("Bidders: 38");
   });
 
   test("the bar fills with the time gone, left to right", () => {

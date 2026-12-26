@@ -36,6 +36,12 @@ export function lockText(token: Launch, lock: Lock, now = Date.now()): string {
     : "Unlocked";
 }
 
+/** The same before the launch, from which a lock runs: "30-day cliff, then 30 days of release". */
+export function lockTerms(lock: Lock): string {
+  const cliff = `${lock.lockDays}-day cliff`;
+  return lock.releaseDays > 0 ? `${cliff}, then ${days(lock.releaseDays)} of release` : cliff;
+}
+
 /** All founders' locks, as the score reads them. */
 export function locksSentence(founders: Lock[]): string {
   const locked = founders.filter((founder) => founder.lockDays > 0);
@@ -49,7 +55,7 @@ export function locksSentence(founders: Lock[]): string {
     (founder) => founder.lockDays === first.lockDays && founder.releaseDays === first.releaseDays,
   );
   const terms = same
-    ? `a ${first.lockDays}-day cliff${first.releaseDays > 0 ? `, then ${days(first.releaseDays)} of release` : ""}`
+    ? `a ${lockTerms(first)}`
     : `locked for ${days(shortestLock({ founders: locked }))} or more`;
   if (locked.length < founders.length) {
     return `${locked.length} of ${founders.length} founders: ${terms}`;
@@ -57,11 +63,14 @@ export function locksSentence(founders: Lock[]): string {
   return `${founders.length === 1 ? "The founder" : "Every founder"}: ${terms}`;
 }
 
-/** How many founders, and how many of them locked: "3, all locked". */
-export function lockedSummary(founders: Lock[]): string {
+/** How many founders, and how many of them locked: "3, all locked"; before the launch "3, locked at launch". */
+export function lockedSummary(founders: Lock[], launched = true): string {
   const locked = founders.filter((founder) => founder.lockDays > 0).length;
   const count = formatCount(founders.length);
   if (locked === 0) return `${count}, not locked`;
+  if (!launched) {
+    return `${count}, ${locked < founders.length ? `${locked} ` : ""}locked at launch`;
+  }
   if (locked < founders.length) return `${count}, ${locked} locked`;
   return founders.length === 1 ? `${count}, locked` : `${count}, all locked`;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { lockedSummary, lockedUntil, locksSentence, lockText } from "./locks";
+import { lockedSummary, lockedUntil, locksSentence, lockTerms, lockText } from "./locks";
 
 const DAY = 86_400_000;
 const launchedAt = "2026-12-06T12:00:00Z";
@@ -44,5 +44,13 @@ describe("every founder's", () => {
     expect(lockedSummary([lock(90), lock(0)])).toBe("2, 1 locked");
     expect(lockedSummary([lock(90)])).toBe("1, locked");
     expect(lockedSummary([lock(0)])).toBe("1, not locked");
+  });
+
+  test("before the launch, when the locks start", () => {
+    expect(lockedSummary([lock(30), lock(30)], false)).toBe("2, locked at launch");
+    expect(lockedSummary([lock(30), lock(0)], false)).toBe("2, 1 locked at launch");
+    expect(lockedSummary([lock(0)], false)).toBe("1, not locked");
+    expect(lockTerms(lock(30, 30))).toBe("30-day cliff, then 30 days of release");
+    expect(lockTerms(lock(30))).toBe("30-day cliff");
   });
 });

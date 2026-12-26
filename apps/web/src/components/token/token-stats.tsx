@@ -6,8 +6,8 @@ import { PairAmount } from "~/components/discover/token-card";
 import { PriceChange } from "~/components/ui/price";
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
-import { formatCount } from "~/lib/format";
-import type { TokenDetails } from "~/lib/token";
+import { formatCount, formatPrice } from "~/lib/format";
+import { type CountdownDetails, priceFromCap, type TokenDetails } from "~/lib/token";
 
 // The four figures a buyer weighs first. The price is not one of them: with a
 // fixed supply it says what the market cap says, and it stands in the trade
@@ -73,6 +73,72 @@ export function TokenStats(props: { token: TokenDetails; class?: string }) {
             </span>
           </Show>
         }
+      />
+    </dl>
+  );
+}
+
+/**
+ * The auction's four, with the price: it is what the bids decide. They run
+ * wider than a launched token's, so where they share one row their notes are
+ * short.
+ */
+export function AuctionStats(props: { token: CountdownDetails; class?: string }) {
+  const price = (cap: bigint) => priceFromCap(cap, props.token.pair);
+  return (
+    <dl class={cn(statGrid, props.class)}>
+      <Stat
+        label="Raised so far"
+        class={statCells.marketCap}
+        value={<PairAmount value={props.token.raised} pair={props.token.pair} />}
+        note={
+          <>
+            Of{" "}
+            <PairAmount
+              value={props.token.bids}
+              pair={props.token.pair}
+              unitClass="max-[22.5rem]:sr-only md:sr-only"
+            />{" "}
+            in bids
+          </>
+        }
+      />
+      <Stat
+        label="Bidders"
+        class={statCells.volume}
+        value={formatCount(props.token.bidders)}
+        note={
+          <Show when={props.token.newBidders > 0} fallback="None new in 5 min">
+            {formatCount(props.token.newBidders)} new in <span class="sr-only">the last </span>5 min
+          </Show>
+        }
+      />
+      <Stat
+        label="Price now"
+        class={statCells.liquidity}
+        value={
+          <data value={price(props.token.marketCap)} class="whitespace-nowrap">
+            {formatPrice(price(props.token.marketCap))} {props.token.pair}
+          </data>
+        }
+        note={
+          <span class="flex items-center gap-1">
+            <span>
+              <span class="max-[22.5rem]:sr-only">Started at </span>
+              {formatPrice(price(props.token.startCap))}
+            </span>
+            <InfoTip label="About the price" class="-my-0.5 [&_svg]:size-3.5">
+              Bids set it: it can rise or hold until launch, never fall. The last one is the price
+              trading starts at.
+            </InfoTip>
+          </span>
+        }
+      />
+      <Stat
+        label="Market cap"
+        class={statCells.holders}
+        value={<PairAmount value={props.token.marketCap} pair={props.token.pair} compact />}
+        note="At the price now"
       />
     </dl>
   );

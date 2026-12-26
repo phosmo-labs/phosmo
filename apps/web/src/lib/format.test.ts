@@ -8,6 +8,7 @@ import {
   formatDuration,
   formatPercent,
   formatPrice,
+  formatTime,
   formatTimeAgo,
   fromDecimal,
   nextTick,
@@ -133,4 +134,10 @@ test("a day in UTC, with the year once it is far off", () => {
   const now = Date.parse("2026-12-14T12:00:00Z");
   expect(formatDay(new Date("2027-03-06T23:30:00Z"), now)).toBe("Mar 6");
   expect(formatDay(new Date("2028-03-06T00:30:00Z"), now)).toBe("Mar 6, 2028");
+});
+
+test("a time of day, on the 24-hour clock", () => {
+  // The reader's own zone: made from local parts, so the test passes in any.
+  expect(formatTime(new Date(2026, 11, 14, 14, 32, 59))).toBe("14:32");
+  expect(formatTime(new Date(2026, 11, 14, 0, 5))).toBe("00:05");
 });

@@ -101,7 +101,7 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
   );
 }
 
-export type Signal = {
+type Signal = {
   key: "locks" | "countdown" | "support";
   Icon: typeof Lock;
   name: string;
@@ -110,8 +110,13 @@ export type Signal = {
   color: string;
 };
 
+/** What the signals say: `launchesAt` for a token still in its countdown, whose locks haven't begun. */
+export type SignalToken = Pick<Token, "founders" | "countdown" | "lpSupport"> & {
+  launchesAt?: string;
+};
+
 /** What a token did at launch that the score counts: 0 to 3 signals. */
-export function signalsOf(token: Token): Signal[] {
+export function signalsOf(token: SignalToken): Signal[] {
   const list: Signal[] = [];
   if (foundersLocked(token)) {
     const days = shortestLock(token);
@@ -119,7 +124,7 @@ export function signalsOf(token: Token): Signal[] {
       key: "locks",
       Icon: Lock,
       name: "founders locked",
-      tip: `Founders locked for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
+      tip: `Founders ${token.launchesAt ? "lock at launch" : "locked"} for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
       color: "text-signal-locks",
     });
   }

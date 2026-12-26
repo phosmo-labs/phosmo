@@ -2,9 +2,13 @@ import { STRONG_MIN } from "@phosmo/score";
 import { describe, expect, test } from "vite-plus/test";
 
 import {
+  afterCountdown,
+  countdownMinutes,
   type Founder,
   foundersForCard,
   foundersLocked,
+  launchDeadline,
+  minimumReached,
   priceFromCap,
   shortestLock,
   STRONG_SCORE,
@@ -74,4 +78,21 @@ test("a token's price is its market cap over the supply, to the last digit", () 
 
 test("the Strong score chip starts where the formula's strong band does", () => {
   expect(STRONG_SCORE).toBe(STRONG_MIN);
+});
+
+describe("a countdown", () => {
+  const times = { startsAt: "2026-12-14T14:02:00Z", launchesAt: "2026-12-14T14:32:00Z" };
+
+  test("its length, and the moment a late launch turns into refunds", () => {
+    expect(countdownMinutes(times)).toBe(30);
+    expect(new Date(launchDeadline(times)).toISOString()).toBe("2026-12-14T15:02:00.000Z");
+  });
+
+  test("launches only with its minimum raise, when it has one", () => {
+    expect(minimumReached({ raised: 2n, minimum: 3n })).toBe(false);
+    expect(minimumReached({ raised: 3n, minimum: 3n })).toBe(true);
+    expect(minimumReached({ raised: 0n })).toBe(true);
+    expect(afterCountdown({ raised: 2n, minimum: 3n })).toBe("Ended");
+    expect(afterCountdown({ raised: 3n, minimum: 3n })).toBe("Launching");
+  });
 });

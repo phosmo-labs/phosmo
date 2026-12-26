@@ -1,6 +1,12 @@
 import type { JSX } from "@solidjs/web";
 import { children, createUniqueId, Show } from "solid-js";
 
+import {
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "~/components/ui/accordion";
 import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/cn";
 
@@ -53,5 +59,34 @@ export function SectionCard(props: SectionCardProps) {
       </div>
       <div class="flex flex-col gap-4 px-(--card-inset)">{props.children}</div>
     </Card>
+  );
+}
+
+type FoldedSectionProps = {
+  value: string;
+  title: string;
+  /** The main thing, while the section is closed. */
+  note: JSX.Element;
+  children: JSX.Element;
+};
+
+/** The same section below 1024px: one line of an Accordion that opens into it. */
+export function FoldedSection(props: FoldedSectionProps) {
+  return (
+    <AccordionItem value={props.value}>
+      <AccordionHeader render={(part) => <h2 {...part} />}>
+        <AccordionTrigger class={sectionTitle}>
+          <span class="flex min-w-0 flex-1 items-baseline gap-4">
+            <span class="shrink-0">{props.title}</span>{" "}
+            <span class="flex min-w-0 flex-1 justify-end truncate text-sm font-normal text-text-muted">
+              {props.note}
+            </span>
+          </span>
+        </AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel class="flex flex-col gap-4 pt-3 pb-6 text-text">
+        {props.children}
+      </AccordionPanel>
+    </AccordionItem>
   );
 }

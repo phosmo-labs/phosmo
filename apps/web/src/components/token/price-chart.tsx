@@ -14,7 +14,7 @@ import { Card } from "~/components/ui/card";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/cn";
-import { formatAmount, formatCount, formatPrice } from "~/lib/format";
+import { formatAmount, formatCount, formatPrice, formatTime } from "~/lib/format";
 import {
   type ChartRange,
   type Pair,
@@ -130,14 +130,9 @@ function shortValue(cap: number, metric: ChartMetric, digits: number): string {
 }
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
 
-const tickText = (tick: TimeTick) => (tick.day ? dayFormat : timeFormat).format(tick.at);
-const momentText = (at: number) => `${dayFormat.format(at)}, ${timeFormat.format(at)}`;
+const tickText = (tick: TimeTick) => (tick.day ? dayFormat.format(tick.at) : formatTime(tick.at));
+const momentText = (at: number) => `${dayFormat.format(at)}, ${formatTime(at)}`;
 
 /** Two decimals of a percent: a tenth of a pixel on the widest chart. */
 const pct = (value: number) => Number(value.toFixed(2));

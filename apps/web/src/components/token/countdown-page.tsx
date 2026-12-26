@@ -1,0 +1,104 @@
+import { Meta, Title } from "@solidjs/meta";
+import { createSignal } from "solid-js";
+
+import { Accordion } from "~/components/ui/accordion";
+import { Card, CardContent } from "~/components/ui/card";
+import { formatCount } from "~/lib/format";
+import type { CountdownDetails } from "~/lib/token";
+
+import {
+  type ActivityFilter,
+  ActivityFilterControl,
+  ActivityList,
+  ActivityTable,
+  LatestActivity,
+} from "./activity-list";
+import { BidBar } from "./bid-bar";
+import { BidBox, BidPosition } from "./bid-box";
+import { CountdownSection } from "./countdown-section";
+import { FoundersList } from "./founders-list";
+import { lockedSummary } from "./locks";
+import { ReportButton } from "./report-button";
+import { ScoreSection } from "./score-section";
+import { FoldedSection, SectionCard, sideCard } from "./section-card";
+import { TermsCards, TermsRows } from "./terms-sections";
+import { TokenHeader } from "./token-header";
+import { column, columns, tradeColumn } from "./token-page";
+
+// A token in its countdown, at the address it keeps once launched. The same
+// frame as the launched page: the countdown stands where the chart will, the
+// bid box where the trade box will. Nobody holds the token yet, so there are
+// no holders.
+
+export function CountdownPage(props: { token: CountdownDetails }) {
+  return (
+    <>
+      <Title>{`${props.token.name} ($${props.token.ticker}) - Phosmo`}</Title>
+      <Meta
+        name="description"
+        content={`${props.token.name} ($${props.token.ticker}) is in its countdown: an auction that sets its launch price. See its founders and their bids, what it has raised and its score so far, ${props.token.score} of 100.`}
+      />
+      <TokenHeader token={props.token} />
+      <div class={columns}>
+        <div class={column}>
+          <CountdownSection token={props.token} />
+          <ScoreSection token={props.token} />
+          <SectionCards token={props.token} />
+          <SectionAccordion token={props.token} />
+          <ReportButton class="self-center md:hidden">Report this token</ReportButton>
+        </div>
+        <aside aria-label="Bid" class={tradeColumn}>
+          <Card class={sideCard}>
+            <CardContent>
+              <BidBox token={props.token} />
+            </CardContent>
+          </Card>
+          <BidPosition token={props.token} />
+        </aside>
+      </div>
+      <BidBar token={props.token} />
+    </>
+  );
+}
+
+function SectionCards(props: { token: CountdownDetails }) {
+  const [filter, setFilter] = createSignal<ActivityFilter>("all");
+  return (
+    <div class="flex flex-col gap-6 max-lg:hidden">
+      <SectionCard title="Founders" note={formatCount(props.token.founders.length)}>
+        <FoundersList token={props.token} />
+      </SectionCard>
+      <SectionCard
+        title="Activity"
+        note={<ActivityFilterControl bids value={filter()} onChange={setFilter} />}
+      >
+        <ActivityTable token={props.token} filter={filter()} />
+      </SectionCard>
+      <TermsCards token={props.token} />
+    </div>
+  );
+}
+
+function SectionAccordion(props: { token: CountdownDetails }) {
+  const [filter, setFilter] = createSignal<ActivityFilter>("all");
+  return (
+    <Accordion multiple defaultValue={["founders"]} class="mt-2 border-t border-border lg:hidden">
+      <FoldedSection
+        value="founders"
+        title="Founders"
+        note={lockedSummary(props.token.founders, false)}
+      >
+        <FoundersList token={props.token} compact />
+      </FoldedSection>
+      <FoldedSection
+        value="activity"
+        title="Activity"
+        note={<LatestActivity token={props.token} />}
+      >
+        <ActivityFilterControl bids value={filter()} onChange={setFilter} class="-ml-0.5" />
+        <ActivityList token={props.token} filter={filter()} />
+      </FoldedSection>
+      <TermsRows token={props.token} />
+    </Accordion>
+  );
+}

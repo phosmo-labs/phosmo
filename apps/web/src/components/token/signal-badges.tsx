@@ -1,10 +1,9 @@
 import { dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 
-import { signalsOf } from "~/components/discover/token-card";
+import { type SignalToken, signalsOf } from "~/components/discover/token-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
-import type { Token } from "~/lib/token";
 
 // The token's signals as round badges, stacked like the founders' faces: the
 // first on top. Resting on one, or focusing it, fans them out and says what it
@@ -16,7 +15,7 @@ import type { Token } from "~/lib/token";
 /** How far a badge moves per place: over the 4px overlap, to a 6px gap. */
 const STEP = 10;
 
-export function SignalBadges(props: { token: Token; class?: string }) {
+export function SignalBadges(props: { token: SignalToken; class?: string }) {
   const list = createMemo(() => signalsOf(props.token).filter((it) => it.key !== "countdown"));
   return (
     <Show when={list().length > 0}>

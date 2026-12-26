@@ -32,9 +32,11 @@ const HOUR = 3_600_000;
 export function Countdown(props: CountdownProps) {
   const end = () => new Date(props.to).getTime();
   const [now, setNow] = createSignal(Date.now());
-  // The server's time zone isn't the reader's: the full date waits for the browser.
+  // The server's time zone isn't the reader's: the full date waits for the
+  // browser. So does the end: when it passes while the page is on its way, the
+  // browser would look for markup the server never sent.
   const [local, setLocal] = createSignal(false);
-  const left = () => end() - now();
+  const left = () => Math.max(0, end() - now());
 
   onSettled(() => {
     setLocal(true);
@@ -56,7 +58,7 @@ export function Countdown(props: CountdownProps) {
       title={local() ? formatDateTime(new Date(end())) : undefined}
       class={cn("whitespace-nowrap tabular-nums", props.class)}
     >
-      <Show when={left() > 0} fallback={props.ended ?? "Ended"}>
+      <Show when={left() > 0 || !local()} fallback={props.ended ?? "Ended"}>
         {props.prefix}
         <span aria-hidden="true">
           {props.clock ? formatClock(left()) : formatDuration(left(), false, props.units)}

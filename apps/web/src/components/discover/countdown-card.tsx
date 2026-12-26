@@ -1,8 +1,8 @@
 import Users from "@lucide/solid/icons/users";
-import { createSignal, onSettled } from "solid-js";
 
 import { Countdown } from "~/components/ui/countdown";
 import { Skeleton } from "~/components/ui/skeleton";
+import { createNow } from "~/lib/clock";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
 import { type CountdownToken } from "~/lib/token";
@@ -14,21 +14,16 @@ import { TokenPicture } from "./token-picture";
 
 // A token in its countdown, in the Launching soon lane (Figma "Countdown card
 // L1"): the picture, the name paired with the score so far, the time left
-// paired with what has been committed and by how many, then a bar of the
+// paired with the bids added up and how many bid, then a bar of the
 // time gone, filling left to right. Time comes first: it is what changes.
 // No founders and no tint: the accent edge marks it as not launched yet.
 
 /** The share of the countdown gone, 0 to 1, ticking each second in the browser. */
 function useElapsed(token: () => Pick<CountdownToken, "startsAt" | "launchesAt">) {
-  const [now, setNow] = createSignal(Date.now());
-  onSettled(() => {
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1_000);
-    return () => clearInterval(timer);
-  });
+  const now = createNow();
   return () => {
-    const start = new Date(token().startsAt).getTime();
-    const end = new Date(token().launchesAt).getTime();
+    const start = Date.parse(token().startsAt);
+    const end = Date.parse(token().launchesAt);
     return Math.min(1, Math.max(0, (now() - start) / (end - start)));
   };
 }
@@ -74,15 +69,16 @@ export function CountdownCard(props: { token: CountdownToken; class?: string }) 
             />
             <p class="flex shrink-0 items-center gap-2.5">
               <PairAmount
-                value={props.token.committed}
+                value={props.token.bids}
                 pair={props.token.pair}
+                label="Bids"
                 class="text-sm font-medium"
               />
               <span class="flex items-center gap-1 text-xs text-text-muted tabular-nums">
                 <Users aria-hidden="true" class="size-3.25" />
                 <span>
-                  <span class="sr-only">Committed by </span>
-                  {formatCount(props.token.committers)}
+                  <span class="sr-only">Bidders: </span>
+                  {formatCount(props.token.bidders)}
                 </span>
               </span>
             </p>

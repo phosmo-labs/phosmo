@@ -10,26 +10,29 @@ import {
   chipSort,
   type CountdownToken,
   firstDirection,
+  type PageToken,
   type SortDirection,
   STRONG_SCORE,
   type Token,
   type TokenChart,
   type TokenChip,
-  type TokenDetails,
   type TokenFilter,
   type TokenPage,
   type TokenSort,
   type TokenSortKey,
   type TokenView,
   type WalletBalances,
+  type WalletBid,
 } from "~/lib/token";
 import {
+  countdownDetails,
   launchingSoon,
   listTokens,
   tokenChart,
   tokenDetails,
   topTokens,
   walletBalances,
+  walletBid,
 } from "~/server/tokens-mock";
 
 // ---------------------------------------------------------------------------
@@ -241,10 +244,10 @@ export const getTopTokens = query(async (): Promise<Token[]> => {
   return topTokens();
 }, "top-tokens");
 
-/** A launched token's page, or null when no token has this id. */
-export const getToken = query(async (id: string): Promise<TokenDetails | null> => {
+/** A token's page, launched or in its countdown, or null when no token has this id. */
+export const getToken = query(async (id: string): Promise<PageToken | null> => {
   "use server";
-  return tokenDetails(id) ?? null;
+  return tokenDetails(id) ?? countdownDetails(id) ?? null;
 }, "token");
 
 /** The token page's chart, apart from the rest: a longer read, and one per range. */
@@ -256,8 +259,14 @@ export const getTokenChart = query(
   "token-chart",
 );
 
-/** What the connected wallet has to trade with. Ask only while one is connected. */
+/** What the connected wallet has to trade or bid with. Ask only while one is connected. */
 export const getWalletBalances = query(async (id: string): Promise<WalletBalances | null> => {
   "use server";
   return walletBalances(id) ?? null;
 }, "wallet-balances");
+
+/** The connected wallet's bid in a countdown, or null when it has none. Ask only while one is connected. */
+export const getWalletBid = query(async (id: string): Promise<WalletBid | null> => {
+  "use server";
+  return walletBid(id) ?? null;
+}, "wallet-bid");

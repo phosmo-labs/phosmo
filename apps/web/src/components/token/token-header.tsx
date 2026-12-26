@@ -3,11 +3,12 @@ import Share2 from "@lucide/solid/icons/share-2";
 import Timer from "@lucide/solid/icons/timer";
 import Zap from "@lucide/solid/icons/zap";
 import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
 
 import { FounderFaces, FounderName } from "~/components/discover/founder-faces";
 import { TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard } from "~/components/ui/address";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { Lightbox } from "~/components/ui/lightbox";
@@ -17,12 +18,12 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
-import type { TokenDetails } from "~/lib/token";
+import { asCountdown, asLaunched, type PageToken, type TokenDetails } from "~/lib/token";
 
 import { ReportButton } from "./report-button";
 import { scoreLink } from "./score-section";
 import { SignalBadges } from "./signal-badges";
-import { TokenStats } from "./token-stats";
+import { AuctionStats, TokenStats } from "./token-stats";
 
 // Who and what, open on the page rather than in a card: every section under
 // it is one, and the title boxed like them read as one more. Beside the
@@ -37,7 +38,9 @@ import { TokenStats } from "./token-stats";
 // how it was launched in short, with the age at the end of that line, and puts
 // who made it, and the badges, on a line of their own under the picture. The
 // network has no chip while Monad is the only one, and trading no state: the
-// figures and the trade box show it (app-structure.md).
+// figures and the trade box show it (app-structure.md). A countdown is a
+// state, and has a pill: after the name, and on a phone, whose name has no
+// room beside it, in place of how it was launched.
 
 /**
  * The header's boxes, for the loading state too. Places are lines, not spans:
@@ -63,7 +66,7 @@ export const headerFacts = cn(line, "col-start-1 col-end-4 row-start-4 mt-2 h-7 
 export const headerStats =
   "col-start-1 col-end-4 row-start-5 mt-4 md:row-start-4 md:mt-5 xl:col-start-3 xl:row-start-2 xl:row-end-4 xl:mt-0";
 
-export function TokenHeader(props: { token: TokenDetails }) {
+export function TokenHeader(props: { token: PageToken }) {
   return (
     <header class={headerGrid}>
       <Show
@@ -91,6 +94,9 @@ export function TokenHeader(props: { token: TokenDetails }) {
         >
           {props.token.name}
         </h1>
+        <Show when={asCountdown(props.token)}>
+          <CountdownPill class="mt-2 ml-3.5 align-top max-md:hidden" />
+        </Show>
         {/* In the text's flow, so they follow the last word of a name that wraps. */}
         <SignalBadges
           token={props.token}
@@ -111,9 +117,20 @@ export function TokenHeader(props: { token: TokenDetails }) {
         <Founders token={props.token} class="max-md:hidden" />
       </div>
       <div class={headerLaunch}>
-        <ScoreLink value={props.token.score} />
-        <Rule />
-        <LaunchKind token={props.token} />
+        <ScoreLink value={props.token.score} soFar={Boolean(asCountdown(props.token))} />
+        <Show
+          when={asLaunched(props.token)}
+          fallback={
+            <CountdownPill class="px-2 max-[22.5rem]:px-1.5 md:hidden max-[22.5rem]:[&_svg]:hidden" />
+          }
+        >
+          {(token) => (
+            <>
+              <Rule />
+              <LaunchKind token={token()} />
+            </>
+          )}
+        </Show>
         <Rule class="max-md:hidden" />
         <Age token={props.token} class="max-md:ml-auto" />
       </div>
@@ -121,7 +138,14 @@ export function TokenHeader(props: { token: TokenDetails }) {
         <Founders token={props.token} />
         <SignalBadges token={props.token} class="ml-auto" />
       </div>
-      <TokenStats token={props.token} class={headerStats} />
+      <Switch>
+        <Match when={asLaunched(props.token)}>
+          {(token) => <TokenStats token={token()} class={headerStats} />}
+        </Match>
+        <Match when={asCountdown(props.token)}>
+          {(token) => <AuctionStats token={token()} class={headerStats} />}
+        </Match>
+      </Switch>
     </header>
   );
 }
@@ -137,7 +161,7 @@ function Rule(props: { class?: string }) {
   );
 }
 
-function Founders(props: { token: TokenDetails; class?: string }) {
+function Founders(props: { token: PageToken; class?: string }) {
   return (
     <p class={cn("flex min-w-0 items-center gap-2", props.class)}>
       <FounderFaces founders={props.token.founders} class="[--band:var(--color-bg)]" />
@@ -146,12 +170,38 @@ function Founders(props: { token: TokenDetails; class?: string }) {
   );
 }
 
-function Age(props: { token: TokenDetails; class?: string }) {
+/** Since the launch; in a countdown since it started, which a word says where there is room. */
+function Age(props: { token: PageToken; class?: string }) {
   return (
     <p class={cn("shrink-0", props.class)}>
-      <span class="sr-only">Launched </span>
-      <TimeAgo from={props.token.launchedAt} />
+      <Switch>
+        <Match when={asLaunched(props.token)}>
+          {(token) => (
+            <>
+              <span class="sr-only">Launched </span>
+              <TimeAgo from={token().launchedAt} />
+            </>
+          )}
+        </Match>
+        <Match when={asCountdown(props.token)}>
+          {(token) => (
+            <>
+              <span class="max-md:sr-only">Started </span>
+              <TimeAgo from={token().startsAt} />
+            </>
+          )}
+        </Match>
+      </Switch>
     </p>
+  );
+}
+
+function CountdownPill(props: { class?: string }) {
+  return (
+    <Badge variant="accent" class={props.class}>
+      <Timer aria-hidden="true" />
+      Countdown
+    </Badge>
   );
 }
 
@@ -223,17 +273,23 @@ function longMinutes(minutes: number) {
  * The score in short: a press scrolls to what makes it up. Plain text like the
  * facts beside it, since a box around it outweighed the name.
  */
-function ScoreLink(props: { value: number }) {
+function ScoreLink(props: { value: number; soFar?: boolean }) {
   return (
     <a
       {...scoreLink}
       class="flex shrink-0 items-center gap-1.5 rounded-xs transition-colors duration-fast hover:text-text"
     >
       <ScoreDot value={props.value} class="gap-1.5 font-semibold text-text" />
-      {/* Narrow phones need its room for the launch and the age; the dot says it too. */}
-      <span aria-hidden="true" class="max-[24.375rem]:hidden">
+      {/* Phones need its room for the launch and the age, a countdown's pill more; the dot says it too. */}
+      <span
+        aria-hidden="true"
+        class={props.soFar ? "max-[26.5rem]:hidden" : "max-[24.375rem]:hidden"}
+      >
         {scoreWords[scoreLevel(props.value)]}
       </span>
+      <Show when={props.soFar}>
+        <span class="-ml-0.5 max-md:sr-only">so far</span>
+      </Show>
     </a>
   );
 }
@@ -246,7 +302,7 @@ function ScoreLink(props: { value: number }) {
 const phoneIcon =
   "max-md:border-0 max-md:bg-transparent max-md:text-text-muted max-md:[--edge-top:transparent] max-md:not-unavailable:hover:text-text max-md:not-unavailable:hover:edge-neutral max-md:not-unavailable:active:edge-neutral";
 
-function TokenLinks(props: { token: TokenDetails }) {
+function TokenLinks(props: { token: PageToken }) {
   // A phone has its own share sheet; elsewhere the link goes to the clipboard.
   const share = () => {
     const url = location.origin + location.pathname;

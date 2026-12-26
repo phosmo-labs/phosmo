@@ -82,4 +82,6 @@ The full path was simulated on both networks' live state with `eth_simulateV1`, 
 | Supply with a countdown           | 50% auctioned, 50% for the pool |
 | Starting market cap, no countdown | about $4,000                    |
 
+The countdown screen already shows the founders' cap and the launch deadline (`FOUNDERS_CAP` and `launchDeadline` in `apps/web/src/lib/token.ts`), so when a value changes here, change it there too.
+
 Score weights to test: founder locks 35, founder share 25, countdown 15, LP support 10, bid spread 10, founders declared 5. A launch without a countdown can reach 75 at most, just Strong. Founders who hold tokens with no lock cap the score at 49. A founder can lengthen a lock after launch, and the score then rises, so it isn't final at launch.

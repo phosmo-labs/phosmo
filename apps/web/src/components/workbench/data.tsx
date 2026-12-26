@@ -11,6 +11,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Countdown } from "~/components/ui/countdown";
 import { EmptyState } from "~/components/ui/empty-state";
+import { LocalTime } from "~/components/ui/local-time";
 import { Price, PriceChange } from "~/components/ui/price";
 import { Progress, ProgressLabel, ProgressValue } from "~/components/ui/progress";
 import { ScoreBar, ScoreDot } from "~/components/ui/score-bar";
@@ -187,7 +188,7 @@ export function Data() {
 
       <Demo
         title="Countdown"
-        hint="The two largest units, the largest alone in a list (units={1}), or a clock for a short countdown in full view; each second in the last hour, else each minute. A prefix or suffix goes away with the time, leaving the ended text. In the last hour it carries data-soon, here in full colour. TimeAgo is its counterpart for the past, short where space is tight. Hover for the full date."
+        hint="The two largest units, the largest alone in a list (units={1}), or a clock for a short countdown in full view; each second in the last hour, else each minute. A prefix or suffix goes away with the time, leaving the ended text. In the last hour it carries data-soon, here in full colour. TimeAgo is its counterpart for the past, short where space is tight. Hover for the full date. LocalTime is a time of day in the reader's own zone, which the browser fills in."
       >
         <div class="grid w-fit grid-cols-[auto_auto_auto_auto] items-baseline gap-x-6 gap-y-2 text-sm">
           <For each={countdowns}>
@@ -206,8 +207,9 @@ export function Data() {
             {(ago) => (
               <>
                 <span class="text-text-muted">{ago.label}</span>
-                <TimeAgo from={ago.from} class="col-span-2" />
+                <TimeAgo from={ago.from} />
                 <TimeAgo from={ago.from} short />
+                <LocalTime at={ago.from} />
               </>
             )}
           </For>

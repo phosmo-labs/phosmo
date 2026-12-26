@@ -15,12 +15,18 @@ import {
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatAmount } from "~/lib/format";
-import { type Activity, pairDecimals, TOKEN_DECIMALS, type TokenDetails } from "~/lib/token";
+import {
+  type Activity,
+  asCountdown,
+  pairDecimals,
+  type PageToken,
+  TOKEN_DECIMALS,
+} from "~/lib/token";
 
 import { PartyName, PartyWithFace } from "./party-name";
 import { rows } from "./section-card";
 
-// Trades and fee claims, the latest first.
+// Trades and fee claims, the latest first; in a countdown, its bids.
 
 export type ActivityFilter = "all" | "trades" | "founders";
 
@@ -30,6 +36,13 @@ const filters = [
   { value: "founders", label: "Founders" },
 ] satisfies { value: ActivityFilter; label: string }[];
 
+/** What a countdown has instead: no trades to tell from the rest, and no fees to claim. */
+const bidFilters = filters.filter((option) => option.value !== "trades");
+const emptyBids = {
+  title: "No bids yet",
+  text: "Bids show here as they come in, newest first.",
+};
+
 /** How many rows show before "Show more". */
 const FIRST = 6;
 
@@ -38,12 +51,12 @@ const empty = {
   trades: { title: "No trades yet", text: "Trades show here as they happen, newest first." },
   founders: {
     title: "No founder activity yet",
-    text: "Founder trades and trading fee claims show here.",
+    text: "What the founders do with this token shows here.",
   },
 } satisfies Record<ActivityFilter, { title: string; text: string }>;
 
 /** What a filter keeps: everything, trades only, or what the founders did. */
-function filterActivity(token: TokenDetails, filter: ActivityFilter): Activity[] {
+function filterActivity(token: PageToken, filter: ActivityFilter): Activity[] {
   if (filter === "all") return token.activity;
   if (filter === "trades") return token.activity.filter((entry) => entry.kind !== "claim");
   const founders = new Set(token.founders.map((founder) => founder.address));
@@ -51,6 +64,8 @@ function filterActivity(token: TokenDetails, filter: ActivityFilter): Activity[]
 }
 
 export function ActivityFilterControl(props: {
+  /** For a countdown's bids: everyone's, or the founders'. */
+  bids?: boolean;
   value: ActivityFilter;
   onChange: (value: ActivityFilter) => void;
   class?: string;
@@ -63,7 +78,7 @@ export function ActivityFilterControl(props: {
       value={props.value}
       onValueChange={(value) => props.onChange(value as ActivityFilter)}
     >
-      <For each={filters}>
+      <For each={props.bids ? bidFilters : filters}>
         {(option) => (
           <SegmentedControlItem value={option.value}>{option.label}</SegmentedControlItem>
         )}
@@ -72,7 +87,7 @@ export function ActivityFilterControl(props: {
   );
 }
 
-type ActivityProps = { token: TokenDetails; filter: ActivityFilter };
+type ActivityProps = { token: PageToken; filter: ActivityFilter };
 
 /** From 1024px: a column for each part of an entry, so amounts compare down it. */
 export function ActivityTable(props: ActivityProps) {
@@ -84,7 +99,9 @@ export function ActivityTable(props: ActivityProps) {
             <TableRow>
               <TableHead>Wallet</TableHead>
               <TableHead>Action</TableHead>
-              <TableHead numeric>{props.token.ticker}</TableHead>
+              <Show when={!asCountdown(props.token)}>
+                <TableHead numeric>{props.token.ticker}</TableHead>
+              </Show>
               <TableHead numeric>{props.token.pair}</TableHead>
               <TableHead numeric>Time</TableHead>
             </TableRow>
@@ -103,9 +120,11 @@ export function ActivityTable(props: ActivityProps) {
                   <TableCell>
                     <ActivityVerb kind={entry().kind} />
                   </TableCell>
-                  <TableCell numeric class="text-text-muted">
-                    {tokensOf(entry()) ?? "–"}
-                  </TableCell>
+                  <Show when={!asCountdown(props.token)}>
+                    <TableCell numeric class="text-text-muted">
+                      {tokensOf(entry()) ?? "–"}
+                    </TableCell>
+                  </Show>
                   <TableCell numeric class="font-medium">
                     {paid(entry(), props.token)}
                   </TableCell>
@@ -181,14 +200,16 @@ function ActivityRows(
 ) {
   const [all, setAll] = createSignal(false);
   const matches = createMemo(() => filterActivity(props.token, props.filter));
+  const nothing = () =>
+    asCountdown(props.token) && props.filter === "all" ? emptyBids : empty[props.filter];
   const shown = () => (all() ? matches() : matches().slice(0, FIRST));
   return (
     <Show
       when={matches().length > 0}
       fallback={
         <div class="flex flex-col items-center gap-1 py-9 text-center">
-          <p class="font-medium text-text">{empty[props.filter].title}</p>
-          <p class="text-text-muted">{empty[props.filter].text}</p>
+          <p class="font-medium text-text">{nothing().title}</p>
+          <p class="text-text-muted">{nothing().text}</p>
         </div>
       }
     >
@@ -212,6 +233,7 @@ const verbs = {
   buy: { text: "Bought", class: "text-price-up" },
   sell: { text: "Sold", class: "text-price-down" },
   claim: { text: "Claimed fees", class: "text-text" },
+  bid: { text: "Bid", class: "text-text" },
 } satisfies Record<Activity["kind"], { text: string; class: string }>;
 
 function ActivityVerb(props: { kind: Activity["kind"] }) {
@@ -224,19 +246,19 @@ const tokensOf = (entry: Activity) =>
     ? undefined
     : formatAmount(entry.tokens, { decimals: TOKEN_DECIMALS, fractionDigits: 0 });
 
-/** What was paid, received or claimed, in the pair token. */
-const paid = (entry: Activity, token: TokenDetails) =>
+/** What was paid, received, claimed or bid, in the pair token. */
+const paid = (entry: Activity, token: PageToken) =>
   formatAmount(entry.amount, {
     decimals: pairDecimals[token.pair],
     fractionDigits: 2,
     padded: true,
   });
 
-const founderNote = (token: TokenDetails, entry: Activity) =>
+const founderNote = (token: PageToken, entry: Activity) =>
   token.founders.some((founder) => founder.address === entry.who.address) ? "Founder" : undefined;
 
 /** The latest entry in a few words, for the phone's closed section: "sol.eth bought". */
-export function LatestActivity(props: { token: TokenDetails }) {
+export function LatestActivity(props: { token: PageToken }) {
   return (
     <Show when={props.token.activity[0]} fallback="None yet">
       {(entry) => (

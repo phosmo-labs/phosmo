@@ -94,7 +94,7 @@ The wrapper's public API:
   - What sets a small picture apart from what's behind it goes on the picture: a translucent inset edge (`icon-edge`, `avatar-edge`) shows only where the two are close and fades where they already differ. A solid ring outside it shows everywhere and reads as a hard outline.
   - Safari clips an element with a `filter`, `overflow: hidden` and round corners to its shape, outer shadow included: an outer ring around a filtered (dimmed) picture goes on a wrapper.
   - An avatar ring takes the colour behind it: set `--avatar-ring` on a container that isn't `surface`.
-  - Anything that depends on the reader's clock or time zone (a countdown's full date) waits for the browser (`onSettled`), so the server markup never disagrees.
+  - Anything that depends on the reader's clock or time zone (a countdown's full date, a countdown that is already over) waits for the browser (`onSettled`), so the server markup never disagrees. For a time of day that is `LocalTime`, for "has this moment passed" `createPassed` in `lib/clock.ts`.
 
 ## Done for a component
 
