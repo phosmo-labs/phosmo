@@ -26,9 +26,10 @@ The one list of what is still open: decisions to make and work to do. Each line 
 - **Token table liquidity**: the pool's depth per token, as a column or only on the token page. Needs the pool's reserves. With the indexer. → `design/discover.md`, "The token table (v1)"
 - **Picture colour at upload**: cards tint with the token's picture colour; the mock tokens set it by hand, and a token without one takes its hue from its address. Take it from the picture when it is uploaded. With the create flow. → `apps/web/src/lib/picture-color.ts`
 - **Picture size at upload**: a press on the token page's picture shows it 480px wide, which is 960 pixels on a sharp screen; the mock pictures are 240 and look soft there. Ask for about 1,000 pixels square at upload, and serve smaller copies to the cards. With the create flow. → `apps/web/src/components/ui/lightbox.tsx`
+- **Token page colours to Figma**: the fee bar added `split-1` to `split-4`, four neutrals from strong to faint, and the signals' icons `signal-locks`, `signal-countdown` and `signal-support`. Match them in "Phosmo / Product (mockups)". → `apps/web/src/styles/tokens.css`
 - **Router query proxies**: `location.query` and the `useSearchParams()` params make a memo on the router's owner the first time each key is read, which Solid flags as `RUN_WITH_ANCESTOR_OWNER`; Discover, the header and search read `location.search` instead. Report it to `@solidjs/router`, and go back to `useSearchParams` once it's fixed. → `apps/web/src/lib/tokens.ts`
 - **Explorer links for Address**: link a contract, wallet or transaction to the chain's explorer. With the chain config. → `apps/web/src/components/ui/address.tsx`
-- **Token page colours to Figma**: the fee bar added `split-1` to `split-4`, four neutrals from strong to faint, and the signals' icons `signal-locks`, `signal-countdown` and `signal-support`. Match them in "Phosmo / Product (mockups)". → `apps/web/src/styles/tokens.css`
+- **Amount parsing**: AmountInput holds a decimal string; parse it to a bigint (viem's `parseUnits` or our own) when the CommitBox submits. With the contracts package. → `design/ui-component-inventory.md`
 
 ## Fonts
 
@@ -61,9 +62,9 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 ## Platform
 
-- **Tokens from the indexer**: Discover and the token page read mock tokens behind `lib/tokens.ts`; the indexer replaces the query bodies, and the types in `lib/token.ts` stay the contract. With the indexer. → `apps/web/src/server/tokens-mock.ts`
 - **Trading**: the token page's form estimates a trade from the pool's depth and sends nothing; with a wallet connected its button says trading isn't live yet, and the balances and the position are made up. Take quotes from the pool and balances from the chain, open the connect dialog from the form's button, and send the transaction. Show the sniper fee in the form while it runs: the estimate counts only the trading fee. With the contracts. → `apps/web/src/components/token/trade-form.tsx`, `apps/web/src/lib/quote.ts`
-- **All tokens and Create URLs**: "View all tokens" links to `/tokens` and "Launch a token" to `/create`, each a 404 until its page exists. Settle the shapes with those pages. → `apps/web/src/lib/token.ts`
+- **Tokens from the indexer**: Discover and the token page read mock tokens behind `lib/tokens.ts`; the indexer replaces the query bodies, and the types in `lib/token.ts` stay the contract. With the indexer. → `apps/web/src/server/tokens-mock.ts`
+- **Token page URL**: cards link to `/token/<chain>-<address>`, "View all tokens" to `/tokens` and "Launch a token" to `/create`, each a 404 until its page exists. Settle the shapes with those pages. → `apps/web/src/lib/token.ts`
 - **Wallet connection**: Connect wallet is a disabled placeholder and `isWalletConnected()` always says no, so Discover always shows the hero. With the wallet connection. → `apps/web/src/lib/wallet.ts`
 - **Compress HTML in production**: the Node server compresses its assets but not the pages (about 160 to 210 KB for Discover). Check that the host does it, for streamed pages too. With the first deploy. → `apps/web/vite.config.ts`
 - **SSR on Cloudflare Workers**: test it on the deploy once the start-mode app is deployed there. → `design/ui-library-decision.md`
