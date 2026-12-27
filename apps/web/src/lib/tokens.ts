@@ -132,7 +132,7 @@ type SortOption = Option<TokenSortKey> & {
   menu?: string;
   /** The phone's sort button, which has no column above it: clearer than the header, shorter than the menu. */
   short?: string;
-  /** What a terse header means, shown on hover and keyboard focus. */
+  /** What a terse header means: the browser's title on hover. */
   tip?: string;
   /** How each direction reads, for the menu and for screen readers. */
   order: Record<SortDirection, string>;
