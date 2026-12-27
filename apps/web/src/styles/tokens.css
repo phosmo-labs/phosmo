@@ -377,11 +377,12 @@
   --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
   --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
   --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
-  /* The hero's button on the plate: in light, a tight contact shadow plus a
-     short soft one below, so it stands on the pale metal. In dark, none. */
+  /* The hero's button on the plate: a tight contact shadow plus a short soft
+     one below, so it stands on the metal. Fuller than `shadow-xs`, which the
+     metal's shine and lines swallow. */
   --shadow-plate-key:
-    0 1px 2px light-dark(rgb(16 24 40 / 0.07), transparent),
-    0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), transparent);
+    0 1px 2px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.28)),
+    0 3px 6px -2px light-dark(rgb(16 24 40 / 0.16), rgb(0 0 0 / 0.24));
 
   /* Layers: dropdown < sticky < header < overlay < dialog < toast < tooltip.
      The app header stays above whatever else sticks, like the token page's
