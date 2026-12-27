@@ -1,8 +1,10 @@
-"""Builds phosmo-sans.woff2: Zalando Sans with two changes, cut to what the
+"""Builds phosmo-sans.woff2: Zalando Sans with three changes, cut to what the
 app uses.
 
 - The 1 (and the tabular 1, ¹, ½, ¼) has a 45° flag from the top of its stem,
   in place of a bar at three-quarter height that reads as a step.
+- The tabular 0 has no slash: it is the plain 0, centred in the tabular
+  width, so it still lines up. Mono (Commit Mono) keeps its slashed zero.
 - Tabular figures keep the normal space. Zalando's swaps in a digit-wide one,
   which spreads the words in a table or before a token symbol.
 - Cut to weights 400–900 (the app uses 400–700), without the vertical-text
@@ -13,6 +15,7 @@ for pixel the same at 400–900. Run from apps/web (fontTools 4.x with
 brotli): python3 src/styles/fonts/phosmo-sans.py
 """
 
+import copy
 import math
 
 from fontTools.ttLib import TTFont
@@ -80,6 +83,26 @@ for name, move in EDITS.items():
         var.coordinates = [(round(x), round(y)) for x, y in moved] + deltas[n:]
     g.coordinates = type(g.coordinates)([(round(x), round(y)) for x, y in move(list(coords))])
     g.recalcBounds(glyf)
+
+# The tabular 0 is its own glyph, the only slashed one. It takes the plain 0's
+# outline and keeps its own width, which is the same at every weight. The plain
+# 0 widens with the weight, so half of that comes off each point's delta and
+# it stays centred.
+hmtx = font["hmtx"]
+plain = copy.deepcopy(glyf["zero"])
+width = hmtx["zero.tf"][0]
+plain.coordinates.translate((round((width - hmtx["zero"][0]) / 2), 0))
+plain.recalcBounds(glyf)
+points = list(plain.coordinates)
+variations = copy.deepcopy(gvar.variations["zero"])
+for var in variations:
+    widening = (var.coordinates[len(points) + 1] or (0, 0))[0]
+    var.calcInferredDeltas(points + [(0, 0), (width, 0), (0, 0), (0, 0)], plain.endPtsOfContours)
+    moved = [(round(x - widening / 2), y) for x, y in var.coordinates[: len(points)]]
+    var.coordinates = moved + [(0, 0)] * 4
+glyf["zero.tf"] = plain
+hmtx["zero.tf"] = (width, plain.xMin)
+gvar.variations["zero.tf"] = variations
 
 for lookup in font["GSUB"].table.LookupList.Lookup:
     for st in lookup.SubTable:

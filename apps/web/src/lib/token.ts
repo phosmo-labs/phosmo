@@ -300,7 +300,7 @@ export const asLaunched = (token: PageToken): TokenDetails | undefined =>
 export const asCountdown = (token: PageToken): CountdownDetails | undefined =>
   token.state === "countdown" ? token : undefined;
 
-/** How long a countdown runs, in minutes: an hour at most. */
+/** How long a countdown runs, in minutes: 15 to 240 (docs/design/launch-rules.md). */
 export function countdownMinutes(token: Pick<CountdownToken, "startsAt" | "launchesAt">): number {
   return Math.round((Date.parse(token.launchesAt) - Date.parse(token.startsAt)) / 60_000);
 }

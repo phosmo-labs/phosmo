@@ -136,8 +136,12 @@ function CopyableAddress(props: AddressProps) {
     const timer = setTimeout(() => setCopiedAt(0), COPIED_MS);
     return () => clearTimeout(timer);
   });
-  const copy = async () => {
-    if (await writeClipboard(props.value, kind())) setCopiedAt(Date.now());
+  // Returns nothing: a promise would make the button pending for the moment
+  // copying takes, which flashes another cursor and the spinner.
+  const copy = () => {
+    void writeClipboard(props.value, kind()).then((copied) => {
+      if (copied) setCopiedAt(Date.now());
+    });
   };
   return (
     <span

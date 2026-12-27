@@ -6,8 +6,8 @@ import { formatClock, formatDateTime, formatDuration, nextTick } from "~/lib/for
 
 // Time left until a moment, like a launch or a vesting step: the two largest
 // units ("3d 4h", "12m 30s"), only the largest in a list ("3d"), or a clock
-// for a countdown that ends within the hour ("12:41"). It
-// ticks each minute, and each second in the last hour. The caller adds the
+// for a countdown of minutes or a few hours ("12:41", "2:47:10"). It ticks
+// each minute, and each second in the last hour or as a clock. The caller adds the
 // context ("left", "until launch"), or passes a `prefix` that goes away with
 // the time once it ends ("Ends in 3d", then "Closed"), or a `suffix` ("3d left").
 
@@ -45,7 +45,7 @@ export function Countdown(props: CountdownProps) {
       setNow(Date.now());
       const rest = end() - Date.now();
       // Keeps checking once ended, in case `to` moves.
-      timer = setTimeout(tick, rest > 0 ? nextTick(rest) : 60_000);
+      timer = setTimeout(tick, rest > 0 ? nextTick(rest, props.clock) : 60_000);
     };
     tick();
     return () => clearTimeout(timer);

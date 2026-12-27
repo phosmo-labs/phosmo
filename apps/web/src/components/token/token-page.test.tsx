@@ -83,6 +83,8 @@ describe("<TokenPage />", () => {
     ["Instant launch", undefined, "Trading opened at once"],
     ["15m countdown", 15, "15 minutes of bids, then trading"],
     ["1h countdown", 60, "1 hour of bids, then trading"],
+    ["1h 30m countdown", 90, "1 hour 30 minutes of bids, then trading"],
+    ["4h countdown", 240, "4 hours of bids, then trading"],
   ])("says how it was launched: %s", (label, minutes, tip) => {
     page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
     // A phone shows the first word alone; the name stays whole. It leads nowhere, and has a tip.

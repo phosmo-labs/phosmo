@@ -64,6 +64,9 @@ describe("<Address />", () => {
       const copy = screen.getByRole("button", { name: /^Copy token address/ });
       expect(copy).not.toHaveAttribute("data-copied");
       fireEvent.click(copy);
+      flush();
+      // Never busy, however short: that flashed the disabled cursor.
+      expect(copy).not.toHaveAttribute("aria-disabled");
       expect(await screen.findByText("Token address copied")).toHaveAttribute("role", "status");
       expect(writeText).toHaveBeenCalledWith(address);
       expect(copy).toHaveAttribute("data-copied");

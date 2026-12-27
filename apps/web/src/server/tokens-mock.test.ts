@@ -273,7 +273,8 @@ describe("the page of a token in its countdown", () => {
 
     expect(token.raised).toBeLessThanOrEqual(token.bids);
     expect(token.newBidders).toBeLessThanOrEqual(token.bidders);
-    expect(countdownMinutes(token)).toBeLessThanOrEqual(60);
+    expect(countdownMinutes(token)).toBeGreaterThanOrEqual(15);
+    expect(countdownMinutes(token)).toBeLessThanOrEqual(240);
 
     const times = token.activity.map((entry) => entry.at);
     expect(times).toEqual(times.toSorted().toReversed());

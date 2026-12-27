@@ -10,6 +10,7 @@ import { launchHref } from "~/lib/token";
 import { queryFor, searchText } from "~/lib/tokens";
 import { paths } from "~/router";
 
+import { barKeyAccent } from "./bar-key";
 import { Logo } from "./logo";
 import { SearchField } from "./search-field";
 import { WalletButton } from "./wallet-button";
@@ -31,7 +32,8 @@ import { WalletButton } from "./wallet-button";
 // and sets it off.
 //
 // Launch is tinted, not primary: the bar is always in view, so it mustn't
-// compete with a page's own primary action, and the wallet is neutral. On
+// compete with a page's own primary action, and the wallet is neutral. Both
+// stand out from the bar a little more than usual (bar-key.ts). On
 // Discover the hero's Launch is the primary: the header's shows only once
 // that one has scrolled under the bar (the hero-launch variants in
 // tokens.css), and never on the Create page itself.
@@ -108,7 +110,10 @@ export function AppHeader() {
               variant="tinted"
               size="sm"
               aria-label="Launch a token"
-              class="ml-2 aria-[current=page]:hidden max-[30rem]:w-8 max-[30rem]:px-0 hero-launch-shown:hidden motion-safe:hero-launch-passed:animate-reveal"
+              class={cn(
+                barKeyAccent,
+                "ml-2 aria-[current=page]:hidden max-[30rem]:w-8 max-[30rem]:px-0 hero-launch-shown:hidden motion-safe:hero-launch-passed:animate-reveal",
+              )}
             >
               <Rocket aria-hidden="true" class="size-4 min-[30rem]:hidden" />
               <span class="max-[30rem]:hidden">Launch</span>

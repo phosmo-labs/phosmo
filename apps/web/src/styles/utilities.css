@@ -34,6 +34,14 @@
   --edge-line: var(--color-edge-neutral-line);
 }
 
+/* Tinted: the secondary's edge in the accent's hue. */
+@utility edge-tinted {
+  @apply edge-base;
+  --edge-top: var(--color-edge-tinted-top);
+  --edge-ring: var(--color-edge-tinted-ring);
+  --edge-line: var(--color-edge-tinted-line);
+}
+
 /* Outline: its border is its edge, so only the line, in the top row. */
 @utility edge-outline {
   @apply edge-base;

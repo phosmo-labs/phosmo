@@ -15,7 +15,7 @@ D keeps A's minimum line on the raise bar and B's large founder images and short
 - A plate in a toned-down brushed material (dark chrome in dark mode, chrome in light), with the headline, one line of copy and the global stats. No CTA buttons.
 - **Headline:** "See through every launch." It aims for a slightly surreal, Y2K ring. **Lede:** "Presale or quick launch, every seed shows its score, vesting and liquidity before you back it." It covers the whole platform and its focus on safety, not presales alone; "back" rather than "commit" because a quick launch is an ordinary buy with Phosmo's features on top.
 - **Calm in both themes.** Strong light and dark bands looked loud across a wide plate, so the dark plate is as calm as the light one. Light on light hid the highlight dark mode has, so the light plate gets a faint rim, a white line inside the top, a brighter sheen band and a 1px shade at the bottom. The dark plate matches, except that its bottom shade only dims the rim: a dark row just above the rim looked wrong. On a phone the plate fills its material evenly, with no empty strip at the bottom or right.
-- **No mark in the hero.** A large metallic nameplate felt obnoxious, an app-icon badge out of place, and a smaller mark heavy on the textured plate. A small stamp after the headline (flat, pressed or a hallmark) was too small to carry the mark. The header already shows the logo, so the hero stays text only.
+- **No mark in the hero.** A large metallic nameplate felt obnoxious, an app-icon badge out of place, and a smaller mark heavy on the textured plate. A small stamp after the headline (flat, pressed or a hallmark) was too small to carry the mark. The header already shows the logo, so the hero stays text only. (v1 differs: the mark is pressed into the plate's far end, large and in the plate's own tone. See `app-structure.md`.)
 
 ## Seed card
 
@@ -60,8 +60,8 @@ A failed seed's cover washes out, photo or placeholder alike: cover at 45%, satu
 The card should feel like one rigid, real card, cheaply.
 
 - **Hover:** the card rises 2px (a translate, like the buttons' linear press, never a scale), gains a soft shadow that isn't overdone, and its border goes one step stronger: a token `card-hover-border` (light: the button border; dark: between the button border and the strong border). The border goes further in dark because the shadow barely shows there.
-- **Pressed:** back to rest with a contact shadow.
-- **Motion:** the whole card moves and nothing inside it moves or scales (no cover zoom); ease-out without overshoot, a faster press, whole pixels, the shadow faded through opacity.
+- **Pressed:** nothing more with a mouse, since the click leads on at once and dropping back first read as a bounce (2026-12-27). On touch, which has no hover, a small contact shadow shows that the tap landed.
+- **Motion:** the whole card moves and nothing inside it moves or scales (no cover zoom); ease-out without overshoot, whole pixels, the shadow faded through opacity.
 - **No rest shadow,** so the hover lift reads as the only shadow.
 - **Rejected:** a fill change on hover (the cover can't tint, so only the body would change and the card would read as two parts); a lit edge, a light line on top and a shade at the bottom (barely visible at 1x, and it sits on the cover photo); 3D parallax (overkill).
 

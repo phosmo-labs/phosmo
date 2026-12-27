@@ -31,21 +31,23 @@ import { pictureStyle, TokenPicture } from "./token-picture";
  * A card that lifts: hover raises it 2px, fades a soft shadow in under it and
  * strengthens its border; in dark, where that shadow barely shows, the face
  * also lightens half a step. Nothing inside moves, so it reads as one rigid
- * card. Pressed, it drops back to rest with a contact shadow.
+ * card. A click changes nothing more: it leads to the token at once. Touch has
+ * no hover, so there a press shows a small contact shadow, the one sign that
+ * the tap landed.
  * The shadows sit on two layers under the card and fade through opacity.
  * `cardFace` goes on the card's own box inside.
  */
 export const cardLift = [
   "group/card relative isolate rounded-[calc(var(--radius)+6px)] ease-out",
-  "motion-safe:transition-[translate] motion-safe:duration-normal motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:duration-fast",
-  "before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:shadow-card-lift before:transition-opacity before:duration-normal hover:before:opacity-100 active:before:opacity-0 active:before:duration-fast",
-  "after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:opacity-0 after:shadow-card-contact after:transition-opacity after:duration-normal hover:after:opacity-100 active:after:opacity-100 active:after:shadow-card-press",
+  "motion-safe:transition-[translate] motion-safe:duration-normal motion-safe:hover:-translate-y-0.5",
+  "before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:shadow-card-lift before:transition-opacity before:duration-normal hover:before:opacity-100",
+  "after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:opacity-0 after:shadow-card-contact after:transition-opacity after:duration-normal hover:after:opacity-100 pointer-coarse:active:after:opacity-100 pointer-coarse:active:after:shadow-card-press pointer-coarse:active:after:duration-fast",
   "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring",
 ];
 
 /** The card's box: 1px border inside, 8 from the edge to the content, clipped. */
 export const cardFace =
-  "relative overflow-hidden rounded-[inherit] border bg-surface p-1.75 transition-colors duration-normal ease-out group-hover/card:border-card-hover-border group-hover/card:bg-card-hover group-active/card:duration-fast";
+  "relative overflow-hidden rounded-[inherit] border bg-surface p-1.75 transition-colors duration-normal ease-out group-hover/card:border-card-hover-border group-hover/card:bg-card-hover";
 
 /** A link stretched over the whole card: the card is the link. */
 export const cardLink = "outline-none after:absolute after:inset-0";

@@ -124,11 +124,10 @@
   /* The headline on the plate sits on it like the stamp is pressed into it:
      a soft light line under the letters in light, a soft shade in dark. */
   --plate-text-shade: light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.45));
-  /* The mark pressed into the plate (Figma "Mark / Debossed"): each half a
-     faint fill, a shade inside its top edge and a light line under its
-     bottom edge, as if the light came from above. */
-  --stamp-half: light-dark(rgb(77 84 94 / 0.1), rgb(0 0 0 / 0.16));
-  --stamp-fin: light-dark(rgb(77 84 94 / 0.2), rgb(0 0 0 / 0.3));
+  /* The mark pressed into the plate (Figma "Mark / Debossed"): a faint fill in
+     one tone for both halves, a shade inside each top edge and a light line
+     under each bottom edge, as if the light came from above. */
+  --stamp-fill: light-dark(rgb(77 84 94 / 0.15), rgb(0 0 0 / 0.24));
   --stamp-shade: light-dark(rgb(38 43 51 / 0.45), rgb(0 0 0 / 0.55));
   --stamp-light: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
 
@@ -271,7 +270,8 @@
 
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
      and a light line. "edge" for the colour fills, "edge-neutral" for the
-     secondary, "edge-outline" for the outline's line. In dark the outline's
+     secondary, "edge-tinted" for the tinted accent, "edge-outline" for the
+     outline's line. In dark the outline's
      line sits right under its lighter border, so it stays faint, hover or
      not: any brighter and the two read as a 2px border, and an edge that
      changes on hover makes the button seem to shrink. */
@@ -281,23 +281,25 @@
   --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
-  /* A secondary's edge on the hero's brushed plate, whose greys sit close to
-     the button's. In light a darker ring keeps the near-white button crisp
-     on the light metal, with the secondary's top row and light line. In dark
-     the ring itself is the highlight, a little lighter than a border, and
-     the top only a faint line inside it: a dark top row under a brighter
-     line read as a second, heavier edge across the top. */
-  --color-edge-plate-ring: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.14));
-  --color-edge-plate-top: transparent;
-  --color-edge-plate-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
-  /* The hero's secondary button on the brushed plate: one solid colour that
-     changes on hover, as the primary beside it does. Near white in light
-     and a step above the metal in dark (as surface-raised); hover moves it
-     about as far as the primary's hover moves the blue, darker in light,
-     lighter in dark; pressed under reduced motion, a step below rest. */
-  --color-plate-key: light-dark(var(--neutral-1), var(--neutral-5));
-  --color-plate-key-hover: light-dark(var(--neutral-3), var(--neutral-6));
-  --color-plate-key-pressed: light-dark(var(--neutral-4), var(--neutral-4));
+  /* In light the ring and the line are blue: the secondary's black and white
+     read as a grey rim across the top of a pale blue button. In dark they
+     sit on a deep blue and take its hue. */
+  --color-edge-tinted-top: var(--color-edge-neutral-top);
+  --color-edge-tinted-ring: light-dark(
+    color-mix(in oklab, var(--accent-9) 16%, transparent),
+    rgb(0 0 0 / 0.12)
+  );
+  --color-edge-tinted-line: light-dark(var(--accent-2), rgb(255 255 255 / 0.06));
+  /* Launch and Connect in the header (`barKey`, `barKeyAccent` in
+     components/app/bar-key.ts). In light they have their variant's usual
+     fills. In dark the bar is the page's own near black, which those fills
+     barely left, so both are a step or two lighter. */
+  --color-bar-key: light-dark(var(--neutral-3), var(--neutral-5));
+  --color-bar-key-hover: light-dark(var(--neutral-4), var(--neutral-6));
+  --color-bar-key-pressed: light-dark(var(--neutral-5), var(--neutral-4));
+  --color-bar-key-accent: light-dark(var(--accent-3), var(--accent-4));
+  --color-bar-key-accent-hover: light-dark(var(--accent-4), var(--accent-5));
+  --color-bar-key-accent-pressed: light-dark(var(--accent-5), var(--accent-3));
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the
@@ -370,16 +372,13 @@
     0 24px 48px -12px light-dark(oklch(0% 0 0 / 18%), oklch(0% 0 0 / 60%)),
     0 8px 16px -8px light-dark(oklch(0% 0 0 / 8%), oklch(0% 0 0 / 35%));
   /* A token card on hover (Figma card-lift, card-contact): a soft lift under
-     it plus a tight contact shadow. Pressed, it drops back to rest with only
-     a smaller contact shadow. */
+     it plus a tight contact shadow. Touch has no hover: there a press shows a
+     smaller contact shadow alone. */
   --shadow-card-lift: 0 8px 24px -8px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.6));
   --shadow-card-contact: 0 2px 4px -1px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
   --shadow-card-press: 0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.45));
-  /* The hero's two buttons on the plate: in light, a tight contact shadow
-     plus a short soft one below, there to set the pale key off the pale
-     metal, not as an effect; the primary takes it too, so both sit alike.
-     In dark, none: the secondary's light ring already sets it off the dark
-     metal. */
+  /* The hero's button on the plate: in light, a tight contact shadow plus a
+     short soft one below, so it stands on the pale metal. In dark, none. */
   --shadow-plate-key:
     0 1px 2px light-dark(rgb(16 24 40 / 0.07), transparent),
     0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), transparent);
