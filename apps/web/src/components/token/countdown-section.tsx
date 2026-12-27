@@ -141,9 +141,9 @@ function Step(props: {
 /** Whether bids can come back: only a missed minimum refunds them (docs/design/launch-rules.md). */
 function refundRule(token: CountdownDetails, ended: boolean): string {
   if (token.minimum === undefined)
-    return "The token can launch whatever it raises. Bids aren't refunded.";
+    return "The token can launch whatever it raises. What a bid has spent isn't refunded.";
   if (minimumReached(token))
-    return "The minimum is reached, so the token can launch. Bids aren't refunded.";
+    return "The minimum is reached, so the token can launch. What a bid has spent isn't refunded.";
   return ended
     ? "The minimum wasn't reached, so every bid can be claimed back in full."
     : "If the minimum isn't reached, every bid can be claimed back in full.";

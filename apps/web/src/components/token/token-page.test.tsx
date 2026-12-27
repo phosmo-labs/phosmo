@@ -124,19 +124,29 @@ describe("<TokenPage />", () => {
     const factors = within(score)
       .getAllByRole("listitem")
       .map((item) => spoken(item));
-    expect(factors[0]).toContain("The founders hold 6.5% of the supply together15 of 20");
-    expect(factors[1]).toContain("Every founder: a 90-day cliff, then 60 days of release18 of 25");
-    expect(factors[2]).toContain("A 30-minute countdown: an auction that set the launch price");
-    expect(factors[3]).toContain("212 bidders; the largest put in 4% of the total11 of 15");
-    expect(factors[4]).toContain("50% of the trading fee goes back into the pool10 of 10");
+    expect(factors).toHaveLength(5);
+    expect(factors[0]).toContain("Every founder: a 90-day cliff, then 60 days of release30 of 45");
+    expect(factors[1]).toContain("The founders hold 6.5% of the supply together20 of 30");
+    expect(factors[2]).toContain("50% of the trading fee goes back into the pool15 of 15");
+    expect(factors[4]).toContain("Countdown bonus");
+    expect(factors[4]).toContain("212 bidders; the largest put in 4% of the total+9");
+    expect(score).not.toHaveTextContent("The points add up to");
     expect(score).toHaveTextContent("After launch it can only go up");
   });
 
-  test("a launch without a countdown says so in its two factors", () => {
-    page({ auction: undefined });
+  test("an instant launch's score says nothing of a countdown it never had", () => {
+    page({ auction: undefined, countdown: false, bonus: undefined });
     const score = section("Score");
-    expect(within(score).getByText("Launched at once, without a countdown")).toBeInTheDocument();
-    expect(within(score).getByText("No countdown, so there were no bids")).toBeInTheDocument();
+    expect(within(score).getAllByRole("listitem")).toHaveLength(4);
+    expect(score.textContent).not.toMatch(/countdown|bid/i);
+  });
+
+  test("a capped score says why it is below its points", () => {
+    const [first, second] = testDetails().founders;
+    page({ score: 49, founders: [first, { ...second, lockDays: 0 }] });
+    expect(section("Score")).toHaveTextContent(
+      "The points add up to 84, but a score stops at 49 unless every founder's tokens are locked.",
+    );
   });
 
   test("the founders: role, record, share and lock", () => {

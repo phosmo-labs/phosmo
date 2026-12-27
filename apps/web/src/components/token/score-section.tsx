@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
 import { Badge } from "~/components/ui/badge";
@@ -7,11 +8,11 @@ import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
 import { isPlainClick } from "~/lib/plain-click";
-import { scoreFactors } from "~/lib/score-factors";
+import { countdownBonus, scoreFactors } from "~/lib/score-factors";
 import {
   asCountdown,
   type CountdownDetails,
-  countdownMinutes,
+  foundersLocked,
   type PageToken,
   type ScoreFactorKey,
   scoreHref,
@@ -22,8 +23,10 @@ import { locksSentence } from "./locks";
 import { rows, SectionCard, smallPrint } from "./section-card";
 
 // The score with what makes it up: each factor in a sentence about this
-// token, and its points. During the countdown it is the score so far: two
-// factors depend on the bids, and say that they settle at launch.
+// token, and its points, then the bonus when it had a countdown. An instant
+// launch has no such line, since it isn't missing anything. During the
+// countdown it is the score so far: the bids still decide the founders' share
+// and the bonus, and both say that they settle at launch.
 
 const anchor = "score";
 
@@ -49,6 +52,8 @@ export const scoreLink = {
 export function ScoreSection(props: { token: PageToken }) {
   const level = () => scoreLevel(props.token.score);
   const soFar = () => Boolean(asCountdown(props.token));
+  const points = () =>
+    props.token.factors.reduce((sum, factor) => sum + factor.points, props.token.bonus ?? 0);
   return (
     <SectionCard
       title={soFar() ? "Score so far" : "Score"}
@@ -75,21 +80,12 @@ export function ScoreSection(props: { token: PageToken }) {
         <ul class={cn(rows, "border-t border-border")}>
           <For each={props.token.factors}>
             {(factor) => (
-              <li class="flex items-center justify-between gap-4 py-3 last:pb-0">
-                <div class="min-w-0">
-                  <h3 class="flex items-center gap-1 font-medium">
-                    {scoreFactors[factor.key].name}
-                    <InfoTip label={`About ${scoreFactors[factor.key].name}`} class="-my-0.5">
-                      {scoreFactors[factor.key].text}
-                    </InfoTip>
-                    <Show when={soFar() && settlesAtLaunch(factor.key)}>
-                      <Badge variant="accent" class="ml-1 h-5 rounded-sm px-1.5">
-                        Final at launch
-                      </Badge>
-                    </Show>
-                  </h3>
-                  <p class="text-text-muted">{factorText(factor.key, props.token)}</p>
-                </div>
+              <ScoreRow
+                name={scoreFactors[factor.key].name}
+                tip={scoreFactors[factor.key].text}
+                text={factorText(factor.key, props.token)}
+                open={soFar() && factor.key === "share"}
+              >
                 <div class="flex shrink-0 flex-col-reverse items-end gap-1.5 md:flex-row md:items-center md:gap-4">
                   <span
                     aria-hidden="true"
@@ -107,13 +103,33 @@ export function ScoreSection(props: { token: PageToken }) {
                     {factor.max}
                   </span>
                 </div>
-              </li>
+              </ScoreRow>
             )}
           </For>
+          <Show when={props.token.bonus}>
+            {(bonus) => (
+              <ScoreRow
+                name={countdownBonus.name}
+                tip={`On top of the factors, which reach 100 on their own: ${countdownBonus.used} points for the countdown, and up to ${countdownBonus.spread} for bids spread across many people.`}
+                text={spreadText(props.token)}
+                open={soFar()}
+              >
+                <span class="shrink-0 text-right font-medium tabular-nums">+{bonus()}</span>
+              </ScoreRow>
+            )}
+          </Show>
         </ul>
+        <Show when={points() > props.token.score}>
+          <p class="mt-3 rounded-lg bg-surface-2 px-3.5 py-2.5">
+            The points add up to {points()}, but{" "}
+            {foundersLocked(props.token)
+              ? `a score stops at ${props.token.score}.`
+              : `a score stops at ${props.token.score} unless every founder's tokens are locked.`}
+          </p>
+        </Show>
         <p class={cn(smallPrint, "pt-4")}>
           {soFar()
-            ? "The factors marked “Final at launch” settle when the countdown ends. After launch the score"
+            ? "What is marked “Final at launch” settles when the countdown ends. After launch the score"
             : "The score rates how this token was launched. After launch it"}{" "}
           can only go up: a founder can lengthen a lock, never shorten it. It is not advice, and it
           can't rule out a rug.
@@ -126,12 +142,48 @@ export function ScoreSection(props: { token: PageToken }) {
   );
 }
 
-/** The factors the bids decide; the others are set before the countdown starts. */
-const settlesAtLaunch = (key: ScoreFactorKey) => key === "share" || key === "spread";
+/** A line of the score: what it is, how this token does in it, and its points. */
+function ScoreRow(props: {
+  name: string;
+  tip: string;
+  text: string;
+  /** The bids can still change it; the rest is set before the countdown starts. */
+  open: boolean;
+  children: JSX.Element;
+}) {
+  return (
+    <li class="flex items-center justify-between gap-4 py-3 last:pb-0">
+      <div class="min-w-0">
+        <h3 class="flex items-center gap-1 font-medium">
+          {props.name}
+          <InfoTip label={`About ${props.name}`} class="-my-0.5">
+            {props.tip}
+          </InfoTip>
+          <Show when={props.open}>
+            <Badge variant="accent" class="ml-1 h-5 rounded-sm px-1.5">
+              Final at launch
+            </Badge>
+          </Show>
+        </h3>
+        <p class="text-text-muted">{props.text}</p>
+      </div>
+      {props.children}
+    </li>
+  );
+}
 
 /** Each factor as it stands for a token. */
 const factorText = (key: ScoreFactorKey, token: PageToken) =>
   token.state === "countdown" ? soFarText[key](token) : launchedText[key](token);
+
+/** How a countdown's bids were spread, or are so far. */
+function spreadText(token: PageToken): string {
+  const bids = token.state === "countdown" ? token : token.auction;
+  if (!bids) return "";
+  const { bidders, largest } = bids;
+  const text = `${formatCount(bidders)} ${bidders === 1 ? "bidder" : "bidders"}; the largest put in ${formatPercent(largest)} of the total`;
+  return token.state === "countdown" ? `So far: ${text}` : text;
+}
 
 type FactorTexts<T> = Record<ScoreFactorKey, (token: T) => string>;
 
@@ -159,21 +211,10 @@ const launchedText = {
     token.founders.length === 1
       ? `The founder holds ${formatPercent(sharedOut(token))} of the supply`
       : `The founders hold ${formatPercent(sharedOut(token))} of the supply together`,
-  countdown: (token) =>
-    token.auction
-      ? `A ${token.auction.minutes}-minute countdown: an auction that set the launch price`
-      : "Launched at once, without a countdown",
-  spread: (token) =>
-    token.auction
-      ? `${formatCount(token.auction.bidders)} bidders; the largest put in ${formatPercent(token.auction.largest)} of the total`
-      : "No countdown, so there were no bids",
 } satisfies FactorTexts<TokenDetails>;
 
 const soFarText = {
   ...setTerms,
   share: (token) =>
     `The ${token.founders.length === 1 ? "founder's" : "founders'"} bids have bought ${formatPercent(sharedOut(token))} of the supply so far`,
-  countdown: (token) => `A ${countdownMinutes(token)}-minute auction is running now`,
-  spread: (token) =>
-    `So far: ${formatCount(token.bidders)} ${token.bidders === 1 ? "bidder" : "bidders"}; the largest put in ${formatPercent(token.largest)} of the total`,
 } satisfies FactorTexts<CountdownDetails>;

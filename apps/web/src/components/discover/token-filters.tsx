@@ -1,17 +1,23 @@
 import ArrowDown from "@lucide/solid/icons/arrow-down";
 import ArrowUp from "@lucide/solid/icons/arrow-up";
+import ChevronDown from "@lucide/solid/icons/chevron-down";
 import Flame from "@lucide/solid/icons/flame";
 import Gauge from "@lucide/solid/icons/gauge";
+import Layers from "@lucide/solid/icons/layers";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import List from "@lucide/solid/icons/list";
 import Lock from "@lucide/solid/icons/lock";
 import Sparkles from "@lucide/solid/icons/sparkles";
+import Timer from "@lucide/solid/icons/timer";
 import Trophy from "@lucide/solid/icons/trophy";
+import Zap from "@lucide/solid/icons/zap";
+import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
 import {
   Menu,
   MenuContent,
+  MenuItemIcon,
   MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
@@ -24,13 +30,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip
 import { cn } from "~/lib/cn";
 import {
   firstDirection,
+  type LaunchFilter,
   type SortDirection,
   type TokenChip,
   type TokenFilter,
   type TokenSort,
   type TokenView,
 } from "~/lib/token";
-import { chips, type FilterKey, sortLabel, sorts } from "~/lib/tokens";
+import { chips, type FilterKey, launches, sortLabel, sorts } from "~/lib/tokens";
 
 // Discover's chips: one list at a time, each with its own order. Each says
 // what it lists in a tip on hover or focus; a tap just picks it, so on touch
@@ -117,6 +124,77 @@ export function ChipCaption(props: { filter: TokenFilter; class?: string }) {
     return `Sorted by ${sortLabel(sort).toLowerCase()}. Tap ${chip().label} again to reset.`;
   };
   return <p class={cn("text-sm text-text-muted", props.class)}>{text()}</p>;
+}
+
+/** The bolt and the timer, in the colours they have on every card and token page. */
+const launchIcons = {
+  all: { icon: Layers, color: "text-text-muted" },
+  instant: { icon: Zap, color: "text-signal-instant" },
+  countdown: { icon: Timer, color: "text-signal-countdown" },
+} satisfies Record<LaunchFilter, { icon: typeof Zap; color: string }>;
+
+function LaunchIcon(props: { launch: LaunchFilter }) {
+  return (
+    <Dynamic
+      component={launchIcons[props.launch].icon}
+      aria-hidden="true"
+      class={cn("size-3.5", launchIcons[props.launch].color)}
+    />
+  );
+}
+
+/**
+ * How the listed tokens launched: all of them, at once, or after a countdown.
+ * A menu rather than more chips: a chip is a list with an order of its own,
+ * while this narrows whichever list is open.
+ */
+export function LaunchMenu(props: {
+  launch: LaunchFilter;
+  onChange: (launch: LaunchFilter) => void;
+  /** On a phone the icon stands alone, where the sort menu needs the room. */
+  compact?: boolean;
+  class?: string;
+}) {
+  const option = () => launches.find((l) => l.value === props.launch) ?? launches[0];
+  return (
+    <Menu>
+      {/* The name holds the visible label, so voice control finds it by what it shows. */}
+      <MenuTrigger
+        size="sm"
+        aria-label={`Launch type: ${option().label}`}
+        class={cn("gap-1.5 px-2.5 text-[0.8125rem]", props.class)}
+      >
+        <LaunchIcon launch={option().value} />
+        <span class={props.compact ? "max-sm:sr-only" : undefined}>{option().label}</span>
+        <ChevronDown
+          aria-hidden="true"
+          class={cn("-mr-0.5 size-3.5 text-text-muted", props.compact && "max-sm:hidden")}
+        />
+      </MenuTrigger>
+      <MenuContent align="end" class="min-w-44">
+        <MenuRadioGroup
+          name="launch"
+          value={option().value}
+          onValueChange={(value) => {
+            const picked = launches.find((l) => l.value === value);
+            if (picked) props.onChange(picked.value);
+          }}
+        >
+          <MenuLabel>Launch type</MenuLabel>
+          <For each={launches}>
+            {(l) => (
+              <MenuRadioItem value={l.value} closeOnSelect>
+                <MenuItemIcon>
+                  <LaunchIcon launch={l.value} />
+                </MenuItemIcon>
+                {l.label}
+              </MenuRadioItem>
+            )}
+          </For>
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
+  );
 }
 
 /**

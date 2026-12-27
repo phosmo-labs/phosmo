@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { averageCap } from "~/lib/bid";
+import { scoreFrom } from "~/lib/score-factors";
 import {
   countdownMinutes,
   foundersLocked,
+  type PageToken,
   pairDecimals,
   STRONG_SCORE,
   type Token,
@@ -26,7 +28,11 @@ import {
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
-const filter: TokenFilter = { chip: "trending", q: "" };
+/** A page's points added up, before any cap. */
+const pointsOf = (token: PageToken) =>
+  token.factors.reduce((sum, factor) => sum + factor.points, token.bonus ?? 0);
+
+const filter: TokenFilter = { chip: "trending", launch: "all", q: "" };
 
 const list = (change: Partial<TokenFilter> = {}, limit = 24) =>
   listTokens({ ...filter, ...change }, limit, NOW);
@@ -56,11 +62,15 @@ describe("listTokens", () => {
   test("Strong score keeps the strong band, highest first; Founders locked keeps tokens whose every founder locked", () => {
     const strong = list({ chip: "strong" }).tokens;
     expect(strong.map((token) => token.name).toSorted()).toEqual([
+      "Basalt",
       "Fernling",
       "Glowworm",
       "Hoot",
       "Inkwell",
+      "Mustard",
     ]);
+    // Both kinds of launch can get there.
+    expect(new Set(strong.map((token) => token.countdown))).toEqual(new Set([true, false]));
     for (const token of strong) expect(token.score).toBeGreaterThanOrEqual(STRONG_SCORE);
     const scores = strong.map((token) => token.score);
     expect(scores).toEqual(scores.toSorted((a, b) => b - a));
@@ -68,6 +78,16 @@ describe("listTokens", () => {
     expect(locked.length).toBeGreaterThan(0);
     expect(locked.length).toBeLessThan(15);
     for (const token of locked) expect(foundersLocked(token)).toBe(true);
+  });
+
+  test("the launch type narrows a chip's list and keeps its order", () => {
+    const strong = names({ chip: "strong" });
+    const instant = names({ chip: "strong", launch: "instant" });
+    const countdown = names({ chip: "strong", launch: "countdown" });
+    expect(instant).toEqual(["Mustard", "Basalt"]);
+    expect(countdown).toEqual(strong.filter((name) => !instant.includes(name)));
+    expect(list({ launch: "instant" }).total + list({ launch: "countdown" }).total).toBe(15);
+    expect(names({ launch: "instant", q: "fern" })).toEqual([]);
   });
 
   test("search reads names, tickers and founder names; $ and @ narrow it", () => {
@@ -105,7 +125,14 @@ describe("listTokens", () => {
 
   test("a sort reorders the chip's list without changing which tokens it keeps", () => {
     const strong = list({ chip: "strong", sort: { key: "age", dir: "asc" } }).tokens;
-    expect(strong.map((token) => token.name)).toEqual(["Hoot", "Inkwell", "Glowworm", "Fernling"]);
+    expect(strong.map((token) => token.name)).toEqual([
+      "Basalt",
+      "Hoot",
+      "Mustard",
+      "Inkwell",
+      "Glowworm",
+      "Fernling",
+    ]);
     // The page is cut after sorting, so a sort can bring in tokens Trending's page left out.
     const smallest = listTokens({ ...filter, sort: { key: "mcap", dir: "asc" } }, 3, NOW);
     expect(smallest.tokens.map((token) => token.name)).toEqual(["Soot", "Chalk", "Comet Pals"]);
@@ -168,8 +195,9 @@ describe("the token page", () => {
     );
     expect(token.founders[0].role).toBe("issuer");
 
-    expect(token.factors.reduce((sum, factor) => sum + factor.points, 0)).toBe(token.score);
+    expect(scoreFrom(pointsOf(token), foundersLocked(token))).toBe(token.score);
     expect(token.factors.reduce((sum, factor) => sum + factor.max, 0)).toBe(100);
+    expect(Boolean(token.bonus)).toBe(token.countdown);
     for (const factor of token.factors) expect(factor.points).toBeLessThanOrEqual(factor.max);
 
     expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
@@ -238,7 +266,7 @@ describe("the page of a token in its countdown", () => {
     expect(tokenFromParams(card ?? {})?.id).toBe(id);
     expect(tokenDetails(id, NOW)).toBeUndefined();
 
-    expect(token.factors.reduce((sum, factor) => sum + factor.points, 0)).toBe(token.score);
+    expect(scoreFrom(pointsOf(token), foundersLocked(token))).toBe(token.score);
     for (const factor of token.factors) expect(factor.points).toBeLessThanOrEqual(factor.max);
     expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
     expect(token.feeSplit.every((part) => part.paid === 0n)).toBe(true);

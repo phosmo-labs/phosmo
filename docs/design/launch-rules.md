@@ -84,4 +84,20 @@ The full path was simulated on both networks' live state with `eth_simulateV1`, 
 
 The countdown screen already shows the founders' cap (`FOUNDERS_CAP` in `apps/web/src/lib/token.ts`), so when it changes here, change it there too.
 
-Score weights to test: founder locks 35, founder share 25, countdown 15, LP support 10, bid spread 10, founders declared 5. A launch without a countdown can reach 75 at most, just Strong. Founders who hold tokens with no lock cap the score at 49. A founder can lengthen a lock after launch, and the score then rises, so it isn't final at launch.
+### Score
+
+How the score is put together was decided 27 December 2026; the numbers are values to test. They live in `apps/web/src/lib/score-factors.ts`, so when one changes here, change it there too.
+
+| Part              | Most points |
+| ----------------- | ----------- |
+| Founder locks     | 45          |
+| Founder share     | 30          |
+| LP support        | 15          |
+| Founders declared | 10          |
+| Countdown bonus   | 10 on top   |
+
+- **The same four factors for every launch, and they reach 100.** An instant launch and a countdown are two kinds of launch, not a worse and a better one. The first weights gave 25 of the 100 points to things only a countdown has, so an instant launch needed everything else in full to be just Strong.
+- **A countdown adds a bonus:** 5 points for having one, and up to 5 for bids spread across many people. It still rewards the auction, but it can only lift a launch that is nearly there, not hide a weak one. The spread counts for no more than 5 because one person can bid from several wallets. The total stops at 100.
+- **Founders who hold tokens with no lock cap the score at 49,** with the bonus or without it.
+- A founder can lengthen a lock after launch, and the score then rises, so it isn't final at launch.
+- **Not scored:** a missing picture, which everyone sees anyway, and a name that other tokens have too, which a founder can't prevent.

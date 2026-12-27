@@ -2,11 +2,9 @@
 // tokens of the Figma designs, launched and in countdown. Times are offsets
 // from the request, so ages and countdowns stay live however long the dev
 // server runs. Only src/lib/tokens.ts imports this; the indexer replaces it.
-//
-// Made up here because nothing has settled it yet (docs/open-tasks.md): how
-// much each factor can add to the score (`factorMax`).
 
 import "server-only";
+import { countdownBonus, scoreFactors, scoreFrom } from "~/lib/score-factors";
 import {
   type Activity,
   type ChartRange,
@@ -66,28 +64,16 @@ type MockFounder = { name?: string; address?: string; picture?: string; lockDays
 const flat = (hex: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="${hex}"/></svg>`)}`;
 
-/**
- * The most each factor adds, in the page's order: the figures of the Figma
- * design, not a decision. The quick-launch score's weights are still open.
- */
-const factorMax = {
-  share: 20,
-  locks: 25,
-  countdown: 15,
-  spread: 15,
-  support: 10,
-  declared: 15,
-} satisfies Record<ScoreFactorKey, number>;
+/** Points per factor, in `scoreFactors`' order. */
+type Points = [locks: number, share: number, support: number, declared: number];
 
-/** Points per factor, in `factorMax`'s order. */
-type Points = [
-  share: number,
-  locks: number,
-  countdown: number,
-  spread: number,
-  support: number,
-  declared: number,
-];
+/** What a mock token's score is made of. */
+type MockScore = {
+  points: Points;
+  /** With a countdown: the part of its bonus that its bids' spread earned. */
+  spread?: number;
+  founders: Pick<MockFounder, "lockDays">[];
+};
 
 /** What the token page shows beyond the card; anything left out is made up from the name. */
 type MockPage = {
@@ -118,8 +104,9 @@ type MockToken = {
   art?: string;
   /** The picture's colour; tokens without a picture take one from their address. */
   color?: string;
-  /** The score is their sum. */
+  /** The score is their sum with the countdown's bonus, under the caps (`scoreFrom`). */
   points: Points;
+  spread?: number;
   /** In whole units of the pair token. */
   marketCap: number;
   change1h: number;
@@ -140,7 +127,8 @@ const tokens: MockToken[] = [
     ticker: "FERN",
     art: "moss",
     color: "#7fa23c",
-    points: [15, 18, 15, 11, 10, 15],
+    points: [32, 23, 15, 10],
+    spread: 4,
     marketCap: 231_400,
     change1h: 0.024,
     change24h: 0.217,
@@ -179,7 +167,8 @@ const tokens: MockToken[] = [
     ticker: "HOOT",
     art: "driftwood",
     color: "#d98b45",
-    points: [18, 18, 15, 15, 0, 15],
+    points: [32, 27, 0, 10],
+    spread: 5,
     marketCap: 108_200,
     change1h: -0.006,
     change24h: 0.031,
@@ -195,7 +184,8 @@ const tokens: MockToken[] = [
     ticker: "GLOW",
     art: "lumen",
     color: "#2f7bff",
-    points: [16, 22, 15, 6, 5, 15],
+    points: [40, 24, 8, 10],
+    spread: 2,
     marketCap: 38_500,
     change1h: 0.011,
     change24h: 0.077,
@@ -209,7 +199,7 @@ const tokens: MockToken[] = [
   {
     name: "Mustard",
     ticker: "MUST",
-    points: [19, 21, 0, 0, 10, 15],
+    points: [37, 29, 15, 10],
     marketCap: 67_100,
     change1h: 0.003,
     change24h: 0.049,
@@ -225,7 +215,8 @@ const tokens: MockToken[] = [
     ticker: "SKIP",
     art: "pebble",
     color: "#8fa3b5",
-    points: [18, 0, 15, 14, 0, 15],
+    points: [0, 27, 0, 10],
+    spread: 5,
     marketCap: 21_400,
     change1h: 0.058,
     change24h: 0.124,
@@ -240,7 +231,7 @@ const tokens: MockToken[] = [
   {
     name: "Quarry",
     ticker: "QRRY",
-    points: [19, 19, 0, 0, 0, 15],
+    points: [34, 29, 0, 10],
     marketCap: 17_000,
     change1h: -0.004,
     change24h: 0.012,
@@ -256,7 +247,7 @@ const tokens: MockToken[] = [
     ticker: "KNDL",
     art: "ember-club",
     color: "#e8743b",
-    points: [15, 6, 0, 0, 10, 15],
+    points: [11, 23, 15, 10],
     marketCap: 7_300,
     change1h: -0.031,
     change24h: -0.082,
@@ -272,7 +263,8 @@ const tokens: MockToken[] = [
     ticker: "INK",
     art: "quill",
     color: "#d8c39a",
-    points: [12, 23, 15, 7, 5, 15],
+    points: [41, 18, 8, 10],
+    spread: 2,
     marketCap: 45_200,
     change1h: 0.002,
     change24h: 0.006,
@@ -292,7 +284,7 @@ const tokens: MockToken[] = [
     ticker: "SATL",
     art: "orbit",
     color: "#3563e9",
-    points: [18, 0, 0, 0, 0, 15],
+    points: [0, 27, 0, 10],
     marketCap: 9_300,
     change1h: -0.019,
     change24h: -0.024,
@@ -306,7 +298,7 @@ const tokens: MockToken[] = [
   {
     name: "Seagrass",
     ticker: "SGRS",
-    points: [17, 0, 0, 0, 0, 15],
+    points: [0, 26, 0, 10],
     marketCap: 11_800,
     change1h: -0.046,
     change24h: -0.153,
@@ -322,7 +314,8 @@ const tokens: MockToken[] = [
     ticker: "CMET",
     art: "nova-pals",
     color: "#c86bd9",
-    points: [6, 4, 15, 9, 0, 15],
+    points: [7, 9, 0, 10],
+    spread: 3,
     marketCap: 6_400,
     change1h: -0.009,
     change24h: -0.009,
@@ -341,7 +334,7 @@ const tokens: MockToken[] = [
   {
     name: "Soot",
     ticker: "SOOT",
-    points: [14, 0, 0, 0, 0, 15],
+    points: [0, 21, 0, 10],
     marketCap: 2_900,
     change1h: -0.125,
     change24h: -0.31,
@@ -357,7 +350,7 @@ const tokens: MockToken[] = [
   {
     name: "Basalt",
     ticker: "BSLT",
-    points: [20, 18, 0, 0, 10, 15],
+    points: [32, 30, 15, 10],
     marketCap: 14_600,
     change1h: 0.017,
     change24h: 0.042,
@@ -374,7 +367,7 @@ const tokens: MockToken[] = [
   {
     name: "Pewter",
     ticker: "PWTR",
-    points: [17, 5, 0, 0, 0, 15],
+    points: [9, 26, 0, 10],
     marketCap: 8_900,
     change1h: 0.005,
     change24h: -0.018,
@@ -391,7 +384,8 @@ const tokens: MockToken[] = [
   {
     name: "Chalk",
     ticker: "CHLK",
-    points: [8, 19, 15, 4, 0, 15],
+    points: [34, 12, 0, 10],
+    spread: 1,
     marketCap: 5_200,
     change1h: 0.036,
     change24h: 0.093,
@@ -411,8 +405,8 @@ type MockCountdown = {
   name: string;
   ticker: string;
   pair: Pair;
-  /** The score so far is their sum. */
   points: Points;
+  spread: number;
   /** Amounts in whole units of the pair token, from here on. */
   bids: number;
   bidders: number;
@@ -443,7 +437,8 @@ const countdowns: MockCountdown[] = [
     name: "Tidepool",
     ticker: "TIDE",
     pair: "MON",
-    points: [15, 10, 15, 9, 10, 15],
+    points: [18, 23, 15, 10],
+    spread: 3,
     bids: 4_820,
     bidders: 38,
     newBidders: 6,
@@ -482,7 +477,8 @@ const countdowns: MockCountdown[] = [
     name: "Larkspur",
     ticker: "LARK",
     pair: "MON",
-    points: [18, 18, 15, 10, 5, 15],
+    points: [32, 27, 8, 10],
+    spread: 3,
     bids: 1_960,
     bidders: 21,
     newBidders: 4,
@@ -501,7 +497,8 @@ const countdowns: MockCountdown[] = [
     name: "Bramble",
     ticker: "BRMB",
     pair: "USDC",
-    points: [16, 8, 15, 4, 0, 15],
+    points: [14, 24, 0, 10],
+    spread: 1,
     bids: 2_140,
     bidders: 9,
     newBidders: 5,
@@ -522,7 +519,8 @@ const countdowns: MockCountdown[] = [
     name: "Saltmarsh",
     ticker: "SALT",
     pair: "MON",
-    points: [14, 12, 15, 7, 0, 15],
+    points: [22, 21, 0, 10],
+    spread: 2,
     bids: 1_310,
     bidders: 14,
     newBidders: 14,
@@ -541,7 +539,8 @@ const countdowns: MockCountdown[] = [
     name: "Cinder",
     ticker: "CNDR",
     pair: "MON",
-    points: [12, 0, 15, 4, 0, 15],
+    points: [0, 18, 0, 10],
+    spread: 1,
     bids: 420,
     bidders: 5,
     newBidders: 5,
@@ -587,15 +586,21 @@ function toToken(mock: MockToken, now: number): Token {
     volume24h: units(mock.volume24h),
     holders: mock.holders,
     holders24h: mock.holders24h,
-    score: scoreOf(mock.points),
+    score: scoreOf(mock),
     launchedAt: new Date(now - mock.age).toISOString(),
     countdown: mock.countdown,
-    lpSupport: mock.points[4] > 0,
+    lpSupport: mock.points[2] > 0,
     founders: mock.founders.map((founder, index) => toFounder(founder, mock.name, index)),
   };
 }
 
-const scoreOf = (points: Points) => points.reduce((sum, part) => sum + part);
+const toBonus = ({ spread }: MockScore) =>
+  spread === undefined ? undefined : countdownBonus.used + spread;
+
+function scoreOf(mock: MockScore): number {
+  const points = mock.points.reduce((sum, part) => sum + part, toBonus(mock) ?? 0);
+  return scoreFrom(points, foundersLocked(mock));
+}
 
 function toCountdown(mock: MockCountdown, now: number): CountdownToken {
   const launchesAt = now + mock.left;
@@ -608,7 +613,7 @@ function toCountdown(mock: MockCountdown, now: number): CountdownToken {
     pair: mock.pair,
     bids: units(mock.bids, mock.pair),
     bidders: mock.bidders,
-    score: scoreOf(mock.points),
+    score: scoreOf(mock),
     startsAt: new Date(launchesAt - mock.window).toISOString(),
     launchesAt: new Date(launchesAt).toISOString(),
   };
@@ -659,13 +664,25 @@ const keep = {
   locked: (token) => foundersLocked(token),
 } satisfies Record<TokenFilter["chip"], (token: Token) => boolean>;
 
+// The launch menu narrows whichever list the chip picked.
+const launched = {
+  all: () => true,
+  instant: (token) => !token.countdown,
+  countdown: (token) => token.countdown,
+} satisfies Record<TokenFilter["launch"], (token: Token) => boolean>;
+
 export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
   const sort = sortOf(filter);
   const sign = sort.dir === "desc" ? 1 : -1;
   const order: Order = (a, b) => sign * columns[sort.key](a, b) || trending(a, b);
   const matches = tokens
     .map((mock) => toToken(mock, now))
-    .filter((token) => keep[filter.chip](token) && matchesSearch(token, filter.q))
+    .filter(
+      (token) =>
+        keep[filter.chip](token) &&
+        launched[filter.launch](token) &&
+        matchesSearch(token, filter.q),
+    )
     .sort(order);
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
@@ -805,7 +822,7 @@ function toHolders(mock: MockToken, founders: TokenFounder[], pool: string): Hol
 /**
  * The fee's split: LP support's part, then the founders by their share, then a
  * team wallet. Half to the pool is the default, and takes all of LP support's
- * points here; how less scores isn't settled. `paid` is all of it so far, in
+ * points here; how less scores isn't settled, so it is in steps of 5%. `paid` is all of it so far, in
  * whole pair tokens.
  */
 function toFeeSplit(
@@ -813,7 +830,7 @@ function toFeeSplit(
   founders: TokenFounder[],
   paid: number,
 ): FeeShare[] {
-  const support = mock.points[4] / 20;
+  const support = Math.round((mock.points[2] / scoreFactors.support.max) * 10) / 20;
   const team = mock.teamFee ?? 0;
   const held = founders.reduce((sum, founder) => sum + founder.share, 0);
   let left = 1 - support - team;
@@ -830,10 +847,10 @@ function toFeeSplit(
   return split.map((part) => ({ ...part, paid: units(Math.round(paid * part.share)) }));
 }
 
-const factorKeys = Object.keys(factorMax) as ScoreFactorKey[];
+const factorKeys = Object.keys(scoreFactors) as ScoreFactorKey[];
 
 const toFactors = (points: Points): ScoreFactor[] =>
-  factorKeys.map((key, index) => ({ key, points: points[index], max: factorMax[key] }));
+  factorKeys.map((key, index) => ({ key, points: points[index], max: scoreFactors[key].max }));
 
 const placeholderAbout = (name: string) => [
   `${name} is a mock token for building this page. Here its founders say what it is and what the trading fees pay for.`,
@@ -871,6 +888,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
         })
       : undefined,
     factors: toFactors(mock.points),
+    bonus: toBonus(mock),
     feeSplit: toFeeSplit(
       { ...mock, teamFee: page.teamFee },
       founders,
@@ -950,7 +968,7 @@ export function countdownDetails(id: string, now = Date.now()): CountdownDetails
     ...toCountdown(mock, now),
     state: "countdown",
     countdown: true,
-    lpSupport: mock.points[4] > 0,
+    lpSupport: mock.points[2] > 0,
     founders,
     raised: units(mock.raised, mock.pair),
     minimum: mock.minimum === undefined ? undefined : units(mock.minimum, mock.pair),
@@ -960,6 +978,7 @@ export function countdownDetails(id: string, now = Date.now()): CountdownDetails
     startCap: units(mock.startCap, mock.pair),
     steps: toSteps(mock, now),
     factors: toFactors(mock.points),
+    bonus: toBonus(mock),
     feeSplit: toFeeSplit(mock, founders, 0),
     activity: toBids(mock, founders, now),
     about: mock.about ?? placeholderAbout(mock.name),

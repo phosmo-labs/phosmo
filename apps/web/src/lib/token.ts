@@ -88,7 +88,7 @@ export type CountdownToken = {
 };
 
 /** Every founder's share is locked for some time after launch. */
-export function foundersLocked(token: Pick<Token, "founders">): boolean {
+export function foundersLocked(token: { founders: Pick<Founder, "lockDays">[] }): boolean {
   return token.founders.length > 0 && token.founders.every((founder) => founder.lockDays > 0);
 }
 
@@ -174,7 +174,7 @@ export type TokenFounder = Founder & {
   past: { launches: number; trading: number };
 };
 
-export type ScoreFactorKey = "share" | "locks" | "declared" | "countdown" | "spread" | "support";
+export type ScoreFactorKey = "locks" | "share" | "support" | "declared";
 
 /** What a factor adds to the score, out of what it can. */
 export type ScoreFactor = { key: ScoreFactorKey; points: number; max: number };
@@ -230,7 +230,10 @@ export type TokenDetails = Omit<Token, "founders"> & {
     /** The largest bidder's part of all bids, as a fraction. */
     largest: number;
   };
+  /** Every launch has the same ones, and they reach 100 on their own. */
   factors: ScoreFactor[];
+  /** The points a countdown adds on top; an instant launch has none to miss. */
+  bonus?: number;
   /** The pool first, then each recipient, largest first. */
   feeSplit: FeeShare[];
   /** The latest first; not all of it. */
@@ -254,7 +257,15 @@ export type TokenDetails = Omit<Token, "founders"> & {
 export type CountdownDetails = CountdownToken &
   Pick<
     TokenDetails,
-    "lpSupport" | "founders" | "factors" | "feeSplit" | "activity" | "about" | "edits" | "links"
+    | "lpSupport"
+    | "founders"
+    | "factors"
+    | "bonus"
+    | "feeSplit"
+    | "activity"
+    | "about"
+    | "edits"
+    | "links"
   > & {
     state: "countdown";
     /** Always: the signals read it from a launched token too. */
@@ -400,8 +411,13 @@ export const chipSort = {
   locked: { key: "new", dir: "desc" },
 } satisfies Record<TokenChip, TokenSort>;
 
+/** How a token launched: at once, or after a countdown. "all" is either. */
+export type LaunchFilter = "all" | "instant" | "countdown";
+
 export type TokenFilter = {
   chip: TokenChip;
+  /** Narrows the chip's list and leaves its order alone. */
+  launch: LaunchFilter;
   /** Name, ticker or founder name; "" for none. */
   q: string;
   /** A column the table sorts by instead of the chip's own order. */

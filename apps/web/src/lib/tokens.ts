@@ -10,6 +10,7 @@ import {
   chipSort,
   type CountdownToken,
   firstDirection,
+  type LaunchFilter,
   type PageToken,
   type SortDirection,
   STRONG_SCORE,
@@ -43,6 +44,7 @@ const PAGE_SIZE = 12;
 
 export const defaultFilter = {
   chip: "trending",
+  launch: "all",
   q: "",
 } satisfies TokenFilter;
 
@@ -61,12 +63,20 @@ export const chips: (Option<TokenChip> & { tip: string })[] = [
   { value: "locked", label: "Founders locked", tip: "Every founder's share is locked." },
 ];
 
+/** How a token launched, for the menu beside the view switch. */
+export const launches: Option<LaunchFilter>[] = [
+  { value: "all", label: "All launches" },
+  { value: "instant", label: "Instant" },
+  { value: "countdown", label: "Countdown" },
+];
+
 /** The filter keys a control sets on its own; the table's sort has its own helpers. */
 export type FilterKey = Exclude<keyof TokenFilter, "sort">;
 
 // The URL keys, and the value each takes. A default leaves its key out.
 const keys = {
   chip: "show",
+  launch: "launch",
   q: "q",
 } as const satisfies Record<FilterKey, string>;
 
@@ -207,7 +217,11 @@ function pick<T extends string>(value: string, options: Option<T>[], fallback: T
  */
 export function filterFromQuery(query: Query): TokenFilter {
   const chip = pick(first(query[keys.chip]), chips, defaultFilter.chip);
-  const filter: TokenFilter = { chip, q: first(query[keys.q]).trim().slice(0, 64) };
+  const filter: TokenFilter = {
+    chip,
+    launch: pick(first(query[keys.launch]), launches, defaultFilter.launch),
+    q: first(query[keys.q]).trim().slice(0, 64),
+  };
   const sort = viewFromQuery(query) === "table" ? sortFromQuery(query, chip) : undefined;
   return sort ? { ...filter, sort } : filter;
 }
