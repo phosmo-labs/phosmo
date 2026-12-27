@@ -81,14 +81,14 @@ describe("<CountdownPage />", () => {
       "100",
     );
     expect(section("Countdown")).toHaveTextContent(
-      "The minimum is reached, so the token can launch. Bids aren't refunded.",
+      "The minimum is reached, so the token can launch. What a bid has spent isn't refunded.",
     );
     expect(section("Countdown")).not.toHaveTextContent("claimed back");
     unmount();
     page({ minimum: undefined });
     expect(section("Countdown")).toHaveTextContent("No minimum raise");
     expect(section("Countdown")).toHaveTextContent(
-      "The token can launch whatever it raises. Bids aren't refunded.",
+      "The token can launch whatever it raises. What a bid has spent isn't refunded.",
     );
     expect(section("Countdown")).not.toHaveTextContent("claimed back");
     expect(screen.queryByRole("progressbar", { name: "Minimum raise" })).not.toBeInTheDocument();
@@ -125,13 +125,13 @@ describe("<CountdownPage />", () => {
     expect(current()).toBe(-1);
   });
 
-  test("the score so far marks the two factors the bids still decide", () => {
+  test("the score so far marks what the bids still decide", () => {
     page();
     const rows = within(section("Score so far")).getAllByRole("listitem");
     const open = rows.filter((item) => item.textContent?.includes("Final at launch"));
     expect(open.map((item) => within(item).getByRole("heading").textContent)).toEqual([
       expect.stringContaining("Founder share"),
-      expect.stringContaining("Bid spread"),
+      expect.stringContaining("Countdown bonus"),
     ]);
     expect(open[0]).toHaveTextContent("The founders' bids have bought 3.5% of the supply so far");
     expect(open[1]).toHaveTextContent("So far: 38 bidders; the largest put in 9% of the total");

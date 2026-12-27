@@ -53,7 +53,9 @@ type TokenListProps = {
   view: TokenView;
   /** An empty state's way out: another chip. */
   onChip: (chip: TokenChip) => void;
-  /** Clears the chip and the search. */
+  /** An empty state's way out of a launch type. */
+  onAllLaunches: () => void;
+  /** Clears the chip, the launch type and the search. */
   onClear: () => void;
   /** A table header or the sort menu asks for another order. */
   onSort: (sort: TokenSort) => void;
@@ -61,9 +63,11 @@ type TokenListProps = {
 
 export function TokenList(props: TokenListProps) {
   const page = createMemo(() => getTokens(props.filter));
-  // The chip and the search, not the view or the sort: switching views keeps
+  // What the list holds, not the view or the sort: switching views keeps
   // the list on screen, and a sort moves the rows it has.
-  const listKey = createMemo(() => JSON.stringify([props.filter.chip, props.filter.q]));
+  const listKey = createMemo(() =>
+    JSON.stringify([props.filter.chip, props.filter.launch, props.filter.q]),
+  );
   const sort = () => sortOf(props.filter);
   const count = () => (page().total === 1 ? "1 token" : `${formatCount(page().total)} tokens`);
   return (
@@ -78,7 +82,14 @@ export function TokenList(props: TokenListProps) {
     >
       <Show
         when={page().total > 0}
-        fallback={<NoTokens filter={props.filter} onChip={props.onChip} onClear={props.onClear} />}
+        fallback={
+          <NoTokens
+            filter={props.filter}
+            onChip={props.onChip}
+            onAllLaunches={props.onAllLaunches}
+            onClear={props.onClear}
+          />
+        }
       >
         <Switch>
           <Match when={props.view === "table"}>
@@ -156,13 +167,28 @@ const empties = {
   { title: string; description: string; action?: { label: string; chip: TokenChip } }
 >;
 
+/** What a chip's list says when it has no token of the picked launch type. */
+const noLaunches = {
+  instant: "No instant launches in this list",
+  countdown: "No countdown launches in this list",
+};
+
 /** A filter or search that found nothing: what it shows, and the way out. */
 export function NoTokens(props: {
   filter: TokenFilter;
   onChip: (chip: TokenChip) => void;
+  onAllLaunches: () => void;
   onClear: () => void;
 }) {
-  const empty = () => empties[props.filter.chip];
+  const empty = () => {
+    const { chip, launch } = props.filter;
+    if (launch === "all") return empties[chip];
+    return {
+      title: noLaunches[launch],
+      description: "Tokens that launched the other way may be in it.",
+      action: { label: "Show all launches", chip: undefined },
+    };
+  };
   return (
     <Show
       when={!props.filter.q}
@@ -194,7 +220,15 @@ export function NoTokens(props: {
           }
         >
           {(action) => (
-            <Button variant="outline" size="sm" onClick={() => props.onChip(action().chip)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const { chip } = action();
+                if (chip) props.onChip(chip);
+                else props.onAllLaunches();
+              }}
+            >
               {action().label}
             </Button>
           )}

@@ -85,6 +85,7 @@ describe("<TableHead /> sortable", () => {
       </Table>
     ));
     const button = screen.getByRole("button", { name: "New (24h)" });
+    expect(button).toHaveAttribute("title", "New holders in the last 24 hours");
     expect(button).toHaveAccessibleDescription("New holders in the last 24 hours, sortable");
     fireEvent.click(button);
     expect(onSort).toHaveBeenCalledTimes(1);

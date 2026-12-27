@@ -19,12 +19,15 @@ describe("filterFromQuery", () => {
   });
 
   test("reads each key, and falls back on values it doesn't know", () => {
-    expect(filterFromQuery({ show: "locked", q: "  fern " })).toEqual({
+    expect(filterFromQuery({ show: "locked", launch: "instant", q: "  fern " })).toEqual({
       chip: "locked",
+      launch: "instant",
       q: "fern",
     });
     // An old link's chip or sort falls back to Trending.
-    expect(filterFromQuery({ show: "today", sort: "newest" })).toEqual(defaultFilter);
+    expect(filterFromQuery({ show: "today", sort: "newest", launch: "seed" })).toEqual(
+      defaultFilter,
+    );
   });
 
   test("takes the first of a repeated key, and caps the search", () => {
@@ -37,6 +40,8 @@ describe("queryFor", () => {
   test("a default drops its key, anything else sets it", () => {
     expect(queryFor("chip", "trending")).toEqual({ show: undefined });
     expect(queryFor("chip", "strong")).toEqual({ show: "strong" });
+    expect(queryFor("launch", "all")).toEqual({ launch: undefined });
+    expect(queryFor("launch", "countdown")).toEqual({ launch: "countdown" });
     expect(queryFor("q", "")).toEqual({ q: undefined });
   });
 
@@ -88,8 +93,8 @@ describe("the table's sort", () => {
 
   test("the chip's own order, an unknown value or the cards leave no sort", () => {
     expect(filterFromQuery({ ...table, show: "top", sort: "mcap" })).toEqual({
+      ...defaultFilter,
       chip: "top",
-      q: "",
     });
     expect(filterFromQuery({ ...table, sort: "newest", dir: "up" }).sort).toBeUndefined();
     expect(filterFromQuery({ sort: "mcap", dir: "asc" }).sort).toBeUndefined();
@@ -123,13 +128,14 @@ describe("the table's sort", () => {
     }
   });
 
-  test("a chip is a list of its own, so picking one drops the sort; a search keeps it", () => {
+  test("a chip is a list of its own, so picking one drops the sort; a search or a launch type keeps it", () => {
     expect(queryFor("chip", "new")).toStrictEqual({
       show: "new",
       sort: undefined,
       dir: undefined,
     });
     expect(queryFor("q", "fern")).toStrictEqual({ q: "fern" });
+    expect(queryFor("launch", "instant")).toStrictEqual({ launch: "instant" });
   });
 
   test("a header click starts a column at its first direction; a second flips it", () => {

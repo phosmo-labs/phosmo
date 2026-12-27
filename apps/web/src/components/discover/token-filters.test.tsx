@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 import type { TokenSort } from "~/lib/token";
 import { defaultFilter } from "~/lib/tokens";
 
-import { ChipCaption, SortMenu, TokenFilters, ViewSwitch } from "./token-filters";
+import { ChipCaption, LaunchMenu, SortMenu, TokenFilters, ViewSwitch } from "./token-filters";
 
 describe("<TokenFilters />", () => {
   test("one chip at a time; the pressed one stays pressed", () => {
@@ -64,6 +64,31 @@ describe("<ChipCaption />", () => {
     expect(
       screen.getByText("Sorted by market cap, largest first. Tap New again to reset."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("<LaunchMenu />", () => {
+  test("names the launch type and picks another", () => {
+    const onChange = vi.fn();
+    render(() => <LaunchMenu launch="all" onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Launch type: All launches" }));
+    flush();
+    const items = screen.getAllByRole("menuitemradio");
+    expect(items.map((item) => item.textContent)).toEqual(["All launches", "Instant", "Countdown"]);
+    expect(items[0]).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(items[1]);
+    flush();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("instant");
+    // One choice, so picking it is done; the sort menu stays open for the order.
+    expect(screen.getByRole("button", { name: "Launch type: All launches" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  test("still says the launch type where only its icon shows", () => {
+    render(() => <LaunchMenu launch="countdown" onChange={() => {}} compact />);
+    expect(screen.getByRole("button", { name: "Launch type: Countdown" })).toBeInTheDocument();
   });
 });
 

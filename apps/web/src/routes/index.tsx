@@ -7,6 +7,7 @@ import { LaneSlot } from "~/components/discover/lane-slot";
 import {
   ChipCaption,
   type FilterChange,
+  LaunchMenu,
   SortMenu,
   TokenFilters,
   ViewSwitch,
@@ -41,16 +42,21 @@ import { showsHero } from "~/lib/wallet";
 export const route = {
   preload: ({ location }) => {
     void (showsCountdowns(location.search) ? getLaunchingSoon() : getTopTokens());
-    void getTokens(filterFromQuery(queryFromSearch(location.search)));
+    void getTokens(filterFromSearch(location.search));
   },
 } satisfies RouteDefinition;
+
+/** The filter in the URL. Without countdowns there is one kind of launch, and no menu to pick it. */
+function filterFromSearch(search: string): TokenFilter {
+  const filter = filterFromQuery(queryFromSearch(search));
+  return showsCountdowns(search) ? filter : { ...filter, launch: defaultFilter.launch };
+}
 
 export default function Discover() {
   const location = useLocation();
   const [, setParams] = useSearchParams();
-  const query = createMemo(() => queryFromSearch(location.search));
-  const filter = createMemo(() => filterFromQuery(query()));
-  const view = createMemo(() => viewFromQuery(query()));
+  const filter = createMemo(() => filterFromSearch(location.search));
+  const view = createMemo(() => viewFromQuery(queryFromSearch(location.search)));
 
   // Each change replaces the history entry and keeps the scroll: Back leaves
   // Discover instead of stepping through every chip.
@@ -63,7 +69,11 @@ export default function Discover() {
     setParams(queryForSort(sort, filter().chip), { replace: true, scroll: false });
   const clearFilters = () =>
     setParams(
-      { ...queryFor("chip", defaultFilter.chip), ...queryFor("q", "") },
+      {
+        ...queryFor("chip", defaultFilter.chip),
+        ...queryFor("launch", defaultFilter.launch),
+        ...queryFor("q", defaultFilter.q),
+      },
       { replace: true, scroll: false },
     );
 
@@ -81,17 +91,26 @@ export default function Discover() {
           id="tokens"
           class="mt-10 flex scroll-mt-18 flex-col gap-4 md:mt-14 md:scroll-mt-20 md:gap-5"
         >
-          {/* One row on a wide screen: heading, filters, view. On a phone the
-            heading shares a row with the view (and the table's sort menu)
-            and the filters go below. On touch, which can't hover for the
-            chips' tips, a line under it all says what the pressed chip lists. */}
+          {/* One row on a wide screen: heading, chips, launch type, view. On a
+            phone the heading shares a row with the launch type and the view
+            (and the table's sort menu), and the chips go below. On touch,
+            which can't hover for the chips' tips, a line under it all says
+            what the pressed chip lists. */}
           <div class="flex flex-col gap-2.5">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
-              <div class="flex items-center justify-between gap-3 lg:contents">
+              {/* Wraps on the narrowest phones, where the table's controls need a row. */}
+              <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 lg:contents">
                 <TokensHeading filter={filter()} />
                 <div class="flex shrink-0 items-center gap-2 lg:order-3">
                   <Show when={view() === "table"}>
                     <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
+                  </Show>
+                  <Show when={showsCountdowns(location.search)}>
+                    <LaunchMenu
+                      launch={filter().launch}
+                      onChange={(launch) => change("launch", launch)}
+                      compact={view() === "table"}
+                    />
                   </Show>
                   <ViewSwitch view={view()} onChange={changeView} />
                 </div>
@@ -104,6 +123,7 @@ export default function Discover() {
             filter={filter()}
             view={view()}
             onChip={(chip) => change("chip", chip)}
+            onAllLaunches={() => change("launch", defaultFilter.launch)}
             onClear={clearFilters}
             onSort={changeSort}
           />
