@@ -38,7 +38,7 @@ export type ButtonProps = Omit<
 };
 
 export const buttonBase =
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-fast ease-out select-none unavailable:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-fast ease-out select-none unavailable:not-data-loading:not-data-pending:cursor-not-allowed unavailable:not-data-loading:opacity-50 data-loading:cursor-progress data-pending:cursor-progress";
 
 // popup-open (tokens.css): the trigger of an open Menu, Popover or Select
 // keeps its hover look, so it reads as the popup's source.
@@ -65,7 +65,7 @@ const variants = {
 const edges = {
   primary: "edge",
   secondary: "edge-neutral",
-  tinted: "edge-neutral",
+  tinted: "edge-tinted",
   outline: "edge-outline",
   // A hovered ghost looks like a secondary: same fill, same edge.
   ghost:

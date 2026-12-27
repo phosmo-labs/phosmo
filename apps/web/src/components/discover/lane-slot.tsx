@@ -116,9 +116,9 @@ function CountdownInfo() {
       <PopoverContent>
         <PopoverTitle>Countdown</PopoverTitle>
         <PopoverDescription>
-          A token can open with a countdown of up to an hour. It is an auction: tokens sell bit by
-          bit and the price follows demand, so early bids usually pay less. If a token misses its
-          minimum raise, every bid can be claimed back.
+          A token can open with a countdown of 15 minutes to 4 hours. It is an auction: tokens sell
+          bit by bit and the price follows demand, so early bids usually pay less. If a token misses
+          its minimum raise, every bid can be claimed back.
         </PopoverDescription>
       </PopoverContent>
     </Popover>

@@ -21,6 +21,7 @@ import { networkInfo } from "~/lib/chains";
 import { cn } from "~/lib/cn";
 import { disconnectWallet, startWallet, type WalletConnection, walletState } from "~/lib/wallet";
 
+import { barKey } from "./bar-key";
 import { ConnectDialog, createConnectOpen } from "./connect-dialog";
 
 // The header's wallet button. Without a wallet it is Connect, which opens the
@@ -51,7 +52,7 @@ export function WalletButton(props: { class?: string }) {
             size="sm"
             aria-label="Connect wallet"
             aria-haspopup="dialog"
-            class={props.class}
+            class={cn(barKey, props.class)}
             onClick={() => setOpen(true)}
           >
             Connect
@@ -98,7 +99,7 @@ function AccountMenu(props: { connection: WalletConnection; class?: string }) {
             variant="secondary"
             size="sm"
             aria-label={`Wallet ${shortenAddress(props.connection.address)}`}
-            class={cn("px-0", accountWidth, props.class)}
+            class={cn(barKey, "px-0", accountWidth, props.class)}
           >
             <Avatar decorative size="sm" address={props.connection.address} class="size-5" />
             <span class="font-mono max-[30rem]:hidden">

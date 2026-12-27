@@ -1,7 +1,8 @@
 /*
  * Self-hosted fonts, latin only (docs/design/typography-decision.md).
- * Phosmo Sans: Zalando Sans with a 45° flag on the 1, built from the
- * Fontsource variable file by ./fonts/phosmo-sans.py. wght 400–900.
+ * Phosmo Sans: Zalando Sans with a 45° flag on the 1 and no slash through the
+ * tabular 0, built from the Fontsource variable file by
+ * ./fonts/phosmo-sans.py. wght 400–900.
  * Preloaded in src/Document.tsx.
  * Commit Mono: 400 and 500, alternates baked in, built by ./fonts/commit-mono.py.
  * Its capitals are 2% shorter than Phosmo Sans's (700 to 714 of 1000), so

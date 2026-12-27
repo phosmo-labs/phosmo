@@ -4,7 +4,7 @@ Decided 2026-12-04 (Timothy); UI font changed 2026-12-07. Commit Mono confirmed 
 
 ## Decision
 
-- **UI font: Phosmo Sans**, which is Zalando Sans with a changed 1 (see "Phosmo Sans" below). Variable, weights 400–900 in the file (400–700 in use), width fixed at 100, upright only. It replaced Instrument Sans, whose `C` and `c` close up too far and hurt readability. Picked on `/dev/ui` against Instrument Sans and Plus Jakarta Sans: Zalando Sans has an open `C`, keeps flat-cut terminals that echo the wordmark (set in Zalando Sans Expanded), and reads airiest at 12–15 px. The earlier worry that it would look like Zalando was dropped: the UI around it does not.
+- **UI font: Phosmo Sans**, which is Zalando Sans with a changed 1 and a plain tabular 0 (see "Phosmo Sans" below). Variable, weights 400–900 in the file (400–700 in use), width fixed at 100, upright only. It replaced Instrument Sans, whose `C` and `c` close up too far and hurt readability. Picked on `/dev/ui` against Instrument Sans and Plus Jakarta Sans: Zalando Sans has an open `C`, keeps flat-cut terminals that echo the wordmark (set in Zalando Sans Expanded), and reads airiest at 12–15 px. The earlier worry that it would look like Zalando was dropped: the UI around it does not.
 - **Mono font: Commit Mono**, with square dots (`cv03`) on. Used only for addresses, tx hashes, the contracts section, signature message previews and code/ABI snippets. Never for amounts, scores or prices (those use Phosmo Sans with tabular figures).
 - **Display accent (optional): Instrument Serif.** One weight only (Regular, plus Italic), no tabular figures. Large sizes only: hero headline, static pages (how it works, score method, risk), launch moments. Never in data, tables, forms, buttons or live numbers. Try it on the hero first, drop it if it does not clearly help. It was picked to pair with Instrument Sans: check it still pairs with Phosmo Sans.
 - **Wordmark: Zalando Sans Expanded Bold**, 17° slant, delivered as an **outlined SVG**. The Expanded font is never loaded in the app.
@@ -19,14 +19,15 @@ Decided 2026-12-04 (Timothy); UI font changed 2026-12-07. Commit Mono confirmed 
 
 ## Phosmo Sans
 
-The Fontsource latin file of Zalando Sans (`@fontsource-variable/zalando-sans`), with two changes, built by `apps/web/src/styles/fonts/phosmo-sans.py`:
+The Fontsource latin file of Zalando Sans (`@fontsource-variable/zalando-sans`), with three changes, built by `apps/web/src/styles/fonts/phosmo-sans.py`:
 
 - **The 1** (with the tabular 1, `¹`, `½` and `¼`): Zalando's flag is a separate bar at three-quarter height, which reads as a step. It becomes a band of the same thickness from the top of the stem down to the left at 45°, to where the bar's tip was. The new points are computed from the old ones, so the flag follows every weight.
+- **The tabular 0 has no slash** (since 2026-12-27). Zalando slashes only this one, and it can't be switched off: the tabular 0 is a glyph of its own (`zero.tf`). It takes the plain 0's outline, centred in the tabular width, so figures still line up. The slash was noise in amounts and prices, where nothing is mistaken for an O; addresses keep it, in Commit Mono.
 - **Tabular figures keep the normal space.** Zalando's `tnum` also swaps the space for a digit-wide one (`space.tf`), which spreads the words in a table and before a token symbol, and `tabular-nums` sits on whole tables, `data` and `time` (`base.css`). So `tabular-nums` can stay on a whole cell or amount.
 
 It is also cut to what the app uses: the weight axis starts at 400 (light weights dropped), and the vertical-text metrics (`vhea`, `vmtx`) are gone. 29 KB instead of 38.
 
-Everything else is the Fontsource file unchanged: checked on 2026-12-07, every other glyph renders pixel for pixel the same at weights 400–900 and 11–48 px. The upstream licence reserves the name "Zalando", so the changed font is named Phosmo Sans; its copyright notice (nameID 0) stays Zalando's.
+Everything else is the Fontsource file unchanged: checked on 2026-12-07, every other glyph renders pixel for pixel the same at weights 400–900 and 11–48 px, and again on 2026-12-27 for the 0 (weights 400–700, on 1× and 2× screens). The upstream licence reserves the name "Zalando", so the changed font is named Phosmo Sans; its copyright notice (nameID 0) stays Zalando's.
 
 - **Build from the Fontsource file, not the official release.** A build from the official variable font had the same outlines and metrics, yet rendered 12, 14 and 16 px text a pixel row shorter.
 - **Check every cut by rendering, not only by outlines.** Two cuts that keep the outlines still changed the rendering in Chrome: dropping the glyph names (`post` format 3, which `pyftsubset` and the subsetter do by default) changed small text (most likely the shorter text of the first build, which dropped them), and ending the weight axis at 700 rescales its deltas, so rounding shifts the weights from 500 up. Ending it at 900 keeps 400–900 exact.

@@ -19,7 +19,9 @@ export type TooltipProps = ComponentProps<typeof SdkTooltip>;
 
 /** `toggleable` for an info button that only shows the tip; `disabled` turns it off. */
 export function Tooltip(props: TooltipProps) {
-  // One delay for the whole app. Once a tooltip is open, the next opens at once.
+  // One delay for the whole app. Once a tooltip is open, the next opens
+  // without it, but still animates: skipping that (ui-sdk's `data-instant`)
+  // made one tip look like it hopped from trigger to trigger.
   return <SdkTooltip delay={400} {...props} />;
 }
 
@@ -44,7 +46,7 @@ export function TooltipContent(props: TooltipContentProps) {
       sideOffset={props.sideOffset ?? 6}
       class={cn(
         floating,
-        "max-w-64 origin-(--transform-origin) rounded-md px-2.5 py-1.5 text-sm shadow-md transition-[opacity,scale] duration-fast ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none data-starting-style:scale-95 data-starting-style:opacity-0",
+        "max-w-64 origin-(--transform-origin) rounded-md px-2.5 py-1.5 text-sm shadow-md transition-[opacity,scale] duration-fast ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
         props.class,
       )}
     />

@@ -1,4 +1,3 @@
-import Compass from "@lucide/solid/icons/compass";
 import Rocket from "@lucide/solid/icons/rocket";
 import { createSignal, For, onSettled } from "solid-js";
 
@@ -10,8 +9,9 @@ import { NetworkMonad, type Web3Icon } from "~/lib/web3-icons";
 
 // Discover's opening for visitors without a wallet: one plate of brushed
 // metal from the logo's materials, the headline, a line on launching and one
-// on what every token shows, then the two ways in, with the mark pressed into
-// the plate's far end on a wide screen. On a phone the second line drops out.
+// on what every token shows, then the one way in: the tokens are right below,
+// so they need no button. The mark is pressed into the plate's far end from
+// 480px; a phone has no room for it beside the text, and drops the second line.
 // Anyone with a wallet skips it, a locked one included (showsHero, lib/wallet.ts).
 //
 // Its Launch button is the page's one primary action, so the header's own
@@ -27,25 +27,7 @@ const networks = [{ name: "Monad", Icon: NetworkMonad }] satisfies {
   Icon: Web3Icon;
 }[];
 
-// 40 tall like the app's md button, in the hero's smaller type.
-const heroButton = "h-10 pr-4.5 pl-4 text-sm [&_svg]:size-4.5 max-md:flex-1";
-
-// A secondary button on the brushed plate: its usual greys sit inside the
-// metal's own range, so it blends in, most of all on hover. Here it is a key
-// in one solid colour (`plate-key`): near white in light, a step above the
-// metal in dark, and on hover a step darker in light and lighter in dark,
-// about as far as the primary's blue moves, through the same colour
-// transition. A press keeps the hover fill (it only sinks), or steps below
-// rest under reduced motion. Its edge is the plate's (`edge-plate-*`): in
-// dark a light ring is the highlight, with only a faint line inside the top.
-// In light a soft shadow (`plate-key`) sets the pale key off the pale metal,
-// and the primary takes it too, so the two keys sit on the plate alike.
-const onPlate = [
-  "shadow-plate-key [--edge-line:var(--color-edge-plate-line)] [--edge-ring:var(--color-edge-plate-ring)] [--edge-top:var(--color-edge-plate-top)]",
-  "bg-plate-key popup-open:bg-plate-key-hover not-unavailable:hover:bg-plate-key-hover motion-safe:not-unavailable:active:bg-plate-key-hover motion-reduce:not-unavailable:active:bg-plate-key-pressed",
-];
-
-export function DiscoverHero(props: { exploreHref: string; class?: string }) {
+export function DiscoverHero(props: { class?: string }) {
   const [passed, setPassed] = createSignal(false);
   let section: HTMLElement | undefined;
 
@@ -68,7 +50,7 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
     <section
       ref={(el) => (section = el)}
       class={cn(
-        "relative flex flex-col gap-4 rounded-2xl plate p-4 md:gap-6 md:rounded-[1.25rem] md:px-9 md:py-7.5",
+        "relative flex flex-col gap-4 rounded-2xl plate p-4 md:gap-5 md:rounded-[1.25rem] md:px-7 md:py-6",
         props.class,
       )}
     >
@@ -96,56 +78,52 @@ export function DiscoverHero(props: { exploreHref: string; class?: string }) {
           </p>
         </div>
       </div>
-      <div class="flex gap-2">
-        <Button
-          href={launchHref}
-          data-hero-launch
-          data-passed={passed() ? "" : undefined}
-          class={cn(heroButton, "shadow-plate-key")}
-        >
-          <Rocket aria-hidden="true" />
-          Launch a token
-        </Button>
-        <Button href={props.exploreHref} variant="secondary" class={cn(heroButton, onPlate)}>
-          <Compass aria-hidden="true" />
-          Explore tokens
-        </Button>
-      </div>
+      {/* 40 tall like the app's md button, in the hero's smaller type. */}
+      <Button
+        href={launchHref}
+        data-hero-launch
+        data-passed={passed() ? "" : undefined}
+        class="h-10 self-start pr-4.5 pl-4 text-sm shadow-plate-key max-[30rem]:self-stretch [&_svg]:size-4.5"
+      >
+        <Rocket aria-hidden="true" />
+        Launch a token
+      </Button>
       <HeroStamp />
     </section>
   );
 }
 
 /**
- * The mark debossed into the plate: each half a faint fill with a shade
- * inside its top edge and a light line under its bottom edge (the stamp
- * tokens). One filter draws both, from each half's own shape.
+ * The mark debossed into the plate, both halves in one tone: a faint fill with
+ * a shade inside the top edge and a light line under the bottom edge (the
+ * stamp tokens). The gap between the halves tells them apart.
  */
 function HeroStamp() {
   return (
     <svg
       viewBox={markViewBox}
       aria-hidden="true"
-      class="pointer-events-none absolute top-1/2 right-18 h-28 w-35 -translate-y-1/2 max-lg:hidden"
+      class="pointer-events-none absolute top-1/2 right-6 h-20 w-25 -translate-y-1/2 max-[30rem]:hidden md:right-14 md:h-25 md:w-31.25"
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <Deboss id="hero-stamp-half" paint="var(--stamp-half)" />
-        <Deboss id="hero-stamp-fin" paint="var(--stamp-fin)" />
+        <Deboss id="hero-stamp" />
       </defs>
-      <path d={markHalf} filter="url(#hero-stamp-half)" />
-      <path d={markFin} transform="translate(5.34 9.26)" filter="url(#hero-stamp-fin)" />
+      <g filter="url(#hero-stamp)">
+        <path d={markHalf} />
+        <path d={markFin} transform="translate(5.34 9.26)" />
+      </g>
     </svg>
   );
 }
 
 /**
- * Presses an opaque shape into the plate: fills it with `paint`, then adds a
+ * Presses an opaque shape into the plate: fills it with the stamp's tone, then adds a
  * light line below its lower edge and a soft shade inside its top edge. The
  * shape is drawn opaque so its alpha is the shape's own coverage, edges
- * anti-aliased; the paint's translucency comes in here, through the flood.
+ * anti-aliased; the tone's translucency comes in here, through the flood.
  */
-function Deboss(props: { id: string; paint: string }) {
+function Deboss(props: { id: string }) {
   return (
     <filter
       id={props.id}
@@ -155,7 +133,7 @@ function Deboss(props: { id: string; paint: string }) {
       height="106%"
       color-interpolation-filters="sRGB"
     >
-      <feFlood style={{ "flood-color": props.paint }} />
+      <feFlood style={{ "flood-color": "var(--stamp-fill)" }} />
       <feComposite in2="SourceAlpha" operator="in" result="fill" />
       {/* The light line: the shape moved down 1.5, outside the shape only. */}
       <feOffset in="SourceAlpha" dy="1.5" result="down" />

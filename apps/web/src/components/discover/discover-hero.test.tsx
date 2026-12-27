@@ -7,15 +7,14 @@ import { launchHref } from "~/lib/token";
 import { DiscoverHero } from "./discover-hero";
 
 describe("<DiscoverHero />", () => {
-  test("the page's heading and its two ways in", () => {
-    render(() => <DiscoverHero exploreHref="#tokens" />);
+  test("the page's heading and its one way in", () => {
+    render(() => <DiscoverHero />);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.getByText("Monad")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Launch a token" })).toHaveAttribute(
-      "href",
-      launchHref,
-    );
-    expect(screen.getByRole("link", { name: "Explore tokens" })).toHaveAttribute("href", "#tokens");
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName("Launch a token");
+    expect(links[0]).toHaveAttribute("href", launchHref);
   });
 
   describe("its Launch and the header's", () => {
@@ -36,7 +35,7 @@ describe("<DiscoverHero />", () => {
           disconnect() {}
         },
       );
-      render(() => <DiscoverHero exploreHref="#tokens" />);
+      render(() => <DiscoverHero />);
       return screen.getByRole("link", { name: "Launch a token" });
     }
 

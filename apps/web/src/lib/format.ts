@@ -134,7 +134,7 @@ export function formatDuration(ms: number, long = false, count: 1 | 2 = 2): stri
 }
 
 /**
- * Time left as a clock, for the last hour of a countdown: "12:41", "0:07",
+ * Time left as a clock, for a countdown of minutes or a few hours: "12:41", "0:07",
  * and with hours "1:02:09". Seconds are cut, never rounded up.
  */
 export function formatClock(ms: number): string {
@@ -157,9 +157,12 @@ export function formatTimeAgo(ms: number, long = false, short = false): string {
   return short ? formatDuration(ms, long, 1) : `${formatDuration(ms, long, 1)} ago`;
 }
 
-/** When the next whole step of a countdown falls: each second in the last hour, else each minute. */
-export function nextTick(msLeft: number): number {
-  const step = msLeft <= 3_600_000 ? 1_000 : 60_000;
+/**
+ * When the next whole step of a countdown falls: each second in the last hour,
+ * else each minute. `seconds` is for a clock, which shows them at any length.
+ */
+export function nextTick(msLeft: number, seconds = false): number {
+  const step = seconds || msLeft <= 3_600_000 ? 1_000 : 60_000;
   return msLeft % step || step;
 }
 

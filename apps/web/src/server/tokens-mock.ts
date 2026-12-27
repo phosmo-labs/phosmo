@@ -543,7 +543,7 @@ const countdowns: MockCountdown[] = [
     spread: 1,
     bids: 420,
     bidders: 5,
-    newBidders: 5,
+    newBidders: 1,
     largest: 0.45,
     raised: 61,
     minimum: 800,
@@ -552,8 +552,8 @@ const countdowns: MockCountdown[] = [
     founders: [{ lockDays: 0, bid: 40, share: 0.001 }],
     releaseDays: 0,
     about: [],
-    window: HOUR,
-    left: 58 * MINUTE + 10_000,
+    window: 4 * HOUR,
+    left: 2 * HOUR + 47 * MINUTE + 10_000,
   },
 ];
 
@@ -882,7 +882,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     liquidity: units(page.liquidity ?? Math.round(mock.marketCap * (0.35 + 0.1 * random()))),
     auction: mock.countdown
       ? (page.auction ?? {
-          minutes: [15, 30, 60][Math.floor(random() * 3)],
+          minutes: [15, 60, 240][Math.floor(random() * 3)],
           bidders: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
           largest: round(0.03 + 0.12 * random(), 2),
         })

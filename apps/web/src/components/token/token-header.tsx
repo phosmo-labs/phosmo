@@ -106,7 +106,7 @@ export function TokenHeader(props: { token: PageToken }) {
           kind="token address"
           whole
           size="inherit"
-          class="shrink-0"
+          class="shrink-0 font-medium"
         />
         <Rule class="max-md:hidden" />
         <Founders token={props.token} class="max-md:hidden" />
@@ -245,14 +245,18 @@ function LaunchKind(props: { token: PageToken }) {
   );
 }
 
-/** A countdown's length, which is an hour at most: "30m", "1h". */
+/** A countdown's length, which is four hours at most: "30m", "1h", "1h 30m". */
 function shortMinutes(minutes: number) {
-  return minutes === 60 ? "1h" : `${minutes}m`;
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(" ");
 }
 
-/** The same in words: "30 minutes", "1 hour". */
+/** The same in words: "30 minutes", "1 hour", "1 hour 30 minutes". */
 function longMinutes(minutes: number) {
-  return minutes === 60 ? "1 hour" : `${minutes} minutes`;
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return [hours && `${hours} hour${hours === 1 ? "" : "s"}`, rest && `${rest} minutes`]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**

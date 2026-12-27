@@ -52,6 +52,16 @@ describe("<Countdown />", () => {
     expect(time).toHaveTextContent("12:40");
   });
 
+  test("a clock over an hour still ticks each second", () => {
+    const { container } = render(() => <Countdown to="2026-12-05T14:47:10Z" clock />);
+    flush();
+    const time = container.querySelector("time");
+    expect(time).toHaveTextContent("2:47:10");
+    vi.advanceTimersByTime(1_000);
+    flush();
+    expect(time).toHaveTextContent("2:47:09");
+  });
+
   test("a suffix reads after the time; the last hour is marked soon", () => {
     const { container } = render(() => (
       <Countdown to="2026-12-05T13:30:00Z" units={1} suffix=" left" ended="Closing" />

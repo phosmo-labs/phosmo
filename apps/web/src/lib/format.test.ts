@@ -109,6 +109,8 @@ describe("formatDuration", () => {
     expect(nextTick(2 * h + 30 * s)).toBe(30 * s);
     expect(nextTick(2 * h)).toBe(m);
     expect(nextTick(10 * m + 250)).toBe(250);
+    // A clock shows its seconds at any length.
+    expect(nextTick(2 * h + 30 * s, true)).toBe(s);
   });
 });
 

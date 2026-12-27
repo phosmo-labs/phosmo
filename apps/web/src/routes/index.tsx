@@ -81,16 +81,13 @@ export default function Discover() {
     <main class="mx-auto flex w-full max-w-[83rem] flex-col px-4 pt-4 pb-16 md:px-6 md:pt-7">
       <Title>Discover - Phosmo</Title>
       <Show when={showsHero()} fallback={<h1 class="sr-only">Discover</h1>}>
-        <DiscoverHero exploreHref="#tokens" class="mb-4 md:mb-7" />
+        <DiscoverHero class="mb-4 md:mb-7" />
       </Show>
       <ListUrl value={() => location.pathname + location.search}>
         <div class="pt-2">
           <LaneSlot countdowns={showsCountdowns(location.search)} />
         </div>
-        <section
-          id="tokens"
-          class="mt-10 flex scroll-mt-18 flex-col gap-4 md:mt-14 md:scroll-mt-20 md:gap-5"
-        >
+        <section class="mt-10 flex flex-col gap-4 md:mt-14 md:gap-5">
           {/* One row on a wide screen: heading, chips, launch type, view. On a
             phone the heading shares a row with the launch type and the view
             (and the table's sort menu), and the chips go below. On touch,

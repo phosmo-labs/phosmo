@@ -94,7 +94,9 @@ export function avatarSquares(seed: string) {
 }
 
 // Sixteen bold shapes on a 24-unit grid, centred on 12,12, each with the
-// turns that read as a different shape: 41 in all. None looks like a control
+// turns that read as a different shape: 41 in all. A lopsided one (triangle,
+// three dots, crescent) is centred by eye: its box in the middle leaves its
+// weight to one side, so it sits most of the way to its centre of mass. None looks like a control
 // (a plus, a cross, a minus, a play), since a face often sits beside buttons.
 const shapes: { d: string; turns: number[]; evenodd?: true }[] = [
   { d: "M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13Z", turns: [0] },
@@ -108,7 +110,7 @@ const shapes: { d: string; turns: number[]; evenodd?: true }[] = [
     turns: [0],
   },
   { d: "M12 4.25 19.75 12 12 19.75 4.25 12Z", turns: [0] },
-  { d: "M12 4.75 19.5 17.5h-15Z", turns: [0, 180] },
+  { d: "M12 3.85 19.5 16.6h-15Z", turns: [0, 180] },
   { d: "M4.75 15a7.25 7.25 0 0 1 14.5 0Z", turns: [0, 90, 180, 270] },
   {
     d: "M12 4.25Q14.25 9.75 19.75 12Q14.25 14.25 12 19.75Q9.75 14.25 4.25 12Q9.75 9.75 12 4.25Z",
@@ -123,12 +125,12 @@ const shapes: { d: string; turns: number[]; evenodd?: true }[] = [
   { d: "M4.75 15.5a7.25 7.25 0 0 1 14.5 0h-3.75a3.5 3.5 0 0 0-7 0Z", turns: [0, 90, 180, 270] },
   { d: "M12 5h7v7a7 7 0 1 1-7-7Z", turns: [0, 90, 180, 270] },
   {
-    d: "M12 5.9a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2ZM14.86 10.85a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2ZM9.14 10.85a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z",
+    d: "M12 5.3a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2ZM14.86 10.25a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2ZM9.14 10.25a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z",
     turns: [0, 180],
   },
   { d: "M4.75 12A9 9 0 0 1 19.25 12A9 9 0 0 1 4.75 12Z", turns: [0, 45, 90, 135] },
   { d: "M7.75 16.25V6.25A10 10 0 0 1 17.75 16.25Z", turns: [0, 90, 180, 270] },
-  { d: "M17.17 6.04A7 7 0 1 0 17.17 17.96A6 6 0 1 1 17.17 6.04Z", turns: [0, 90, 180, 270] },
+  { d: "M18.37 6.04A7 7 0 1 0 18.37 17.96A6 6 0 1 1 18.37 6.04Z", turns: [0, 90, 180, 270] },
 ];
 
 /**

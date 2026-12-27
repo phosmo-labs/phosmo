@@ -31,7 +31,7 @@ export function CountdownSection(props: { token: CountdownDetails }) {
       note={
         <>
           <span class="max-md:hidden">
-            A {countdownMinutes(props.token)}-minute auction, {ended() ? "ended" : "live since"}{" "}
+            A {auctionLength(props.token)} auction, {ended() ? "ended" : "live since"}{" "}
             <LocalTime at={ended() ? props.token.launchesAt : props.token.startsAt} />
           </span>
           <span class="md:hidden">
@@ -82,6 +82,12 @@ export function CountdownSection(props: { token: CountdownDetails }) {
       <MinimumRaise token={props.token} ended={ended()} />
     </SectionCard>
   );
+}
+
+/** The auction's length before the word: "30-minute", "4-hour"; "90-minute" where the hours aren't whole. */
+function auctionLength(token: CountdownDetails) {
+  const minutes = countdownMinutes(token);
+  return minutes % 60 === 0 ? `${minutes / 60}-hour` : `${minutes}-minute`;
 }
 
 /**

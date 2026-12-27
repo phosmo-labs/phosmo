@@ -12,16 +12,16 @@ python3 src/styles/fonts/commit-mono.py
 
 `phosmo-sans.woff2` is Zalando Sans (SIL OFL 1.1, see
 `LICENSE-zalando-sans.txt`): the latin variable file from
-`@fontsource-variable/zalando-sans` 5.3.0 with a 45° flag on the 1 and the
-normal space kept in tabular figures, renamed because the upstream licence
-reserves "Zalando". `phosmo-sans.py` builds it and says what it changes.
+`@fontsource-variable/zalando-sans` 5.3.0 with a 45° flag on the 1, a tabular
+0 without its slash and the normal space kept in tabular figures, renamed
+because the upstream licence reserves "Zalando". `phosmo-sans.py` builds it and says what it changes.
 Run from `apps/web` (fontTools 4.x with `brotli`):
 
 ```bash
 python3 src/styles/fonts/phosmo-sans.py
 ```
 
-Then check on `/dev/ui` that only the 1 looks different: "Phosmo Sans" in
+Then check on `/dev/ui` that only the 1 and the tabular 0 look different: "Phosmo Sans" in
 `docs/design/typography-decision.md`.
 
 After rebuilding either font, compare its rendering with the previous file
