@@ -82,7 +82,7 @@ export function AppHeader() {
   return (
     <header
       ref={(el) => (bar = el)}
-      class="sticky top-0 isolate z-sticky scroll-edge-b border-b bg-bg/80 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) transparency-reduce:bg-bg transparency-reduce:before:hidden"
+      class="sticky top-0 isolate z-header scroll-edge-b border-b bg-bg/80 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-(--bar-blur) transparency-reduce:bg-bg transparency-reduce:before:hidden"
     >
       <div class="mx-auto flex h-14 max-w-[83rem] items-center gap-3 px-4 md:h-16 md:px-6">
         {/* Three columns from 896px, the outer two equal, so the search stays

@@ -197,7 +197,12 @@ function NoWallets() {
                 href={wallet.href}
                 logo={<wallet.Icon variant="background" class={logoClass} />}
                 name={wallet.name}
-                end={<ArrowUpRight aria-hidden="true" class="size-4 text-text-muted" />}
+                end={
+                  <>
+                    <span class="sr-only">(opens in a new tab)</span>
+                    <ArrowUpRight aria-hidden="true" class="size-4 text-text-muted" />
+                  </>
+                }
               />
             </li>
           )}
@@ -215,7 +220,7 @@ function WalletRow(props: {
   logo: JSX.Element;
   name: string;
   end: JSX.Element;
-  /** A link to the wallet's site instead of a button. */
+  /** A link to the wallet's site, in a new tab, instead of a button. */
   href?: string;
   onClick?: () => void;
 }) {
@@ -225,6 +230,7 @@ function WalletRow(props: {
       href={props.href}
       onClick={props.onClick}
       class="h-12 w-full px-3 shadow-xs [&>span]:w-full [&>span]:gap-3"
+      {...(props.href ? { target: "_blank", rel: "noreferrer" } : {})}
     >
       {props.logo}
       <span class="min-w-0 flex-1 truncate text-start">{props.name}</span>
