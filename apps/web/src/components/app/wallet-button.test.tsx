@@ -133,11 +133,16 @@ describe("connecting", () => {
     render(() => <WalletButton />);
     const dialog = await openDialog();
     expect(await within(dialog).findByText(/No wallet found in this browser/)).toBeInTheDocument();
-    expect(within(dialog).getByRole("link", { name: "MetaMask" })).toHaveAttribute(
-      "href",
-      "https://metamask.io/download",
-    );
-    expect(within(dialog).getByRole("link", { name: "Rabby" })).toBeInTheDocument();
+    // In a new tab: this page stays, to be reloaded once the wallet is there.
+    for (const [name, href] of [
+      [/^MetaMask.*opens in a new tab/, "https://metamask.io/download"],
+      [/^Rabby.*opens in a new tab/, "https://rabby.io"],
+    ] as const) {
+      const link = within(dialog).getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noreferrer");
+    }
   });
 
   test("a wallet that only sets window.ethereum still connects", async () => {

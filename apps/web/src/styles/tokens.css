@@ -383,9 +383,13 @@
     0 1px 2px light-dark(rgb(16 24 40 / 0.07), transparent),
     0 2px 4px -2px light-dark(rgb(16 24 40 / 0.06), transparent);
 
-  /* Layers: dropdown < sticky < overlay < dialog < toast < tooltip. */
+  /* Layers: dropdown < sticky < header < overlay < dialog < toast < tooltip.
+     The app header stays above whatever else sticks, like the token page's
+     bar at the bottom of a phone, which scrolls up under it before a footer
+     taller than the screen. */
   --z-index-dropdown: 10;
   --z-index-sticky: 20;
+  --z-index-header: 25;
   --z-index-overlay: 30;
   --z-index-dialog: 40;
   --z-index-toast: 50;

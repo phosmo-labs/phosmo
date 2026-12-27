@@ -31,6 +31,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 ## Fonts
 
 - **Instrument Serif**: use it at all, and does it pair with Phosmo Sans? Try it on the hero first. → `design/typography-decision.md`
+- **A slashed zero as an option, and maybe no mono font**: Phosmo Sans has only the plain tabular 0 now; the build drops Zalando's slashed one. If a place ever needs it, keep both in the file, the plain one as the default and the slashed one behind the standard `zero` feature, which CSS turns on with `font-variant-numeric: slashed-zero`. It would also be the first step to dropping Commit Mono and setting addresses, hashes and code in Phosmo Sans, which saves its files. Compare the two on real addresses first: only the digits are tabular in Phosmo Sans, so the letters a to f would keep different widths and addresses under each other wouldn't line up. When a place needs the slash, or the fonts get another look. → `design/typography-decision.md`; `apps/web/src/styles/fonts/phosmo-sans.py`
 
 ## Product
 
