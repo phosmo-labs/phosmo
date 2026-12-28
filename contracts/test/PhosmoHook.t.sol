@@ -373,16 +373,17 @@ contract PhosmoHookTest is PhosmoTest {
         // The trade itself doesn't count yet: the slow price follows the price before a trade.
         assertEq(hook.poolOf(token).slowTick, start);
 
-        vm.roll(block.number + 30);
+        vm.roll(block.number + 150);
+        int24 risen = start - 150 * int24(hook.slowTicksPerBlock());
         buyFor(trader, token, 1 ether);
-        assertEq(hook.poolOf(token).slowTick, start - 300);
+        assertEq(hook.poolOf(token).slowTick, risen);
         // Once per block.
         buyFor(trader, token, 1 ether);
-        assertEq(hook.poolOf(token).slowTick, start - 300);
+        assertEq(hook.poolOf(token).slowTick, risen);
 
         sell(trader, token, bought * 99 / 100);
         int24 low = tickOf(token);
-        assertGt(low, start - 300);
+        assertGt(low, risen);
         vm.roll(block.number + 1);
         buyFor(trader, token, 1 ether);
         assertEq(hook.poolOf(token).slowTick, low);
@@ -602,7 +603,7 @@ contract PhosmoHookTest is PhosmoTest {
 
         buyFor(trader, token, 100_000 ether);
         assertLt(tickOf(token), tick - 200);
-        vm.roll(block.number + 20);
+        vm.roll(block.number + 100);
         assertGt(hook.addSupport(token), 0);
     }
 

@@ -28,7 +28,7 @@ library Launchpad {
             tradingFee: 5_000, // 0.5%
             firstBuyFee: 990_000, // 99%
             sniperBlocks: 50, // about 15 seconds
-            slowTicksPerBlock: 10 // 0.1%
+            slowTicksPerBlock: 2 // 0.02%
         });
     }
 

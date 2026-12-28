@@ -85,7 +85,6 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 The instant launch is built and tested, but not audited and not deployed.
 
-- **Slow price's rise**: the pool's share of the fees becomes a bid under a "slow price", which rises by at most 0.1% per block. When a lot of fee money waits, a pump held for half a minute or more can earn some of it. 0.02% makes that far harder, and support then follows a real climb later. Decide the value before the testnet deployment; it is one line. → `design/contracts.md`, "How the pool's share gets into the pool"; `contracts/script/Launchpad.sol`
 - **A service that calls `addSupport`**: anyone can move the waiting fees into the locked pool, but nobody has to. Run something that does it for every token, often enough that little waits: it helps holders and leaves a pump nothing to earn. Before mainnet. → `design/contracts.md`
 - **Owner and treasury**: decide which addresses they are, for example a multisig, and who updates the launch fee and the starting market cap as MON's price moves. Both are amounts in MON and drift away from $1 and $4,000 by themselves. Before mainnet. → `design/contracts.md`, "Values"
 - **Deploy on testnet**: one person with a funded testnet wallet runs the deploy script, then we launch and trade a few tokens and note the gas. → `contracts/README.md`, "Deploying"

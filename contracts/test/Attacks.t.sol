@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {ERC20} from "solady/tokens/ERC20.sol";
+import {FixedPointMathLib} from "solady/utils/FixedPointMathLib.sol";
 
 import {PhosmoTest} from "./utils/PhosmoTest.sol";
 
@@ -52,8 +53,9 @@ contract AttacksTest is PhosmoTest {
     }
 
     /// Held for longer, a pump can pay, because at some point it is the price. The slow price
-    /// limits it: each block of holding puts at most 0.1% of the waiting money at stake, plus
-    /// 0.6% once for rounding, and anyone who sells or calls `addSupport` in between ends it.
+    /// limits it: each block of holding puts at most that block's rise, 0.02% of the waiting money,
+    /// at stake, plus 0.6% once for rounding. Anyone who sells or calls `addSupport` in between
+    /// ends it.
     function testFuzz_aHeldPumpGainsAtMostTheRiseOfTheSlowPrice(
         uint256 snipers,
         uint256 trading,
@@ -62,17 +64,15 @@ contract AttacksTest is PhosmoTest {
         uint256 blocks
     ) public {
         prepare(snipers, trading, holding);
-        blocks = bound(blocks, 1, 1_000);
+        blocks = bound(blocks, 1, 5_000);
         uint256 waiting = hook.poolOf(token).pendingSupport;
         uint256 honest = honestly();
         int256 gain = withPump(bound(pump, 1 ether, 1_000_000 ether), blocks) - int256(honest);
         // 0.01% per tick, compounded, and one more step of 60 ticks: the bid ends at a multiple of
         // that, so the first tick can already move it by a whole step.
-        uint256 most = waiting;
-        for (uint256 i; i < blocks * hook.slowTicksPerBlock() / 10 + 6; ++i) {
-            most += most / 999;
-        }
-        assertLe(gain, int256(most - waiting));
+        uint256 ticks = blocks * hook.slowTicksPerBlock() + 60;
+        uint256 rise = FixedPointMathLib.rpow(1.0001e18, ticks, 1e18) - 1e18;
+        assertLe(gain, int256(FixedPointMathLib.fullMulDivUp(waiting, rise, 1e18)));
     }
 
     /// Pushing the price down first places the bid lower. It costs the attacker and gains nothing.

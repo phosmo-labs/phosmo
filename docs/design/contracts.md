@@ -75,9 +75,9 @@ Two kinds of trade revert:
 
 Fees come in as MON or USDC only, so they can't be added at both sides of the price. `addSupport` places them as a second kind of locked position: a bid that spreads from the starting price up to just under the current price. It makes selling cheaper all the way down, and it can't be taken out either.
 
-Placed at the live price, it could be abused: pump the price, call `addSupport`, sell into the fresh bid. So it uses a **slow price** that the hook keeps. The slow price follows a fall at once, but rises by at most 0.1% per block, about 3.5 minutes on Monad to double. Until the slow price is far enough above the start, the money waits in the hook, where nothing but `addSupport` can use it.
+Placed at the live price, it could be abused: pump the price, call `addSupport`, sell into the fresh bid. So it uses a **slow price** that the hook keeps. The slow price follows a fall at once, but rises by at most 0.02% per block, about 17 minutes on Monad to double. Until the slow price is far enough above the start, the money waits in the hook, where nothing but `addSupport` can use it.
 
-**What the slow price does and doesn't stop.** A pump within one block never pays. One held for longer can, once a lot of money is waiting and nobody else sells or calls `addSupport` in the meantime. Each block it is held puts at most 0.1% of the waiting money at stake, plus 0.6% once for rounding. Locked liquidity is never at stake. The most a pump of 5,000 to 1.5 million MON earned in a simulation, in MON, after its costs:
+**What the slow price does and doesn't stop.** A pump within one block never pays. One held for longer can, once a lot of money is waiting and nobody else sells or calls `addSupport` in the meantime. Each block it is held puts at most 0.02% of the waiting money at stake, plus 0.6% once for rounding. Locked liquidity is never at stake. The most a pump of 5,000 to 1.5 million MON earned in a simulation, in MON, after its costs:
 
 | Rise per block | Waiting | Held 100 blocks (30 s) | 300 blocks | 1,000 blocks (5 min) |
 | -------------- | ------- | ---------------------- | ---------- | -------------------- |
@@ -88,7 +88,7 @@ Placed at the live price, it could be abused: pump the price, call `addSupport`,
 | 0.02%          | 50,000  | loses                  | loses      | 0                    |
 | 0.02%          | 200,000 | loses                  | 64         | 1,795                |
 
-So two things keep it safe: calling `addSupport` often, which leaves little waiting, and a slower rise. The price of a slower rise is that support follows a real climb later.
+**That is why it rises by 0.02%** (decided 28 December 2026) and not by 0.1%, the first proposal. The price is that support follows a real climb later. Calling `addSupport` often helps as much, because it leaves little waiting.
 
 ## Founders
 
@@ -109,7 +109,7 @@ Set in the constructor and fixed for that deployment. They are all in `contracts
 | Trading fee                                 | 0.5%                       |
 | Highest launch fee the owner can set        | 2,000 MON, about $17 today |
 | Founders' combined share                    | 20%                        |
-| Rise of the slow price per block            | 0.1% on Monad              |
+| Rise of the slow price per block            | 0.02% on Monad             |
 | Founders per launch                         | 25                         |
 | Fee recipients per launch, besides the pool | 10                         |
 | Pool's share of the trading fee             | 0% to 100%                 |
