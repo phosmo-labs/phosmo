@@ -16,11 +16,8 @@ export type TokenLinkState = {
   from?: string;
 };
 
-/**
- * The URL of the page the links are on. Discover also sets it for its own
- * lists, to the same URL.
- */
-export const ListUrl = createContext<(() => string) | null>(null);
+/** The URL of the page the links are on. */
+const PageUrl = createContext<(() => string) | null>(null);
 
 /**
  * Tells the token links inside which page they are on. It is around the whole
@@ -29,7 +26,7 @@ export const ListUrl = createContext<(() => string) | null>(null);
  */
 export function TokenLinkOrigin(props: { children: JSX.Element }) {
   const location = useLocation();
-  return <ListUrl value={() => location.pathname + location.search}>{props.children}</ListUrl>;
+  return <PageUrl value={() => location.pathname + location.search}>{props.children}</PageUrl>;
 }
 
 export function TokenLink(props: {
@@ -37,7 +34,7 @@ export function TokenLink(props: {
   class?: string;
   children: JSX.Element;
 }) {
-  const page = useContext(ListUrl);
+  const page = useContext(PageUrl);
   return (
     <a
       href={tokenHref(props.token)}
