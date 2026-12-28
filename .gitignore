@@ -36,3 +36,10 @@ dist-ssr
 .claude/worktrees/
 .claude/settings.local.json
 .vitest/
+
+# Foundry
+contracts/out/
+contracts/out-v4/
+contracts/cache/
+contracts/cache-v4/
+contracts/broadcast/

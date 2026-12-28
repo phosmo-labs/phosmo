@@ -42,7 +42,8 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 | `vp check`                                 | Format, lint and type-check the whole repo                                      |
 | `vp test`                                  | Every app's tests                                                               |
 | `vp run ready`                             | Everything CI should pass: check, all tests, all builds                         |
-| `vp run licenses:check`                    | Every `package.json` licence and Solidity SPDX header matches `LICENSING.md`    |
+| `vp run licenses:check`                    | Licence fields, SPDX headers and contract imports all match `LICENSING.md`      |
+| `vp run contracts:libs --check`            | `contracts/lib` matches its sources (without `--check`: writes it)              |
 | `vp run skills:sync`                       | Refresh the package agent skills in `.claude/skills/` from installed packages   |
 | `vp run fallow:report`                     | Fallow findings for this branch and the whole repo, in `.fallow/report.md`      |
 | `vp outdated -r`                           | Outdated packages across all workspaces                                         |
@@ -50,13 +51,13 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 
 ## Layout
 
-| Path              | What                                                               |
-| ----------------- | ------------------------------------------------------------------ |
-| `apps/web/`       | SolidJS 2.0 web app, start mode with streaming SSR                 |
-| `contracts/`      | Planned: Foundry contracts (Solady), own toolchain and MIT licence |
-| `packages/score/` | Seed score formula, MIT                                            |
-| `packages/abi/`   | Planned: generated ABIs and addresses per chain                    |
-| `indexer/`        | Planned: Envio HyperIndex                                          |
+| Path              | What                                                                |
+| ----------------- | ------------------------------------------------------------------- |
+| `apps/web/`       | SolidJS 2.0 web app, start mode with streaming SSR                  |
+| `contracts/`      | [Instant launch contracts](contracts/README.md), own toolchain, MIT |
+| `packages/score/` | Seed score formula, MIT                                             |
+| `packages/abi/`   | Planned: generated ABIs and addresses per chain                     |
+| `indexer/`        | Planned: Envio HyperIndex                                           |
 
 ## Decisions worth knowing
 

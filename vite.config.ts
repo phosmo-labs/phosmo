@@ -127,6 +127,8 @@ export default defineConfig({
       "fallow:report": { command: "bun scripts/fallow-report.ts", cache: false },
       // Never cached: it reads files a cache key wouldn't cover, such as new .sol files.
       "licenses:check": { command: "bun scripts/check-licenses.ts", cache: false },
+      // Never cached: it downloads the sources, and writes contracts/lib or compares it with them.
+      "contracts:libs": { command: "bun scripts/contract-libs.ts", cache: false },
       // Never cached: it reads the last comparison's git-ignored report.
       "screenshots:report": { command: "bun scripts/screenshot-report.ts", cache: false },
     },

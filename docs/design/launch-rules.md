@@ -4,12 +4,15 @@
 
 ## Decided
 
-- **A countdown is an auction.** Tokens are sold bit by bit over the window, and the price follows demand, so an early bid usually pays less. A bid is a budget, with an optional highest price, and can't be withdrawn. The founder can set a minimum raise. At launch the raised funds and matching tokens open the pool at the auction's final price, which is the token's launch price. If the minimum is missed, every bid can be claimed back. It replaces the first model, where everyone who committed bought at one price. The engine is Uniswap's Continuous Clearing Auction contracts, which are audited and MIT licensed.
-- **A countdown runs 15 minutes at least and 4 hours at most** (decided 27 December 2026; an hour at most before that). The founder picks the length.
-- **Anyone can open the pool, and there is no refund for a late launch.** Once the countdown has ended with its minimum reached, anyone can trigger the launch on our contract. It has no deadline, and a failed attempt can be repeated, so no founder can hold a launch back. Refunds exist only for a missed minimum. The risk we accept: a bug that always blocks the opening would lock the raise, since there is no other way out, so this path needs the heaviest tests and an audit. Rejected: an emergency refund shared out by tokens bought, which pays early bidders too much and late ones too little, and exact refunds, for which our contract would have to hold every bid itself.
+- **Two launch types: instant launch and auction launch** (named 28 December 2026), "Instant" and "Auction" in menus and badges. An instant launch trades from its first block. An auction launch sells tokens in an auction first, and the pool opens when it ends. "Countdown" was the auction's first name; it now means only the clock that shows the time left, because people may wait for a countdown to reach zero and miss the bidding.
+- **Instant launches come first, auctions later** (decided 28 December 2026). Phosmo opens with instant launches only. The auction launch is switched on later, because it is the more complicated one, and then with one fixed length of 1 hour. Its contract enforces that, not only the app. The choice of length below opens up after that.
+- **How the auction works.** Tokens are sold bit by bit over the window, and the price follows demand, so an early bid usually pays less. A bid is a budget, with an optional highest price, and can't be withdrawn. The founder can set a minimum raise. At launch the raised funds and matching tokens open the pool at the auction's final price, which is the token's launch price. If the minimum is missed, every bid can be claimed back. It replaces the first model, where everyone who committed bought at one price. The engine is Uniswap's Continuous Clearing Auction contracts, which are audited and MIT licensed.
+- **An auction runs 15 minutes at least and 4 hours at most** (decided 27 December 2026; an hour at most before that). The founder picks the length, once the fixed hour above is over.
+- **Anyone can open the pool, and there is no refund for a late launch.** Once the auction has ended with its minimum reached, anyone can trigger the launch on our contract. It has no deadline, and a failed attempt can be repeated, so no founder can hold a launch back. Refunds exist only for a missed minimum. The risk we accept: a bug that always blocks the opening would lock the raise, since there is no other way out, so this path needs the heaviest tests and an audit. Rejected: an emergency refund shared out by tokens bought, which pays early bidders too much and late ones too little, and exact refunds, for which our contract would have to hold every bid itself.
 - **The sniper fee goes into the locked pool, not to the founders.** Right after launch, buying costs a high extra fee that falls to the normal trading fee over **50 blocks**. Paid to the founders, it would come back to a founder who snipes their own token from an undeclared wallet.
   - It counts blocks, not seconds: every trade in a block pays the same, and several of Monad's blocks share one timestamp. Monad makes a block every 0.30 s (measured 22 December 2026 over 100,000 blocks), so 50 blocks are about 15 s. The number is set per chain, since block times differ, and checked again before mainnet.
 - **The trading fee is 0.5%.** By default half goes to the founders' recipients and half back into the locked pool (LP support).
+- **Launching costs a flat $1, paid in MON** (decided 28 December 2026), also for a token that pairs with USDC. It goes to Phosmo, which takes no part of the trading fee.
 
 ## What the auction contract does
 
@@ -17,7 +20,7 @@ Read in its source on 22 December 2026; the screens follow it.
 
 - The price can rise or hold, never fall. A new bid's highest price must be above it.
 - A bid is spent evenly over the time left. Once the price passes its highest price it stops buying, and what is left can be taken back, but only after the minimum raise is reached.
-- If the minimum is missed, every bid is refunded in full once the countdown ends.
+- If the minimum is missed, every bid is refunded in full once the auction ends.
 - After a successful auction it has no full refund, which is why a late launch has none (see "Decided").
 - A protocol fee can take a part of the raise, but only if the factory that made the auction names a fee controller. Uniswap's current factories name none, so today they take nothing. See "Monad support".
 - Only the address set as the funds recipient can collect the raise, and only the tokens recipient can collect unsold tokens. Both can be a contract of ours.
@@ -66,7 +69,7 @@ This is the auction's fee only. The v4 PoolManager has its own on trades, which 
 
 The full path was simulated on both networks' live state with `eth_simulateV1`, a read-only call; no transaction was sent. It deployed the v2.1.0 factory at its usual address, ran an auction in MON with two bids over 20 blocks, let an outsider trigger our test contract, and opened a v4 pool with a hook. These held too: outsiders couldn't collect the raise or open the pool themselves, a missed minimum refunded both bids in full, a 10% controller took 10%, a controller without code blocked the raise, and tokens could be claimed before the pool was open.
 
-**Not verified:** a real deployment, and its gas cost; an auction in USDC; swaps through our real hook, which doesn't exist yet; whether Uniswap plans to deploy the auction on Monad itself; what its interface or router will support there.
+**Not verified:** a real deployment, and its gas cost; an auction in USDC; whether Uniswap plans to deploy the auction on Monad itself; what its interface or router will support there.
 
 ### Sources
 
@@ -76,14 +79,14 @@ The full path was simulated on both networks' live state with `eth_simulateV1`, 
 
 ## Starting values, not decided
 
-| Rule                              | Value to test                   |
-| --------------------------------- | ------------------------------- |
-| Sniper fee in the first block     | 99%, falling evenly             |
-| Founders' combined share          | 20% at most                     |
-| Supply with a countdown           | 50% auctioned, 50% for the pool |
-| Starting market cap, no countdown | about $4,000                    |
+| Rule                                | Value to test                   |
+| ----------------------------------- | ------------------------------- |
+| Sniper fee in the first block       | 99%, falling evenly             |
+| Founders' combined share            | 20% at most                     |
+| Supply with an auction              | 50% auctioned, 50% for the pool |
+| Starting market cap, instant launch | about $4,000                    |
 
-The countdown screen already shows the founders' cap (`FOUNDERS_CAP` in `apps/web/src/lib/token.ts`), so when it changes here, change it there too.
+The auction's screen already shows the founders' cap (`FOUNDERS_CAP` in `apps/web/src/lib/token.ts`), so when it changes here, change it there too.
 
 ### Score
 
@@ -95,10 +98,10 @@ How the score is put together was decided 27 December 2026; the numbers are valu
 | Founder share     | 30          |
 | LP support        | 15          |
 | Founders declared | 10          |
-| Countdown bonus   | 10 on top   |
+| Auction bonus     | 10 on top   |
 
-- **The same four factors for every launch, and they reach 100.** An instant launch and a countdown are two kinds of launch, not a worse and a better one. The first weights gave 25 of the 100 points to things only a countdown has, so an instant launch needed everything else in full to be just Strong.
-- **A countdown adds a bonus:** 5 points for having one, and up to 5 for bids spread across many people. It still rewards the auction, but it can only lift a launch that is nearly there, not hide a weak one. The spread counts for no more than 5 because one person can bid from several wallets. The total stops at 100.
+- **The same four factors for every launch, and they reach 100.** An instant launch and an auction launch are two kinds of launch, not a worse and a better one. The first weights gave 25 of the 100 points to things only an auction has, so an instant launch needed everything else in full to be just Strong.
+- **An auction adds a bonus:** 5 points for having one, and up to 5 for bids spread across many people. It still rewards the auction, but it can only lift a launch that is nearly there, not hide a weak one. The spread counts for no more than 5 because one person can bid from several wallets. The total stops at 100.
 - **Founders who hold tokens with no lock cap the score at 49,** with the bonus or without it.
 - A founder can lengthen a lock after launch, and the score then rises, so it isn't final at launch.
 - **Not scored:** a missing picture, which everyone sees anyway, and a name that other tokens have too, which a founder can't prevent.

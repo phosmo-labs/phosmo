@@ -1,0 +1,87 @@
+name: Contracts
+
+# In a workflow of its own, so that only changes to the contracts run it. Before
+# one of its checks is made required, the `paths` have to go: GitHub waits
+# forever for a required check that was skipped this way.
+on:
+  pull_request:
+    paths: &paths
+      - contracts/**
+      - scripts/contract-libs.ts
+      - .github/workflows/contracts.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: contracts
+
+env:
+  # Raised by hand: a new version can format or test differently.
+  FOUNDRY_VERSION: v1.11.0
+
+jobs:
+  test:
+    name: contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: foundry-rs/foundry-toolchain@v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - run: forge fmt --check
+
+      # Fails if a contract is too large to deploy.
+      - run: forge build src --sizes
+
+      - name: Compile Uniswap's PoolManager for the tests
+        run: forge build
+        env:
+          FOUNDRY_PROFILE: v4
+
+      - run: forge test
+
+  # Beside `contracts`, because it reads public endpoints: if only this one
+  # fails, look at the endpoint first.
+  fork:
+    name: contracts on ${{ matrix.network }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [monad, monad-testnet]
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: foundry-rs/foundry-toolchain@v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - run: forge test --fork-url ${{ matrix.network }}
+        env:
+          FOUNDRY_PROFILE: fork
+
+  # The copies in contracts/lib still match the commits they came from.
+  libs:
+    name: contracts/lib
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+
+      - run: vp run contracts:libs --check
+        working-directory: .

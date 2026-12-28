@@ -1,9 +1,13 @@
 // Checks the licence map in LICENSING.md against the files:
 // - every package.json has a `license` field: MIT inside an MIT folder, BUSL-1.1 elsewhere;
 // - every MIT folder that exists has its own LICENSE.txt;
-// - every Solidity file outside contracts/lib/ starts with an SPDX header, MIT under contracts/.
+// - every Solidity file outside contracts/lib/ starts with an SPDX header, MIT under contracts/;
+// - every file our contracts import, directly or not, is MIT too. Some libraries say MIT
+//   themselves but import files that aren't.
 //
 //   vp run licenses:check
+
+import { dirname, join } from "node:path";
 
 // Keep in step with the table in LICENSING.md. Add the claims portal here when it exists.
 const mitFolders = ["contracts", "packages/score", "packages/abi"];
@@ -44,6 +48,38 @@ for (const path of files.filter((p) => p.endsWith(".sol"))) {
   if (!spdx) problems.push(`${path}: first line is not an SPDX-License-Identifier comment`);
   else if (path.startsWith("contracts/") && spdx !== "MIT")
     problems.push(`${path}: SPDX is ${spdx}, expected MIT`);
+}
+
+// Follows the imports from contracts/src. Tests and scripts aren't deployed, so they may use more.
+const foundry = Bun.file(`${root}/contracts/foundry.toml`);
+if (await foundry.exists()) {
+  const config = Bun.TOML.parse(await foundry.text()) as {
+    profile: { default: { remappings: string[] } };
+  };
+  const remappings = config.profile.default.remappings.map((line) => line.split("="));
+  const seen = new Set<string>();
+  const queue = files.filter((path) => /^contracts\/src\/.+\.sol$/.test(path));
+  for (const path of queue) {
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const file = Bun.file(`${root}/${path}`);
+    if (!(await file.exists())) {
+      problems.push(`${path}: imported by a contract, but missing`);
+      continue;
+    }
+    const text = await file.text();
+    const spdx = text.match(/SPDX-License-Identifier: (.+)/)?.[1].trim();
+    if (vendored(path) && spdx !== "MIT")
+      problems.push(`${path}: SPDX is ${spdx}, but our contracts import it, so it must be MIT`);
+    for (const [, target] of text.matchAll(/^\s*import\s[^;]*?["']([^"']+)["']/gm)) {
+      const [prefix, folder] = remappings.find(([from]) => target.startsWith(from)) ?? ["", ""];
+      queue.push(
+        target.startsWith(".")
+          ? join(dirname(path), target)
+          : join("contracts", folder, target.slice(prefix.length)),
+      );
+    }
+  }
 }
 
 if (problems.length) {
