@@ -1,8 +1,8 @@
 // Mock tokens for Discover and the token page until the indexer exists: the
 // tokens of the Figma designs, launched, in countdown and after one that missed
-// its minimum. Times are offsets
-// from the request, so ages and countdowns stay live however long the dev
-// server runs. Only src/lib/tokens.ts imports this; the indexer replaces it.
+// its minimum. Times are offsets from the request, so ages and countdowns stay
+// live however long the dev server runs. Only src/lib/tokens.ts imports this;
+// the indexer replaces it. apps/web/README.md says how to open each state.
 
 import "server-only";
 import { countdownBonus, scoreFactors, scoreFrom } from "~/lib/score-factors";
@@ -576,8 +576,9 @@ type MockMissed = Pick<
 };
 
 // Countdowns that missed their minimum. Discover lists none of them, so their
-// pages open by address only. Between them they show each state of the refund box: Rockrose has a bid to claim
-// back, Sandpiper one already claimed, Mudlark none.
+// pages open by address only (listed in apps/web/README.md). Between them they
+// show each state of the refund box: Rockrose has a bid to claim back,
+// Sandpiper one already claimed, Mudlark none.
 const missed: MockMissed[] = [
   {
     name: "Rockrose",
