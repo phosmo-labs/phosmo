@@ -138,6 +138,15 @@ contract InstantLauncherTest is PhosmoTest {
         assertEq(ERC20(token).balanceOf(address(locks)), 0);
     }
 
+    function test_aFounderCanBuyNothing() public {
+        InstantLauncher.LaunchParams memory p = fullParams(MON);
+        p.founders[1] = InstantLauncher.Founder(partner, 0, 0, 0);
+        address token = launch(p);
+        assertEq(locks.lockOf(token, issuer).amount, 40_000_000e18);
+        assertEq(locks.lockOf(token, partner).amount, 0);
+        assertEq(ERC20(token).balanceOf(partner), 0);
+    }
+
     function test_foundersPayTheTradingFeeButNoSniperFee() public {
         InstantLauncher.LaunchParams memory p = fullParams(MON);
         uint256 before = issuer.balance;

@@ -48,9 +48,9 @@ abstract contract PhosmoTest is Test {
             vm.exists("out-v4/PoolManager.sol/PoolManager.json"),
             "Uniswap's PoolManager isn't built yet. Run `vp run contracts:ready`"
         );
-        // A real date and block. At second 1, a wrong sum can look right.
-        vm.warp(1_800_000_000);
-        vm.roll(100_000_000);
+        // A real date and block. At second 1, or at a round number, a wrong sum can look right.
+        vm.warp(1_800_000_001);
+        vm.roll(99_999_999);
         manager = IPoolManager(
             deployCode("out-v4/PoolManager.sol/PoolManager.json", abi.encode(address(this)))
         );

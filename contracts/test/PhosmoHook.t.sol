@@ -172,6 +172,7 @@ contract PhosmoHookTest is PhosmoTest {
     // The sniper fee
 
     function test_sniperFeeFallsEvenlyOver50Blocks() public {
+        vm.roll(7); // A young chain, to see that only the difference counts.
         address token = launch(basicParams(MON));
         uint256 start = block.number;
         assertEq(hook.buyFee(token, trader), 990_000);
@@ -296,6 +297,22 @@ contract PhosmoHookTest is PhosmoTest {
         assertEq(hook.poolOf(nothing).recipientFees, 5 ether);
         assertEq(hook.poolOf(nothing).pendingSupport, 0);
         assertEq(hook.claim(nothing, issuer), 5 ether);
+
+        // The price has risen, but no fees wait to become support.
+        vm.roll(vm.getBlockNumber() + 5_000);
+        buyFor(trader, nothing, 50_000 ether);
+        vm.roll(vm.getBlockNumber() + 5_000);
+        vm.expectRevert(PhosmoHook.NothingToAdd.selector);
+        hook.addSupport(nothing);
+    }
+
+    /// The smallest sale is worth less than the smallest amount of MON. It goes through, for nothing.
+    function test_sellsDustWithoutAFee() public {
+        address token = launchAndWait(MON);
+        buyFor(trader, token, 1 ether);
+        uint256 held = heldFees(MON);
+        assertEq(sell(trader, token, 1), 0);
+        assertEq(heldFees(MON), held);
     }
 
     // -------------------------------------------------------------------------------------------
@@ -404,6 +421,7 @@ contract PhosmoHookTest is PhosmoTest {
     // The slow price
 
     function test_slowPriceRisesSlowlyAndFallsAtOnce() public {
+        vm.roll(7); // A young chain, to see that only the difference counts.
         address token = launchAndWait(MON);
         int24 start = hook.poolOf(token).startTick;
         uint256 bought = buyFor(trader, token, 200_000 ether);
