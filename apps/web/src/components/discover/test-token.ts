@@ -1,7 +1,7 @@
 // Tokens for the Discover component tests: Fernling of the Figma designs,
-// launched six days before NOW, and Tidepool, in its countdown.
+// launched six days before NOW, and Tidepool, in its auction.
 
-import type { CountdownToken, Token } from "~/lib/token";
+import type { AuctionToken, Token } from "~/lib/token";
 
 export const NOW = new Date("2026-12-14T12:00:00Z");
 
@@ -38,7 +38,7 @@ export function testToken(change: Partial<Token> = {}): Token {
     holders24h: 140,
     score: 84,
     launchedAt: new Date(NOW.getTime() - 6 * DAY).toISOString(),
-    countdown: true,
+    launch: "auction",
     lpSupport: true,
     founders: [
       { address: "0x1111111111111111111111111111111111111111", name: "mossy.eth", lockDays: 90 },
@@ -48,7 +48,7 @@ export function testToken(change: Partial<Token> = {}): Token {
   };
 }
 
-export function testCountdown(change: Partial<CountdownToken> = {}): CountdownToken {
+export function testAuction(change: Partial<AuctionToken> = {}): AuctionToken {
   const launchesAt = NOW.getTime() + 12 * MINUTE + 41_000;
   return {
     id: "monad-0xdef",

@@ -6,12 +6,12 @@ import { NOW, spoken } from "~/components/discover/test-token";
 import * as toasts from "~/components/ui/toast";
 import { formatTime } from "~/lib/format";
 import { createTestWallet } from "~/lib/test-wallet";
-import type { CountdownDetails, WalletBid } from "~/lib/token";
+import type { AuctionDetails, WalletBid } from "~/lib/token";
 import * as tokens from "~/lib/tokens";
 import * as wallet from "~/lib/wallet";
 
 import { BidBox, BidPosition } from "./bid-box";
-import { testCountdownDetails, whole } from "./test-details";
+import { testAuctionDetails, whole } from "./test-details";
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
@@ -41,14 +41,17 @@ const labels = () => screen.getAllByRole("term").map((term) => term.textContent)
 const amountField = () => screen.getByRole("textbox", { name: "Bid for TIDE" });
 const priceField = () => screen.getByRole("textbox", { name: "Highest price" });
 
-const launch = formatTime(new Date(testCountdownDetails().launchesAt));
+const launch = formatTime(new Date(testAuctionDetails().launchesAt));
 const balances = { pair: 84_200_000_000_000_000_000n, token: 0n };
 
 describe("the bid form without a wallet", () => {
   test("says what a bid would buy now; only the button needs a wallet", () => {
-    const { container } = render(() => <BidBox token={testCountdownDetails()} />);
+    const { container } = render(() => <BidBox token={testAuctionDetails()} />);
     flush();
     expect(container).toHaveTextContent("ends in 12:41");
+    expect(container).toHaveTextContent(
+      "Many people can win, not just one. Early bids usually pay less.",
+    );
     expect(row("You get")).toBe("0 TIDE");
     type(amountField(), "25");
     expect(row("You get")).toBe("about 1,900,000 TIDE at this price");
@@ -59,7 +62,7 @@ describe("the bid form without a wallet", () => {
   });
 
   test("a highest price is optional, and has to be above the price now", async () => {
-    render(() => <BidBox token={testCountdownDetails()} />);
+    render(() => <BidBox token={testAuctionDetails()} />);
     type(amountField(), "25");
     expect(priceField()).toHaveAttribute("placeholder", "No limit");
     // On the way to 0.00002: nothing is wrong yet.
@@ -83,9 +86,9 @@ describe("the bid form without a wallet", () => {
     expect(priceField()).toBeValid();
   });
 
-  test("closes once the countdown is over", () => {
+  test("closes once the auction is over", () => {
     vi.setSystemTime(NOW.getTime() + 13 * 60_000);
-    render(() => <BidBox token={testCountdownDetails()} />);
+    render(() => <BidBox token={testAuctionDetails()} />);
     flush();
     expect(screen.getByRole("button", { name: "Bidding has ended" })).toHaveAttribute(
       "aria-disabled",
@@ -104,7 +107,7 @@ describe("the bid form with a wallet", () => {
 
   test("shows the balance, fills it in with Max, and says bidding isn't live", async () => {
     const toast = vi.spyOn(toasts, "toast").mockReturnValue("");
-    render(() => <BidBox token={testCountdownDetails()} />);
+    render(() => <BidBox token={testAuctionDetails()} />);
     await waitFor(() => expect(row("Balance")).toBe("84.2 MON"));
     expect(screen.getByRole("button", { name: "Enter an amount" })).toHaveAttribute(
       "aria-disabled",
@@ -122,7 +125,7 @@ describe("the bid form with a wallet", () => {
     { why: "a highest price the auction passed", amount: "25", price: "0.000009" },
   ])("$why doesn't submit, with Enter either", async ({ amount, price }) => {
     const toast = vi.spyOn(toasts, "toast").mockReturnValue("");
-    render(() => <BidBox token={testCountdownDetails()} />);
+    render(() => <BidBox token={testAuctionDetails()} />);
     await waitFor(() => expect(row("Balance")).toBe("84.2 MON"));
     type(amountField(), amount);
     type(priceField(), price);
@@ -136,7 +139,7 @@ describe("the bid form with a wallet", () => {
   });
 
   test("the position card says there is no bid yet", async () => {
-    render(() => <BidPosition token={testCountdownDetails()} />);
+    render(() => <BidPosition token={testAuctionDetails()} />);
     expect(await screen.findByText("You haven't bid yet.")).toBeInTheDocument();
   });
 });
@@ -155,9 +158,9 @@ describe("the wallet's bid", () => {
     vi.spyOn(tokens, "getWalletBalances").mockResolvedValue(balances);
   });
 
-  const box = async (bid: WalletBid, change: Partial<CountdownDetails> = {}) => {
+  const box = async (bid: WalletBid, change: Partial<AuctionDetails> = {}) => {
     vi.spyOn(tokens, "getWalletBid").mockResolvedValue(bid);
-    render(() => <BidBox token={testCountdownDetails(change)} />);
+    render(() => <BidBox token={testAuctionDetails(change)} />);
     const section = await screen.findByRole("region", { name: "Your bid" });
     flush();
     return section;
@@ -201,7 +204,7 @@ describe("the wallet's bid", () => {
     const section = await box(stopped);
     expect(row("Left over")).toBe("13.2 MON");
     expect(section).toHaveTextContent(
-      "You can take back the 13.2 MON once the minimum raise is reached. If it isn't, you get all 25 MON back after the countdown.",
+      "You can take back the 13.2 MON once the minimum raise is reached. If it isn't, you get all 25 MON back after the auction.",
     );
     expect(within(section).queryByRole("button", { name: /Take back/ })).not.toBeInTheDocument();
   });
@@ -219,7 +222,7 @@ describe("the wallet's bid", () => {
 
   test("takes the place of the position card", async () => {
     vi.spyOn(tokens, "getWalletBid").mockResolvedValue(buying);
-    render(() => <BidPosition token={testCountdownDetails()} />);
+    render(() => <BidPosition token={testAuctionDetails()} />);
     await waitFor(() => expect(screen.queryByText("Your position")).not.toBeInTheDocument());
   });
 });
@@ -253,7 +256,7 @@ describe("connecting a wallet", () => {
 
   test("keeps what was typed, ready to bid", async () => {
     vi.spyOn(tokens, "getWalletBid").mockResolvedValue(null);
-    render(() => <BidBox token={testCountdownDetails()} />);
+    render(() => <BidBox token={testAuctionDetails()} />);
     type(amountField(), "25");
     type(priceField(), "0.00002");
     await connect();
@@ -270,7 +273,7 @@ describe("connecting a wallet", () => {
       spent: whole(5),
       bought: whole(1_000_000),
     });
-    const { container } = render(() => <BidBox token={testCountdownDetails()} />);
+    const { container } = render(() => <BidBox token={testAuctionDetails()} />);
     await connect();
     const section = await screen.findByRole("region", { name: "Your bid" });
     await waitFor(() => expect(container).toContainElement(document.activeElement as HTMLElement));

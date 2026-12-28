@@ -1,7 +1,7 @@
 import { useLocation } from "@solidjs/router";
 import { For } from "solid-js";
 
-import { otherLaneSearch, showsCountdowns } from "~/lib/features";
+import { otherLaneSearch, showsAuctions } from "~/lib/features";
 import { scoreHref } from "~/lib/token";
 import { paths } from "~/router";
 
@@ -115,7 +115,7 @@ const DevLinks = import.meta.env.DEV
             </li>
             <li>
               <a href={`${paths()}${otherLaneSearch(location.search)}`} class={link}>
-                {showsCountdowns(location.search) ? "Show Top tokens" : "Show Launching soon"}
+                {showsAuctions(location.search) ? "Show Top tokens" : "Show Open auctions"}
               </a>
             </li>
           </ul>

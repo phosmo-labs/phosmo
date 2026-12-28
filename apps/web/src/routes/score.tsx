@@ -5,7 +5,7 @@ import { FAIR_FROM, STRONG_FROM } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
 
 // How the score works: what a card's score links to. The four things it looks
-// at and a countdown's bonus, without their weights, which aren't settled yet
+// at and an auction's bonus, without their weights, which aren't settled yet
 // (docs/open-tasks.md), the three levels, and what it doesn't say. Plain
 // words, no formula.
 
@@ -49,10 +49,10 @@ export default function ScorePage() {
       </section>
 
       <section class="flex flex-col gap-3">
-        <h2 class="text-xl font-semibold">Instant launches and countdowns</h2>
+        <h2 class="text-xl font-semibold">Instant and auction launches</h2>
         <p class="text-text-muted">
-          A token can start trading at once, or after a countdown in which anyone can bid. Both are
-          scored on the same four things, and both can reach 100. A countdown adds a small bonus,
+          A token can start trading at once, or after an auction in which anyone can bid. Both are
+          scored on the same four things, and both can reach 100. An auction adds a small bonus,
           since anyone can join before trading starts: some of it for having one, the rest for bids
           that are spread across many people.
         </p>
@@ -74,9 +74,9 @@ export default function ScorePage() {
       </section>
 
       <section class="flex flex-col gap-3">
-        <h2 class="text-xl font-semibold">During a countdown</h2>
+        <h2 class="text-xl font-semibold">During an auction</h2>
         <p class="text-text-muted">
-          A token still in its countdown shows its score so far, since the bids decide its bonus and
+          A token still in its auction shows its score so far, since the bids decide its bonus and
           how much the founders end up with. After launch it can only go up: a founder can lengthen
           a lock, never shorten it.
         </p>

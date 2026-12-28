@@ -5,7 +5,7 @@
 
 import { formatDay, toDecimal } from "~/lib/format";
 import {
-  type CountdownDetails,
+  type AuctionDetails,
   type Pair,
   pairDecimals,
   type Token,
@@ -21,7 +21,7 @@ export type PortfolioToken = Pick<
 >;
 
 /**
- * Where something to claim comes from: a whole bid after a countdown that
+ * Where something to claim comes from: a whole bid after an auction that
  * missed its minimum raise, the rest of a bid that stopped buying, what a bid
  * bought once its token launched, a founder's unlocked tokens, or a founder's
  * part of the trading fee.
@@ -38,9 +38,9 @@ export type Claim = {
   amount?: bigint;
 };
 
-/** A bid in a countdown that still runs. */
+/** A bid in an auction that still runs. */
 export type RunningBid = Pick<WalletBid, "amount" | "spent" | "bought" | "maxCap"> & {
-  token: PortfolioToken & Pick<CountdownDetails, "marketCap" | "raised" | "minimum" | "launchesAt">;
+  token: PortfolioToken & Pick<AuctionDetails, "marketCap" | "raised" | "minimum" | "launchesAt">;
 };
 
 /** A founder's lock: nothing until the cliff ends, then a release over some days, or all at once. */

@@ -34,8 +34,8 @@ export function AboutText(props: { token: PageToken }) {
             </>
           }
         >
-          Shown as it was when the countdown started. {props.token.ticker} didn't launch, so it
-          can't be edited.
+          Shown as it was when the auction started. {props.token.ticker} didn't launch, so it can't
+          be edited.
         </Show>
       </p>
     </>

@@ -13,7 +13,7 @@ import {
 import { LocalTime } from "~/components/ui/local-time";
 import { hasStopped } from "~/lib/bid";
 import { formatPrice } from "~/lib/format";
-import { afterCountdown, type CountdownDetails, priceFromCap } from "~/lib/token";
+import { afterAuction, type AuctionDetails, priceFromCap } from "~/lib/token";
 
 import { BidBox, createWalletBid } from "./bid-box";
 import { TradeBarFrame } from "./trade-bar";
@@ -22,7 +22,7 @@ import { TradeBarFrame } from "./trade-bar";
 // left and the price now, the two things a bid depends on, and one button that
 // opens the bid box in a sheet.
 
-export function BidBar(props: { token: CountdownDetails }) {
+export function BidBar(props: { token: AuctionDetails }) {
   return (
     <TradeBarFrame>
       <div class="flex min-w-0 items-center gap-2.5">
@@ -32,7 +32,7 @@ export function BidBar(props: { token: CountdownDetails }) {
             to={props.token.launchesAt}
             clock
             suffix=" left"
-            ended={afterCountdown(props.token)}
+            ended={afterAuction(props.token)}
             class="leading-5 font-semibold"
           />
           <span class="truncate text-sm leading-4.5 text-text-muted tabular-nums">
@@ -46,7 +46,7 @@ export function BidBar(props: { token: CountdownDetails }) {
   );
 }
 
-function BidSheet(props: { token: CountdownDetails }) {
+function BidSheet(props: { token: AuctionDetails }) {
   const bid = createWalletBid(() => props.token);
   const stopped = () => {
     const mine = bid();

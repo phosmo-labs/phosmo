@@ -5,21 +5,21 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { createNow } from "~/lib/clock";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import { type CountdownToken } from "~/lib/token";
+import { type AuctionToken } from "~/lib/token";
 
 import { CardScore } from "./card-score";
 import { cardFace, cardLift, cardLink, PairAmount } from "./token-card";
 import { TokenLink } from "./token-link";
 import { TokenPicture } from "./token-picture";
 
-// A token in its countdown, in the Launching soon lane (Figma "Countdown card
+// A token in its auction, in the Open auctions lane (Figma "Countdown card
 // L1"): the picture, the name paired with the score so far, the time left
 // paired with the bids added up and how many bid, then a bar of the
 // time gone, filling left to right. Time comes first: it is what changes.
 // No founders and no tint: the accent edge marks it as not launched yet.
 
-/** The share of the countdown gone, 0 to 1, ticking each second in the browser. */
-function useElapsed(token: () => Pick<CountdownToken, "startsAt" | "launchesAt">) {
+/** The share of the auction gone, 0 to 1, ticking each second in the browser. */
+function useElapsed(token: () => Pick<AuctionToken, "startsAt" | "launchesAt">) {
   const now = createNow();
   return () => {
     const start = Date.parse(token().startsAt);
@@ -28,7 +28,7 @@ function useElapsed(token: () => Pick<CountdownToken, "startsAt" | "launchesAt">
   };
 }
 
-export function CountdownCard(props: { token: CountdownToken; class?: string }) {
+export function AuctionCard(props: { token: AuctionToken; class?: string }) {
   const elapsed = useElapsed(() => props.token);
   return (
     <article class={cn(cardLift, props.class)}>
@@ -96,8 +96,8 @@ export function CountdownCard(props: { token: CountdownToken; class?: string }) 
   );
 }
 
-/** A Launching soon card's shape while it loads. */
-export function CountdownCardSkeleton(props: { class?: string }) {
+/** An open auction card's shape while it loads. */
+export function AuctionCardSkeleton(props: { class?: string }) {
   return (
     <div
       class={cn(

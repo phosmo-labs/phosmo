@@ -41,7 +41,7 @@ describe("queryFor", () => {
     expect(queryFor("chip", "trending")).toEqual({ show: undefined });
     expect(queryFor("chip", "strong")).toEqual({ show: "strong" });
     expect(queryFor("launch", "all")).toEqual({ launch: undefined });
-    expect(queryFor("launch", "countdown")).toEqual({ launch: "countdown" });
+    expect(queryFor("launch", "auction")).toEqual({ launch: "auction" });
     expect(queryFor("q", "")).toEqual({ q: undefined });
   });
 

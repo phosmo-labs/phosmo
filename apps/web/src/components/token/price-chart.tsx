@@ -139,7 +139,7 @@ type ChartPlotProps = {
   chart: TokenChart;
   metric: ChartMetric;
   pair: Pair;
-  /** How many bid in the countdown, when there was one. */
+  /** How many bid in the auction, when there was one. */
   bidders?: number;
 };
 

@@ -85,7 +85,7 @@ describe("<RefundPage />", () => {
     page({ bids: 0n, bidders: 0, raised: 0n, claimed: 0n, claimers: 0, activity: [] });
     expect(section("Refunds")).toHaveTextContent("Nobody bid, so there is nothing to claim back.");
     expect(within(section("Refunds")).queryByRole("progressbar")).not.toBeInTheDocument();
-    expect(section("Activity")).toHaveTextContent("Nobody bid before the countdown ended.");
+    expect(section("Activity")).toHaveTextContent("Nobody bid before the auction ended.");
     expect(screen.queryByRole("button", { name: "Connect wallet" })).not.toBeInTheDocument();
     expect(bar()).toBeNull();
   });

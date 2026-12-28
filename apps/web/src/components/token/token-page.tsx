@@ -26,8 +26,8 @@ import { TokenHeader } from "./token-header";
 import { TradeBar } from "./trade-bar";
 import { TradeForm } from "./trade-form";
 
-// A launched token; one in its countdown has a page of its own
-// (countdown-page.tsx), on the same frame. From 1024px two columns: the
+// A launched token; one in its auction has a page of its own
+// (auction-page.tsx), on the same frame. From 1024px two columns: the
 // sections as cards on the left, the trade box beside them, which stays in
 // view as they scroll. Below that one column: the chart and the score, then
 // the other sections closed behind one line each, and Buy and Sell in a bar at

@@ -7,7 +7,7 @@ import { Lane } from "./lane";
 // jsdom lays nothing out: each test gives the list its sizes, then scrolls.
 function lane() {
   render(() => (
-    <Lane title="Launching soon" note="5" fit={3} count={5}>
+    <Lane title="Open auctions" note="5" fit={3} count={5}>
       <li>Tidepool</li>
     </Lane>
   ));
@@ -30,7 +30,7 @@ describe("<Lane />", () => {
 
   test("a heading with its note; no arrows when every card fits", () => {
     lane();
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Launching soon5");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Open auctions5");
     // Measured at 0 by 0: everything fits.
     expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
   });

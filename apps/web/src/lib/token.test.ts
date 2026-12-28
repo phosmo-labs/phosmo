@@ -2,8 +2,8 @@ import { STRONG_MIN } from "@phosmo/score";
 import { describe, expect, test } from "vite-plus/test";
 
 import {
-  afterCountdown,
-  countdownMinutes,
+  afterAuction,
+  auctionMinutes,
   type Founder,
   foundersForCard,
   foundersLocked,
@@ -79,10 +79,10 @@ test("the Strong score chip starts where the formula's strong band does", () => 
   expect(STRONG_SCORE).toBe(STRONG_MIN);
 });
 
-describe("a countdown", () => {
+describe("an auction", () => {
   test("its length", () => {
     expect(
-      countdownMinutes({ startsAt: "2026-12-14T14:02:00Z", launchesAt: "2026-12-14T14:32:00Z" }),
+      auctionMinutes({ startsAt: "2026-12-14T14:02:00Z", launchesAt: "2026-12-14T14:32:00Z" }),
     ).toBe(30);
   });
 
@@ -90,7 +90,7 @@ describe("a countdown", () => {
     expect(minimumReached({ raised: 2n, minimum: 3n })).toBe(false);
     expect(minimumReached({ raised: 3n, minimum: 3n })).toBe(true);
     expect(minimumReached({ raised: 0n })).toBe(true);
-    expect(afterCountdown({ raised: 2n, minimum: 3n })).toBe("Ended");
-    expect(afterCountdown({ raised: 3n, minimum: 3n })).toBe("Launching");
+    expect(afterAuction({ raised: 2n, minimum: 3n })).toBe("Ended");
+    expect(afterAuction({ raised: 3n, minimum: 3n })).toBe("Launching");
   });
 });

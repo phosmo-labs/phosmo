@@ -14,13 +14,13 @@ import {
 } from "~/components/discover/token-filters";
 import { TokenList } from "~/components/discover/token-list";
 import { Skeleton } from "~/components/ui/skeleton";
-import { showsCountdowns } from "~/lib/features";
+import { showsAuctions } from "~/lib/features";
 import { formatCount } from "~/lib/format";
 import { sortOf, type TokenFilter, type TokenSort, type TokenView } from "~/lib/token";
 import {
   defaultFilter,
   filterFromQuery,
-  getLaunchingSoon,
+  getOpenAuctions,
   getTokens,
   getTopTokens,
   queryFor,
@@ -30,23 +30,23 @@ import {
   viewFromQuery,
 } from "~/lib/tokens";
 
-// Discover, the home page: the hero, the lane (tokens launching soon, or the
-// top tokens while countdowns are off; in development `?lane=top` or
-// `?lane=soon` picks one), then every token as cards or as a table. The
+// Discover, the home page: the hero, the lane (open auctions, or the
+// top tokens while auctions are off; in development `?lane=top` or
+// `?lane=auctions` picks one), then every token as cards or as a table. The
 // filter, the view and the table's sort live in the URL (lib/tokens.ts), so a
 // shared link or Back shows the same list.
 
 export const route = {
   preload: ({ location }) => {
-    void (showsCountdowns(location.search) ? getLaunchingSoon() : getTopTokens());
+    void (showsAuctions(location.search) ? getOpenAuctions() : getTopTokens());
     void getTokens(filterFromSearch(location.search));
   },
 } satisfies RouteDefinition;
 
-/** The filter in the URL. Without countdowns there is one kind of launch, and no menu to pick it. */
+/** The filter in the URL. Without auctions there is one kind of launch, and no menu to pick it. */
 function filterFromSearch(search: string): TokenFilter {
   const filter = filterFromQuery(queryFromSearch(search));
-  return showsCountdowns(search) ? filter : { ...filter, launch: defaultFilter.launch };
+  return showsAuctions(search) ? filter : { ...filter, launch: defaultFilter.launch };
 }
 
 export default function Discover() {
@@ -79,7 +79,7 @@ export default function Discover() {
       <Title>Discover - Phosmo</Title>
       <DiscoverHero class="mb-4 md:mb-7" />
       <div class="pt-2">
-        <LaneSlot countdowns={showsCountdowns(location.search)} />
+        <LaneSlot auctions={showsAuctions(location.search)} />
       </div>
       <section class="mt-10 flex flex-col gap-4 md:mt-14 md:gap-5">
         {/* One row on a wide screen: heading, chips, launch type, view. On a
@@ -96,7 +96,7 @@ export default function Discover() {
                 <Show when={view() === "table"}>
                   <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
                 </Show>
-                <Show when={showsCountdowns(location.search)}>
+                <Show when={showsAuctions(location.search)}>
                   <LaunchMenu
                     launch={filter().launch}
                     onChange={(launch) => change("launch", launch)}

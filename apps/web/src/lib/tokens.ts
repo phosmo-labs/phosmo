@@ -7,9 +7,9 @@ import { query } from "@solidjs/router";
 
 import type { Portfolio } from "~/lib/portfolio";
 import {
+  type AuctionToken,
   type ChartRange,
   chipSort,
-  type CountdownToken,
   firstDirection,
   type LaunchFilter,
   type PageToken,
@@ -28,8 +28,8 @@ import {
 } from "~/lib/token";
 import { walletPortfolio } from "~/server/portfolio-mock";
 import {
-  countdownDetails,
-  launchingSoon,
+  auctionDetails,
+  openAuctions,
   listTokens,
   missedDetails,
   tokenChart,
@@ -70,7 +70,7 @@ export const chips: (Option<TokenChip> & { tip: string })[] = [
 export const launches: Option<LaunchFilter>[] = [
   { value: "all", label: "All launches" },
   { value: "instant", label: "Instant" },
-  { value: "countdown", label: "Countdown" },
+  { value: "auction", label: "Auction" },
 ];
 
 /** The filter keys a control sets on its own; the table's sort has its own helpers. */
@@ -249,11 +249,11 @@ export const getTokens = query(async (filter: TokenFilter): Promise<TokenPage> =
   return listTokens(filter, PAGE_SIZE);
 }, "tokens");
 
-/** Tokens in their countdown, launching soonest first. */
-export const getLaunchingSoon = query(async (): Promise<CountdownToken[]> => {
+/** Tokens in their auction, launching soonest first. */
+export const getOpenAuctions = query(async (): Promise<AuctionToken[]> => {
   "use server";
-  return launchingSoon();
-}, "launching-soon");
+  return openAuctions();
+}, "open-auctions");
 
 /** The most traded tokens of the last 24 hours. */
 export const getTopTokens = query(async (): Promise<Token[]> => {
@@ -261,10 +261,10 @@ export const getTopTokens = query(async (): Promise<Token[]> => {
   return topTokens();
 }, "top-tokens");
 
-/** A token's page, launched, in its countdown or after one that missed its minimum, or null when no token has this id. */
+/** A token's page, launched, in its auction or after one that missed its minimum, or null when no token has this id. */
 export const getToken = query(async (id: string): Promise<PageToken | null> => {
   "use server";
-  return tokenDetails(id) ?? countdownDetails(id) ?? missedDetails(id) ?? null;
+  return tokenDetails(id) ?? auctionDetails(id) ?? missedDetails(id) ?? null;
 }, "token");
 
 /** The token page's chart, apart from the rest: a longer read, and one per range. */
@@ -282,7 +282,7 @@ export const getWalletBalances = query(async (id: string): Promise<WalletBalance
   return walletBalances(id) ?? null;
 }, "wallet-balances");
 
-/** The connected wallet's bid in a countdown, or null when it has none. Ask only while one is connected. */
+/** The connected wallet's bid in an auction, or null when it has none. Ask only while one is connected. */
 export const getWalletBid = query(async (id: string): Promise<WalletBid | null> => {
   "use server";
   return walletBid(id) ?? null;

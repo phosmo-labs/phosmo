@@ -12,7 +12,14 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatAmount, formatCount, toDecimal } from "~/lib/format";
-import { foundersLocked, pairDecimals, type Pair, shortestLock, type Token } from "~/lib/token";
+import {
+  foundersLocked,
+  type LaunchType,
+  pairDecimals,
+  type Pair,
+  shortestLock,
+  type Token,
+} from "~/lib/token";
 
 import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
@@ -104,7 +111,7 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
 }
 
 type Signal = {
-  key: "locks" | "support" | "countdown" | "instant";
+  key: "locks" | "support" | LaunchType;
   Icon: typeof Lock;
   name: string;
   tip: string;
@@ -112,7 +119,7 @@ type Signal = {
   color: string;
 };
 
-/** What the signals say: `launchesAt` for a token still in its countdown, whose locks haven't begun. */
+/** What the signals say: `launchesAt` for a token still in its auction, whose locks haven't begun. */
 export type SignalToken = Pick<Token, "founders" | "lpSupport"> & {
   launchesAt?: string;
 };
@@ -142,21 +149,21 @@ export function signalsOf(token: SignalToken): Signal[] {
   return list;
 }
 
-/** How a token launched: after a countdown or at once. Every token has one of the two. */
-function launchSignal(token: Pick<Token, "countdown">): Signal {
-  return token.countdown
+/** How a token launched. Every token has one of the two. */
+function launchSignal(token: Pick<Token, "launch">): Signal {
+  return token.launch === "auction"
     ? {
-        key: "countdown",
+        key: "auction",
         Icon: Timer,
-        name: "countdown",
-        tip: "Launched after a countdown",
-        color: "text-signal-countdown",
+        name: "auction launch",
+        tip: "Launched after an auction",
+        color: "text-signal-auction",
       }
     : {
         key: "instant",
         Icon: Zap,
         name: "instant launch",
-        tip: "Launched at once, without a countdown",
+        tip: "Launched at once, without an auction",
         color: "text-signal-instant",
       };
 }
@@ -165,7 +172,7 @@ function launchSignal(token: Pick<Token, "countdown">): Signal {
  * The signals as one button of icons, then a line and how it launched, as on
  * the token page: resting on any of them, or focusing it, shows them all in
  * one tip, one line each. Its name lists them short ("Signals: founders
- * locked, countdown"), the tip in full. With a fine pointer it sits above the
+ * locked, auction launch"), the tip in full. With a fine pointer it sits above the
  * card's link, as the score does; on touch a tap opens the token. `class` sets
  * the icons' gap and size. The token page shows the signals as badges
  * (token/signal-badges.tsx) and the launch in words (token/token-header.tsx).

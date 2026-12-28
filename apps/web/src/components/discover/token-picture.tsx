@@ -39,7 +39,7 @@ const sizes = {
 
 type TokenPictureProps = {
   token: PictureToken;
-  /** xs 36 (the table), sm 40 (the phone list), md 56 (Top tokens), lg 80 (the grid and Launching soon). */
+  /** xs 36 (the table), sm 40 (the phone list), md 56 (Top tokens), lg 80 (the grid and Open auctions). */
   size?: TokenPictureSize;
   class?: string;
 };

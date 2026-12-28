@@ -9,7 +9,7 @@ import { TokenLink } from "./token-link";
 import { pictureStyle, TokenPicture } from "./token-picture";
 
 // A token in the Top tokens lane (Figma "Top tokens card"), shown when
-// countdowns are off: shorter than a grid card, with less on it. The picture,
+// auctions are off: shorter than a grid card, with less on it. The picture,
 // the name and ticker paired with the score, then the bare 24h volume (the
 // lane's heading names it) paired with the holders and the founders'
 // pictures. No band; the glow sits behind the picture.

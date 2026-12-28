@@ -4,7 +4,7 @@ import { createSignal, onSettled } from "solid-js";
 import { cn } from "~/lib/cn";
 
 // Reading a value off a chart, shared by the launched token's (price-chart.tsx)
-// and the countdown's (auction-chart.tsx): the pointer, or the arrow keys on a
+// and the auction's (auction-chart.tsx): the pointer, or the arrow keys on a
 // slider nobody sees, picks a moment, and a line, a dot and a tag show it.
 
 /**

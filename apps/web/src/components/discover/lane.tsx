@@ -10,8 +10,8 @@ import { cn } from "~/lib/cn";
 // scrolls sideways. On a wide screen two arrow buttons at the heading's end
 // page through it, each turned off at its end; on a phone it swipes, card by
 // card, out to the screen's edges. Each end of the row fades while there is
-// more beyond it (`cut-fade-x`). It shows Launching soon, or Top tokens
-// while countdowns are off. With a mouse the row also drags: past a few
+// more beyond it (`cut-fade-x`). It shows Open auctions, or Top tokens
+// while auctions are off. With a mouse the row also drags: past a few
 // pixels it follows the pointer (snapping off, so it doesn't fight), the
 // click that ends a drag opens nothing, and on release it glides to the
 // nearest card. Touch keeps its own swipe.

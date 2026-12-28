@@ -5,7 +5,7 @@ import { holdingValue, stillLocked } from "~/lib/portfolio";
 import { minimumReached } from "~/lib/token";
 
 import { walletPortfolio } from "./portfolio-mock";
-import { countdownDetails, tokenDetails, walletBalances, walletBid } from "./tokens-mock";
+import { auctionDetails, tokenDetails, walletBalances, walletBid } from "./tokens-mock";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 const portfolio = walletPortfolio(NOW);
@@ -23,11 +23,11 @@ describe("the mock wallet's portfolio", () => {
     for (const claim of portfolio.claims) expect(claim.tokens ?? claim.amount).toBeGreaterThan(0n);
   });
 
-  test("its bids are the ones on the countdown pages, launching soonest first", () => {
+  test("its bids are the ones on the auction pages, launching soonest first", () => {
     expect(portfolio.bids.length).toBeGreaterThan(0);
     for (const { token, amount, spent, bought } of portfolio.bids) {
       expect(walletBid(token.id)).toMatchObject({ amount, spent, bought });
-      expect(countdownDetails(token.id, NOW)?.launchesAt).toBe(token.launchesAt);
+      expect(auctionDetails(token.id, NOW)?.launchesAt).toBe(token.launchesAt);
     }
     const launches = portfolio.bids.map((bid) => bid.token.launchesAt);
     expect(launches).toEqual(launches.toSorted());

@@ -3,11 +3,11 @@ import { createMemo, createSignal, Show } from "solid-js";
 import { LocalTime } from "~/components/ui/local-time";
 import { cn } from "~/lib/cn";
 import { formatPrice, formatTime } from "~/lib/format";
-import { type CountdownDetails, priceFromCap, TOTAL_SUPPLY } from "~/lib/token";
+import { type AuctionDetails, priceFromCap, TOTAL_SUPPLY } from "~/lib/token";
 
 import { ChartCrosshair, chartPlot, ChartSlider, ChartTag, pct } from "./chart-reading";
 
-// The auction's price over the countdown: the whole window wide, drawn up to
+// The auction's price over time: the whole window wide, drawn up to
 // now, so the room at the right is the time left. The price moves in steps and
 // can only rise, so its latest is always its highest: the words about it, or
 // the reading while the pointer is over the chart, have a band of their own
@@ -26,10 +26,10 @@ const SLACK = 8;
 const supply = Number(TOTAL_SUPPLY);
 
 type AuctionChartProps = {
-  token: CountdownDetails;
+  token: AuctionDetails;
   /** Unix ms, ticking: the line reaches as far. */
   now: number;
-  /** The countdown is over, so the price stands. */
+  /** The auction is over, so the price stands. */
   ended?: boolean;
 };
 

@@ -16,8 +16,8 @@ import { createPassed } from "~/lib/clock";
 import { cn } from "~/lib/cn";
 import { formatAmount, formatPrice, fromDecimal } from "~/lib/format";
 import {
-  afterCountdown,
-  type CountdownDetails,
+  afterAuction,
+  type AuctionDetails,
   minimumReached,
   pairDecimals,
   priceFromCap,
@@ -30,25 +30,25 @@ import { isWalletConnected } from "~/lib/wallet";
 import { amountText, BoxRow, maxAmount } from "./box-row";
 import { sectionTitle, sideCard, smallPrint } from "./section-card";
 
-// Bidding in a countdown, in the page's right column and in the phone's
+// Bidding in an auction, in the page's right column and in the phone's
 // sheet: a form until the wallet has bid, then what its bid has done so far.
 // As in the trade box, everything but the button works without a wallet. No
 // transaction leaves it yet.
 
 const nothingSent = () => toast("Bidding isn't live yet", { description: "Nothing was sent." });
 
-const pairUnit = (token: CountdownDetails) => ({
+const pairUnit = (token: AuctionDetails) => ({
   symbol: token.pair,
   decimals: pairDecimals[token.pair],
 });
 
 /** The connected wallet's bid; null without one, or without a wallet. */
-export function createWalletBid(token: () => Pick<CountdownDetails, "id">) {
+export function createWalletBid(token: () => Pick<AuctionDetails, "id">) {
   return createMemo(() => (isWalletConnected() ? getWalletBid(token().id) : null));
 }
 
 type BidBoxProps = {
-  token: CountdownDetails;
+  token: AuctionDetails;
   /** In the phone's sheet, whose own title says what it is and when it ends. */
   sheet?: boolean;
 };
@@ -118,20 +118,28 @@ function BidForm(props: BidBoxProps & { onConnect: () => void }) {
       }}
     >
       <Field invalid={short()} class="gap-3">
-        <div
-          class={cn(
-            "flex flex-wrap items-baseline justify-between gap-x-3",
-            props.sheet && "sr-only",
-          )}
-        >
-          <FieldLabel class={sectionTitle}>Bid for {props.token.ticker}</FieldLabel>
-          <Show when={!props.sheet}>
-            <Countdown
-              to={props.token.launchesAt}
-              clock
-              prefix="ends in "
-              class="text-text-muted"
-            />
+        <div class="flex flex-col gap-1">
+          <div
+            class={cn(
+              "flex flex-wrap items-baseline justify-between gap-x-3",
+              props.sheet && "sr-only",
+            )}
+          >
+            <FieldLabel class={sectionTitle}>Bid for {props.token.ticker}</FieldLabel>
+            <Show when={!props.sheet}>
+              <Countdown
+                to={props.token.launchesAt}
+                clock
+                prefix="ends in "
+                class="text-text-muted"
+              />
+            </Show>
+          </div>
+          <Show when={!ended()}>
+            {/* People know auctions with one winner, where waiting pays off. */}
+            <p class="text-text-muted">
+              Many people can win, not just one. Early bids usually pay less.
+            </p>
           </Show>
         </div>
         <AmountInput
@@ -239,10 +247,10 @@ function YourBid(props: BidBoxProps & { bid: WalletBid }) {
   const unit = () => pairUnit(props.token);
   const left = () => props.bid.amount - props.bid.spent;
   const stopped = () => hasStopped(props.token, props.bid);
-  /** Once the countdown has ended: what is left to do. */
+  /** Once the auction has ended: what is left to do. */
   const over = () =>
     minimumReached(props.token)
-      ? `The countdown has ended. After launch, claim your ${props.token.ticker} and any ${props.token.pair} left over.`
+      ? `The auction has ended. After launch, claim your ${props.token.ticker} and any ${props.token.pair} left over.`
       : `The minimum raise wasn't reached, so you get all ${amountText(props.bid.amount, unit())} back.`;
   const bought = () =>
     `${formatAmount(props.bid.bought, { decimals: TOKEN_DECIMALS, fractionDigits: 0 })} ${props.token.ticker}`;
@@ -305,7 +313,7 @@ function YourBid(props: BidBoxProps & { bid: WalletBid }) {
               <Show when={!ended()} fallback={over()}>
                 You can take back the {amountText(left(), unit())} once the minimum raise is
                 reached. If it isn't, you get all {amountText(props.bid.amount, unit())} back after
-                the countdown.
+                the auction.
               </Show>
             </p>
           }
@@ -324,7 +332,7 @@ function YourBid(props: BidBoxProps & { bid: WalletBid }) {
 }
 
 /** Where the bid stands, in a word: "6:41 left", or "Stopped buying". */
-function BidStatus(props: { token: CountdownDetails; bid: WalletBid }) {
+function BidStatus(props: { token: AuctionDetails; bid: WalletBid }) {
   return (
     <Show
       when={!hasStopped(props.token, props.bid)}
@@ -334,7 +342,7 @@ function BidStatus(props: { token: CountdownDetails; bid: WalletBid }) {
         to={props.token.launchesAt}
         clock
         suffix=" left"
-        ended={afterCountdown(props.token)}
+        ended={afterAuction(props.token)}
         class="text-text-muted"
       />
     </Show>
@@ -345,7 +353,7 @@ const Rows = (props: { children: JSX.Element }) => (
   <dl class="flex flex-col gap-2.5 tabular-nums">{props.children}</dl>
 );
 
-function PriceNow(props: { token: CountdownDetails }) {
+function PriceNow(props: { token: AuctionDetails }) {
   return (
     <BoxRow
       label="Price now"
@@ -359,7 +367,7 @@ function PriceNow(props: { token: CountdownDetails }) {
   );
 }
 
-function HighestPrice(props: { token: CountdownDetails; bid: WalletBid }) {
+function HighestPrice(props: { token: AuctionDetails; bid: WalletBid }) {
   return (
     <BoxRow label="Highest price">
       <Show when={props.bid.maxCap} fallback="No limit">
@@ -370,7 +378,7 @@ function HighestPrice(props: { token: CountdownDetails; bid: WalletBid }) {
 }
 
 /** Under the form in the right column. Once the wallet has bid, the box above says it all. */
-export function BidPosition(props: { token: CountdownDetails }) {
+export function BidPosition(props: { token: AuctionDetails }) {
   const bid = createWalletBid(() => props.token);
   return (
     <Loading>
@@ -397,6 +405,10 @@ function BidFormSkeleton(props: { sheet?: boolean }) {
       <Show when={!props.sheet}>
         <Skeleton class="my-1 -mb-1 h-4 w-28" />
       </Show>
+      <div class="-mb-1 flex flex-col gap-2 py-1">
+        <Skeleton class="h-3" />
+        <Skeleton class="h-3 w-1/3" />
+      </div>
       <Skeleton class="h-12 rounded-lg" />
       <Skeleton class="h-22 rounded-lg" />
       <div class="flex flex-col gap-4.5 py-1">

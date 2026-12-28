@@ -1,11 +1,11 @@
 // Tokens for the token page's tests: Fernling of the Figma designs with
 // everything its page shows, launched six days before NOW, and Tidepool, whose
-// countdown has 12:41 left, or ended three hours ago below its minimum.
+// auction has 12:41 left, or ended three hours ago below its minimum.
 
-import { NOW, testCountdown, testToken } from "~/components/discover/test-token";
+import { NOW, testAuction, testToken } from "~/components/discover/test-token";
 import type {
   Activity,
-  CountdownDetails,
+  AuctionDetails,
   MissedDetails,
   TokenChart,
   TokenDetails,
@@ -125,10 +125,10 @@ export const testChart: TokenChart = {
 };
 
 /** 2,080 of the 3,000 MON it must raise, and a price that rose from 0.000004 to 0.000013 MON. */
-export function testCountdownDetails(change: Partial<CountdownDetails> = {}): CountdownDetails {
-  const base = testCountdown();
+export function testAuctionDetails(change: Partial<AuctionDetails> = {}): AuctionDetails {
+  const base = testAuction();
   const started = Date.parse(base.startsAt);
-  const founders: CountdownDetails["founders"] = [
+  const founders: AuctionDetails["founders"] = [
     {
       address: address("1"),
       name: "kel.eth",
@@ -152,8 +152,8 @@ export function testCountdownDetails(change: Partial<CountdownDetails> = {}): Co
   ];
   return {
     ...base,
-    state: "countdown",
-    countdown: true,
+    state: "auction",
+    launch: "auction",
     lpSupport: true,
     founders,
     raised: whole(2_080),
@@ -198,7 +198,7 @@ export function testCountdownDetails(change: Partial<CountdownDetails> = {}): Co
 
 /** Three hours after its 30 minutes ended 760 MON short, with 1,460 of 2,240 MON claimed back. */
 export function testMissedDetails(change: Partial<MissedDetails> = {}): MissedDetails {
-  const { founders, activity, about, edits, links, contracts, ...base } = testCountdownDetails();
+  const { founders, activity, about, edits, links, contracts, ...base } = testAuctionDetails();
   return {
     id: base.id,
     chain: base.chain,

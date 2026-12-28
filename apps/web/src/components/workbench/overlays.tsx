@@ -297,11 +297,11 @@ function PopoverDemos() {
         </Popover>
 
         <span class="inline-flex items-center gap-1 text-sm text-text-muted">
-          Countdown
+          Auction
           <Popover>
-            <PopoverInfoTrigger label="About countdowns" />
+            <PopoverInfoTrigger label="About auctions" />
             <PopoverContent>
-              <PopoverTitle>Countdown</PopoverTitle>
+              <PopoverTitle>Auction</PopoverTitle>
               <PopoverDescription>
                 Tokens sell bit by bit and the price follows demand, so early bids usually pay less.
               </PopoverDescription>

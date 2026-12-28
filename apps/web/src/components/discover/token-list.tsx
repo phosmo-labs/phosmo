@@ -170,7 +170,7 @@ const empties = {
 /** What a chip's list says when it has no token of the picked launch type. */
 const noLaunches = {
   instant: "No instant launches in this list",
-  countdown: "No countdown launches in this list",
+  auction: "No auction launches in this list",
 };
 
 /** A filter or search that found nothing: what it shows, and the way out. */

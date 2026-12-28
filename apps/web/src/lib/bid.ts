@@ -1,10 +1,10 @@
-// What a bid in a countdown would buy, and where a wallet's bid stands. The
+// What a bid in an auction would buy, and where a wallet's bid stands. The
 // auction's price is kept as a market cap, like every price in the app: the
 // supply never changes, so one says the other.
 
 import { fromDecimal } from "~/lib/format";
 import {
-  type CountdownDetails,
+  type AuctionDetails,
   type Pair,
   pairDecimals,
   TOKEN_DECIMALS,
@@ -35,7 +35,7 @@ export function averageCap(bid: Pick<WalletBid, "spent" | "bought">): bigint | u
 
 /** Whether the price passed the bid's highest price. It can't fall, so such a bid never buys again. */
 export function hasStopped(
-  token: Pick<CountdownDetails, "marketCap">,
+  token: Pick<AuctionDetails, "marketCap">,
   bid: Pick<WalletBid, "maxCap">,
 ): boolean {
   return bid.maxCap !== undefined && token.marketCap > bid.maxCap;

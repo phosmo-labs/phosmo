@@ -126,7 +126,7 @@ function NothingYet() {
     <EmptyState
       icon={<Wallet />}
       title="Nothing here yet"
-      description="Tokens you buy and countdowns you bid in show up here."
+      description="Tokens you buy and auctions you bid in show up here."
       class={cn(below, "py-16")}
     >
       <Button href={paths()}>Find a token</Button>

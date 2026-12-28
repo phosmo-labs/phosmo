@@ -8,7 +8,7 @@ import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent, formatPrice } from "~/lib/format";
 import {
-  type CountdownDetails,
+  type AuctionDetails,
   type MissedDetails,
   priceFromCap,
   type TokenDetails,
@@ -88,7 +88,7 @@ export function TokenStats(props: { token: TokenDetails; class?: string }) {
  * wider than a launched token's, so where they share one row their notes are
  * short.
  */
-export function AuctionStats(props: { token: CountdownDetails; class?: string }) {
+export function AuctionStats(props: { token: AuctionDetails; class?: string }) {
   const price = (cap: bigint) => priceFromCap(cap, props.token.pair);
   return (
     <dl class={cn(statGrid, props.class)}>
@@ -149,7 +149,7 @@ export function AuctionStats(props: { token: CountdownDetails; class?: string })
   );
 }
 
-/** After a countdown that missed its minimum: what was bid, how much of it is back, and what was missing. */
+/** After an auction that missed its minimum: what was bid, how much of it is back, and what was missing. */
 export function RefundStats(props: { token: MissedDetails; class?: string }) {
   const bids = () => props.token.bids;
   /** Cut to whole percents, so it says 100% only once everything is back. */

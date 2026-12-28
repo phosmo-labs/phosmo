@@ -38,17 +38,17 @@ describe("<Popover />", () => {
   test("PopoverInfoTrigger: a named info icon that opens it", () => {
     render(() => (
       <Popover>
-        <PopoverInfoTrigger label="About countdowns" />
+        <PopoverInfoTrigger label="About auctions" />
         <PopoverContent>
-          <PopoverTitle>Countdown</PopoverTitle>
+          <PopoverTitle>Auction</PopoverTitle>
         </PopoverContent>
       </Popover>
     ));
-    const trigger = screen.getByRole("button", { name: "About countdowns" });
+    const trigger = screen.getByRole("button", { name: "About auctions" });
     expect(trigger).toHaveAttribute("type", "button");
     fireEvent.click(trigger);
     flush();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("dialog", { name: "Countdown" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Auction" })).toBeInTheDocument();
   });
 });

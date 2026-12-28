@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { averageCap } from "~/lib/bid";
 import { scoreFrom } from "~/lib/score-factors";
 import {
-  countdownMinutes,
+  auctionMinutes,
   foundersLocked,
   pairDecimals,
   type ScoredToken,
@@ -15,8 +15,8 @@ import {
 } from "~/lib/token";
 
 import {
-  countdownDetails,
-  launchingSoon,
+  auctionDetails,
+  openAuctions,
   listTokens,
   matchesSearch,
   missedDetails,
@@ -71,7 +71,7 @@ describe("listTokens", () => {
       "Mustard",
     ]);
     // Both kinds of launch can get there.
-    expect(new Set(strong.map((token) => token.countdown))).toEqual(new Set([true, false]));
+    expect(new Set(strong.map((token) => token.launch))).toEqual(new Set(["instant", "auction"]));
     for (const token of strong) expect(token.score).toBeGreaterThanOrEqual(STRONG_SCORE);
     const scores = strong.map((token) => token.score);
     expect(scores).toEqual(scores.toSorted((a, b) => b - a));
@@ -84,10 +84,10 @@ describe("listTokens", () => {
   test("the launch type narrows a chip's list and keeps its order", () => {
     const strong = names({ chip: "strong" });
     const instant = names({ chip: "strong", launch: "instant" });
-    const countdown = names({ chip: "strong", launch: "countdown" });
+    const auction = names({ chip: "strong", launch: "auction" });
     expect(instant).toEqual(["Mustard", "Basalt"]);
-    expect(countdown).toEqual(strong.filter((name) => !instant.includes(name)));
-    expect(list({ launch: "instant" }).total + list({ launch: "countdown" }).total).toBe(16);
+    expect(auction).toEqual(strong.filter((name) => !instant.includes(name)));
+    expect(list({ launch: "instant" }).total + list({ launch: "auction" }).total).toBe(16);
     expect(names({ launch: "instant", q: "fern" })).toEqual([]);
   });
 
@@ -156,9 +156,9 @@ describe("topTokens", () => {
   });
 });
 
-describe("launchingSoon", () => {
+describe("openAuctions", () => {
   test("still counting down, launching soonest first", () => {
-    const soon = launchingSoon(NOW);
+    const soon = openAuctions(NOW);
     expect(soon).toHaveLength(5);
     const launches = soon.map((token) => token.launchesAt);
     expect(launches).toEqual(launches.toSorted());
@@ -198,12 +198,12 @@ describe("the token page", () => {
 
     expect(scoreFrom(pointsOf(token), foundersLocked(token))).toBe(token.score);
     expect(token.factors.reduce((sum, factor) => sum + factor.max, 0)).toBe(100);
-    expect(Boolean(token.bonus)).toBe(token.countdown);
+    expect(Boolean(token.bonus)).toBe(token.launch === "auction");
     for (const factor of token.factors) expect(factor.points).toBeLessThanOrEqual(factor.max);
 
     expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
     expect(token.feeSplit.some((part) => part.kind === "pool")).toBe(token.lpSupport);
-    expect(Boolean(token.auction)).toBe(token.countdown);
+    expect(Boolean(token.auction)).toBe(token.launch === "auction");
 
     const held = token.topHolders.map((holder) => holder.share);
     expect(held.reduce((sum, share) => sum + share, 0)).toBeLessThan(1);
@@ -249,13 +249,13 @@ describe("the token page", () => {
   });
 });
 
-describe("the page of a token in its countdown", () => {
-  const soon = launchingSoon(NOW);
+describe("the page of a token in its auction", () => {
+  const soon = openAuctions(NOW);
   const names = soon.map((token) => [token.name, token.id] as const);
 
   function page(id: string) {
-    const token = countdownDetails(id, NOW);
-    if (!token) throw new Error(`No countdown ${id}`);
+    const token = auctionDetails(id, NOW);
+    if (!token) throw new Error(`No auction ${id}`);
     return token;
   }
 
@@ -274,8 +274,8 @@ describe("the page of a token in its countdown", () => {
 
     expect(token.raised).toBeLessThanOrEqual(token.bids);
     expect(token.newBidders).toBeLessThanOrEqual(token.bidders);
-    expect(countdownMinutes(token)).toBeGreaterThanOrEqual(15);
-    expect(countdownMinutes(token)).toBeLessThanOrEqual(240);
+    expect(auctionMinutes(token)).toBeGreaterThanOrEqual(15);
+    expect(auctionMinutes(token)).toBeLessThanOrEqual(240);
 
     const times = token.activity.map((entry) => entry.at);
     expect(times).toEqual(times.toSorted().toReversed());
@@ -331,8 +331,8 @@ describe("the page of a token that missed its minimum", () => {
     expect(token.name).toBe(name);
     expect(tokenFromParams(token)?.id).toBe(token.id);
     expect(tokenDetails(token.id, NOW)).toBeUndefined();
-    expect(countdownDetails(token.id, NOW)).toBeUndefined();
-    expect(launchingSoon(NOW).some((other) => other.id === token.id)).toBe(false);
+    expect(auctionDetails(token.id, NOW)).toBeUndefined();
+    expect(openAuctions(NOW).some((other) => other.id === token.id)).toBe(false);
 
     expect(token.raised).toBeLessThan(token.minimum);
     expect(token.raised).toBeLessThanOrEqual(token.bids);

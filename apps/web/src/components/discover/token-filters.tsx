@@ -130,7 +130,7 @@ export function ChipCaption(props: { filter: TokenFilter; class?: string }) {
 const launchIcons = {
   all: { icon: Layers, color: "text-text-muted" },
   instant: { icon: Zap, color: "text-signal-instant" },
-  countdown: { icon: Timer, color: "text-signal-countdown" },
+  auction: { icon: Timer, color: "text-signal-auction" },
 } satisfies Record<LaunchFilter, { icon: typeof Zap; color: string }>;
 
 function LaunchIcon(props: { launch: LaunchFilter }) {
@@ -144,7 +144,7 @@ function LaunchIcon(props: { launch: LaunchFilter }) {
 }
 
 /**
- * How the listed tokens launched: all of them, at once, or after a countdown.
+ * How the listed tokens launched: all of them, at once, or after an auction.
  * A menu rather than more chips: a chip is a list with an order of its own,
  * while this narrows whichever list is open.
  */

@@ -97,7 +97,7 @@
      actions; lime is as yellow as keeps it off that green. The two launches
      are words in the token's header too, so they keep 4.5:1 there. */
   --signal-locks: light-dark(oklch(55% 0.115 75), oklch(82% 0.14 82));
-  --signal-countdown: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
+  --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
   --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
 
@@ -178,7 +178,7 @@
   /* The tinted button's fill on hover and press, a step and two above. */
   --color-accent-subtle-hover: var(--accent-4);
   --color-accent-subtle-pressed: var(--accent-5);
-  /* An accent card's border (Launching soon), a step stronger on hover. In
+  /* An accent card's border (Open auctions), a step stronger on hover. In
      light accent-subtle sits too close to the page to read as a border, so
      it takes accent-6, about as strong as the grey border but blue. */
   --color-accent-border: light-dark(var(--accent-6), var(--accent-3));
@@ -219,7 +219,7 @@
   --color-score-fair: var(--score-fair);
   --color-score-strong: var(--score-strong);
   --color-signal-locks: var(--signal-locks);
-  --color-signal-countdown: var(--signal-countdown);
+  --color-signal-auction: var(--signal-auction);
   --color-signal-instant: var(--signal-instant);
   --color-signal-support: var(--signal-support);
   /* A bar split into parts that rank nothing (where a token's trading fee

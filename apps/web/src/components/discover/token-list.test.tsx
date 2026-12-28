@@ -42,8 +42,8 @@ describe("<NoTokens />", () => {
   });
 
   test("no token of the picked launch type: back to all launches, on the same chip", () => {
-    const { onChip, onAllLaunches } = empty("strong", "", "countdown");
-    expect(screen.getByText("No countdown launches in this list")).toBeInTheDocument();
+    const { onChip, onAllLaunches } = empty("strong", "", "auction");
+    expect(screen.getByText("No auction launches in this list")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show all launches" }));
     expect(onAllLaunches).toHaveBeenCalled();
     expect(onChip).not.toHaveBeenCalled();

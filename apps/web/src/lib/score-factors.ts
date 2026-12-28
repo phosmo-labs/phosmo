@@ -1,6 +1,6 @@
-// The score of a launched token or one in its countdown: what makes it up, in
+// The score of a launched token or one in its auction: what makes it up, in
 // words and in points. The same four factors reach 100 for every launch, so
-// an instant launch has nothing to make up for; a countdown adds a small bonus
+// an instant launch has nothing to make up for; an auction adds a small bonus
 // on top. The numbers are values to test (docs/design/launch-rules.md).
 
 import type { ScoreFactorKey } from "~/lib/token";
@@ -29,9 +29,9 @@ export const scoreFactors = {
   },
 } satisfies Record<ScoreFactorKey, { name: string; text: string; max: number }>;
 
-/** What a countdown adds: a part for having one, and up to a part for how widely its bids spread. */
-export const countdownBonus = {
-  name: "Countdown bonus",
+/** What an auction adds: a part for having one, and up to a part for how widely its bids spread. */
+export const auctionBonus = {
+  name: "Auction bonus",
   used: 5,
   spread: 5,
 };
