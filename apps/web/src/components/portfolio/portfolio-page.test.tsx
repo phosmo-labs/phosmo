@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NOW, spoken } from "~/components/discover/test-token";
 import * as toasts from "~/components/ui/toast";
@@ -15,6 +15,11 @@ import { noPortfolio, testPortfolio } from "./test-portfolio";
 let installed: TestWallet;
 const getPortfolio = vi.spyOn(tokens, "getPortfolio");
 let stopWallet: (() => void) | undefined;
+
+// Loaded up front: on a busy machine the first load can outlast a `findBy`.
+beforeAll(async () => {
+  await import("~/lib/wallet-client");
+});
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
