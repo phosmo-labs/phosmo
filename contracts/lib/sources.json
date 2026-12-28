@@ -2,7 +2,7 @@
   "solady": {
     "repo": "Vectorized/solady",
     "tag": "v0.1.27",
-    "commit": "747dafa3069af8fd1695cf34383c96d8b27272d3",
+    "commit": "ca783f241435e5c4662b0175a1fae58f8cf7e3c5",
     "licences": ["LICENSE.txt"],
     "files": [
       "src/auth/Ownable.sol",
@@ -30,7 +30,7 @@
   },
   "solmate": {
     "repo": "transmissions11/solmate",
-    "tag": null,
+    "submodule": "v4-core/lib/solmate",
     "commit": "4b47a19038b798b4a33d9749d25e570443520647",
     "licences": ["LICENSE"],
     "files": ["src/auth/Owned.sol"]
