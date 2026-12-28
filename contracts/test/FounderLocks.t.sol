@@ -66,9 +66,12 @@ contract FounderLocksTest is Test {
     }
 
     function test_onlyTheLauncherLocks() public {
-        vm.prank(stranger);
-        vm.expectRevert(FounderLocks.NotLauncher.selector);
-        locks.lock(address(token), founder, AMOUNT, start, end);
+        // The neighbours of the launcher's address, so that only the exact one passes.
+        for (uint160 i; i < 2; ++i) {
+            vm.prank(address(uint160(address(this)) - 1 + 2 * i));
+            vm.expectRevert(FounderLocks.NotLauncher.selector);
+            locks.lock(address(token), founder, AMOUNT, start, end);
+        }
     }
 
     function test_refusesASecondOrEmptyOrBackwardsLock() public {
@@ -94,20 +97,54 @@ contract FounderLocksTest is Test {
 
     function test_neverShortens() public {
         lock();
+        uint64 limit = uint64(block.timestamp + locks.MAX_AHEAD());
+        uint64[2][9] memory bad = [
+            // One date earlier, or both.
+            [start - 1, end],
+            [start, end - 1],
+            [start - 1, end - 1],
+            [start - 1, end + 1],
+            [start + 1, end - 1],
+            // No change.
+            [start, end],
+            // The wrong way round, also outside of the other limits.
+            [end + 1, end],
+            [start, start - 1],
+            [limit + 2, limit + 1]
+        ];
         vm.startPrank(founder);
-        vm.expectRevert(FounderLocks.InvalidDates.selector);
-        locks.extend(address(token), start - 1, end + 1);
-        vm.expectRevert(FounderLocks.InvalidDates.selector);
-        locks.extend(address(token), start + 1, end - 1);
-        // No change, and dates the wrong way round.
-        vm.expectRevert(FounderLocks.InvalidDates.selector);
-        locks.extend(address(token), start, end);
-        vm.expectRevert(FounderLocks.InvalidDates.selector);
-        locks.extend(address(token), end + 1, end);
+        for (uint256 i; i < bad.length; ++i) {
+            vm.expectRevert(FounderLocks.InvalidDates.selector);
+            locks.extend(address(token), bad[i][0], bad[i][1]);
+        }
         // A date in milliseconds, by mistake.
         vm.expectRevert(FounderLocks.InvalidDates.selector);
         locks.extend(address(token), start, uint64(uint256(end) * 1000));
         vm.stopPrank();
+    }
+
+    function test_extendsAtMostFiveYearsAhead() public {
+        // A real date: the tests start at second 1, where a wrong limit could look right.
+        uint256 time = 1_800_000_000;
+        vm.warp(time);
+        locks.lock(address(token), founder, AMOUNT, uint64(time), uint64(time + 90 days));
+
+        uint64 limit = uint64(time + locks.MAX_AHEAD());
+        vm.startPrank(founder);
+        vm.expectRevert(FounderLocks.InvalidDates.selector);
+        locks.extend(address(token), uint64(time), limit + 1);
+        locks.extend(address(token), uint64(time), limit);
+        vm.stopPrank();
+        assertEq(locks.lockOf(address(token), founder).end, limit);
+    }
+
+    function test_extendsOnlyTheEnd() public {
+        lock();
+        vm.prank(founder);
+        locks.extend(address(token), start, end + 1);
+        FounderLocks.Lock memory l = locks.lockOf(address(token), founder);
+        assertEq(l.start, start);
+        assertEq(l.end, end + 1);
     }
 
     function test_extendingAfterAClaimPausesTheRest() public {
@@ -156,13 +193,12 @@ contract FounderLocksTest is Test {
         amount = uint128(bound(amount, 1, token.totalSupply()));
         locks.lock(address(token), founder, amount, start, end);
         for (uint256 i; i < times.length; ++i) {
-            vm.warp(bound(times[i], block.timestamp, end));
+            uint256 time = bound(times[i], vm.getBlockTimestamp(), end);
+            vm.warp(time);
             if (locks.claimable(address(token), founder) != 0) {
                 locks.claim(address(token), founder);
             }
-            assertEq(
-                token.balanceOf(founder), locks.releasedAt(address(token), founder, block.timestamp)
-            );
+            assertEq(token.balanceOf(founder), locks.releasedAt(address(token), founder, time));
         }
         vm.warp(end);
         if (locks.claimable(address(token), founder) != 0) locks.claim(address(token), founder);

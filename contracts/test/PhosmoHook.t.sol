@@ -17,7 +17,7 @@ import {Launchpad} from "../script/Launchpad.sol";
 import {InstantLauncher} from "../src/InstantLauncher.sol";
 import {PhosmoHook} from "../src/PhosmoHook.sol";
 import {PoolMath, TICK_SPACING} from "../src/PoolMath.sol";
-import {PhosmoToken} from "../src/PhosmoToken.sol";
+import {PhosmoToken, TOKEN_SUPPLY} from "../src/PhosmoToken.sol";
 import {MockUsdc} from "./utils/MockUsdc.sol";
 import {PhosmoTest} from "./utils/PhosmoTest.sol";
 
@@ -189,6 +189,15 @@ contract PhosmoHookTest is PhosmoTest {
         assertEq(hook.buyFee(token, trader), 5_000);
     }
 
+    /// The founders buy through the launcher. Nobody else gets out of the sniper fee.
+    function test_onlyTheLauncherSkipsTheSniperFee() public {
+        address token = launch(basicParams(MON));
+        uint160 exact = uint160(address(launcher));
+        assertEq(hook.buyFee(token, address(launcher)), 5_000);
+        assertEq(hook.buyFee(token, address(exact - 1)), 990_000);
+        assertEq(hook.buyFee(token, address(exact + 1)), 990_000);
+    }
+
     function test_sniperFeeGoesToThePool() public {
         address token = launch(basicParams(MON));
         buyFor(trader, token, 1_000 ether);
@@ -221,6 +230,7 @@ contract PhosmoHookTest is PhosmoTest {
         uint256 sum;
         for (uint256 i; i < 3; ++i) {
             address who = [issuer, partner, team][i];
+            assertEq(hook.feeShareOf(token, who), bps[i]);
             uint256 before = pairBalance(usdc, who);
             vm.prank(trader);
             uint256 amount = hook.claim(token, who);
@@ -339,12 +349,42 @@ contract PhosmoHookTest is PhosmoTest {
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(token);
 
+        // The slow price has risen, but not by a whole step yet.
         buyFor(trader, token, 50_000 ether);
+        vm.roll(vm.getBlockNumber() + 10);
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(token);
 
         vm.expectRevert(PhosmoHook.NoPool.selector);
         hook.addSupport(trader);
+    }
+
+    /// A pump counts for nothing in its own block, the launch block too.
+    function test_aPumpInTheLaunchBlockMovesNoSupport() public {
+        address token = launch(basicParams(MON));
+        int24 start = tickOf(token);
+        buyFor(trader, token, 20_000_000 ether);
+        assertLt(tickOf(token), start - 1_000);
+        vm.expectRevert(PhosmoHook.NothingToAdd.selector);
+        hook.addSupport(token);
+    }
+
+    /// When the price falls after the slow price has moved in that block, the pool's own price
+    /// decides where the bid starts.
+    function test_supportFollowsADumpInTheSameBlock() public {
+        address token = launchAndWait(MON);
+        uint256 bought = buyFor(trader, token, 100_000 ether);
+        vm.roll(vm.getBlockNumber() + 5_000);
+        buyFor(trader, token, 1 ether);
+        sell(trader, token, bought / 2);
+
+        PhosmoHook.Pool memory pool = hook.poolOf(token);
+        int24 tick = tickOf(token);
+        assertGt(tick, pool.slowTick + 600);
+        assertGt(hook.addSupport(token), 0);
+        assertEq(tickOf(token), tick);
+        int24 lower = PoolMath.roundDown(tick) + TICK_SPACING;
+        assertGt(positionLiquidity(token, lower, pool.startTick), 0);
     }
 
     function positionLiquidity(address token, int24 lower, int24 upper)
@@ -382,6 +422,8 @@ contract PhosmoHookTest is PhosmoTest {
         assertEq(hook.poolOf(token).slowTick, risen);
 
         sell(trader, token, bought * 99 / 100);
+        buyFor(trader, token, 1 ether);
+        assertEq(hook.poolOf(token).slowTick, risen);
         int24 low = tickOf(token);
         assertGt(low, risen);
         vm.roll(block.number + 1);
@@ -422,6 +464,22 @@ contract PhosmoHookTest is PhosmoTest {
         vm.prank(trader);
         expectHookRevert(IHooks.afterSwap.selector, PhosmoHook.NoLiquidity.selector);
         router.trade(key, false, -1);
+    }
+
+    /// We read it from the PoolManager's storage ourselves. Several pools, because the place
+    /// depends on the pool's id.
+    function test_readsTheRightLiquidity() public {
+        int24 lowest = TickMath.minUsableTick(TICK_SPACING);
+        for (uint256 i; i < 8; ++i) {
+            address token = launchAndWait([MON, usdc][i % 2]);
+            PoolKey memory key = hook.poolKey(token);
+            assertEq(manager.liquidityOf(key), 0);
+            buyFor(trader, token, 1e6);
+            int24 start = hook.poolOf(token).startTick;
+            assertEq(
+                manager.liquidityOf(key), PoolMath.liquidityForToken(lowest, start, TOKEN_SUPPLY)
+            );
+        }
     }
 
     /// The last holder can always get out.
@@ -477,23 +535,46 @@ contract PhosmoHookTest is PhosmoTest {
         expectHookRevert(IHooks.beforeInitialize.selector, PhosmoHook.NotAllowed.selector);
         manager.initialize(key, 1 << 96);
 
+        // The owner can't, and neither can the addresses next to the launcher's.
         PhosmoHook.OpenParams memory p;
-        vm.expectRevert(PhosmoHook.NotLauncher.selector);
+        uint160 exact = uint160(address(launcher));
+        for (uint256 i; i < 3; ++i) {
+            vm.prank([owner, address(exact - 1), address(exact + 1)][i]);
+            vm.expectRevert(PhosmoHook.NotLauncher.selector);
+            hook.open(p);
+        }
+    }
+
+    /// Not even the launcher can open a token's pool again, or one that is the wrong way round.
+    function test_opensEachPoolOnce() public {
+        PhosmoHook.OpenParams memory p;
+        p.token = launch(basicParams(MON));
+        vm.startPrank(address(launcher));
+        vm.expectRevert(PhosmoHook.PoolExists.selector);
         hook.open(p);
-        vm.prank(owner);
-        vm.expectRevert(PhosmoHook.NotLauncher.selector);
+        p.pair = p.token;
+        vm.expectRevert(PhosmoHook.InvalidPair.selector);
         hook.open(p);
+        p.pair = address(uint160(p.token) + 1);
+        vm.expectRevert(PhosmoHook.InvalidPair.selector);
+        hook.open(p);
+        vm.stopPrank();
     }
 
     function test_onlyThePoolManagerCallsTheHook() public {
         PoolKey memory key = hook.poolKey(launchAndWait(MON));
         IPoolManager.SwapParams memory params;
-        vm.expectRevert(PhosmoHook.NotPoolManager.selector);
-        hook.beforeSwap(trader, key, params, "");
-        vm.expectRevert(PhosmoHook.NotPoolManager.selector);
-        hook.afterSwap(trader, key, params, BalanceDelta.wrap(0), "");
-        vm.expectRevert(PhosmoHook.NotPoolManager.selector);
-        hook.unlockCallback("");
+        // The addresses next to it, so that only the exact one passes.
+        for (uint160 i; i < 2; ++i) {
+            vm.startPrank(address(uint160(address(manager)) - 1 + 2 * i));
+            vm.expectRevert(PhosmoHook.NotPoolManager.selector);
+            hook.beforeSwap(trader, key, params, "");
+            vm.expectRevert(PhosmoHook.NotPoolManager.selector);
+            hook.afterSwap(trader, key, params, BalanceDelta.wrap(0), "");
+            vm.expectRevert(PhosmoHook.NotPoolManager.selector);
+            hook.unlockCallback("");
+            vm.stopPrank();
+        }
     }
 
     function test_refusesAConfigThatMakesNoSense() public {
@@ -541,12 +622,17 @@ contract PhosmoHookTest is PhosmoTest {
         (, tick) = launcher.pairs(pair);
         tick -= 7;
         int24 lowest = TickMath.minUsableTick(TICK_SPACING);
-        PhosmoHook.Position[] memory positions = new PhosmoHook.Position[](1);
-        positions[0] = PhosmoHook.Position({
-            tickLower: lowest,
-            tickUpper: TickMath.maxUsableTick(TICK_SPACING),
-            liquidity: PoolMath.liquidityForToken(lowest, PoolMath.roundDown(tick), 100_000_000e18)
-        });
+        uint128 liquidity =
+            PoolMath.liquidityForToken(lowest, PoolMath.roundDown(tick), 100_000_000e18);
+        // In two parts, to see that both are paid for.
+        PhosmoHook.Position[] memory positions = new PhosmoHook.Position[](2);
+        for (uint256 i; i < 2; ++i) {
+            positions[i] = PhosmoHook.Position({
+                tickLower: lowest,
+                tickUpper: TickMath.maxUsableTick(TICK_SPACING),
+                liquidity: i == 0 ? liquidity / 3 : liquidity - liquidity / 3
+            });
+        }
         PhosmoHook.FeeShare[] memory recipients = new PhosmoHook.FeeShare[](1);
         recipients[0] = PhosmoHook.FeeShare(team, 5_000);
         hook.open{value: 900_000 ether}(
@@ -566,7 +652,7 @@ contract PhosmoHookTest is PhosmoTest {
     function test_opensWithMoneyOnBothSides() public {
         for (uint256 i; i < 2; ++i) {
             address pair = [MON, usdc][i];
-            (address token,) = openTwoSided(pair);
+            openTwoSided(pair);
 
             // 10% of the supply at the launch price is worth about 10% of the market cap. The MON
             // that wasn't needed came back.
@@ -612,10 +698,15 @@ contract PhosmoHookTest is PhosmoTest {
         vm.prank(owner);
         launcher.setPair(MON, 900_000_000 ether);
         address token = launchAndWait(MON);
-        buyFor(trader, token, 200_000_000 ether);
+        buyFor(trader, token, 5_000_000_000 ether);
         assertLt(tickOf(token), 0);
-        vm.roll(block.number + 10_000);
-        assertGt(hook.addSupport(token), 0);
+        vm.roll(block.number + 30_000);
+        // At this price one unit of liquidity costs several units of MON, so a few stay behind.
+        uint256 pending = hook.poolOf(token).pendingSupport;
+        uint256 amount = hook.addSupport(token);
+        assertGt(amount, 0);
+        assertLt(amount, pending);
+        assertEq(hook.poolOf(token).pendingSupport, pending - amount);
     }
 
     function testFuzz_roundsTicksDown(int24 tick) public pure {

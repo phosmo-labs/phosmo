@@ -4,15 +4,39 @@ pragma solidity 0.8.26;
 import {Vm} from "forge-std/Vm.sol";
 import {Ownable} from "solady/auth/Ownable.sol";
 import {ERC20} from "solady/tokens/ERC20.sol";
+import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
 import {IPoolManager} from "v4-core/interfaces/IPoolManager.sol";
 import {TickMath} from "v4-core/libraries/TickMath.sol";
 
+import {Launchpad} from "../script/Launchpad.sol";
 import {FounderLocks} from "../src/FounderLocks.sol";
 import {InstantLauncher} from "../src/InstantLauncher.sol";
 import {PhosmoHook} from "../src/PhosmoHook.sol";
 import {PoolMath, TICK_SPACING} from "../src/PoolMath.sol";
 import {TOKEN_SUPPLY} from "../src/PhosmoToken.sol";
 import {PhosmoTest} from "./utils/PhosmoTest.sol";
+
+/// @notice A founder that is a contract, and calls the launcher again when its change comes back.
+contract Reenterer {
+    InstantLauncher internal immutable launcher;
+    bool public reenter = true;
+
+    constructor(InstantLauncher launcher_) {
+        launcher = launcher_;
+    }
+
+    function behave() external {
+        reenter = false;
+    }
+
+    function launch(InstantLauncher.LaunchParams calldata p) external payable {
+        launcher.launch{value: msg.value}(p, new bytes[](0));
+    }
+
+    receive() external payable {
+        if (reenter) launcher.withdrawFees();
+    }
+}
 
 contract InstantLauncherTest is PhosmoTest {
     using PoolMath for IPoolManager;
@@ -178,11 +202,32 @@ contract InstantLauncherTest is PhosmoTest {
         for (uint256 i; i < 2; ++i) {
             InstantLauncher.LaunchParams memory p = fullParams([MON, usdc][i]);
             p.maxCost = 1e6;
-            bytes[] memory signed = signatures(p);
-            uint256 value = valueFor(p);
-            vm.prank(issuer);
-            vm.expectRevert(InstantLauncher.CostTooHigh.selector);
-            launcher.launch{value: value}(p, signed);
+            // Plenty of MON, which must not raise the limit, in USDC either.
+            expectRefused(p, InstantLauncher.CostTooHigh.selector);
+        }
+    }
+
+    /// Exactly what the purchase costs is enough, as `maxCost` and as the MON that is sent.
+    function test_takesExactlyTheCost() public {
+        InstantLauncher.LaunchParams memory p = fullParams(MON);
+        uint256 before = issuer.balance;
+        uint256 snapshot = vm.snapshotState();
+        launch(p);
+        uint256 cost = before - issuer.balance - p.launchFee;
+
+        for (uint256 i; i < 2; ++i) {
+            // First too little by one, then enough.
+            for (uint256 j; j < 2; ++j) {
+                uint256 missing = 1 - j;
+                vm.revertToState(snapshot);
+                p.maxCost = i == 0 ? cost - missing : type(uint256).max;
+                uint256 value = p.launchFee + (i == 0 ? 2 * cost : cost - missing);
+                bytes[] memory signed = signatures(p);
+                vm.prank(issuer);
+                if (missing != 0) vm.expectRevert(InstantLauncher.CostTooHigh.selector);
+                launcher.launch{value: value}(p, signed);
+            }
+            assertEq(before - issuer.balance, p.launchFee + cost);
         }
     }
 
@@ -193,6 +238,19 @@ contract InstantLauncherTest is PhosmoTest {
         launcher.withdrawFees();
         assertEq(treasury.balance, 2 * launcher.launchFee());
         assertEq(address(launcher).balance, 0);
+    }
+
+    function test_nobodyCallsBackDuringALaunch() public {
+        Reenterer founder = new Reenterer(launcher);
+        InstantLauncher.LaunchParams memory p = basicParams(MON);
+        p.founders[0].wallet = address(founder);
+        vm.expectRevert(SafeTransferLib.ETHTransferFailed.selector);
+        founder.launch{value: p.launchFee + 1}(p);
+
+        // It fails for no other reason.
+        founder.behave();
+        founder.launch{value: p.launchFee + 1}(p);
+        assertEq(address(founder).balance, 1);
     }
 
     // -------------------------------------------------------------------------------------------
@@ -206,9 +264,12 @@ contract InstantLauncherTest is PhosmoTest {
     }
 
     function test_refusesBadFounders() public {
-        InstantLauncher.LaunchParams memory p = fullParams(MON);
-        p.founders[0].wallet = partner;
-        expectRefused(p, InstantLauncher.InvalidFounders.selector);
+        // The first founder is whoever launches, so nobody can name another without a signature.
+        InstantLauncher.LaunchParams memory p = basicParams(MON);
+        for (uint160 i; i < 2; ++i) {
+            p.founders[0].wallet = address(uint160(issuer) - 1 + 2 * i);
+            expectRefused(p, InstantLauncher.InvalidFounders.selector);
+        }
 
         p = fullParams(MON);
         p.founders[1].wallet = issuer;
@@ -238,10 +299,11 @@ contract InstantLauncherTest is PhosmoTest {
     }
 
     function test_refusesBadLocks() public {
-        uint32[2][6] memory bad = [
+        uint32[2][7] memory bad = [
             [uint32(7 days) - 1, 0],
             [uint32(180 days) + 1, 0],
             [uint32(7 days), uint32(90 days) + 1],
+            [uint32(180 days) + 1, uint32(90 days) + 1],
             [uint32(0), 1],
             // With no tokens, any lock is an empty promise.
             [uint32(7 days), 0],
@@ -249,14 +311,17 @@ contract InstantLauncherTest is PhosmoTest {
         ];
         for (uint256 i; i < bad.length; ++i) {
             InstantLauncher.LaunchParams memory p = basicParams(MON);
-            p.founders[0] = InstantLauncher.Founder(issuer, i < 4 ? 1e18 : 0, bad[i][0], bad[i][1]);
+            p.founders[0] = InstantLauncher.Founder(issuer, i < 5 ? 1e18 : 0, bad[i][0], bad[i][1]);
             expectRefused(p, InstantLauncher.InvalidLock.selector);
         }
     }
 
     function test_refusesBadFeeSplits() public {
+        // More than everything, and less.
         InstantLauncher.LaunchParams memory p = fullParams(MON);
         p.poolBps += 1;
+        expectRefused(p, PhosmoHook.InvalidFeeSplit.selector);
+        p.poolBps -= 2;
         expectRefused(p, PhosmoHook.InvalidFeeSplit.selector);
 
         p = fullParams(MON);
@@ -304,15 +369,52 @@ contract InstantLauncherTest is PhosmoTest {
     }
 
     function test_refusesWhenPriceOrFeeChanged() public {
-        InstantLauncher.LaunchParams memory p = basicParams(MON);
-        vm.prank(owner);
-        launcher.setPair(MON, 500_000 ether);
-        expectRefused(p, InstantLauncher.TermsChanged.selector);
+        // Up and down.
+        for (uint256 i; i < 2; ++i) {
+            InstantLauncher.LaunchParams memory p = basicParams(MON);
+            vm.prank(owner);
+            launcher.setPair(MON, [uint256(500_000 ether), 400_000 ether][i]);
+            expectRefused(p, InstantLauncher.TermsChanged.selector);
 
-        p = basicParams(MON);
-        vm.prank(owner);
-        launcher.setLaunchFee(1);
-        expectRefused(p, InstantLauncher.TermsChanged.selector);
+            p = basicParams(MON);
+            vm.prank(owner);
+            launcher.setLaunchFee([uint256(120 ether), 1][i]);
+            expectRefused(p, InstantLauncher.TermsChanged.selector);
+        }
+    }
+
+    /// The refusals above are one step past each limit. The limits themselves are fine.
+    function test_allowsEveryLimitExactly() public {
+        InstantLauncher.LaunchParams memory p = basicParams(MON);
+        p.deadline = block.timestamp;
+        p.founders = new InstantLauncher.Founder[](launcher.maxFounders());
+        uint256[] memory keys = new uint256[](p.founders.length);
+        for (uint256 i; i < p.founders.length; ++i) {
+            address wallet = issuer;
+            if (i != 0) {
+                (wallet, keys[i]) = makeAddrAndKey(string.concat("founder ", vm.toString(i)));
+            }
+            (uint32 lockFor, uint32 releaseOver) =
+                i % 2 == 0 ? (uint32(7 days), uint32(90 days)) : (uint32(180 days), uint32(0));
+            p.founders[i] = InstantLauncher.Founder(
+                wallet, uint128(TOKEN_SUPPLY / 5 / p.founders.length), lockFor, releaseOver
+            );
+        }
+        p.recipients = new PhosmoHook.FeeShare[](launcher.maxRecipients());
+        for (uint256 i; i < p.recipients.length; ++i) {
+            p.recipients[i] = PhosmoHook.FeeShare(p.founders[i].wallet, 500);
+        }
+        bytes[] memory signed = new bytes[](p.founders.length - 1);
+        for (uint256 i; i < signed.length; ++i) {
+            signed[i] = sign(p, keys[i + 1]);
+        }
+
+        vm.prank(issuer);
+        address token = launcher.launch{value: valueFor(p)}(p, signed);
+        assertEq(ERC20(token).balanceOf(address(locks)), TOKEN_SUPPLY / 5);
+        for (uint256 i; i < p.founders.length; ++i) {
+            assertEq(locks.lockOf(token, p.founders[i].wallet).amount, p.founders[i].amount);
+        }
     }
 
     // -------------------------------------------------------------------------------------------
@@ -327,8 +429,15 @@ contract InstantLauncherTest is PhosmoTest {
         launcher.launch{value: 1_000_000 ether}(p, new bytes[](1));
         vm.stopPrank();
 
+        // One too many.
+        bytes[] memory signed = new bytes[](2);
+        (signed[0], signed[1]) = (sign(p, partnerKey), sign(p, partnerKey));
+        vm.prank(issuer);
+        vm.expectRevert(InstantLauncher.InvalidSignature.selector);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+
         // Signed by the wrong person.
-        bytes[] memory signed = new bytes[](1);
+        signed = new bytes[](1);
         signed[0] = sign(p, issuerKey);
         vm.prank(issuer);
         vm.expectRevert(InstantLauncher.InvalidSignature.selector);
@@ -457,6 +566,19 @@ contract InstantLauncherTest is PhosmoTest {
         expectRefused(p, InstantLauncher.PairNotAllowed.selector);
     }
 
+    function test_ownerChangesTheTreasury() public {
+        launch(basicParams(MON));
+        address another = makeAddr("another treasury");
+        vm.startPrank(owner);
+        vm.expectRevert(InstantLauncher.InvalidConfig.selector);
+        launcher.setTreasury(address(0));
+        launcher.setTreasury(another);
+        vm.stopPrank();
+        launcher.withdrawFees();
+        assertEq(another.balance, launcher.launchFee());
+        assertEq(treasury.balance, 0);
+    }
+
     function test_launchFeeHasAMaximum() public {
         uint256 most = launcher.maxLaunchFee();
         vm.startPrank(owner);
@@ -464,6 +586,47 @@ contract InstantLauncherTest is PhosmoTest {
         vm.expectRevert(InstantLauncher.LaunchFeeTooHigh.selector);
         launcher.setLaunchFee(most + 1);
         vm.stopPrank();
+    }
+
+    function test_refusesAConfigThatMakesNoSense() public {
+        InstantLauncher.Config[7] memory bad;
+        for (uint256 i; i < bad.length; ++i) {
+            bad[i] = Launchpad.launcherConfig(owner, treasury);
+        }
+        bad[0].owner = address(0);
+        bad[1].treasury = address(0);
+        bad[2].founderCapBps = 10_000;
+        bad[3].maxFounders = 0;
+        bad[4].minLock = 0;
+        bad[5].minLock = bad[5].maxLock + 1;
+        bad[6].launchFee = bad[6].maxLaunchFee + 1;
+        InstantLauncher.Pair[] memory pairs = Launchpad.pairs(usdc);
+        for (uint256 i; i < bad.length; ++i) {
+            vm.expectRevert(
+                i == 6
+                    ? InstantLauncher.LaunchFeeTooHigh.selector
+                    : InstantLauncher.InvalidConfig.selector
+            );
+            new InstantLauncher(manager, bad[i], pairs, Launchpad.hookConfig(), 0);
+        }
+    }
+
+    /// Where the values above stop making no sense.
+    function test_allowsAConfigAtItsLimits() public {
+        InstantLauncher.Config memory config = Launchpad.launcherConfig(owner, treasury);
+        config.founderCapBps = 9_999;
+        config.maxFounders = 1;
+        config.minLock = config.maxLock;
+        config.launchFee = config.maxLaunchFee;
+        // The first buy pays no more than any other: no sniper fee.
+        PhosmoHook.Config memory hookConfig = Launchpad.hookConfig();
+        hookConfig.firstBuyFee = hookConfig.tradingFee;
+        launcher =
+            Launchpad.deploy(address(this), manager, config, Launchpad.pairs(usdc), hookConfig);
+        hook = launcher.hook();
+
+        address token = launch(basicParams(MON));
+        assertEq(hook.buyFee(token, trader), hookConfig.tradingFee);
     }
 
     function test_pausingLeavesLaunchedTokensAlone() public {
@@ -492,8 +655,12 @@ contract InstantLauncherTest is PhosmoTest {
     }
 
     function test_onlyThePoolManagerCallsBack() public {
-        vm.expectRevert(InstantLauncher.NotPoolManager.selector);
-        launcher.unlockCallback("");
+        // The addresses next to it, so that only the exact one passes.
+        for (uint160 i; i < 2; ++i) {
+            vm.prank(address(uint160(address(manager)) - 1 + 2 * i));
+            vm.expectRevert(InstantLauncher.NotPoolManager.selector);
+            launcher.unlockCallback("");
+        }
     }
 
     /// Every launch opens and trades, whatever the founders pick.
