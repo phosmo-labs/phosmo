@@ -94,7 +94,7 @@ describe("<CountdownPage />", () => {
     expect(screen.queryByRole("progressbar", { name: "Minimum raise" })).not.toBeInTheDocument();
   });
 
-  test("when the time is up it is launching, or over when it missed its minimum", () => {
+  test("when the time is up it is launching, or turns into the refund page when it missed its minimum", () => {
     // The clock ticks on timeouts.
     vi.useFakeTimers({
       now: NOW,
@@ -117,12 +117,10 @@ describe("<CountdownPage />", () => {
 
     vi.setSystemTime(NOW.getTime() + 13 * MINUTE);
     page();
-    expect(section("Countdown")).toHaveTextContent("EndedIt didn't reach its minimum raise.");
-    expect(section("Countdown")).toHaveTextContent(
-      "The minimum wasn't reached, so every bid can be claimed back in full.",
-    );
-    expect(section("Countdown")).not.toHaveTextContent("Launching");
-    expect(current()).toBe(-1);
+    expect(screen.queryByRole("region", { name: "Countdown" })).not.toBeInTheDocument();
+    expect(section("Refunds")).toHaveTextContent("Every bid can be claimed back in full.");
+    expect(section("Refunds")).toHaveTextContent("The raise ended 920 MON short");
+    expect(screen.getByRole("banner")).toHaveTextContent("Didn't launch");
   });
 
   test("the score so far marks what the bids still decide", () => {
@@ -205,6 +203,7 @@ describe("<CountdownPage />", () => {
     vi.spyOn(wallet, "isWalletConnected").mockReturnValue(true);
     vi.spyOn(tokens, "getWalletBalances").mockResolvedValue({ pair: whole(84), token: 0n });
     vi.spyOn(tokens, "getWalletBid").mockResolvedValue({
+      at: NOW.toISOString(),
       amount: whole(25),
       spent: whole(9),
       bought: whole(1_000_000),

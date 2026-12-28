@@ -29,6 +29,7 @@ import {
   countdownDetails,
   launchingSoon,
   listTokens,
+  missedDetails,
   tokenChart,
   tokenDetails,
   topTokens,
@@ -258,10 +259,10 @@ export const getTopTokens = query(async (): Promise<Token[]> => {
   return topTokens();
 }, "top-tokens");
 
-/** A token's page, launched or in its countdown, or null when no token has this id. */
+/** A token's page, launched, in its countdown or after one that missed its minimum, or null when no token has this id. */
 export const getToken = query(async (id: string): Promise<PageToken | null> => {
   "use server";
-  return tokenDetails(id) ?? countdownDetails(id) ?? null;
+  return tokenDetails(id) ?? countdownDetails(id) ?? missedDetails(id) ?? null;
 }, "token");
 
 /** The token page's chart, apart from the rest: a longer read, and one per range. */

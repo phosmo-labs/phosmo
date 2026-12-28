@@ -43,7 +43,7 @@ const pairUnit = (token: CountdownDetails) => ({
 });
 
 /** The connected wallet's bid; null without one, or without a wallet. */
-export function createWalletBid(token: () => CountdownDetails) {
+export function createWalletBid(token: () => Pick<CountdownDetails, "id">) {
   return createMemo(() => (isWalletConnected() ? getWalletBid(token().id) : null));
 }
 

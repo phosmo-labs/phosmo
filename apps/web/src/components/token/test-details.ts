@@ -1,9 +1,15 @@
 // Tokens for the token page's tests: Fernling of the Figma designs with
 // everything its page shows, launched six days before NOW, and Tidepool, whose
-// countdown has 12:41 left.
+// countdown has 12:41 left, or ended three hours ago below its minimum.
 
 import { NOW, testCountdown, testToken } from "~/components/discover/test-token";
-import type { Activity, CountdownDetails, TokenChart, TokenDetails } from "~/lib/token";
+import type {
+  Activity,
+  CountdownDetails,
+  MissedDetails,
+  TokenChart,
+  TokenDetails,
+} from "~/lib/token";
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -186,6 +192,47 @@ export function testCountdownDetails(change: Partial<CountdownDetails> = {}): Co
     edits: 0,
     links: { x: "https://example.com/x/tidepool" },
     contracts: { auction: address("7"), poolLock: address("8") },
+    ...change,
+  };
+}
+
+/** Three hours after its 30 minutes ended 760 MON short, with 1,460 of 2,240 MON claimed back. */
+export function testMissedDetails(change: Partial<MissedDetails> = {}): MissedDetails {
+  const { founders, activity, about, edits, links, contracts, ...base } = testCountdownDetails();
+  return {
+    id: base.id,
+    chain: base.chain,
+    address: base.address,
+    name: base.name,
+    ticker: base.ticker,
+    pair: base.pair,
+    state: "missed",
+    startsAt: ago(210),
+    launchesAt: ago(180),
+    bids: whole(2_240),
+    bidders: 31,
+    raised: whole(2_240),
+    minimum: whole(3_000),
+    claimed: whole(1_460),
+    claimers: 19,
+    founders: [
+      { ...founders[0], refundedAt: ago(120) },
+      { ...founders[1], bid: whole(200) },
+    ],
+    activity: [
+      {
+        id: "refund",
+        at: ago(2),
+        kind: "refund",
+        who: { name: "mo.eth", address: address("b") },
+        amount: whole(80),
+      },
+      ...activity.map((entry) => ({ ...entry, at: ago(185) })),
+    ],
+    about,
+    edits,
+    links,
+    contracts: { auction: contracts.auction },
     ...change,
   };
 }

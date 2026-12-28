@@ -1,12 +1,15 @@
+import Check from "@lucide/solid/icons/check";
 import Lock from "@lucide/solid/icons/lock";
 import LockOpen from "@lucide/solid/icons/lock-open";
 import { For, Match, Show, Switch } from "solid-js";
 
 import { Avatar } from "~/components/ui/avatar";
+import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
 import {
   asLaunched,
+  asMissed,
   FOUNDERS_CAP,
   pairDecimals,
   type PageToken,
@@ -20,7 +23,8 @@ import { rows, smallPrint } from "./section-card";
 
 // Who launched it: each founder's part of the supply, how it is locked and
 // what they launched before. During the countdown their part is what their
-// bids have bought so far, and the locks start at launch.
+// bids have bought so far, and the locks start at launch. After a countdown
+// that missed its minimum there is neither, only a bid to claim back.
 
 const roles = { issuer: "Issuer", "co-founder": "Co-founder" } satisfies Record<
   TokenFounder["role"],
@@ -74,7 +78,7 @@ export function FoundersList(props: { token: PageToken; compact?: boolean }) {
                     </p>
                   }
                 >
-                  <LockLine token={props.token} founder={founder} compact={props.compact} />
+                  <UnderShare token={props.token} founder={founder} compact={props.compact} />
                 </Show>
               </div>
               <div class="flex shrink-0 flex-col items-end">
@@ -82,7 +86,7 @@ export function FoundersList(props: { token: PageToken; compact?: boolean }) {
                   <Share token={props.token} founder={founder} compact={props.compact} />
                 </p>
                 <Show when={!props.compact}>
-                  <LockLine token={props.token} founder={founder} compact={props.compact} />
+                  <UnderShare token={props.token} founder={founder} compact={props.compact} />
                 </Show>
               </div>
             </li>
@@ -91,16 +95,26 @@ export function FoundersList(props: { token: PageToken; compact?: boolean }) {
       </ul>
       <p class={smallPrint}>
         <Show
-          when={asLaunched(props.token)}
+          when={!asMissed(props.token)}
           fallback={
             <>
-              Founders bid like everyone else, at the same price as anyone bidding then. Together
-              they can get {formatPercent(FOUNDERS_CAP)} of the supply at most.
+              Founders get their bids back like everyone else. {props.token.ticker} never launched,
+              so there is nothing to lock.
             </>
           }
         >
-          Each founder confirmed their wallet by signature before launch. Locks can be extended,
-          never shortened.
+          <Show
+            when={asLaunched(props.token)}
+            fallback={
+              <>
+                Founders bid like everyone else, at the same price as anyone bidding then. Together
+                they can get {formatPercent(FOUNDERS_CAP)} of the supply at most.
+              </>
+            }
+          >
+            Each founder confirmed their wallet by signature before launch. Locks can be extended,
+            never shortened.
+          </Show>
         </Show>
       </p>
     </>
@@ -109,7 +123,10 @@ export function FoundersList(props: { token: PageToken; compact?: boolean }) {
 
 type FounderProps = { token: PageToken; founder: TokenFounder; compact?: boolean };
 
-/** "4.0% of the supply", or in a countdown "Bid 300 MON, ≈ 3.5% of supply so far". */
+/**
+ * "4.0% of the supply", or in a countdown "Bid 300 MON, ≈ 3.5% of supply so
+ * far"; the bid alone when it came to nothing.
+ */
 function Share(props: FounderProps) {
   const pair = () => ({ symbol: props.token.pair, decimals: pairDecimals[props.token.pair] });
   return (
@@ -118,20 +135,46 @@ function Share(props: FounderProps) {
         {formatPercent(props.founder.share, 1)}
         <span class={cn(props.compact && "sr-only")}> of the supply</span>
       </Match>
-      <Match when={props.founder.bid === 0n}>No bid yet</Match>
+      <Match when={props.founder.bid === 0n}>
+        {asMissed(props.token) ? "No bid" : "No bid yet"}
+      </Match>
       <Match when={props.founder.bid}>
         {(bid) => (
           <>
             Bid {amountText(bid(), pair())}
-            <span class={cn(props.compact && "sr-only")}>
-              , <span aria-hidden="true">≈ </span>
-              <span class="sr-only">about </span>
-              {formatPercent(props.founder.share, 1)} of supply so far
-            </span>
+            <Show when={!asMissed(props.token)}>
+              <span class={cn(props.compact && "sr-only")}>
+                , <span aria-hidden="true">≈ </span>
+                <span class="sr-only">about </span>
+                {formatPercent(props.founder.share, 1)} of supply so far
+              </span>
+            </Show>
           </>
         )}
       </Match>
     </Switch>
+  );
+}
+
+/** The lock on the share above it, or whether the bid above it is back. */
+function UnderShare(props: FounderProps) {
+  return (
+    <Show when={asMissed(props.token)} fallback={<LockLine {...props} />}>
+      <Show when={props.founder.bid}>
+        <p class="flex items-center gap-1.5 text-text-muted">
+          <Show when={props.founder.refundedAt} fallback="Not claimed yet">
+            {(at) => (
+              <>
+                <Check aria-hidden="true" class="size-3.5 shrink-0 text-success" />
+                <span>
+                  Claimed back <TimeAgo from={at()} />
+                </span>
+              </>
+            )}
+          </Show>
+        </p>
+      </Show>
+    </Show>
   );
 }
 

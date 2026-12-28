@@ -143,6 +143,7 @@ describe("the bid form with a wallet", () => {
 
 describe("the wallet's bid", () => {
   const buying: WalletBid = {
+    at: NOW.toISOString(),
     amount: whole(25),
     spent: 11_800_000_000_000_000_000n,
     bought: whole(1_475_000),
@@ -177,7 +178,7 @@ describe("the wallet's bid", () => {
   });
 
   test("before its first token it has no average price", async () => {
-    await box({ amount: whole(25), spent: 0n, bought: 0n });
+    await box({ ...buying, spent: 0n, bought: 0n });
     expect(labels()).toEqual(["Bid", "Spent so far", "Bought so far", "Highest price"]);
   });
 
@@ -264,6 +265,7 @@ describe("connecting a wallet", () => {
 
   test("a wallet that has bid already shows its bid, and focus stays in the box", async () => {
     vi.spyOn(tokens, "getWalletBid").mockResolvedValue({
+      at: NOW.toISOString(),
       amount: whole(25),
       spent: whole(5),
       bought: whole(1_000_000),

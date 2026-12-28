@@ -1,7 +1,7 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
 import { formatCount } from "~/lib/format";
-import type { PageToken } from "~/lib/token";
+import { asMissed, type PageToken } from "~/lib/token";
 
 import { smallPrint } from "./section-card";
 
@@ -25,8 +25,18 @@ export function AboutText(props: { token: PageToken }) {
         </For>
       </div>
       <p class={smallPrint}>
-        Founders can edit this text after launch, and every edit stays visible. The launch terms on
-        this page can't change.
+        <Show
+          when={asMissed(props.token)}
+          fallback={
+            <>
+              Founders can edit this text after launch, and every edit stays visible. The launch
+              terms on this page can't change.
+            </>
+          }
+        >
+          Shown as it was when the countdown started. {props.token.ticker} didn't launch, so it
+          can't be edited.
+        </Show>
       </p>
     </>
   );

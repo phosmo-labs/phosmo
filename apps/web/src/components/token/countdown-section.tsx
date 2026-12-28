@@ -1,4 +1,3 @@
-import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 
 import { PairAmount } from "~/components/discover/token-card";
@@ -7,7 +6,6 @@ import { LocalTime } from "~/components/ui/local-time";
 import { Progress, ProgressLabel, ProgressValue } from "~/components/ui/progress";
 import { InfoTip } from "~/components/ui/tooltip";
 import { createNow, createPassed } from "~/lib/clock";
-import { cn } from "~/lib/cn";
 import {
   afterCountdown,
   type CountdownDetails,
@@ -18,6 +16,7 @@ import {
 
 import { AuctionChart } from "./auction-chart";
 import { SectionCard } from "./section-card";
+import { Step, steps } from "./step";
 
 // The countdown itself, where a launched token has its chart: the time left,
 // the price so far, what happens next, and what the auction must raise.
@@ -52,7 +51,7 @@ export function CountdownSection(props: { token: CountdownDetails }) {
         class="text-5xl leading-none font-semibold md:text-[3.5rem]"
       />
       <AuctionChart token={props.token} now={now()} ended={ended()} />
-      <ol class="grid max-md:divide-y max-md:divide-border md:mt-1 md:grid-cols-3 md:gap-4">
+      <ol class={steps}>
         <Step number={1} title="Bid" current={!ended()}>
           Your {props.token.pair} buys {props.token.ticker} bit by bit until launch. Early bids
           usually pay less.
@@ -85,7 +84,7 @@ export function CountdownSection(props: { token: CountdownDetails }) {
 }
 
 /** The auction's length before the word: "30-minute", "4-hour"; "90-minute" where the hours aren't whole. */
-function auctionLength(token: CountdownDetails) {
+export function auctionLength(token: Pick<CountdownDetails, "startsAt" | "launchesAt">) {
   const minutes = countdownMinutes(token);
   return minutes % 60 === 0 ? `${minutes / 60}-hour` : `${minutes}-minute`;
 }
@@ -105,42 +104,6 @@ function ClockOver(props: { token: CountdownDetails }) {
           : "It didn't reach its minimum raise."}
       </span>
     </span>
-  );
-}
-
-/** One of the three stages; the current one carries the accent. */
-function Step(props: {
-  number: number;
-  title: JSX.Element;
-  tip?: JSX.Element;
-  current?: boolean;
-  children: JSX.Element;
-}) {
-  return (
-    <li
-      aria-current={props.current ? "step" : undefined}
-      class={cn(
-        "flex flex-col gap-1.5 max-md:py-3 max-md:first:pt-0 max-md:last:pb-0 md:border-t-2 md:pt-3.5",
-        props.current ? "md:border-accent" : "md:border-border",
-      )}
-    >
-      <div class="flex items-center gap-2 font-medium">
-        <span
-          aria-hidden="true"
-          class={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
-            props.current
-              ? "bg-accent text-accent-fg"
-              : "text-text-muted inset-ring inset-ring-border-strong",
-          )}
-        >
-          {props.number}
-        </span>
-        <h3>{props.title}</h3>
-        {props.tip}
-      </div>
-      <p class="text-text-muted max-md:pl-7">{props.children}</p>
-    </li>
   );
 }
 
@@ -181,4 +144,5 @@ function MinimumRaise(props: { token: CountdownDetails; ended: boolean }) {
 }
 
 /** A part of a whole in percent, 100 at most: the bar is full once it is reached. */
-const percentOf = (value: bigint, of: bigint) => Math.min(100, Number((value * 1000n) / of) / 10);
+export const percentOf = (value: bigint, of: bigint) =>
+  Math.min(100, Number((value * 1000n) / of) / 10);

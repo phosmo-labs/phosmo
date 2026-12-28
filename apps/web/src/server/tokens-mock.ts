@@ -1,5 +1,6 @@
 // Mock tokens for Discover and the token page until the indexer exists: the
-// tokens of the Figma designs, launched and in countdown. Times are offsets
+// tokens of the Figma designs, launched, in countdown and after one that missed
+// its minimum. Times are offsets
 // from the request, so ages and countdowns stay live however long the dev
 // server runs. Only src/lib/tokens.ts imports this; the indexer replaces it.
 
@@ -14,6 +15,7 @@ import {
   type Founder,
   foundersLocked,
   type Holder,
+  type MissedDetails,
   type Pair,
   pairDecimals,
   type Party,
@@ -557,6 +559,82 @@ const countdowns: MockCountdown[] = [
   },
 ];
 
+type MockMissed = Pick<
+  MockCountdown,
+  "name" | "ticker" | "pair" | "bids" | "bidders" | "raised" | "about" | "links" | "window"
+> & {
+  minimum: number;
+  /** Claimed back so far, by how many. */
+  claimed: number;
+  claimers: number;
+  /** `refunded` is how long ago they claimed their bid back, in ms. */
+  founders: (MockFounder & { bid: number; refunded?: number })[];
+  /** What any connected wallet has bid, and how long ago it claimed that back. */
+  walletBid?: { amount: number; refunded?: number };
+  /** How long ago the countdown ended, in ms. */
+  ended: number;
+};
+
+// Countdowns that missed their minimum. Discover lists none of them, so their
+// pages open by address only. Between them they show each state of the refund box: Rockrose has a bid to claim
+// back, Sandpiper one already claimed, Mudlark none.
+const missed: MockMissed[] = [
+  {
+    name: "Rockrose",
+    ticker: "ROCK",
+    pair: "MON",
+    bids: 2_240,
+    bidders: 31,
+    raised: 2_240,
+    minimum: 3_000,
+    claimed: 1_460,
+    claimers: 19,
+    founders: [
+      { name: "kel.eth", lockDays: 30, bid: 300, refunded: 2 * HOUR },
+      { name: "rua.eth", lockDays: 30, bid: 200 },
+    ],
+    about: [
+      "Rockrose funds a small team planting rock gardens along the west coast. Holders pick the next stretch to plant.",
+      "Every garden is posted with photos and a map, so you can see what the fees paid for.",
+    ],
+    links: { x: "https://example.com/x/rockrose", website: "https://example.com/rockrose" },
+    walletBid: { amount: 25 },
+    window: 30 * MINUTE,
+    ended: 3 * HOUR + 8 * MINUTE,
+  },
+  {
+    name: "Sandpiper",
+    ticker: "PIPE",
+    pair: "USDC",
+    bids: 1_120,
+    bidders: 12,
+    // Some bids stopped at their highest price, so it raised less than was bid.
+    raised: 830,
+    minimum: 1_000,
+    claimed: 1_120,
+    claimers: 12,
+    founders: [{ name: "wader.eth", lockDays: 60, bid: 90, refunded: 5 * DAY }],
+    walletBid: { amount: 40, refunded: 4 * DAY },
+    window: 2 * HOUR,
+    ended: 6 * DAY,
+  },
+  {
+    name: "Mudlark",
+    ticker: "MUDL",
+    pair: "MON",
+    bids: 85,
+    bidders: 3,
+    raised: 85,
+    minimum: 1_500,
+    claimed: 0,
+    claimers: 0,
+    founders: [{ lockDays: 0, bid: 0 }],
+    about: [],
+    window: 15 * MINUTE,
+    ended: 6 * MINUTE,
+  },
+];
+
 function toFounder(founder: MockFounder, token: string, index: number): Founder {
   return {
     address: founder.address ?? fakeAddress(`${token} founder ${index}`),
@@ -988,6 +1066,78 @@ export function countdownDetails(id: string, now = Date.now()): CountdownDetails
   };
 }
 
+/** The latest first: refunds since the countdown ended, then the bids in it. */
+function toMissedActivity(mock: MockMissed, founders: TokenFounder[], now: number): Activity[] {
+  const random = seeded(`${mock.name} refunds`);
+  const amount = () => units(Math.round(2 + 80 * random() ** 2), mock.pair);
+  const row = (kind: "bid" | "refund", index: number, ago: number): Activity => ({
+    id: `${mock.ticker}-${kind}-${index}`,
+    at: new Date(now - ago).toISOString(),
+    kind,
+    who: trader(mock, index, random),
+    amount: amount(),
+  });
+  const claims = founders.filter((founder) => founder.refundedAt).length;
+  const refunds = Array.from({ length: Math.min(4, mock.claimers - claims) }, (_, index) =>
+    row("refund", index, (mock.ended * (index + 0.2 + 0.6 * random())) / 5),
+  );
+  const bids = Array.from({ length: Math.min(6, mock.bidders) }, (_, index) =>
+    row("bid", index, mock.ended + (mock.window * (index + 0.2 + 0.6 * random())) / 7),
+  );
+  const own = founders.flatMap((founder, index): Activity[] => {
+    if (!founder.bid) return [];
+    const entry = { who: founder, amount: founder.bid };
+    // Founders bid in the first minute, the issuer first.
+    const at = new Date(now - mock.ended - mock.window + (index + 1) * 20_000).toISOString();
+    const bid: Activity = { ...entry, id: `${mock.ticker}-founder-bid-${index}`, kind: "bid", at };
+    if (!founder.refundedAt) return [bid];
+    const id = `${mock.ticker}-founder-refund-${index}`;
+    return [bid, { ...entry, id, kind: "refund", at: founder.refundedAt }];
+  });
+  return [...refunds, ...bids, ...own].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+const findMissed = (id: string) => missed.find((mock) => idOf(mock) === id.toLowerCase());
+
+/** The page of a token whose countdown missed its minimum, or nothing when none has this id. */
+export function missedDetails(id: string, now = Date.now()): MissedDetails | undefined {
+  const mock = findMissed(id);
+  if (!mock) return undefined;
+  const founders = mock.founders.map((founder, index): TokenFounder => ({
+    ...toFounder(founder, mock.name, index),
+    role: index === 0 ? "issuer" : "co-founder",
+    share: 0,
+    bid: units(founder.bid, mock.pair),
+    refundedAt:
+      founder.refunded === undefined ? undefined : new Date(now - founder.refunded).toISOString(),
+    releaseDays: 0,
+    past: { launches: 0, trading: 0 },
+  }));
+  return {
+    id: idOf(mock),
+    state: "missed",
+    chain: "monad",
+    address: fakeAddress(mock.name),
+    name: mock.name,
+    ticker: mock.ticker,
+    pair: mock.pair,
+    bids: units(mock.bids, mock.pair),
+    bidders: mock.bidders,
+    raised: units(mock.raised, mock.pair),
+    minimum: units(mock.minimum, mock.pair),
+    claimed: units(mock.claimed, mock.pair),
+    claimers: mock.claimers,
+    startsAt: new Date(now - mock.ended - mock.window).toISOString(),
+    launchesAt: new Date(now - mock.ended).toISOString(),
+    founders,
+    activity: toMissedActivity(mock, founders, now),
+    about: mock.about ?? placeholderAbout(mock.name),
+    edits: 0,
+    links: mock.links ?? {},
+    contracts: { auction: fakeAddress(`${mock.name} auction`) },
+  };
+}
+
 const ranges = { "1h": HOUR, "24h": DAY, "7d": 7 * DAY } satisfies Record<
   Exclude<ChartRange, "all">,
   number
@@ -1026,11 +1176,36 @@ export function walletBalances(id: string): WalletBalances | undefined {
 }
 
 /** What a connected wallet has bid, for whichever wallet asks. */
-export function walletBid(id: string): WalletBid | undefined {
+export function walletBid(id: string, now = Date.now()): WalletBid | undefined {
+  return countdownBid(id, now) ?? missedBid(id, now);
+}
+
+function missedBid(id: string, now: number): WalletBid | undefined {
+  const mock = findMissed(id);
+  const bid = mock?.walletBid;
+  if (!mock || !bid) return undefined;
+  return {
+    at: new Date(now - mock.ended - 0.7 * mock.window).toISOString(),
+    amount: units(bid.amount, mock.pair),
+    // A missed minimum undoes what it spent and bought.
+    spent: 0n,
+    bought: 0n,
+    refund:
+      bid.refunded === undefined
+        ? undefined
+        : {
+            at: new Date(now - bid.refunded).toISOString(),
+            tx: fakeAddress(`${mock.name} refund`, 64),
+          },
+  };
+}
+
+function countdownBid(id: string, now: number): WalletBid | undefined {
   const mock = findCountdown(id);
   const bid = mock?.walletBid;
   if (!mock || !bid) return undefined;
   return {
+    at: new Date(now - 0.6 * (mock.window - mock.left)).toISOString(),
     amount: units(bid.amount, mock.pair),
     spent: units(bid.spent, mock.pair),
     bought: BigInt(bid.tokens) * 10n ** BigInt(TOKEN_DECIMALS),

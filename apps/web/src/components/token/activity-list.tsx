@@ -17,7 +17,8 @@ import { cn } from "~/lib/cn";
 import { formatAmount } from "~/lib/format";
 import {
   type Activity,
-  asCountdown,
+  asLaunched,
+  asMissed,
   pairDecimals,
   type PageToken,
   TOKEN_DECIMALS,
@@ -26,7 +27,8 @@ import {
 import { PartyName, PartyWithFace } from "./party-name";
 import { rows } from "./section-card";
 
-// Trades and fee claims, the latest first; in a countdown, its bids.
+// Trades and fee claims, the latest first; in a countdown, its bids, and after
+// one that missed its minimum, the refunds too.
 
 export type ActivityFilter = "all" | "trades" | "founders";
 
@@ -42,6 +44,7 @@ const emptyBids = {
   title: "No bids yet",
   text: "Bids show here as they come in, newest first.",
 };
+const noBids = { title: "No bids", text: "Nobody bid before the countdown ended." };
 
 /** How many rows show before "Show more". */
 const FIRST = 6;
@@ -99,7 +102,7 @@ export function ActivityTable(props: ActivityProps) {
             <TableRow>
               <TableHead>Wallet</TableHead>
               <TableHead>Action</TableHead>
-              <Show when={!asCountdown(props.token)}>
+              <Show when={asLaunched(props.token)}>
                 <TableHead numeric>{props.token.ticker}</TableHead>
               </Show>
               <TableHead numeric>{props.token.pair}</TableHead>
@@ -120,7 +123,7 @@ export function ActivityTable(props: ActivityProps) {
                   <TableCell>
                     <ActivityVerb kind={entry().kind} />
                   </TableCell>
-                  <Show when={!asCountdown(props.token)}>
+                  <Show when={asLaunched(props.token)}>
                     <TableCell numeric class="text-text-muted">
                       {tokensOf(entry()) ?? "–"}
                     </TableCell>
@@ -200,8 +203,10 @@ function ActivityRows(
 ) {
   const [all, setAll] = createSignal(false);
   const matches = createMemo(() => filterActivity(props.token, props.filter));
-  const nothing = () =>
-    asCountdown(props.token) && props.filter === "all" ? emptyBids : empty[props.filter];
+  const nothing = () => {
+    if (props.filter !== "all" || asLaunched(props.token)) return empty[props.filter];
+    return asMissed(props.token) ? noBids : emptyBids;
+  };
   const shown = () => (all() ? matches() : matches().slice(0, FIRST));
   return (
     <Show
@@ -234,19 +239,20 @@ const verbs = {
   sell: { text: "Sold", class: "text-price-down" },
   claim: { text: "Claimed fees", class: "text-text" },
   bid: { text: "Bid", class: "text-text" },
+  refund: { text: "Claimed back", class: "text-text" },
 } satisfies Record<Activity["kind"], { text: string; class: string }>;
 
 function ActivityVerb(props: { kind: Activity["kind"] }) {
   return <span class={cn("font-medium", verbs[props.kind].class)}>{verbs[props.kind].text}</span>;
 }
 
-/** The tokens that moved; a fee claim has none. */
+/** The tokens that moved; a fee claim, a bid or a refund has none. */
 const tokensOf = (entry: Activity) =>
   entry.tokens === undefined
     ? undefined
     : formatAmount(entry.tokens, { decimals: TOKEN_DECIMALS, fractionDigits: 0 });
 
-/** What was paid, received, claimed or bid, in the pair token. */
+/** What was paid, received, claimed, bid or refunded, in the pair token. */
 const paid = (entry: Activity, token: PageToken) =>
   formatAmount(entry.amount, {
     decimals: pairDecimals[token.pair],
