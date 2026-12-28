@@ -14,9 +14,9 @@ Every variable the app reads is declared in `env.ts` and listed in `.env.example
 
 ## Mock tokens
 
-Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
+Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`, and the portfolio a made-up wallet from `src/server/portfolio-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
 
-**Every page works without a wallet,** and shows a visitor the same as anyone else. A wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid.
+**Every page but the portfolio works without a wallet,** and shows a visitor the same as anyone else. On a token's page, a wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid. The portfolio (`/portfolio`, also in the wallet's menu) asks to connect one.
 
 To see those states, connect any browser wallet, on any network and with any balance. The made-up bids belong to whichever wallet is connected. Connecting only shares the address: nothing is signed, and the Buy, Bid and Claim buttons send nothing and say so.
 
@@ -37,7 +37,7 @@ Open them from "Launching soon" on Discover. Their clocks start again with every
 
 ### After a missed minimum: refunds
 
-No list links to these, so open them by address:
+Discover doesn't list these. The portfolio links to Rockrose, under "To claim"; open the other two by address:
 
 | Token     | Address                                                   | Without a wallet | With a wallet connected     |
 | --------- | --------------------------------------------------------- | ---------------- | --------------------------- |

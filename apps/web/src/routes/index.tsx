@@ -12,7 +12,6 @@ import {
   TokenFilters,
   ViewSwitch,
 } from "~/components/discover/token-filters";
-import { ListUrl } from "~/components/discover/token-link";
 import { TokenList } from "~/components/discover/token-list";
 import { Skeleton } from "~/components/ui/skeleton";
 import { showsCountdowns } from "~/lib/features";
@@ -79,49 +78,47 @@ export default function Discover() {
     <main class="mx-auto flex w-full max-w-[83rem] flex-col px-4 pt-4 pb-16 md:px-6 md:pt-7">
       <Title>Discover - Phosmo</Title>
       <DiscoverHero class="mb-4 md:mb-7" />
-      <ListUrl value={() => location.pathname + location.search}>
-        <div class="pt-2">
-          <LaneSlot countdowns={showsCountdowns(location.search)} />
-        </div>
-        <section class="mt-10 flex flex-col gap-4 md:mt-14 md:gap-5">
-          {/* One row on a wide screen: heading, chips, launch type, view. On a
+      <div class="pt-2">
+        <LaneSlot countdowns={showsCountdowns(location.search)} />
+      </div>
+      <section class="mt-10 flex flex-col gap-4 md:mt-14 md:gap-5">
+        {/* One row on a wide screen: heading, chips, launch type, view. On a
             phone the heading shares a row with the launch type and the view
             (and the table's sort menu), and the chips go below. On touch,
             which can't hover for the chips' tips, a line under it all says
             what the pressed chip lists. */}
-          <div class="flex flex-col gap-2.5">
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
-              {/* Wraps on the narrowest phones, where the table's controls need a row. */}
-              <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 lg:contents">
-                <TokensHeading filter={filter()} />
-                <div class="flex shrink-0 items-center gap-2 lg:order-3">
-                  <Show when={view() === "table"}>
-                    <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
-                  </Show>
-                  <Show when={showsCountdowns(location.search)}>
-                    <LaunchMenu
-                      launch={filter().launch}
-                      onChange={(launch) => change("launch", launch)}
-                      compact={view() === "table"}
-                    />
-                  </Show>
-                  <ViewSwitch view={view()} onChange={changeView} />
-                </div>
+        <div class="flex flex-col gap-2.5">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2">
+            {/* Wraps on the narrowest phones, where the table's controls need a row. */}
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 lg:contents">
+              <TokensHeading filter={filter()} />
+              <div class="flex shrink-0 items-center gap-2 lg:order-3">
+                <Show when={view() === "table"}>
+                  <SortMenu sort={sortOf(filter())} onChange={changeSort} class="lg:hidden" />
+                </Show>
+                <Show when={showsCountdowns(location.search)}>
+                  <LaunchMenu
+                    launch={filter().launch}
+                    onChange={(launch) => change("launch", launch)}
+                    compact={view() === "table"}
+                  />
+                </Show>
+                <ViewSwitch view={view()} onChange={changeView} />
               </div>
-              <TokenFilters filter={filter()} onChange={change} class="lg:order-2 lg:ml-auto" />
             </div>
-            <ChipCaption filter={filter()} class="pointer-fine:hidden" />
+            <TokenFilters filter={filter()} onChange={change} class="lg:order-2 lg:ml-auto" />
           </div>
-          <TokenList
-            filter={filter()}
-            view={view()}
-            onChip={(chip) => change("chip", chip)}
-            onAllLaunches={() => change("launch", defaultFilter.launch)}
-            onClear={clearFilters}
-            onSort={changeSort}
-          />
-        </section>
-      </ListUrl>
+          <ChipCaption filter={filter()} class="pointer-fine:hidden" />
+        </div>
+        <TokenList
+          filter={filter()}
+          view={view()}
+          onChip={(chip) => change("chip", chip)}
+          onAllLaunches={() => change("launch", defaultFilter.launch)}
+          onClear={clearFilters}
+          onSort={changeSort}
+        />
+      </section>
     </main>
   );
 }
