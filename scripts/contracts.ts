@@ -75,7 +75,7 @@ switch (command) {
       forge("lint", ["lint", "--deny", "warnings"]),
       poolManager(),
     );
-    await all(forge("tests", ["test"]));
+    await all(forge("tests", ["test", "--deny", "warnings"]));
     break;
 
   case "fork": {

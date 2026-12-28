@@ -25,7 +25,7 @@ From anywhere in the repo:
 
 | Command                                        | What it does                                                                                                                  |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `vp run contracts:ready`                       | Everything a change has to pass: format, lint and all tests that need no network. About 10 seconds                            |
+| `vp run contracts:ready`                       | Everything a change has to pass: format, warnings and all tests that need no network. About 10 seconds                        |
 | `vp run contracts:fork`                        | The full life of a token on read-only copies of Monad and its testnet, with the real PoolManager, Quoter and Universal Router |
 | `vp run contracts:mutate src/FounderLocks.sol` | Breaks a contract on purpose, one small change at a time, and lists the changes no test noticed. Takes minutes                |
 | `vp run contracts:libs --check`                | Compares `lib/` with the commits it came from                                                                                 |
