@@ -17,6 +17,14 @@ import {PhosmoTest} from "./utils/PhosmoTest.sol";
 contract InstantLauncherTest is PhosmoTest {
     using PoolMath for IPoolManager;
 
+    /// Monad allows contracts of 128 KB, most other EVM chains only these sizes.
+    function test_fitsOtherChainsToo() public view {
+        assertLe(address(launcher).code.length, 24_576);
+        assertLe(address(hook).code.length, 24_576);
+        // With its arguments, a deployment is a little longer than its code.
+        assertLe(type(InstantLauncher).creationCode.length, 49_152 - 2_048);
+    }
+
     // -------------------------------------------------------------------------------------------
     // What a launch does
 

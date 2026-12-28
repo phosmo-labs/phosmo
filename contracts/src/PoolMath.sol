@@ -32,8 +32,11 @@ library PoolMath {
     {
         // slot0, from the lowest bit: 160 bits of price, 24 of tick, then fees.
         uint256 slot0 = uint256(manager.extsload(_stateSlot(key)));
+        // Cutting off the rest is the point.
+        // forge-lint: disable-start(unsafe-typecast)
         sqrtPriceX96 = uint160(slot0);
         tick = int24(uint24(slot0 >> 160));
+        // forge-lint: disable-end(unsafe-typecast)
     }
 
     /// @notice The liquidity in use at the current price.
@@ -86,6 +89,8 @@ library PoolMath {
 
     /// @notice The nearest tick at or below `tick` where a position can start or end.
     function roundDown(int24 tick) internal pure returns (int24) {
+        // Losing the remainder is the point.
+        // forge-lint: disable-next-line(divide-before-multiply)
         int24 rounded = tick / TICK_SPACING * TICK_SPACING;
         return tick < rounded ? rounded - TICK_SPACING : rounded;
     }

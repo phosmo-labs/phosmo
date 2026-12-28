@@ -44,6 +44,10 @@ abstract contract PhosmoTest is Test {
 
     function setUp() public virtual {
         // Compiled on its own, because it isn't MIT: see foundry.toml.
+        require(
+            vm.exists("out-v4/PoolManager.sol/PoolManager.json"),
+            "Uniswap's PoolManager isn't built yet. Run `vp run contracts:ready`"
+        );
         manager = IPoolManager(
             deployCode("out-v4/PoolManager.sol/PoolManager.json", abi.encode(address(this)))
         );

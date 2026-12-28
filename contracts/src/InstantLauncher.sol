@@ -233,8 +233,10 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         if (unused != 0) SafeTransferLib.safeTransferETH(msg.sender, unused);
     }
 
-    /// @dev On its own because `launch` has no room left on the stack for it.
+    /// @dev On its own because `launch` has no room left on the stack for it. It comes after the
+    /// calls because it reports the cost; `launch` can't be entered twice.
     function _emitLaunched(address token, LaunchParams calldata params, uint256 cost) internal {
+        // forge-lint: disable-start(reentrancy-events)
         emit Launched(
             token,
             msg.sender,
@@ -245,6 +247,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
             params.founders,
             cost
         );
+        // forge-lint: disable-end(reentrancy-events)
     }
 
     /// @notice Where a launch will put its token. The address has to be above the pair token's:
@@ -255,7 +258,9 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         string calldata name,
         string calldata symbol
     ) external view returns (address) {
+        // The code is always the same, so two different inputs can't look alike.
         bytes32 codeHash = keccak256(
+            // forge-lint: disable-next-line(encode-packed-collision)
             abi.encodePacked(type(PhosmoToken).creationCode, abi.encode(name, symbol))
         );
         bytes32 hash = keccak256(
@@ -390,11 +395,15 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
             hook.poolKey(p.token),
             IPoolManager.SwapParams({
                 zeroForOne: true,
+                // At most the founders' cap, so it fits.
+                // forge-lint: disable-next-line(unsafe-typecast)
                 amountSpecified: int256(p.amount),
                 sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
             }),
             ""
         );
+        // A buy pays, so the amount is negative. If it weren't, this would be too high to pass.
+        // forge-lint: disable-next-line(unsafe-typecast)
         uint256 cost = uint256(-int256(delta.amount0()));
         if (cost > p.maxCost) revert CostTooHigh();
 
@@ -402,6 +411,8 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
             poolManager.settle{value: cost}();
         } else {
             poolManager.sync(Currency.wrap(p.pair));
+            // The payer is whoever called `launch`: see `_buy`, the only place that unlocks.
+            // forge-lint: disable-next-line(arbitrary-send-erc20)
             SafeTransferLib.safeTransferFrom(p.pair, p.payer, address(poolManager), cost);
             poolManager.settle();
         }
@@ -418,6 +429,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
                 SafeTransferLib.safeTransfer(token, founder.wallet, founder.amount);
                 continue;
             }
+            // forge-lint: disable-next-line(unsafe-typecast)
             uint64 start = uint64(block.timestamp) + founder.lockFor;
             locks.lock(token, founder.wallet, founder.amount, start, start + founder.releaseOver);
         }
@@ -453,6 +465,8 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
 
     /// @notice Sends the launch fees collected so far to the treasury. Anyone can call it.
     function withdrawFees() external nonReentrant {
+        // Only the owner chooses the treasury.
+        // forge-lint: disable-next-line(arbitrary-send-eth)
         SafeTransferLib.safeTransferAllETH(treasury);
     }
 

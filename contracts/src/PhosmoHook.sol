@@ -185,11 +185,11 @@ contract PhosmoHook is IHooks, IUnlockCallback {
 
         int24 tick = TickMath.getTickAtSqrtPrice(params.sqrtPriceX96);
         pool.pair = params.pair;
-        pool.openBlock = uint48(block.number);
+        pool.openBlock = _blockNumber();
         pool.startTick = tick;
         pool.poolBps = params.poolBps;
         pool.slowTick = tick;
-        pool.slowBlock = uint48(block.number);
+        pool.slowBlock = _blockNumber();
         emit PoolOpened(
             params.token, params.pair, params.sqrtPriceX96, params.poolBps, params.recipients
         );
@@ -339,7 +339,7 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         amount = claimable(token, recipient);
         if (amount == 0) revert NothingToClaim();
 
-        _accounts[token][recipient].claimed += uint128(amount);
+        _accounts[token][recipient].claimed += amount.toUint128();
         emit FeesClaimed(token, recipient, amount);
         poolManager.unlock(
             abi.encode(Action.Claim, abi.encode(_pools[token].pair, recipient, amount))
@@ -434,6 +434,8 @@ contract PhosmoHook is IHooks, IUnlockCallback {
             FixedPointMathLib.abs(_lockLiquidity(key, tickLower, tickUpper, liquidity).amount0());
         // At most `pendingSupport`: the liquidity is rounded down. Checked all the same.
         pool.pendingSupport -= amount.toUint128();
+        // The amount is only known after the call, and the PoolManager can't call back in here.
+        // forge-lint: disable-next-line(reentrancy-events)
         emit SupportAdded(token, amount, tickLower, tickUpper, liquidity);
         poolManager.burn(address(this), _currencyId(pool.pair), amount);
     }
@@ -467,12 +469,21 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         if (tick > slowTick) {
             slowTick = tick < pool.startTick ? tick : pool.startTick;
         } else {
-            uint256 most = blocks * slowTicksPerBlock;
-            uint256 gap = uint256(int256(slowTick) - tick);
-            slowTick = gap <= most ? tick : int24(int256(slowTick) - int256(most));
+            // Can't overflow: the blocks come from 48 bits and the ticks from 24.
+            // forge-lint: disable-next-line(unsafe-typecast)
+            int256 lowest = int256(slowTick) - int256(blocks * slowTicksPerBlock);
+            // Between `tick` and the old slow tick, so it fits.
+            // forge-lint: disable-next-line(unsafe-typecast)
+            slowTick = tick >= lowest ? tick : int24(lowest);
         }
         pool.slowTick = slowTick;
-        pool.slowBlock = uint48(block.number);
+        pool.slowBlock = _blockNumber();
+    }
+
+    /// @dev 48 bits are enough for millions of years of blocks.
+    function _blockNumber() internal view returns (uint48) {
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return uint48(block.number);
     }
 
     // -----------------------------------------------------------------------------------------

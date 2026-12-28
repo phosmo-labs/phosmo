@@ -36,6 +36,8 @@ contract FounderLocks {
     error InvalidDates();
     error NothingToClaim();
 
+    /// @dev The launcher deploys this itself and passes its own address.
+    // forge-lint: disable-next-line(missing-zero-check)
     constructor(address launcher_) {
         launcher = launcher_;
     }
@@ -75,6 +77,7 @@ contract FounderLocks {
         if (amount == 0) revert NothingToClaim();
 
         // `amount` is at most the lock's own amount, which fits.
+        // forge-lint: disable-next-line(unsafe-typecast)
         _locks[token][founder].claimed += uint128(amount);
         emit Claimed(token, founder, amount);
         SafeTransferLib.safeTransfer(token, founder, amount);

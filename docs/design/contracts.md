@@ -141,7 +141,9 @@ The **starting market cap** is different. The contract knows only a price in MON
 - **Invariants,** over random trades, claims and support on three tokens: locked liquidity never falls; the hook always holds what it owes; the supply stays 1B; a lock never releases more than before; every token can always be sold.
 - **Fork, on Monad mainnet and testnet:** the life of a token in MON and in USDC, from launch to claims, with trades through the Universal Router that match the Quoter to the last unit. Read-only copies; nothing is sent.
 
-The local tests use Uniswap's PoolManager built from its source, the fork tests the deployed one. Forks need Foundry's Monad mode, which `--fork-url` turns on.
+The local tests use Uniswap's PoolManager built from its source, the fork tests the deployed one. Both follow Monad's own rules for gas and limits.
+
+To test the tests, `vp run contracts:mutate` breaks a contract on purpose, one change at a time, and lists what no test noticed.
 
 ## Known limits
 

@@ -13,47 +13,44 @@ The instant launch: one transaction creates a token, locks its whole supply in a
 
 ## Setup
 
-Install [Foundry](https://getfoundry.sh) 1.11 (`brew install foundry`, or `foundryup --install v1.11.0`). Nothing else is needed: the libraries are in the repo.
+1. Set up the repo as in the [main README](../README.md#setup): `vp install`.
+2. Install [Foundry](https://getfoundry.sh) 1.11 or later: `brew install foundry`, or its own installer and then `foundryup --install v1.11.0`. `.foundry-version` has the version CI uses.
+3. Run `vp run contracts:ready`. The first run needs a network, because Foundry downloads the Solidity compiler.
+
+The libraries are in the repo, so there is nothing else to install and no `forge install` to run.
 
 ## Commands
 
-Run these in `contracts/`.
+From anywhere in the repo:
 
-```bash
-FOUNDRY_PROFILE=v4 forge build
-```
+| Command                                        | What it does                                                                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `vp run contracts:ready`                       | Everything a change has to pass: format, lint and all tests that need no network. About 10 seconds                            |
+| `vp run contracts:fork`                        | The full life of a token on read-only copies of Monad and its testnet, with the real PoolManager, Quoter and Universal Router |
+| `vp run contracts:mutate src/FounderLocks.sol` | Breaks a contract on purpose, one small change at a time, and lists the changes no test noticed. Takes minutes                |
+| `vp run contracts:libs --check`                | Compares `lib/` with the commits it came from                                                                                 |
 
-Compiles Uniswap's PoolManager for the tests. Once after cloning, and again after changing `lib/`.
+Foundry itself, in this folder:
 
-```bash
-forge test
-```
+| Command                                         | What it does                                                |
+| ----------------------------------------------- | ----------------------------------------------------------- |
+| `forge test --match-test <name> -vvvv`          | One test, with every call it makes                          |
+| `forge fmt`                                     | Formats the Solidity files. The pre-commit hook does it too |
+| `forge coverage --no-match-contract Invariants` | Which lines the tests reach                                 |
+| `forge test --gas-report`                       | What each call costs                                        |
 
-Every test that needs no network, in a few seconds.
+CI runs `ready`, `fork` and `libs --check` when something in `contracts/` changes (`.github/workflows/contracts.yml`). `vp run ready` leaves them out, so that working on the app needs no Foundry.
 
-```bash
-FOUNDRY_PROFILE=fork forge test --fork-url monad
-```
+### Good to know
 
-The full life of a token on a read-only copy of Monad, with the real PoolManager, Quoter and Universal Router. `monad-testnet` runs it on the testnet. Start forks with `--fork-url`, not with `vm.createSelectFork` in a test: Foundry then runs Monad's own rules.
-
-```bash
-forge fmt
-```
-
-Formats the Solidity files. `vp fmt` leaves them alone.
-
-CI runs all of this when something in `contracts/` changes (`.github/workflows/contracts.yml`). `vp run ready` doesn't, so that working on the app needs no Foundry.
+- **"PoolManager isn't built yet":** the tests need Uniswap's PoolManager, which has a build of its own. `vp run contracts:ready` makes it. By hand: `FOUNDRY_PROFILE=v4 forge build`.
+- **Local tests follow Monad's rules** for gas and limits (`network = "monad"` in `foundry.toml`).
+- **Fork tests need `--fork-url`,** which `vp run contracts:fork` passes. The public endpoints are slow at times; `vp run contracts:fork monad` runs one network, and any other URL works too.
+- **Survivors of `contracts:mutate`** aren't all gaps. `amount == 0` turned into `amount <= 0` changes nothing for a number that can't be negative. Look for the ones that would matter.
 
 ## Libraries
 
-`lib/` holds unchanged copies, and `lib/sources.json` says where each comes from: the repo, the release and the exact commit. From the repo root:
-
-```bash
-vp run contracts:libs --check
-```
-
-Compares every copy with its commit. CI runs it, so an edited copy can't go unnoticed.
+`lib/` holds unchanged copies, and `lib/sources.json` says where each comes from: the repo, the release and the exact commit. CI compares every copy with its commit, so an edited one can't go unnoticed.
 
 **Updating:** change `tag` and `commit` in `sources.json`, run `vp run contracts:libs`, and read the diff. To use another file, add it to `files`; what it imports comes along.
 
