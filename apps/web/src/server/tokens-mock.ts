@@ -120,6 +120,8 @@ type MockToken = {
   age: number;
   countdown: boolean;
   founders: MockFounder[];
+  /** Whole tokens any connected wallet holds; none by default. */
+  held?: number;
   page?: MockPage;
 };
 
@@ -140,6 +142,7 @@ const tokens: MockToken[] = [
     age: 6 * DAY + 2 * HOUR,
     countdown: true,
     founders: [{ name: "mossy.eth", lockDays: 90 }, { lockDays: 60 }],
+    held: 1_250_000,
     page: {
       launchCap: 50_000,
       path: [
@@ -197,6 +200,7 @@ const tokens: MockToken[] = [
     age: 5 * DAY + 3 * HOUR,
     countdown: true,
     founders: [{ address: "0x9c04e1b2c3d4e5f60718293a4b5c6d7e8f9071ab", lockDays: 180 }],
+    held: 4_000_000,
   },
   {
     name: "Mustard",
@@ -228,6 +232,7 @@ const tokens: MockToken[] = [
     age: 3 * HOUR + 20 * MINUTE,
     countdown: true,
     founders: [{ name: "skip.eth", lockDays: 0 }],
+    held: 5_200_000,
     page: { about: [] },
   },
   {
@@ -259,6 +264,7 @@ const tokens: MockToken[] = [
     age: 9 * HOUR,
     countdown: false,
     founders: [{ name: "kindling.eth", lockDays: 0 }, { lockDays: 14 }],
+    held: 3_100_000,
   },
   {
     name: "Inkwell",
@@ -400,6 +406,22 @@ const tokens: MockToken[] = [
       { name: "limestone.eth", picture: flat("#ffffff"), lockDays: 60 },
       { picture: flat("#808080"), lockDays: 60 },
     ],
+  },
+  // Old enough for its founder's lock to be releasing: a quarter of it is free.
+  {
+    name: "Juniper",
+    ticker: "JNPR",
+    points: [25, 14, 8, 10],
+    marketCap: 26_000,
+    change1h: 0.001,
+    change24h: -0.012,
+    volume24h: 1_300,
+    holders: 388,
+    holders24h: 4,
+    age: 45.37 * DAY,
+    countdown: false,
+    founders: [{ lockDays: 30 }],
+    page: { shares: [0.04], releaseDays: 60 },
   },
 ];
 
@@ -1170,10 +1192,10 @@ export function tokenChart(
 
 /** What a connected wallet has: the Figma design's figures, for whichever wallet asks. */
 export function walletBalances(id: string): WalletBalances | undefined {
-  const pair = tokens.some((token) => idOf(token) === id.toLowerCase())
-    ? "MON"
-    : findCountdown(id)?.pair;
-  return pair && { pair: units(84.2, pair), token: 0n };
+  const token = tokens.find((mock) => idOf(mock) === id.toLowerCase());
+  const pair = token ? "MON" : findCountdown(id)?.pair;
+  const held = BigInt(token?.held ?? 0) * 10n ** BigInt(TOKEN_DECIMALS);
+  return pair && { pair: units(84.2, pair), token: held };
 }
 
 /** What a connected wallet has bid, for whichever wallet asks. */

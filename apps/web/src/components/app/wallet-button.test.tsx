@@ -159,6 +159,15 @@ describe("the account's menu", () => {
     return wallet;
   }
 
+  test("leads to the portfolio", async () => {
+    await connected();
+    await openMenu();
+    expect(screen.getByRole("menuitem", { name: "Portfolio" })).toHaveAttribute(
+      "href",
+      "/portfolio",
+    );
+  });
+
   test("copies the full address", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     // jsdom has no clipboard; removed again in afterEach.

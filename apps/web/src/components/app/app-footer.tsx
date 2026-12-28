@@ -22,7 +22,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: paths(), label: "Discover" },
       { href: "/create", label: "Launch a token" },
-      { href: "/portfolio", label: "Portfolio" },
+      { href: paths.portfolio(), label: "Portfolio" },
     ],
   },
   {

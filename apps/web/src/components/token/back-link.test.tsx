@@ -2,7 +2,7 @@ import { createRouter } from "@solidjs/router";
 import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { ListUrl, TokenLink, type TokenLinkState } from "~/components/discover/token-link";
+import { TokenLink, TokenLinkOrigin, type TokenLinkState } from "~/components/discover/token-link";
 
 import { BackLink } from "./back-link";
 
@@ -13,22 +13,20 @@ afterEach(() => {
   history.replaceState(null, "", "/");
 });
 
-/** A token's page in its own history entry, as opened from `list`. */
-function open(list?: string) {
-  history.pushState(list ? ({ list } satisfies TokenLinkState) : null, "", token);
+/** A token's page in its own history entry, as opened from another page. */
+function open(from?: string) {
+  history.pushState(from ? ({ from } satisfies TokenLinkState) : null, "", token);
   const Router = createRouter({
     routes: [{ path: "/token/:chain/:address", component: BackLink }],
   });
   render(() => <Router />);
 }
-const link = () => screen.findByRole("link", { name: "Back to Discover" });
+const link = () => screen.findByRole("link", { name: "Back" });
 
 describe("<BackLink />", () => {
-  test("keeps the list's address, with its filters", async () => {
-    open("/?show=new&view=table");
-    await waitFor(async () =>
-      expect(await link()).toHaveAttribute("href", "/?show=new&view=table"),
-    );
+  test.each(["/?show=new&view=table", "/portfolio"])("leads back to %s", async (from) => {
+    open(from);
+    await waitFor(async () => expect(await link()).toHaveAttribute("href", from));
   });
 
   test("says Back wherever it leads, so the word never changes once it is drawn", async () => {
@@ -54,32 +52,42 @@ describe("<BackLink />", () => {
     expect(go).toHaveBeenCalledWith(-1);
   });
 
-  test("a new tab opened from a list leads to that list", async () => {
-    vi.spyOn(document, "referrer", "get").mockReturnValue(`${location.origin}/?q=hoot`);
+  test.each(["/?q=hoot", "/portfolio"])("a new tab opened from %s leads there", async (from) => {
+    vi.spyOn(document, "referrer", "get").mockReturnValue(location.origin + from);
     open();
-    await waitFor(async () => expect(await link()).toHaveAttribute("href", "/?q=hoot"));
+    await waitFor(async () => expect(await link()).toHaveAttribute("href", from));
   });
 
-  test.each(["", "https://example.com/?q=hoot"])("from %j it leads to Discover", async (from) => {
+  test.each([
+    ["a pasted link", ""],
+    ["another site", "https://example.com/portfolio"],
+    ["the token's own page", location.origin + token],
+  ])("from %s it leads to Discover", async (_, from) => {
     vi.spyOn(document, "referrer", "get").mockReturnValue(from);
     open();
-    expect(await link()).toHaveAttribute("href", "/");
+    const back = await link();
+    // Past the first render, which links to Discover in every case.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(back).toHaveAttribute("href", "/");
   });
 });
 
 describe("<TokenLink />", () => {
-  test("carries the list it is in, and nothing outside one", () => {
-    render(() => (
-      <>
-        <ListUrl value={() => "/?show=top"}>
-          <TokenLink token={{ chain: "monad", address: "0xa" }}>In a list</TokenLink>
-        </ListUrl>
-        <TokenLink token={{ chain: "monad", address: "0xb" }}>On its own</TokenLink>
-      </>
-    ));
-    const inList = screen.getByRole("link", { name: "In a list" });
-    expect(inList).toHaveAttribute("href", "/token/monad/0xa");
-    expect(JSON.parse(inList.getAttribute("state") ?? "")).toEqual({ list: "/?show=top" });
-    expect(screen.getByRole("link", { name: "On its own" })).not.toHaveAttribute("state");
+  const link = () => <TokenLink token={{ chain: "monad", address: "0xa" }}>Fernling</TokenLink>;
+
+  test.each(["/?show=top", "/portfolio"])("on %s it carries that page", async (page) => {
+    history.replaceState(null, "", page);
+    const Router = createRouter({
+      routes: ["/", "/portfolio"].map((path) => ({ path, component: link })),
+    });
+    render(() => <Router>{(props) => <TokenLinkOrigin>{props.children}</TokenLinkOrigin>}</Router>);
+    const fernling = await screen.findByRole("link", { name: "Fernling" });
+    expect(fernling).toHaveAttribute("href", "/token/monad/0xa");
+    expect(JSON.parse(fernling.getAttribute("state") ?? "")).toEqual({ from: page });
+  });
+
+  test("on its own it carries nothing", () => {
+    render(link);
+    expect(screen.getByRole("link", { name: "Fernling" })).not.toHaveAttribute("state");
   });
 });

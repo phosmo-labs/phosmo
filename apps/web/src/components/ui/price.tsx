@@ -69,7 +69,8 @@ export function PriceChange(props: PriceChangeProps) {
           <ArrowDownRight aria-hidden="true" class="size-[1em] shrink-0" />
         </Match>
       </Switch>
-      {formatChange(props.value)}
+      {/* The row's baseline is the number's, not the arrow's. */}
+      <span class="self-baseline">{formatChange(props.value)}</span>
     </data>
   );
 }
