@@ -85,7 +85,7 @@ The one list of what is still open: decisions to make and work to do. Each line 
 
 The instant launch is built and tested, but not audited and not deployed.
 
-- **A service that calls `addSupport`**: anyone can move the waiting fees into the locked pool, but nobody has to. Run something that does it for every token, often enough that little waits: it helps holders and leaves a pump nothing to earn. Before mainnet. → `design/contracts.md`
+- **A service that calls `addSupport`**: anyone can move the waiting fees into the locked pool, but nobody has to. Run something that does it for every token as soon as it is possible, then every few minutes while money waits: it helps holders, and without it a pump on a quiet token can earn up to half of what waits. It has to run from the first launch on. Before mainnet. → `design/contracts.md`
 - **Owner and treasury**: decide which addresses they are, for example a multisig, and who updates the launch fee and the starting market cap as MON's price moves. Both are amounts in MON and drift away from $1 and $4,000 by themselves. Before mainnet. → `design/contracts.md`, "Values"
 - **Deploy on testnet**: one person with a funded testnet wallet runs the deploy script, then we launch and trade a few tokens and note the gas. → `contracts/README.md`, "Deploying"
 - **`packages/abi`**: generate the ABIs and the addresses per chain from the contracts, so the app and the indexer can use them. With the testnet deployment. → `LICENSING.md`

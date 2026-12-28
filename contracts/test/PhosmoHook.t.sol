@@ -366,11 +366,13 @@ contract PhosmoHookTest is PhosmoTest {
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(token);
 
-        // The slow price has risen, but not by a whole step yet.
-        buyFor(trader, token, 50_000 ether);
-        vm.roll(vm.getBlockNumber() + 10);
+        // The slow price has risen, but by no more than a step of 60 ticks yet.
+        buyFor(trader, token, 1_000_000 ether);
+        vm.roll(vm.getBlockNumber() + 30);
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(token);
+        vm.roll(vm.getBlockNumber() + 1);
+        assertGt(hook.addSupport(token), 0);
 
         vm.expectRevert(PhosmoHook.NoPool.selector);
         hook.addSupport(trader);
@@ -439,14 +441,18 @@ contract PhosmoHookTest is PhosmoTest {
         buyFor(trader, token, 1 ether);
         assertEq(hook.poolOf(token).slowTick, risen);
 
+        // A fall counts from the next trade on, in the same block too.
         sell(trader, token, bought * 99 / 100);
-        buyFor(trader, token, 1 ether);
-        assertEq(hook.poolOf(token).slowTick, risen);
         int24 low = tickOf(token);
         assertGt(low, risen);
-        vm.roll(block.number + 1);
+        buyFor(trader, token, 100_000 ether);
+        assertEq(hook.poolOf(token).slowTick, low);
+        // And the price that came back counts only block by block.
         buyFor(trader, token, 1 ether);
         assertEq(hook.poolOf(token).slowTick, low);
+        vm.roll(block.number + 1);
+        buyFor(trader, token, 1 ether);
+        assertEq(hook.poolOf(token).slowTick, low - int24(hook.slowTicksPerBlock()));
     }
 
     // -------------------------------------------------------------------------------------------

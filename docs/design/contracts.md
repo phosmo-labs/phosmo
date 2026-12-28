@@ -77,18 +77,20 @@ Fees come in as MON or USDC only, so they can't be added at both sides of the pr
 
 Placed at the live price, it could be abused: pump the price, call `addSupport`, sell into the fresh bid. So it uses a **slow price** that the hook keeps. The slow price follows a fall at once, but rises by at most 0.02% per block, about 17 minutes on Monad to double. Until the slow price is far enough above the start, the money waits in the hook, where nothing but `addSupport` can use it.
 
-**What the slow price does and doesn't stop.** A pump within one block never pays. One held for longer can, once a lot of money is waiting and nobody else sells or calls `addSupport` in the meantime. Each block it is held puts at most 0.02% of the waiting money at stake, plus 0.6% once for rounding. Locked liquidity is never at stake. The most a pump of 5,000 to 1.5 million MON earned in a simulation, in MON, after its costs:
+**What the slow price does and doesn't stop.** A pump within one block never pays, and neither does buying back somebody else's sale in its block. A pump held for longer can, once a lot of money is waiting and nobody else sells or calls `addSupport` in the meantime. Each block it is held puts at most 0.02% of the waiting money at stake, plus 0.6% once for rounding. Locked liquidity is never at stake. The most a pump could earn in a simulation, in MON, after its costs. The first number is for somebody who holds nothing before, the second for somebody who already holds every token sold so far:
 
-| Rise per block | Waiting | Held 100 blocks (30 s) | 300 blocks | 1,000 blocks (5 min) |
-| -------------- | ------- | ---------------------- | ---------- | -------------------- |
-| 0.1%           | 5,000   | loses                  | loses      | loses                |
-| 0.1%           | 50,000  | loses                  | 873        | 7,975                |
-| 0.1%           | 200,000 | 64                     | 4,211      | 36,838               |
-| 0.02%          | 5,000   | loses                  | loses      | loses                |
-| 0.02%          | 50,000  | loses                  | loses      | 0                    |
-| 0.02%          | 200,000 | loses                  | 64         | 1,795                |
+| Rise per block | Waiting | Held 100 blocks (30 s) | 300 blocks     | 1,000 blocks (5 min) | 10,000 blocks (50 min) |
+| -------------- | ------- | ---------------------- | -------------- | -------------------- | ---------------------- |
+| 0.1%           | 5,000   | loses / 14             | loses / 14     | loses / 14           | loses / 14             |
+| 0.1%           | 50,000  | 547 / 1,860            | 3,568 / 5,279  | 14,447 / 15,189      | 23,527 / 23,555        |
+| 0.1%           | 200,000 | 804 / 7,309            | 7,556 / 20,980 | 52,366 / 65,088      | 141,063 / 141,123      |
+| 0.02%          | 5,000   | loses / 14             | loses / 14     | loses / 14           | loses / 14             |
+| 0.02%          | 50,000  | loses / 473            | 176 / 1,171    | 1,905 / 3,581        | 22,611 / 22,752        |
+| 0.02%          | 200,000 | loses / 1,818          | 243 / 4,575    | 3,460 / 14,193       | 106,257 / 110,314      |
 
-**That is why it rises by 0.02%** (decided 28 December 2026) and not by 0.1%, the first proposal. The price is that support follows a real climb later. Calling `addSupport` often helps as much, because it leaves little waiting.
+**That is why it rises by 0.02%** (decided 28 December 2026) and not by 0.1%, the first proposal. The price is that support follows a real climb later.
+
+**It doesn't replace calling `addSupport` often.** A quiet token is the easy target: snipers paid a lot in, hold little, and nobody else sells into the pump. With 5,000 MON or less waiting, a pump earns 14 MON at best, however long it is held. So something has to call `addSupport` for every token from the first launch on, as soon as it is possible and then every few minutes (`docs/open-tasks.md`). It is possible once the slow price is more than a step of 0.6% above the start, 31 blocks after the launch at the earliest.
 
 ## Founders
 
@@ -137,7 +139,7 @@ The **starting market cap** is different. The contract knows only a price in MON
 ## Tests
 
 - **Unit and fuzz:** launch terms, every kind of swap (buy and sell, fixed in and fixed out) in MON and in USDC, the fee at each block, the split, support, locks and extending.
-- **Attacks:** a pump within a block and a dump never pay, and a held pump gains no more than the limit above.
+- **Attacks:** a pump within a block, a dump, and buying back somebody else's sale never pay, and a held pump gains no more than the limit above.
 - **Invariants,** over random trades, claims and support on three tokens: locked liquidity never falls; the hook always holds what it owes; the supply stays 1B; a lock never releases more than before; every token can always be sold.
 - **Fork, on Monad mainnet and testnet:** the life of a token in MON and in USDC, from launch to claims, with trades through the Universal Router that match the Quoter to the last unit. Read-only copies; nothing is sent.
 

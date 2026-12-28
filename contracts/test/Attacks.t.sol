@@ -36,7 +36,8 @@ contract AttacksTest is PhosmoTest {
         uint256 before = attacker.balance;
         buyFor(attacker, token, pump);
         vm.roll(block.number + blocks);
-        hook.addSupport(token);
+        // Nothing to add when the slow price is still at the start.
+        try hook.addSupport(token) {} catch {}
         sell(attacker, token, ERC20(token).balanceOf(attacker));
         return int256(attacker.balance) - int256(before);
     }
@@ -73,6 +74,34 @@ contract AttacksTest is PhosmoTest {
         uint256 ticks = blocks * hook.slowTicksPerBlock() + 60;
         uint256 rise = FixedPointMathLib.rpow(1.0001e18, ticks, 1e18) - 1e18;
         assertLe(gain, int256(FixedPointMathLib.fullMulDivUp(waiting, rise, 1e18)));
+    }
+
+    /// Somebody sells, and in the same block the attacker buys the price back up, has the bid placed
+    /// and sells into it. The slow price has to know about the fall already, or the bid would reach
+    /// up to the price from before it, far above what the attacker paid.
+    function testFuzz_aBuybackAfterASellNeverPays(
+        uint256 snipers,
+        uint256 trading,
+        uint256 part,
+        uint256 back
+    ) public {
+        prepare(snipers, trading, 1 ether);
+        sell(attacker, token, ERC20(token).balanceOf(attacker));
+        // The sale is the first thing that happens in its block.
+        vm.roll(block.number + 1);
+        sell(partner, token, ERC20(token).balanceOf(partner) * bound(part, 1, 100) / 100);
+        assertLe(withPump(bound(back, 1 ether, 2_000_000 ether), 0), 0);
+    }
+
+    /// The same with the amounts that would have paid best: 93,000 of 201,000 MON.
+    function test_aBuybackAfterABigSellNeverPays() public {
+        prepare(202_000 ether, 0, 0);
+        buyFor(partner, token, 600_000 ether);
+        vm.roll(block.number + 40_000);
+        sell(attacker, token, ERC20(token).balanceOf(attacker));
+        vm.roll(block.number + 1);
+        sell(partner, token, ERC20(token).balanceOf(partner));
+        assertLt(withPump(600_000 ether, 0), 0);
     }
 
     /// Pushing the price down first places the bid lower. It costs the attacker and gains nothing.

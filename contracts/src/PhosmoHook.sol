@@ -417,13 +417,10 @@ contract PhosmoHook is IHooks, IUnlockCallback {
     function _lockSupport(address token) internal returns (uint256 amount) {
         Pool storage pool = _pools[token];
         PoolKey memory key = poolKey(token);
-        int24 tick = poolManager.tickOf(key);
-        int24 slowTick = _moveSlowTick(token, tick);
-
-        // Only the pair token fits in a range above the current tick, which is below the current
-        // price. The slow price keeps a pumped price from moving the bid up.
-        int24 from = slowTick > tick ? slowTick : tick;
-        int24 tickLower = PoolMath.roundDown(from) + TICK_SPACING;
+        // The slow price keeps a pumped price from moving the bid up. It is never above the current
+        // price, and below that only the pair token fits.
+        int24 slowTick = _moveSlowTick(token, poolManager.tickOf(key));
+        int24 tickLower = PoolMath.roundDown(slowTick) + TICK_SPACING;
         int24 tickUpper = PoolMath.roundDown(pool.startTick);
         if (tickLower >= tickUpper) revert NothingToAdd();
 
@@ -463,12 +460,12 @@ contract PhosmoHook is IHooks, IUnlockCallback {
     function _moveSlowTick(address token, int24 tick) internal returns (int24 slowTick) {
         Pool storage pool = _pools[token];
         slowTick = pool.slowTick;
-        uint256 blocks = block.number - pool.slowBlock;
-        if (blocks == 0) return slowTick;
-
         if (tick > slowTick) {
+            // Also within a block. Otherwise somebody could undo a sale in its own block, and have
+            // the bid placed as if the price had never fallen.
             slowTick = tick < pool.startTick ? tick : pool.startTick;
         } else {
+            uint256 blocks = block.number - pool.slowBlock;
             // Can't overflow: the blocks come from 48 bits and the ticks from 24.
             // forge-lint: disable-next-line(unsafe-typecast)
             int256 lowest = int256(slowTick) - int256(blocks * slowTicksPerBlock);
