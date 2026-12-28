@@ -26,7 +26,7 @@ import {
 
 import {
   auctionDetails,
-  launchingSoon,
+  openAuctions,
   listTokens,
   tokenDetails,
   walletBalances,
@@ -82,7 +82,7 @@ function toHoldings(tokens: Token[]): Holding[] {
 }
 
 function toBids(now: number): RunningBid[] {
-  return launchingSoon(now).flatMap(({ id }) => {
+  return openAuctions(now).flatMap(({ id }) => {
     const token = auctionDetails(id, now);
     const bid = walletBid(id);
     if (!token || !bid) return [];

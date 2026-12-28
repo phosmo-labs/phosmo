@@ -16,7 +16,7 @@ import {
 
 import {
   auctionDetails,
-  launchingSoon,
+  openAuctions,
   listTokens,
   matchesSearch,
   missedDetails,
@@ -156,9 +156,9 @@ describe("topTokens", () => {
   });
 });
 
-describe("launchingSoon", () => {
+describe("openAuctions", () => {
   test("still counting down, launching soonest first", () => {
-    const soon = launchingSoon(NOW);
+    const soon = openAuctions(NOW);
     expect(soon).toHaveLength(5);
     const launches = soon.map((token) => token.launchesAt);
     expect(launches).toEqual(launches.toSorted());
@@ -250,7 +250,7 @@ describe("the token page", () => {
 });
 
 describe("the page of a token in its auction", () => {
-  const soon = launchingSoon(NOW);
+  const soon = openAuctions(NOW);
   const names = soon.map((token) => [token.name, token.id] as const);
 
   function page(id: string) {
@@ -332,7 +332,7 @@ describe("the page of a token that missed its minimum", () => {
     expect(tokenFromParams(token)?.id).toBe(token.id);
     expect(tokenDetails(token.id, NOW)).toBeUndefined();
     expect(auctionDetails(token.id, NOW)).toBeUndefined();
-    expect(launchingSoon(NOW).some((other) => other.id === token.id)).toBe(false);
+    expect(openAuctions(NOW).some((other) => other.id === token.id)).toBe(false);
 
     expect(token.raised).toBeLessThan(token.minimum);
     expect(token.raised).toBeLessThanOrEqual(token.bids);

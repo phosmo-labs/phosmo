@@ -798,7 +798,7 @@ export function topTokens(now = Date.now(), count = 8): Token[] {
 }
 
 /** Tokens in their auction, launching soonest first. */
-export function launchingSoon(now = Date.now()): AuctionToken[] {
+export function openAuctions(now = Date.now()): AuctionToken[] {
   return auctions
     .map((mock) => toAuction(mock, now))
     .sort((a, b) => a.launchesAt.localeCompare(b.launchesAt));

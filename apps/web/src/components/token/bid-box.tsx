@@ -118,20 +118,28 @@ function BidForm(props: BidBoxProps & { onConnect: () => void }) {
       }}
     >
       <Field invalid={short()} class="gap-3">
-        <div
-          class={cn(
-            "flex flex-wrap items-baseline justify-between gap-x-3",
-            props.sheet && "sr-only",
-          )}
-        >
-          <FieldLabel class={sectionTitle}>Bid for {props.token.ticker}</FieldLabel>
-          <Show when={!props.sheet}>
-            <Countdown
-              to={props.token.launchesAt}
-              clock
-              prefix="ends in "
-              class="text-text-muted"
-            />
+        <div class="flex flex-col gap-1">
+          <div
+            class={cn(
+              "flex flex-wrap items-baseline justify-between gap-x-3",
+              props.sheet && "sr-only",
+            )}
+          >
+            <FieldLabel class={sectionTitle}>Bid for {props.token.ticker}</FieldLabel>
+            <Show when={!props.sheet}>
+              <Countdown
+                to={props.token.launchesAt}
+                clock
+                prefix="ends in "
+                class="text-text-muted"
+              />
+            </Show>
+          </div>
+          <Show when={!ended()}>
+            {/* People know auctions with one winner, where waiting pays off. */}
+            <p class="text-text-muted">
+              Many people can win, not just one. Early bids usually pay less.
+            </p>
           </Show>
         </div>
         <AmountInput
@@ -397,6 +405,10 @@ function BidFormSkeleton(props: { sheet?: boolean }) {
       <Show when={!props.sheet}>
         <Skeleton class="my-1 -mb-1 h-4 w-28" />
       </Show>
+      <div class="-mb-1 flex flex-col gap-2 py-1">
+        <Skeleton class="h-3" />
+        <Skeleton class="h-3 w-1/3" />
+      </div>
       <Skeleton class="h-12 rounded-lg" />
       <Skeleton class="h-22 rounded-lg" />
       <div class="flex flex-col gap-4.5 py-1">

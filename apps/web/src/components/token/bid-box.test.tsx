@@ -49,6 +49,9 @@ describe("the bid form without a wallet", () => {
     const { container } = render(() => <BidBox token={testAuctionDetails()} />);
     flush();
     expect(container).toHaveTextContent("ends in 12:41");
+    expect(container).toHaveTextContent(
+      "Many people can win, not just one. Early bids usually pay less.",
+    );
     expect(row("You get")).toBe("0 TIDE");
     type(amountField(), "25");
     expect(row("You get")).toBe("about 1,900,000 TIDE at this price");

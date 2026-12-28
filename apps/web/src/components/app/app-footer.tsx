@@ -115,7 +115,7 @@ const DevLinks = import.meta.env.DEV
             </li>
             <li>
               <a href={`${paths()}${otherLaneSearch(location.search)}`} class={link}>
-                {showsAuctions(location.search) ? "Show Top tokens" : "Show Launching soon"}
+                {showsAuctions(location.search) ? "Show Top tokens" : "Show Open auctions"}
               </a>
             </li>
           </ul>

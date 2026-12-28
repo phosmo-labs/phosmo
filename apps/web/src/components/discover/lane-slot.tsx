@@ -8,36 +8,36 @@ import {
   PopoverTitle,
 } from "~/components/ui/popover";
 import { formatCount } from "~/lib/format";
-import { getLaunchingSoon, getTopTokens } from "~/lib/tokens";
+import { getOpenAuctions, getTopTokens } from "~/lib/tokens";
 
 import { AuctionCard, AuctionCardSkeleton } from "./auction-card";
 import { Lane } from "./lane";
 import { TopTokenCard, TopTokenCardSkeleton } from "./top-token-card";
 
-// The lane above Discover's grid: tokens launching soon while auctions are
-// live, else (or while none is counting down) the top tokens by 24h volume.
+// The lane above Discover's grid: the open auctions while auction launches
+// are on, else (or while none is open) the top tokens by 24h volume.
 
-// Card widths: three Launching soon or four Top tokens cards span a 1280 page.
-const soonCard = "w-85 shrink-0 snap-start md:w-102.5";
+// Card widths: three Open auctions or four Top tokens cards span a 1280 page.
+const auctionCard = "w-85 shrink-0 snap-start md:w-102.5";
 const topCard = "w-72.5 shrink-0 snap-start md:w-76.25";
 
 export function LaneSlot(props: { auctions: boolean }) {
   return (
     <Show when={props.auctions} fallback={<TopTokens />}>
-      <LaunchingSoon />
+      <OpenAuctions />
     </Show>
   );
 }
 
-function LaunchingSoon() {
-  const tokens = createMemo(() => getLaunchingSoon());
+function OpenAuctions() {
+  const tokens = createMemo(() => getOpenAuctions());
   return (
     <Loading
       fallback={
-        <Lane title="Launching soon" info={<AuctionInfo />} fit={3} count={0}>
+        <Lane title="Open auctions" info={<AuctionInfo />} fit={3} count={0}>
           <Repeat count={3}>
             {() => (
-              <li class={soonCard}>
+              <li class={auctionCard}>
                 <AuctionCardSkeleton />
               </li>
             )}
@@ -47,7 +47,7 @@ function LaunchingSoon() {
     >
       <Show when={tokens().length > 0} fallback={<TopTokens />}>
         <Lane
-          title="Launching soon"
+          title="Open auctions"
           note={
             <>
               {formatCount(tokens().length)}
@@ -60,7 +60,7 @@ function LaunchingSoon() {
         >
           <For each={tokens()} keyed={(token) => token.id}>
             {(token) => (
-              <li class={soonCard}>
+              <li class={auctionCard}>
                 <AuctionCard token={token()} />
               </li>
             )}
@@ -108,7 +108,7 @@ function TopTokens() {
   );
 }
 
-/** What an auction is, behind the info button beside Launching soon. */
+/** What an auction is, behind the info button beside Open auctions. */
 function AuctionInfo() {
   return (
     <Popover>

@@ -12,14 +12,14 @@ describe("showsAuctions", () => {
 
   it("lets ?lane= pick either lane in development", () => {
     expect(showsAuctions("?lane=top")).toBe(false);
-    expect(showsAuctions("?lane=soon")).toBe(true);
+    expect(showsAuctions("?lane=auctions")).toBe(true);
     expect(showsAuctions("?lane=other")).toBe(auctions);
   });
 });
 
 describe("otherLaneSearch", () => {
   it("links to the lane not shown", () => {
-    expect(otherLaneSearch("?lane=soon")).toBe("?lane=top");
-    expect(otherLaneSearch("?lane=top")).toBe("?lane=soon");
+    expect(otherLaneSearch("?lane=auctions")).toBe("?lane=top");
+    expect(otherLaneSearch("?lane=top")).toBe("?lane=auctions");
   });
 });

@@ -26,7 +26,7 @@ Open any token from Discover's list.
 
 ### In an auction
 
-Open them from "Launching soon" on Discover. Their clocks start again with every page load, so they never run out for good.
+Open them from "Open auctions" on Discover. Their clocks start again with every page load, so they never run out for good.
 
 | Token            | With a wallet connected                                   |
 | ---------------- | --------------------------------------------------------- |

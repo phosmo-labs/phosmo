@@ -20,7 +20,7 @@ import { sortOf, type TokenFilter, type TokenSort, type TokenView } from "~/lib/
 import {
   defaultFilter,
   filterFromQuery,
-  getLaunchingSoon,
+  getOpenAuctions,
   getTokens,
   getTopTokens,
   queryFor,
@@ -30,15 +30,15 @@ import {
   viewFromQuery,
 } from "~/lib/tokens";
 
-// Discover, the home page: the hero, the lane (tokens launching soon, or the
+// Discover, the home page: the hero, the lane (open auctions, or the
 // top tokens while auctions are off; in development `?lane=top` or
-// `?lane=soon` picks one), then every token as cards or as a table. The
+// `?lane=auctions` picks one), then every token as cards or as a table. The
 // filter, the view and the table's sort live in the URL (lib/tokens.ts), so a
 // shared link or Back shows the same list.
 
 export const route = {
   preload: ({ location }) => {
-    void (showsAuctions(location.search) ? getLaunchingSoon() : getTopTokens());
+    void (showsAuctions(location.search) ? getOpenAuctions() : getTopTokens());
     void getTokens(filterFromSearch(location.search));
   },
 } satisfies RouteDefinition;

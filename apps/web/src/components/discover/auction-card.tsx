@@ -12,7 +12,7 @@ import { cardFace, cardLift, cardLink, PairAmount } from "./token-card";
 import { TokenLink } from "./token-link";
 import { TokenPicture } from "./token-picture";
 
-// A token in its auction, in the Launching soon lane (Figma "Countdown card
+// A token in its auction, in the Open auctions lane (Figma "Countdown card
 // L1"): the picture, the name paired with the score so far, the time left
 // paired with the bids added up and how many bid, then a bar of the
 // time gone, filling left to right. Time comes first: it is what changes.
@@ -96,7 +96,7 @@ export function AuctionCard(props: { token: AuctionToken; class?: string }) {
   );
 }
 
-/** A Launching soon card's shape while it loads. */
+/** An open auction card's shape while it loads. */
 export function AuctionCardSkeleton(props: { class?: string }) {
   return (
     <div
