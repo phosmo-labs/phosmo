@@ -17,7 +17,7 @@ Read in its source on 22 December 2026; the screens follow it.
 
 - The price can rise or hold, never fall. A new bid's highest price must be above it.
 - A bid is spent evenly over the time left. Once the price passes its highest price it stops buying, and what is left can be taken back, but only after the minimum raise is reached.
-- If the minimum is missed, every bid is refunded in full once the countdown ends.
+- If the minimum is missed, every bid is refunded in full once the countdown ends. A refund has no deadline, and it always goes to the wallet that bid, whoever triggers it (`exitBid`, read again at v2.1.0 on 28 December 2026).
 - After a successful auction it has no full refund, which is why a late launch has none (see "Decided").
 - A protocol fee can take a part of the raise, but only if the factory that made the auction names a fee controller. Uniswap's current factories name none, so today they take nothing. See "Monad support".
 - Only the address set as the funds recipient can collect the raise, and only the tokens recipient can collect unsold tokens. Both can be a contract of ours.

@@ -8,7 +8,7 @@ import { formatPercent } from "~/lib/format";
 import {
   asCountdown,
   type FeeShare,
-  type PageToken,
+  type ScoredToken,
   SNIPER_FEE_BLOCKS,
   TRADING_FEE,
 } from "~/lib/token";
@@ -21,10 +21,10 @@ import { SplitBar, SplitSwatch } from "./split-bar";
 // under it.
 
 /** Everything paid out so far, in the pair token's base units. */
-const feesPaid = (token: PageToken) => token.feeSplit.reduce((sum, part) => sum + part.paid, 0n);
+const feesPaid = (token: ScoredToken) => token.feeSplit.reduce((sum, part) => sum + part.paid, 0n);
 
 /** "0.5% of every trade, 2,600 MON so far"; before the launch, "from launch". */
-export function FeeNote(props: { token: PageToken }) {
+export function FeeNote(props: { token: ScoredToken }) {
   return (
     <>
       {formatPercent(TRADING_FEE)} of every trade,{" "}
@@ -35,7 +35,7 @@ export function FeeNote(props: { token: PageToken }) {
   );
 }
 
-export function FeeSplit(props: { token: PageToken; class?: string }) {
+export function FeeSplit(props: { token: ScoredToken; class?: string }) {
   return (
     <>
       <SplitBar shares={props.token.feeSplit.map((part) => part.share)} />
@@ -69,7 +69,7 @@ export function FeeSplit(props: { token: PageToken; class?: string }) {
   );
 }
 
-function FeeRecipient(props: { part: FeeShare; token: PageToken }) {
+function FeeRecipient(props: { part: FeeShare; token: ScoredToken }) {
   const role = () =>
     props.token.founders.find((founder) => founder.address === props.part.to?.address)?.role;
   return (

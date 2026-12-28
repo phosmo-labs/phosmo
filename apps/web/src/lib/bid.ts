@@ -29,11 +29,14 @@ export const priceDecimals = (pair: Pair) => pairDecimals[pair] + String(TOTAL_S
 export const capFromPrice = (price: string, pair: Pair) => fromDecimal(price, priceDecimals(pair));
 
 /** What a bid paid for each token so far, as a market cap; nothing before it has bought. */
-export function averageCap(bid: WalletBid): bigint | undefined {
+export function averageCap(bid: Pick<WalletBid, "spent" | "bought">): bigint | undefined {
   return bid.bought > 0n ? (bid.spent * supply) / bid.bought : undefined;
 }
 
 /** Whether the price passed the bid's highest price. It can't fall, so such a bid never buys again. */
-export function hasStopped(token: Pick<CountdownDetails, "marketCap">, bid: WalletBid): boolean {
+export function hasStopped(
+  token: Pick<CountdownDetails, "marketCap">,
+  bid: Pick<WalletBid, "maxCap">,
+): boolean {
   return bid.maxCap !== undefined && token.marketCap > bid.maxCap;
 }

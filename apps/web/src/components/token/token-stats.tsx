@@ -6,8 +6,13 @@ import { PairAmount } from "~/components/discover/token-card";
 import { PriceChange } from "~/components/ui/price";
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
-import { formatCount, formatPrice } from "~/lib/format";
-import { type CountdownDetails, priceFromCap, type TokenDetails } from "~/lib/token";
+import { formatCount, formatPercent, formatPrice } from "~/lib/format";
+import {
+  type CountdownDetails,
+  type MissedDetails,
+  priceFromCap,
+  type TokenDetails,
+} from "~/lib/token";
 
 // The four figures a buyer weighs first. The price is not one of them: with a
 // fixed supply it says what the market cap says, and it stands in the trade
@@ -139,6 +144,69 @@ export function AuctionStats(props: { token: CountdownDetails; class?: string })
         class={statCells.holders}
         value={<PairAmount value={props.token.marketCap} pair={props.token.pair} compact />}
         note="At the price now"
+      />
+    </dl>
+  );
+}
+
+/** After a countdown that missed its minimum: what was bid, how much of it is back, and what was missing. */
+export function RefundStats(props: { token: MissedDetails; class?: string }) {
+  const bids = () => props.token.bids;
+  /** Cut to whole percents, so it says 100% only once everything is back. */
+  const part = () => (bids() > 0n ? Number((props.token.claimed * 100n) / bids()) / 100 : 0);
+  return (
+    <dl class={cn(statGrid, props.class)}>
+      <Stat
+        label="Bids"
+        class={statCells.marketCap}
+        value={<PairAmount value={bids()} pair={props.token.pair} />}
+        note={`From ${formatCount(props.token.bidders)} ${props.token.bidders === 1 ? "bidder" : "bidders"}`}
+      />
+      <Stat
+        label="Claimed back"
+        class={statCells.volume}
+        value={<PairAmount value={props.token.claimed} pair={props.token.pair} />}
+        note={
+          <Show when={props.token.claimers > 0} fallback="By nobody yet">
+            {formatPercent(part())}, by {formatCount(props.token.claimers)} of{" "}
+            {formatCount(props.token.bidders)}
+            <span class="sr-only"> bidders</span>
+          </Show>
+        }
+      />
+      <Stat
+        label="Still to claim"
+        class={statCells.liquidity}
+        value={<PairAmount value={bids() - props.token.claimed} pair={props.token.pair} />}
+        note={
+          <span class="flex items-center gap-1">
+            {props.token.claimed < bids() ? "In the auction" : "Nothing left"}
+            <InfoTip label="About what is still to claim" class="-my-0.5 [&_svg]:size-3.5">
+              It stays there until it is claimed. There is no deadline, and a refund only ever goes
+              to the wallet that bid.
+            </InfoTip>
+          </span>
+        }
+      />
+      <Stat
+        label="Minimum raise"
+        class={statCells.holders}
+        value={<PairAmount value={props.token.minimum} pair={props.token.pair} />}
+        note={
+          <span class="flex items-center gap-1">
+            <span>
+              <PairAmount
+                value={props.token.minimum - props.token.raised}
+                pair={props.token.pair}
+              />{" "}
+              short
+            </span>
+            <InfoTip label="About the minimum raise" class="-my-0.5 [&_svg]:size-3.5">
+              Only what bids spent on {props.token.ticker} counts towards it. A bid stops buying
+              once the price passes its highest.
+            </InfoTip>
+          </span>
+        }
       />
     </dl>
   );

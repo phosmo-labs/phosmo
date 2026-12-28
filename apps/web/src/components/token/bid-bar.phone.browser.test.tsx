@@ -19,6 +19,7 @@ vi.mock("~/lib/tokens", { spy: true });
 
 const installed = createTestWallet({ name: "Tidal Wallet" });
 const stopped: WalletBid = {
+  at: new Date().toISOString(),
   amount: whole(25),
   spent: whole(9),
   bought: whole(1_000_000),

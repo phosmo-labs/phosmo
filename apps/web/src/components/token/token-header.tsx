@@ -1,6 +1,7 @@
 import Globe from "@lucide/solid/icons/globe";
 import Share2 from "@lucide/solid/icons/share-2";
 import Timer from "@lucide/solid/icons/timer";
+import X from "@lucide/solid/icons/x";
 import Zap from "@lucide/solid/icons/zap";
 import type { JSX } from "@solidjs/web";
 import { Match, Show, Switch } from "solid-js";
@@ -17,12 +18,19 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
-import { asCountdown, asLaunched, countdownMinutes, type PageToken } from "~/lib/token";
+import {
+  asCountdown,
+  asLaunched,
+  asMissed,
+  countdownMinutes,
+  type PageToken,
+  type ScoredToken,
+} from "~/lib/token";
 
 import { ReportButton } from "./report-button";
 import { scoreLink } from "./score-section";
 import { SignalBadges } from "./signal-badges";
-import { AuctionStats, TokenStats } from "./token-stats";
+import { AuctionStats, RefundStats, TokenStats } from "./token-stats";
 
 // Who and what, open on the page rather than in a card: every section under
 // it is one, and the title boxed like them read as one more. Beside the
@@ -38,7 +46,9 @@ import { AuctionStats, TokenStats } from "./token-stats";
 // puts who made it, and the badges, on a line of their own under the picture.
 // The network has no chip while Monad is the only one, and trading no state: the
 // figures and the trade box show it (app-structure.md). A countdown is one, and
-// says so in place of how it was launched.
+// says so in place of how it was launched. One that missed its minimum says
+// that it didn't launch there, and has neither badges nor a score: both are
+// about a launch.
 
 /**
  * The header's boxes, for the loading state too. Places are lines, not spans:
@@ -93,10 +103,14 @@ export function TokenHeader(props: { token: PageToken }) {
           {props.token.name}
         </h1>
         {/* In the text's flow, so they follow the last word of a name that wraps. */}
-        <SignalBadges
-          token={props.token}
-          class="mt-1.5 ml-3.5 inline-flex align-top max-md:hidden"
-        />
+        <Show when={asScored(props.token)}>
+          {(token) => (
+            <SignalBadges
+              token={token()}
+              class="mt-1.5 ml-3.5 inline-flex align-top max-md:hidden"
+            />
+          )}
+        </Show>
       </div>
       <TokenLinks token={props.token} />
       <div class={headerTicker}>
@@ -113,15 +127,23 @@ export function TokenHeader(props: { token: PageToken }) {
       </div>
       {/* The narrowest phones have no room for the line beside "Countdown". */}
       <div class={cn(headerLaunch, asCountdown(props.token) && "max-[23rem]:gap-2")}>
-        <ScoreLink value={props.token.score} soFar={Boolean(asCountdown(props.token))} />
-        <Rule class={asCountdown(props.token) && "max-[23rem]:hidden"} />
-        <LaunchKind token={props.token} />
+        <Show when={asScored(props.token)} fallback={<NotLaunched />}>
+          {(token) => (
+            <>
+              <ScoreLink value={token().score} soFar={Boolean(asCountdown(props.token))} />
+              <Rule class={asCountdown(props.token) && "max-[23rem]:hidden"} />
+              <LaunchKind token={token()} />
+            </>
+          )}
+        </Show>
         <Rule class="max-md:hidden" />
         <Age token={props.token} class="max-md:ml-auto" />
       </div>
       <div class={headerFacts}>
         <Founders token={props.token} />
-        <SignalBadges token={props.token} class="ml-auto" />
+        <Show when={asScored(props.token)}>
+          {(token) => <SignalBadges token={token()} class="ml-auto" />}
+        </Show>
       </div>
       <Switch>
         <Match when={asLaunched(props.token)}>
@@ -130,8 +152,25 @@ export function TokenHeader(props: { token: PageToken }) {
         <Match when={asCountdown(props.token)}>
           {(token) => <AuctionStats token={token()} class={headerStats} />}
         </Match>
+        <Match when={asMissed(props.token)}>
+          {(token) => <RefundStats token={token()} class={headerStats} />}
+        </Match>
       </Switch>
     </header>
+  );
+}
+
+/** The token unless it missed its minimum raise, or nothing. */
+const asScored = (token: PageToken): ScoredToken | undefined =>
+  token.state === "missed" ? undefined : token;
+
+/** In place of how it was launched. */
+function NotLaunched() {
+  return (
+    <p class="flex shrink-0 items-center gap-1.5 text-danger-text">
+      <X aria-hidden="true" class="size-4" />
+      Didn't launch
+    </p>
   );
 }
 
@@ -155,7 +194,7 @@ function Founders(props: { token: PageToken; class?: string }) {
   );
 }
 
-/** Since the launch; in a countdown since it started, which a word says where there is room. */
+/** Since the launch; in a countdown since it started, or since it ended for nothing, which a word says where there is room. */
 function Age(props: { token: PageToken; class?: string }) {
   return (
     <p class={cn("shrink-0", props.class)}>
@@ -176,13 +215,21 @@ function Age(props: { token: PageToken; class?: string }) {
             </>
           )}
         </Match>
+        <Match when={asMissed(props.token)}>
+          {(token) => (
+            <>
+              <span class="max-md:sr-only">Ended </span>
+              <TimeAgo from={token().launchesAt} />
+            </>
+          )}
+        </Match>
       </Switch>
     </p>
   );
 }
 
 /** How long its countdown runs, or ran; an instant launch had none. */
-function auctionMinutes(token: PageToken): number | undefined {
+function auctionMinutes(token: ScoredToken): number | undefined {
   return token.state === "countdown" ? countdownMinutes(token) : token.auction?.minutes;
 }
 
@@ -193,7 +240,7 @@ function auctionMinutes(token: PageToken): number | undefined {
  * it means. Below 464px a launched token's line has no room for the second word
  * beside the score's and an age like "364d ago".
  */
-function LaunchKind(props: { token: PageToken }) {
+function LaunchKind(props: { token: ScoredToken }) {
   const minutes = () => auctionMinutes(props.token);
   const color = () => (minutes() === undefined ? "text-signal-instant" : "text-signal-countdown");
   return (

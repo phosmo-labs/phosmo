@@ -1,10 +1,11 @@
 import { Meta, Title } from "@solidjs/meta";
-import { createSignal } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
 
 import { Accordion } from "~/components/ui/accordion";
 import { Card, CardContent } from "~/components/ui/card";
+import { createPassed } from "~/lib/clock";
 import { formatCount } from "~/lib/format";
-import type { CountdownDetails } from "~/lib/token";
+import { type CountdownDetails, minimumReached, toMissed } from "~/lib/token";
 
 import {
   type ActivityFilter,
@@ -18,6 +19,7 @@ import { BidBox, BidPosition } from "./bid-box";
 import { CountdownSection } from "./countdown-section";
 import { FoundersList } from "./founders-list";
 import { lockedSummary } from "./locks";
+import { RefundPage } from "./refund-page";
 import { ReportButton } from "./report-button";
 import { ScoreSection } from "./score-section";
 import { FoldedSection, SectionCard, sideCard } from "./section-card";
@@ -28,9 +30,22 @@ import { column, columns, tradeColumn } from "./token-page";
 // A token in its countdown, at the address it keeps once launched. The same
 // frame as the launched page: the countdown stands where the chart will, the
 // bid box where the trade box will. Nobody holds the token yet, so there are
-// no holders.
+// no holders. Once the time is up below the minimum raise, the refund page
+// takes over by itself.
 
 export function CountdownPage(props: { token: CountdownDetails }) {
+  const ended = createPassed(() => props.token.launchesAt);
+  const missed = createMemo(() =>
+    ended() && !minimumReached(props.token) ? toMissed(props.token) : undefined,
+  );
+  return (
+    <Show when={missed()} fallback={<Running token={props.token} />}>
+      {(token) => <RefundPage token={token()} />}
+    </Show>
+  );
+}
+
+function Running(props: { token: CountdownDetails }) {
   return (
     <>
       <Title>{`${props.token.name} ($${props.token.ticker}) - Phosmo`}</Title>

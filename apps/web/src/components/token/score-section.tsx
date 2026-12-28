@@ -13,7 +13,7 @@ import {
   asCountdown,
   type CountdownDetails,
   foundersLocked,
-  type PageToken,
+  type ScoredToken,
   type ScoreFactorKey,
   scoreHref,
   type TokenDetails,
@@ -49,7 +49,7 @@ export const scoreLink = {
   },
 };
 
-export function ScoreSection(props: { token: PageToken }) {
+export function ScoreSection(props: { token: ScoredToken }) {
   const level = () => scoreLevel(props.token.score);
   const soFar = () => Boolean(asCountdown(props.token));
   const points = () =>
@@ -173,11 +173,11 @@ function ScoreRow(props: {
 }
 
 /** Each factor as it stands for a token. */
-const factorText = (key: ScoreFactorKey, token: PageToken) =>
+const factorText = (key: ScoreFactorKey, token: ScoredToken) =>
   token.state === "countdown" ? soFarText[key](token) : launchedText[key](token);
 
 /** How a countdown's bids were spread, or are so far. */
-function spreadText(token: PageToken): string {
+function spreadText(token: ScoredToken): string {
   const bids = token.state === "countdown" ? token : token.auction;
   if (!bids) return "";
   const { bidders, largest } = bids;
@@ -200,9 +200,9 @@ const setTerms = {
       ? `${formatPercent(pool.share)} of the trading fee goes back into the pool`
       : "None of the trading fee goes back into the pool";
   },
-} satisfies Partial<FactorTexts<PageToken>>;
+} satisfies Partial<FactorTexts<ScoredToken>>;
 
-const sharedOut = (token: PageToken) =>
+const sharedOut = (token: ScoredToken) =>
   token.founders.reduce((sum, founder) => sum + founder.share, 0);
 
 const launchedText = {

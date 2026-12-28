@@ -10,8 +10,9 @@ import { rows } from "./section-card";
 type Contract = {
   label: string;
   kind: string;
-  /** None before the launch creates it. */
+  /** None before the launch creates it, and what to say instead. */
   address?: string;
+  missing?: string;
   explorer?: ExplorerLink;
 };
 
@@ -27,8 +28,15 @@ export function contractsOf(token: PageToken): Contract[] {
     return [
       contract("Auction", "auction address", token.contracts.auction),
       contract("Token", "token address", token.address),
-      { label: "Pool, Uniswap v4", kind: "pool ID" },
+      { label: "Pool, Uniswap v4", kind: "pool ID", missing: "Created at launch" },
       contract("Pool lock", "pool lock address", token.contracts.poolLock),
+    ];
+  }
+  if (token.state === "missed") {
+    return [
+      contract("Auction", "auction address", token.contracts.auction),
+      contract("Token", "token address", token.address),
+      { label: "Pool, Uniswap v4", kind: "pool ID", missing: "Never opened" },
     ];
   }
   const { pool, poolLock, founderLocks } = token.contracts;
@@ -53,7 +61,7 @@ export function ContractsList(props: { token: PageToken; class?: string }) {
             <dt class="text-text-muted">{contract.label}</dt>
             <Show
               when={contract.address}
-              fallback={<dd class="text-text-muted">Created at launch</dd>}
+              fallback={<dd class="text-text-muted">{contract.missing}</dd>}
             >
               {(address) => (
                 <dd class="-mr-2.25 text-text">

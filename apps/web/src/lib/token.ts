@@ -168,6 +168,8 @@ export type TokenFounder = Founder & {
   share: number;
   /** While the countdown runs: what they bid, in the pair token's base units; 0 for nothing yet. */
   bid?: bigint;
+  /** ISO time they claimed that bid back, after a countdown that missed its minimum. */
+  refundedAt?: string;
   /** Days the share unlocks over once the lock (`lockDays`, the cliff) ends; 0 is all at once. */
   releaseDays: number;
   /** Launches before this one, and how many still trade. */
@@ -194,11 +196,11 @@ export type Activity = {
   id: string;
   /** ISO time. */
   at: string;
-  kind: "buy" | "sell" | "claim" | "bid";
+  kind: "buy" | "sell" | "claim" | "bid" | "refund";
   who: Party;
-  /** Tokens bought or sold, in base units; a fee claim or a bid has none. */
+  /** Tokens bought or sold, in base units; a fee claim, a bid or a refund has none. */
   tokens?: bigint;
-  /** Paid, received, claimed or bid, in the pair token's base units. */
+  /** Paid, received, claimed, bid or refunded, in the pair token's base units. */
   amount: bigint;
 };
 
@@ -289,8 +291,27 @@ export type CountdownDetails = CountdownToken &
     contracts: { auction: string; poolLock: string };
   };
 
+/**
+ * A token whose countdown ended below its minimum raise: it never launched,
+ * and every bid can be claimed back in full. It has no score, since that
+ * settles only at launch. Its amounts are in the pair token's base units.
+ */
+export type MissedDetails = Omit<CountdownToken, "score"> &
+  Pick<CountdownDetails, "founders" | "activity" | "about" | "edits" | "links" | "raised"> & {
+    state: "missed";
+    /** What it had to raise. */
+    minimum: bigint;
+    /** What was claimed back so far, and by how many bidders. */
+    claimed: bigint;
+    claimers: number;
+    contracts: { auction: string };
+  };
+
 /** What `/token/<chain>/<address>` shows: one token, in the state it is in. */
-export type PageToken = TokenDetails | CountdownDetails;
+export type PageToken = TokenDetails | CountdownDetails | MissedDetails;
+
+/** A token with a score and terms that count: all but one that missed its minimum. */
+export type ScoredToken = Exclude<PageToken, MissedDetails>;
 
 /** The token when it has launched, or nothing: narrows a `PageToken` for `<Show>` and `<Match>`. */
 export const asLaunched = (token: PageToken): TokenDetails | undefined =>
@@ -299,6 +320,19 @@ export const asLaunched = (token: PageToken): TokenDetails | undefined =>
 /** The token while its countdown runs, or nothing. */
 export const asCountdown = (token: PageToken): CountdownDetails | undefined =>
   token.state === "countdown" ? token : undefined;
+
+/** The token after a countdown that missed its minimum raise, or nothing. */
+export const asMissed = (token: PageToken): MissedDetails | undefined =>
+  token.state === "missed" ? token : undefined;
+
+/** A countdown that just ended below its minimum, as its refund page shows it: nothing is claimed yet. */
+export const toMissed = (token: CountdownDetails): MissedDetails => ({
+  ...token,
+  state: "missed",
+  minimum: token.minimum ?? 0n,
+  claimed: 0n,
+  claimers: 0,
+});
 
 /** How long a countdown runs, in minutes: 15 to 240 (docs/design/launch-rules.md). */
 export function countdownMinutes(token: Pick<CountdownToken, "startsAt" | "launchesAt">): number {
@@ -315,7 +349,8 @@ export function minimumReached(token: Pick<CountdownDetails, "raised" | "minimum
 
 /**
  * What follows once the countdown is over, in a word. A token that missed its
- * minimum raise never launches; its refund screen isn't built yet.
+ * minimum raise never launches; "Ended" shows for the moment until its refund
+ * page takes over (components/token/countdown-page.tsx).
  */
 export function afterCountdown(token: Pick<CountdownDetails, "raised" | "minimum">): string {
   return minimumReached(token) ? "Launching" : "Ended";
@@ -323,6 +358,8 @@ export function afterCountdown(token: Pick<CountdownDetails, "raised" | "minimum
 
 /** The connected wallet's bid in a countdown. */
 export type WalletBid = {
+  /** ISO time it was placed. */
+  at: string;
   /** The budget, and what is spent of it so far, in the pair token's base units. */
   amount: bigint;
   spent: bigint;
@@ -330,6 +367,8 @@ export type WalletBid = {
   bought: bigint;
   /** The highest price it pays, as the market cap at that price; none buys at any price. */
   maxCap?: bigint;
+  /** Once it was claimed back, after a countdown that missed its minimum: when, and the transaction. */
+  refund?: { at: string; tx: string };
 };
 
 /** The trading fee, as a fraction of every trade. */

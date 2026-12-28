@@ -34,6 +34,12 @@ export function addressOnExplorer(chain: ChainKey, address: string): ExplorerLin
   return { name, href: `${url}/address/${address}` };
 }
 
+/** A transaction's page on its network's block explorer. */
+export function transactionOnExplorer(chain: ChainKey, hash: string): ExplorerLink {
+  const { name, url } = explorers[chain];
+  return { name, href: `${url}/tx/${hash}` };
+}
+
 // Networks a wallet is often on that Phosmo doesn't run on: names only, for
 // the wallet menu.
 const otherNames: Record<number, string> = {

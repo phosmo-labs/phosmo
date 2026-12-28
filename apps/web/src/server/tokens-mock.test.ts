@@ -5,8 +5,8 @@ import { scoreFrom } from "~/lib/score-factors";
 import {
   countdownMinutes,
   foundersLocked,
-  type PageToken,
   pairDecimals,
+  type ScoredToken,
   STRONG_SCORE,
   type Token,
   type TokenFilter,
@@ -19,6 +19,7 @@ import {
   launchingSoon,
   listTokens,
   matchesSearch,
+  missedDetails,
   tokenChart,
   tokenDetails,
   topTokens,
@@ -29,7 +30,7 @@ import {
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
 /** A page's points added up, before any cap. */
-const pointsOf = (token: PageToken) =>
+const pointsOf = (token: ScoredToken) =>
   token.factors.reduce((sum, factor) => sum + factor.points, token.bonus ?? 0);
 
 const filter: TokenFilter = { chip: "trending", launch: "all", q: "" };
@@ -309,5 +310,53 @@ describe("the page of a token in its countdown", () => {
     }
     // One for each state of the bid box (tokens-mock.ts).
     expect(names.filter(([, id]) => walletBid(id)).length).toBe(3);
+  });
+});
+
+describe("the page of a token that missed its minimum", () => {
+  // Nothing lists them, so these addresses are the way to their pages.
+  const ids = [
+    ["Rockrose", "monad-0x3d192191d3c0212500c20ff8cdc01efcaf27eb3f"],
+    ["Sandpiper", "monad-0xdda125d5db7c799d0012c044e92715a65f47df43"],
+    ["Mudlark", "monad-0x9087107b8ade68d91e40980e55aaac12953a9b61"],
+  ] as const;
+  const page = (id: string) => {
+    const token = missedDetails(id, NOW);
+    if (!token) throw new Error(`No missed token ${id}`);
+    return token;
+  };
+
+  test.each(ids)("%s: its parts add up, and it is in no list", (name, id) => {
+    const token = page(id);
+    expect(token.name).toBe(name);
+    expect(tokenFromParams(token)?.id).toBe(token.id);
+    expect(tokenDetails(token.id, NOW)).toBeUndefined();
+    expect(countdownDetails(token.id, NOW)).toBeUndefined();
+    expect(launchingSoon(NOW).some((other) => other.id === token.id)).toBe(false);
+
+    expect(token.raised).toBeLessThan(token.minimum);
+    expect(token.raised).toBeLessThanOrEqual(token.bids);
+    expect(token.claimed).toBeLessThanOrEqual(token.bids);
+    expect(token.claimers).toBeLessThanOrEqual(token.bidders);
+    expect(token.claimed === token.bids).toBe(token.claimers === token.bidders);
+    expect(Date.parse(token.launchesAt)).toBeLessThan(NOW);
+
+    const times = token.activity.map((entry) => entry.at);
+    expect(times).toEqual(times.toSorted().toReversed());
+    for (const { kind, at } of token.activity) {
+      expect(kind).toBe(at > token.launchesAt ? "refund" : "bid");
+      expect(at > token.startsAt && Date.parse(at) <= NOW).toBe(true);
+    }
+  });
+
+  test("a wallet has a bid to claim back, one that is back, and none", () => {
+    const bids = ids.map(([, id]) => walletBid(id, NOW));
+    expect(bids.map((bid) => bid && Boolean(bid.refund))).toEqual([false, true, undefined]);
+    for (const [index, bid] of bids.entries()) {
+      if (!bid) continue;
+      const token = page(ids[index][1]);
+      expect(bid.at > token.startsAt && bid.at < token.launchesAt).toBe(true);
+      if (bid.refund) expect(bid.refund.at > token.launchesAt).toBe(true);
+    }
   });
 });

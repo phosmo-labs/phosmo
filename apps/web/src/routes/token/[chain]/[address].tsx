@@ -4,15 +4,17 @@ import { createMemo, Loading, Match, Show, Switch } from "solid-js";
 
 import { BackLink } from "~/components/token/back-link";
 import { CountdownPage } from "~/components/token/countdown-page";
+import { RefundPage } from "~/components/token/refund-page";
 import { TokenNotFound } from "~/components/token/token-not-found";
 import { TokenPage } from "~/components/token/token-page";
 import { TokenPageSkeleton } from "~/components/token/token-page-skeleton";
-import { asCountdown, asLaunched, tokenFromParams } from "~/lib/token";
+import { asCountdown, asLaunched, asMissed, tokenFromParams } from "~/lib/token";
 import { getToken, getTokenChart } from "~/lib/tokens";
 
 // A token's page, `/token/<chain>/<address>` (tokenHref in lib/token.ts). One
 // query fills it, with skeletons until it answers; the chart streams in by
-// its own. The token's state picks the page: launched, or in its countdown.
+// its own. The token's state picks the page: launched, in its countdown, or
+// after one that missed its minimum raise.
 
 export const route = {
   preload: ({ params }) => {
@@ -44,6 +46,7 @@ export default function TokenRoute() {
               <Match when={asCountdown(found())}>
                 {(running) => <CountdownPage token={running()} />}
               </Match>
+              <Match when={asMissed(found())}>{(missed) => <RefundPage token={missed()} />}</Match>
             </Switch>
           )}
         </Show>

@@ -12,6 +12,41 @@ printf 'SESSION_SECRET=%s\n' "$(openssl rand -base64 32)" > apps/web/.env
 
 Every variable the app reads is declared in `env.ts` and listed in `.env.example`.
 
+## Mock tokens
+
+Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
+
+**Every page works without a wallet,** and shows a visitor the same as anyone else. A wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid.
+
+To see those states, connect any browser wallet, on any network and with any balance. The made-up bids belong to whichever wallet is connected. Connecting only shares the address: nothing is signed, and the Buy, Bid and Claim buttons send nothing and say so.
+
+### Launched
+
+Open any token from Discover's list.
+
+### In a countdown
+
+Open them from "Launching soon" on Discover. Their clocks start again with every page load, so they never run out for good.
+
+| Token            | With a wallet connected                                   |
+| ---------------- | --------------------------------------------------------- |
+| Tidepool, Cinder | No bid yet: the form                                      |
+| Bramble          | A bid that is still buying                                |
+| Larkspur         | A bid that stopped buying; what is left can be taken back |
+| Saltmarsh        | A bid that stopped, before the minimum raise is reached   |
+
+### After a missed minimum: refunds
+
+No list links to these, so open them by address:
+
+| Token     | Address                                                   | Without a wallet | With a wallet connected     |
+| --------- | --------------------------------------------------------- | ---------------- | --------------------------- |
+| Rockrose  | `/token/monad/0x3d192191d3c0212500c20ff8cdc01efcaf27eb3f` | Asks to connect  | 25 MON to claim back        |
+| Sandpiper | `/token/monad/0xdda125d5db7c799d0012c044e92715a65f47df43` | Asks to connect  | 40 USDC, already claimed    |
+| Mudlark   | `/token/monad/0x9087107b8ade68d91e40980e55aaac12953a9b61` | Asks to connect  | No bid, so nothing to claim |
+
+To watch a countdown turn into its refund page, leave Tidepool open until its clock runs out, after about 13 minutes: it is below its minimum raise.
+
 ## Scripts
 
 Run them with `vp run <script>`, from here or from the root (`vp run @phosmo/web#<script>`).
