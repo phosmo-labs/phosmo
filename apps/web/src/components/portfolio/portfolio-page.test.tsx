@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { NOW, spoken } from "~/components/discover/test-token";
 import * as toasts from "~/components/ui/toast";
-import type { Portfolio } from "~/lib/portfolio";
+import type { Holding, Portfolio } from "~/lib/portfolio";
 import { createTestWallet, type TestWallet } from "~/lib/test-wallet";
 import * as tokens from "~/lib/tokens";
 import * as wallet from "~/lib/wallet";
@@ -133,11 +133,19 @@ describe("with a wallet", () => {
     );
   });
 
-  test("the total is of the tokens it holds", async () => {
-    comeBack();
-    const total = (await screen.findByText("Tokens you hold")).parentElement;
+  test("the total is of the tokens it holds, with a figure for each pair token", async () => {
+    const [fernling, juniper] = testPortfolio.holdings;
+    if (!fernling || !juniper) throw new Error("No holdings");
+    const usdc: Holding = {
+      // 50 USDC, whose base unit is a millionth.
+      token: { ...juniper.token, pair: "USDC", marketCap: 50_000_000_000n, change24h: 0 },
+      amount: 1_000_000n * 10n ** 18n,
+    };
+    comeBack({ ...testPortfolio, holdings: [fernling, usdc] });
+    const total = (await screen.findByText("Tokens you hold")).parentElement?.parentElement;
     if (!total) throw new Error("No total");
-    expect(spoken(total)).toMatch(/300\.00 MON.*\+5\.3%.*24h/);
+    expect(spoken(total)).toMatch(/200\.00 MON.*Tokens you hold.*\+25%.*24h.*50\.00 USDC/);
+    expect(screen.getAllByText("Tokens you hold")).toHaveLength(1);
   });
 
   test("lists with nothing in them are left out, but To claim says so", async () => {

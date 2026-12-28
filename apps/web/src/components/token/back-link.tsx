@@ -6,13 +6,14 @@ import type { TokenLinkState } from "~/components/discover/token-link";
 import { isPlainClick } from "~/lib/plain-click";
 import { paths } from "~/router";
 
-// The way back from a token to the list it was opened from, with its filters
-// and search. It goes back in history rather than to the list's URL, so the
-// list is where it was scrolled to and Back doesn't bounce between the two.
-// Opened in a new tab there is nothing to go back to, but the browser still
-// names the list; from anywhere else it leads to plain Discover. It says
-// "Back" in every case: only the browser knows which one it is, so a word that
-// told them apart would change under the reader once the page's script runs.
+// The way back from a token to the page it was opened from: Discover with its
+// filters and search, the portfolio, or any other. It goes back in history
+// rather than to that page's URL, so the page is where it was scrolled to and
+// Back doesn't bounce between the two. Opened in a new tab there is nothing to
+// go back to, but the browser still names the page; from another site or a
+// pasted link it leads to Discover. It says "Back" in every case, to a screen
+// reader too: only the browser knows which one it is, so a word that told them
+// apart would change under the reader once the page's script runs.
 
 export function BackLink() {
   const location = useLocation<TokenLinkState>();
@@ -23,15 +24,14 @@ export function BackLink() {
   onSettled(() => {
     setSettled(true);
   });
-  const opened = createMemo(() => (settled() ? location.state?.list : undefined));
-  const list = () => opened() ?? (settled() ? listFromReferrer(document.referrer) : undefined);
+  const opened = createMemo(() => (settled() ? location.state?.from : undefined));
+  const page = () => opened() ?? (settled() ? pageFromReferrer(document.referrer) : undefined);
   // A duplicated tab can keep the entry's state without its history.
   const goesBack = () => Boolean(opened()) && history.length > 1;
 
   return (
     <a
-      href={list() ?? paths()}
-      aria-label="Back to Discover"
+      href={page() ?? paths()}
       onClick={(event) => {
         if (!isPlainClick(event) || !goesBack()) return;
         event.preventDefault();
@@ -45,10 +45,10 @@ export function BackLink() {
   );
 }
 
-/** The list this tab was opened from, when that was Discover on this site. */
-function listFromReferrer(referrer: string): string | undefined {
+/** The page this tab was opened from, when that was another one on this site. */
+function pageFromReferrer(referrer: string): string | undefined {
   if (!referrer) return;
   const from = new URL(referrer);
-  if (from.origin !== location.origin || from.pathname !== paths().toString()) return;
+  if (from.origin !== location.origin || from.pathname === location.pathname) return;
   return from.pathname + from.search;
 }

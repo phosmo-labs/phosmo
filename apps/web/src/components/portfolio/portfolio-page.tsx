@@ -1,6 +1,6 @@
 import Wallet from "@lucide/solid/icons/wallet";
 import { Meta, Title } from "@solidjs/meta";
-import { createMemo, Loading, Match, Repeat, Show, Switch } from "solid-js";
+import { createMemo, Loading, Match, onCleanup, Repeat, Show, Switch } from "solid-js";
 
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
 import { frame, TokenTableSkeleton } from "~/components/discover/token-table";
@@ -38,11 +38,10 @@ export function PortfolioPage() {
         name="description"
         content="Your tokens and bids on Phosmo, what you can claim, and the tokens you launched."
       />
-      {/* As tall as the total beside it, so it stays put when that comes or goes. */}
       <h1
         ref={(el) => (title = el)}
         tabindex="-1"
-        class="text-2xl font-semibold outline-none md:flex md:min-h-13 md:items-end md:text-3xl"
+        class="text-2xl font-semibold outline-none md:self-baseline md:text-3xl"
       >
         Portfolio
       </h1>
@@ -75,7 +74,14 @@ export function PortfolioPage() {
 
 /** Everything under the title and the total. */
 const below = "mt-6 md:col-span-2 md:mt-8";
-const total = "md:col-start-2 md:row-start-1 md:text-right";
+const total = "md:col-start-2 md:row-start-1 md:self-baseline md:text-right";
+
+/**
+ * How tall the lists were when they were last on screen, in this tab. Coming
+ * back to them from a token, the skeletons take as much room: the router
+ * restores the scroll while they show, and cuts it off where the page ends.
+ */
+let lastHeight = 0;
 
 /** Mounts with a connected wallet, so it never asks without one. */
 function Connected() {
@@ -90,12 +96,16 @@ function Connected() {
 }
 
 function Lists(props: { portfolio: Portfolio }) {
+  let lists: HTMLDivElement | undefined;
+  onCleanup(() => {
+    lastHeight = lists?.offsetHeight ?? 0;
+  });
   return (
     <>
       <Show when={props.portfolio.holdings.length > 0}>
         <HoldingsTotal holdings={props.portfolio.holdings} class={total} />
       </Show>
-      <div class={cn(below, "flex min-w-0 flex-col gap-8 md:gap-10")}>
+      <div ref={(el) => (lists = el)} class={cn(below, "flex min-w-0 flex-col gap-8 md:gap-10")}>
         <Claims claims={props.portfolio.claims} />
         <Show when={props.portfolio.bids.length > 0}>
           <Bids bids={props.portfolio.bids} />
@@ -129,14 +139,19 @@ function PortfolioSkeleton() {
   return (
     <>
       <div aria-hidden="true" class={cn(total, "flex flex-col md:items-end")}>
-        <div class="flex h-5 items-center">
-          <Skeleton class="h-2.5 w-24 rounded-full" />
+        {/* A space without width: its baseline lines up with the title's. */}
+        <div class="flex items-center text-2xl">
+          {"\u200B"}
+          <Skeleton class="h-5 w-36 rounded-full" />
         </div>
-        <div class="flex h-8 items-center">
-          <Skeleton class="h-5 w-44 rounded-full" />
+        <div class="flex h-5 items-center">
+          <Skeleton class="h-2.5 w-44 rounded-full" />
         </div>
       </div>
-      <div class={cn(below, "flex min-w-0 flex-col gap-8 md:gap-10")}>
+      <div
+        style={{ "min-height": `${lastHeight}px` }}
+        class={cn(below, "flex min-w-0 flex-col gap-8 md:gap-10")}
+      >
         <p role="status" class="sr-only">
           Loading your portfolio
         </p>

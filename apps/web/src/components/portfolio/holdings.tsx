@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
 import { TokenPicture } from "~/components/discover/token-picture";
 import { frame, row } from "~/components/discover/token-table";
@@ -93,27 +93,33 @@ function Value(props: { holding: Holding }) {
   );
 }
 
-/** What they are worth together, beside the page's title: a line for each pair token. */
+/**
+ * What they are worth together, beside the page's title: a figure for each
+ * pair token, on the title's line, and under it what it is and how it moved.
+ */
 export function HoldingsTotal(props: { holdings: Holding[]; class?: string }) {
   return (
-    <div class={props.class}>
-      <p class="text-sm text-text-muted">Tokens you hold</p>
+    <div class={cn("flex flex-wrap gap-x-8 gap-y-2 md:justify-end", props.class)}>
       <For each={holdingsTotals(props.holdings)} keyed={(total) => total.pair}>
-        {(total) => (
-          <p class="flex items-baseline gap-2 md:justify-end">
+        {(total, index) => (
+          <div>
             <Amount
               value={total().value}
               decimals={pairDecimals[total().pair]}
               fractionDigits={2}
               padded
               symbol={total().pair}
-              class="text-2xl font-semibold"
+              class="block text-2xl font-semibold"
             />
-            <span class="flex items-baseline gap-1 text-sm text-text-muted">
-              <PriceChange value={total().change24h} icon="triangle" />
-              24h
-            </span>
-          </p>
+            <p class="flex items-baseline gap-2 text-sm text-text-muted md:justify-end">
+              {/* Once, however many figures there are. */}
+              <Show when={index() === 0}>Tokens you hold</Show>
+              <span class="flex items-baseline gap-1">
+                <PriceChange value={total().change24h} icon="triangle" />
+                24h
+              </span>
+            </p>
+          </div>
         )}
       </For>
     </div>
