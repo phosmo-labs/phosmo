@@ -1,5 +1,6 @@
 import Copy from "@lucide/solid/icons/copy";
 import LogOut from "@lucide/solid/icons/log-out";
+import Wallet from "@lucide/solid/icons/wallet";
 import { Dynamic } from "@solidjs/web";
 import { flush, Match, onSettled, Show, Switch } from "solid-js";
 
@@ -20,15 +21,16 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { networkInfo } from "~/lib/chains";
 import { cn } from "~/lib/cn";
 import { disconnectWallet, startWallet, type WalletConnection, walletState } from "~/lib/wallet";
+import { paths } from "~/router";
 
 import { barKey } from "./bar-key";
 import { ConnectDialog, createConnectOpen } from "./connect-dialog";
 
 // The header's wallet button. Without a wallet it is Connect, which opens the
-// connect dialog; with one it is the account, which opens its menu: copy the
-// address, the network the wallet is on and Disconnect. Portfolio and Profile
-// join that menu once they exist. The network is information only: Phosmo has
-// no network switch (docs/design/app-structure.md, "Networks").
+// connect dialog; with one it is the account, which opens its menu: the
+// portfolio, copy the address, the network the wallet is on and Disconnect.
+// Profile joins that menu once it exists. The network is information only:
+// Phosmo has no network switch (docs/design/app-structure.md, "Networks").
 //
 // Neutral, not primary: the header keeps the accent for Launch. After a page
 // load a returning visitor sees a placeholder of the account's size until the
@@ -123,6 +125,12 @@ function AccountMenu(props: { connection: WalletConnection; class?: string }) {
               {network().name}
             </span>
           </MenuLabel>
+          <MenuItem value="portfolio" render={(part) => <a {...part} href={paths.portfolio()} />}>
+            <MenuItemIcon>
+              <Wallet />
+            </MenuItemIcon>
+            Portfolio
+          </MenuItem>
           <MenuItem value="copy">
             <MenuItemIcon>
               <Copy />

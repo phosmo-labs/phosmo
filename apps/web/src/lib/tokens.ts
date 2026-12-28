@@ -5,6 +5,7 @@
 
 import { query } from "@solidjs/router";
 
+import type { Portfolio } from "~/lib/portfolio";
 import {
   type ChartRange,
   chipSort,
@@ -25,6 +26,7 @@ import {
   type WalletBalances,
   type WalletBid,
 } from "~/lib/token";
+import { walletPortfolio } from "~/server/portfolio-mock";
 import {
   countdownDetails,
   launchingSoon,
@@ -284,3 +286,14 @@ export const getWalletBid = query(async (id: string): Promise<WalletBid | null> 
   "use server";
   return walletBid(id) ?? null;
 }, "wallet-bid");
+
+/**
+ * Everything the connected wallet has on Phosmo. Ask only in the browser and
+ * once a wallet has connected. It takes no address on purpose: our server
+ * never learns which wallet a visitor has (lib/wallet.ts), so the real one
+ * asks the chain and the indexer from the browser.
+ */
+export const getPortfolio = query(async (): Promise<Portfolio> => {
+  "use server";
+  return walletPortfolio();
+}, "portfolio");

@@ -36,17 +36,18 @@ import { TokenPicture } from "./token-picture";
 // sorted by. Each row is one link to the token page, as a card is; the score
 // and the signals carry tips above it for pointers that hover.
 
-/** The table's box, rounded like a card. */
-const frame = "overflow-hidden rounded-[calc(var(--radius)+6px)] border border-border bg-surface";
+/** The table's box, rounded like a card. The portfolio's lists have the same. */
+export const frame =
+  "overflow-hidden rounded-[calc(var(--radius)+6px)] border border-border bg-surface";
 
 // The founders' gap is the row's paint, which lightens on hover. WebKit
 // before 2026 doesn't make a relative <tr> the containing block of the
 // stretched link (bug 240961); a transform does, everywhere.
-const row =
+export const row =
   "relative [transform:translate(0)] transition-colors [--band:var(--color-surface)] hover:bg-surface-hover hover:[--band:var(--color-surface-hover)]";
 
 /** The name's link, stretched over its row, with the focus ring on the row. */
-const rowLink =
+export const rowLink =
   "outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring";
 
 const toTableSort = (sort: TokenSort): TableSort =>

@@ -17,8 +17,8 @@ import { WalletButton } from "./wallet-button";
 
 // The bar on top of every page: the logo, which leads to Discover, search in
 // the middle and the actions on the right: Launch a token and the wallet.
-// It is the app's only nav, on a phone too: Portfolio and Profile join the
-// wallet's menu once they exist. From 896px the search field sits
+// It is the app's only nav, on a phone too: the wallet's menu holds
+// Portfolio, and Profile once it exists. From 896px the search field sits
 // in the bar, narrowing with the window; below that a search button turns
 // the bar into the field, with Cancel beside it. It sticks while the page
 // scrolls under it, blurred; the blur sits on a layer behind the content

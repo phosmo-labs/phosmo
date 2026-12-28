@@ -41,7 +41,7 @@ const names = (change: Partial<TokenFilter> = {}) => list(change).tokens.map((to
 describe("listTokens", () => {
   test("Trending: a page out of every token, most new holders first", () => {
     const page = list({}, 5);
-    expect(page.total).toBe(15);
+    expect(page.total).toBe(16);
     expect(page.tokens).toHaveLength(5);
     const holders = list().tokens.map((token) => token.holders24h);
     expect(holders).toEqual(holders.toSorted((a, b) => b - a));
@@ -49,13 +49,13 @@ describe("listTokens", () => {
 
   test("New lists every token, latest launch first", () => {
     const launched = list({ chip: "new" }).tokens.map((token) => token.launchedAt);
-    expect(launched).toHaveLength(15);
+    expect(launched).toHaveLength(16);
     expect(launched).toEqual(launched.toSorted().toReversed());
   });
 
   test("Top lists every token, largest market cap first", () => {
     const caps = list({ chip: "top" }).tokens.map((token) => token.marketCap);
-    expect(caps).toHaveLength(15);
+    expect(caps).toHaveLength(16);
     expect(caps).toEqual(caps.toSorted((a, b) => (b > a ? 1 : b < a ? -1 : 0)));
   });
 
@@ -76,7 +76,7 @@ describe("listTokens", () => {
     expect(scores).toEqual(scores.toSorted((a, b) => b - a));
     const locked = list({ chip: "locked" }).tokens;
     expect(locked.length).toBeGreaterThan(0);
-    expect(locked.length).toBeLessThan(15);
+    expect(locked.length).toBeLessThan(16);
     for (const token of locked) expect(foundersLocked(token)).toBe(true);
   });
 
@@ -86,7 +86,7 @@ describe("listTokens", () => {
     const countdown = names({ chip: "strong", launch: "countdown" });
     expect(instant).toEqual(["Mustard", "Basalt"]);
     expect(countdown).toEqual(strong.filter((name) => !instant.includes(name)));
-    expect(list({ launch: "instant" }).total + list({ launch: "countdown" }).total).toBe(15);
+    expect(list({ launch: "instant" }).total + list({ launch: "countdown" }).total).toBe(16);
     expect(names({ launch: "instant", q: "fern" })).toEqual([]);
   });
 
@@ -116,7 +116,7 @@ describe("listTokens", () => {
     (key) => {
       const figure = figures[key];
       const desc = list({ sort: { key, dir: "desc" } }).tokens.map(figure);
-      expect(desc).toHaveLength(15);
+      expect(desc).toHaveLength(16);
       expect(desc).toEqual(desc.toSorted((a, b) => b - a));
       const asc = list({ sort: { key, dir: "asc" } }).tokens.map(figure);
       expect(asc).toEqual(asc.toSorted((a, b) => a - b));
@@ -136,7 +136,7 @@ describe("listTokens", () => {
     // The page is cut after sorting, so a sort can bring in tokens Trending's page left out.
     const smallest = listTokens({ ...filter, sort: { key: "mcap", dir: "asc" } }, 3, NOW);
     expect(smallest.tokens.map((token) => token.name)).toEqual(["Soot", "Chalk", "Comet Pals"]);
-    expect(smallest.total).toBe(15);
+    expect(smallest.total).toBe(16);
   });
 
   test("a blank search, or a bare $ or @, matches everything", () => {
