@@ -589,7 +589,7 @@ contract InstantLauncherTest is PhosmoTest {
     }
 
     function test_refusesAConfigThatMakesNoSense() public {
-        InstantLauncher.Config[7] memory bad;
+        InstantLauncher.Config[8] memory bad;
         for (uint256 i; i < bad.length; ++i) {
             bad[i] = Launchpad.launcherConfig(owner, treasury);
         }
@@ -600,6 +600,7 @@ contract InstantLauncherTest is PhosmoTest {
         bad[4].minLock = 0;
         bad[5].minLock = bad[5].maxLock + 1;
         bad[6].launchFee = bad[6].maxLaunchFee + 1;
+        bad[7].founderCapBps = 10_001;
         InstantLauncher.Pair[] memory pairs = Launchpad.pairs(usdc);
         for (uint256 i; i < bad.length; ++i) {
             vm.expectRevert(
