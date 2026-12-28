@@ -24,7 +24,7 @@ To see those states, connect any browser wallet, on any network and with any bal
 
 Open any token from Discover's list.
 
-### In a countdown
+### In an auction
 
 Open them from "Launching soon" on Discover. Their clocks start again with every page load, so they never run out for good.
 
@@ -45,7 +45,7 @@ Discover doesn't list these. The portfolio links to Rockrose, under "To claim"; 
 | Sandpiper | `/token/monad/0xdda125d5db7c799d0012c044e92715a65f47df43` | Asks to connect  | 40 USDC, already claimed    |
 | Mudlark   | `/token/monad/0x9087107b8ade68d91e40980e55aaac12953a9b61` | Asks to connect  | No bid, so nothing to claim |
 
-To watch a countdown turn into its refund page, leave Tidepool open until its clock runs out, after about 13 minutes: it is below its minimum raise.
+To watch an auction turn into its refund page, leave Tidepool open until its clock runs out, after about 13 minutes: it is below its minimum raise.
 
 ## Scripts
 

@@ -8,10 +8,10 @@ import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
 import { isPlainClick } from "~/lib/plain-click";
-import { countdownBonus, scoreFactors } from "~/lib/score-factors";
+import { auctionBonus, scoreFactors } from "~/lib/score-factors";
 import {
-  asCountdown,
-  type CountdownDetails,
+  asAuction,
+  type AuctionDetails,
   foundersLocked,
   type ScoredToken,
   type ScoreFactorKey,
@@ -23,9 +23,9 @@ import { locksSentence } from "./locks";
 import { rows, SectionCard, smallPrint } from "./section-card";
 
 // The score with what makes it up: each factor in a sentence about this
-// token, and its points, then the bonus when it had a countdown. An instant
+// token, and its points, then the bonus when it had an auction. An instant
 // launch has no such line, since it isn't missing anything. During the
-// countdown it is the score so far: the bids still decide the founders' share
+// auction it is the score so far: the bids still decide the founders' share
 // and the bonus, and both say that they settle at launch.
 
 const anchor = "score";
@@ -51,7 +51,7 @@ export const scoreLink = {
 
 export function ScoreSection(props: { token: ScoredToken }) {
   const level = () => scoreLevel(props.token.score);
-  const soFar = () => Boolean(asCountdown(props.token));
+  const soFar = () => Boolean(asAuction(props.token));
   const points = () =>
     props.token.factors.reduce((sum, factor) => sum + factor.points, props.token.bonus ?? 0);
   return (
@@ -109,8 +109,8 @@ export function ScoreSection(props: { token: ScoredToken }) {
           <Show when={props.token.bonus}>
             {(bonus) => (
               <ScoreRow
-                name={countdownBonus.name}
-                tip={`On top of the factors, which reach 100 on their own: ${countdownBonus.used} points for the countdown, and up to ${countdownBonus.spread} for bids spread across many people.`}
+                name={auctionBonus.name}
+                tip={`On top of the factors, which reach 100 on their own: ${auctionBonus.used} points for the auction, and up to ${auctionBonus.spread} for bids spread across many people.`}
                 text={spreadText(props.token)}
                 open={soFar()}
               >
@@ -129,7 +129,7 @@ export function ScoreSection(props: { token: ScoredToken }) {
         </Show>
         <p class={cn(smallPrint, "pt-4")}>
           {soFar()
-            ? "What is marked “Final at launch” settles when the countdown ends. After launch the score"
+            ? "What is marked “Final at launch” settles when the auction ends. After launch the score"
             : "The score rates how this token was launched. After launch it"}{" "}
           can only go up: a founder can lengthen a lock, never shorten it. It is not advice, and it
           can't rule out a rug.
@@ -147,7 +147,7 @@ function ScoreRow(props: {
   name: string;
   tip: string;
   text: string;
-  /** The bids can still change it; the rest is set before the countdown starts. */
+  /** The bids can still change it; the rest is set before the auction starts. */
   open: boolean;
   children: JSX.Element;
 }) {
@@ -174,15 +174,15 @@ function ScoreRow(props: {
 
 /** Each factor as it stands for a token. */
 const factorText = (key: ScoreFactorKey, token: ScoredToken) =>
-  token.state === "countdown" ? soFarText[key](token) : launchedText[key](token);
+  token.state === "auction" ? soFarText[key](token) : launchedText[key](token);
 
-/** How a countdown's bids were spread, or are so far. */
+/** How an auction's bids were spread, or are so far. */
 function spreadText(token: ScoredToken): string {
-  const bids = token.state === "countdown" ? token : token.auction;
+  const bids = token.state === "auction" ? token : token.auction;
   if (!bids) return "";
   const { bidders, largest } = bids;
   const text = `${formatCount(bidders)} ${bidders === 1 ? "bidder" : "bidders"}; the largest put in ${formatPercent(largest)} of the total`;
-  return token.state === "countdown" ? `So far: ${text}` : text;
+  return token.state === "auction" ? `So far: ${text}` : text;
 }
 
 type FactorTexts<T> = Record<ScoreFactorKey, (token: T) => string>;
@@ -217,4 +217,4 @@ const soFarText = {
   ...setTerms,
   share: (token) =>
     `The ${token.founders.length === 1 ? "founder's" : "founders'"} bids have bought ${formatPercent(sharedOut(token))} of the supply so far`,
-} satisfies FactorTexts<CountdownDetails>;
+} satisfies FactorTexts<AuctionDetails>;

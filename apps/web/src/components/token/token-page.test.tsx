@@ -52,7 +52,7 @@ describe("<TokenPage />", () => {
     expect(location.hash).toBe("");
   });
 
-  test("a badge for each signal, but the countdown, which the launch names in words", () => {
+  test("a badge for each signal, but the auction, which the launch names in words", () => {
     page();
     const badges = within(screen.getAllByRole("list", { name: "Signals" })[0]);
     expect(badges.getAllByRole("button").map((badge) => badge.getAttribute("aria-label"))).toEqual([
@@ -81,10 +81,10 @@ describe("<TokenPage />", () => {
 
   test.each([
     ["Instant launch", undefined, "Trading opened at once"],
-    ["15m countdown", 15, "15 minutes of bids, then trading"],
-    ["1h countdown", 60, "1 hour of bids, then trading"],
-    ["1h 30m countdown", 90, "1 hour 30 minutes of bids, then trading"],
-    ["4h countdown", 240, "4 hours of bids, then trading"],
+    ["15m auction", 15, "15 minutes of bids, then trading"],
+    ["1h auction", 60, "1 hour of bids, then trading"],
+    ["1h 30m auction", 90, "1 hour 30 minutes of bids, then trading"],
+    ["4h auction", 240, "4 hours of bids, then trading"],
   ])("says how it was launched: %s", (label, minutes, tip) => {
     page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
     // A phone shows the first word alone; the name stays whole. It leads nowhere, and has a tip.
@@ -130,17 +130,17 @@ describe("<TokenPage />", () => {
     expect(factors[0]).toContain("Every founder: a 90-day cliff, then 60 days of release30 of 45");
     expect(factors[1]).toContain("The founders hold 6.5% of the supply together20 of 30");
     expect(factors[2]).toContain("50% of the trading fee goes back into the pool15 of 15");
-    expect(factors[4]).toContain("Countdown bonus");
+    expect(factors[4]).toContain("Auction bonus");
     expect(factors[4]).toContain("212 bidders; the largest put in 4% of the total+9");
     expect(score).not.toHaveTextContent("The points add up to");
     expect(score).toHaveTextContent("After launch it can only go up");
   });
 
-  test("an instant launch's score says nothing of a countdown it never had", () => {
-    page({ auction: undefined, countdown: false, bonus: undefined });
+  test("an instant launch's score says nothing of an auction it never had", () => {
+    page({ auction: undefined, launch: "instant", bonus: undefined });
     const score = section("Score");
     expect(within(score).getAllByRole("listitem")).toHaveLength(4);
-    expect(score.textContent).not.toMatch(/countdown|bid/i);
+    expect(score.textContent).not.toMatch(/auction|bid/i);
   });
 
   test("a capped score says why it is below its points", () => {

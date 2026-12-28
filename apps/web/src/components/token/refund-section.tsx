@@ -8,11 +8,11 @@ import { InfoTip } from "~/components/ui/tooltip";
 import { formatCount } from "~/lib/format";
 import type { MissedDetails } from "~/lib/token";
 
-import { auctionLength, percentOf } from "./countdown-section";
+import { auctionLength, percentOf } from "./auction-section";
 import { SectionCard } from "./section-card";
 import { Step, steps } from "./step";
 
-// What became of the countdown, in its place: that every bid comes back, how
+// What became of the auction, in its place: that every bid comes back, how
 // many already did, and the same three steps with how they went. Refunds have
 // no deadline, so the page may be read days later: times are ages, never a
 // time of day alone.
@@ -69,7 +69,7 @@ export function RefundSection(props: { token: MissedDetails }) {
           outcome="failed"
           tip={
             <InfoTip label="About the minimum raise" class="-my-0.5">
-              The founders set it before the countdown. Below it no pool opens, so the token never
+              The founders set it before the auction. Below it no pool opens, so the token never
               launches.
             </InfoTip>
           }

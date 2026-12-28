@@ -3,11 +3,11 @@
 import { env } from "virtual:solid-env/client";
 
 /**
- * Countdowns are live: Discover's lane slot shows the tokens launching soon.
+ * Auction launches are on: Discover's lane slot shows the tokens launching soon.
  * Off, the slot shows Top tokens by 24h volume (docs/design/app-structure.md,
  * "Discover").
  */
-export const countdowns = env.VITE_FEATURE_COUNTDOWNS;
+export const auctions = env.VITE_FEATURE_COUNTDOWNS;
 
 /** The URL key that picks the lane in development. */
 const LANE_KEY = "lane";
@@ -17,16 +17,16 @@ const LANE_KEY = "lane";
  * search string. In development `?lane=top` or `?lane=soon` overrides the
  * flag, to see either lane without a rebuild; a production build ignores it.
  */
-export function showsCountdowns(search: string): boolean {
+export function showsAuctions(search: string): boolean {
   if (import.meta.env.DEV) {
     const lane = new URLSearchParams(search).get(LANE_KEY);
     if (lane === "top") return false;
     if (lane === "soon") return true;
   }
-  return countdowns;
+  return auctions;
 }
 
 /** Development only: the search string that shows the other lane. */
 export function otherLaneSearch(search: string): string {
-  return `?${LANE_KEY}=${showsCountdowns(search) ? "top" : "soon"}`;
+  return `?${LANE_KEY}=${showsAuctions(search) ? "top" : "soon"}`;
 }

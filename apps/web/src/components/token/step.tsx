@@ -5,7 +5,7 @@ import { Match, Switch } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-// The stages of a countdown in a row, stacked on a phone: what bidders do, what
+// The stages of an auction in a row, stacked on a phone: what bidders do, what
 // the launch does, what follows.
 
 /** The list they stand in. */

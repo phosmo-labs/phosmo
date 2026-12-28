@@ -2,16 +2,16 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { FAIR_FROM } from "~/components/ui/score-bar";
 
-import { countdownBonus, scoreFactors, scoreFrom } from "./score-factors";
+import { auctionBonus, scoreFactors, scoreFrom } from "./score-factors";
 
 describe("the score", () => {
-  test("the factors reach 100 without a countdown", () => {
+  test("the factors reach 100 without an auction", () => {
     const most = Object.values(scoreFactors).reduce((sum, factor) => sum + factor.max, 0);
     expect(scoreFrom(most, true)).toBe(100);
   });
 
   test("the bonus stops at 100", () => {
-    expect(scoreFrom(100 + countdownBonus.used + countdownBonus.spread, true)).toBe(100);
+    expect(scoreFrom(100 + auctionBonus.used + auctionBonus.spread, true)).toBe(100);
   });
 
   test("a founder without a lock keeps it Weak, bonus or not", () => {

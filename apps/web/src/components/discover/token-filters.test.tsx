@@ -74,7 +74,7 @@ describe("<LaunchMenu />", () => {
     fireEvent.click(screen.getByRole("button", { name: "Launch type: All launches" }));
     flush();
     const items = screen.getAllByRole("menuitemradio");
-    expect(items.map((item) => item.textContent)).toEqual(["All launches", "Instant", "Countdown"]);
+    expect(items.map((item) => item.textContent)).toEqual(["All launches", "Instant", "Auction"]);
     expect(items[0]).toHaveAttribute("aria-checked", "true");
     fireEvent.click(items[1]);
     flush();
@@ -87,8 +87,8 @@ describe("<LaunchMenu />", () => {
   });
 
   test("still says the launch type where only its icon shows", () => {
-    render(() => <LaunchMenu launch="countdown" onChange={() => {}} compact />);
-    expect(screen.getByRole("button", { name: "Launch type: Countdown" })).toBeInTheDocument();
+    render(() => <LaunchMenu launch="auction" onChange={() => {}} compact />);
+    expect(screen.getByRole("button", { name: "Launch type: Auction" })).toBeInTheDocument();
   });
 });
 

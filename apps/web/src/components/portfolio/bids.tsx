@@ -16,16 +16,16 @@ import { createPassed } from "~/lib/clock";
 import { cn } from "~/lib/cn";
 import { formatAmount } from "~/lib/format";
 import type { RunningBid } from "~/lib/portfolio";
-import { afterCountdown, minimumReached, pairDecimals } from "~/lib/token";
+import { afterAuction, minimumReached, pairDecimals } from "~/lib/token";
 
 import { PortfolioSection, RowTitle, TokenCell, tokenCount } from "./section";
 
-// The wallet's bids in countdowns that still run. What a stopped bid has left
+// The wallet's bids in auctions that still run. What a stopped bid has left
 // is a claim, further up; here the bid stays until its token launches.
 
 export function Bids(props: { bids: RunningBid[] }) {
   return (
-    <PortfolioSection title="Bids" note="in countdowns running now">
+    <PortfolioSection title="Bids" note="in auctions running now">
       <div class={cn(frame, "max-lg:hidden")}>
         <Table>
           <TableHeader>
@@ -99,7 +99,7 @@ function Spent(props: { bid: RunningBid }) {
   );
 }
 
-/** Whether the bid still buys; once the countdown is over, what comes next. */
+/** Whether the bid still buys; once the auction is over, what comes next. */
 function BidStatus(props: { bid: RunningBid }) {
   const over = createPassed(() => props.bid.token.launchesAt);
   const buying = () => !over() && !hasStopped(props.bid.token, props.bid);
@@ -121,8 +121,8 @@ function TimeLeft(props: { bid: RunningBid }) {
     <Countdown
       to={props.bid.token.launchesAt}
       clock
-      ended={afterCountdown(props.bid.token)}
-      class="text-signal-countdown"
+      ended={afterAuction(props.bid.token)}
+      class="text-signal-auction"
     />
   );
 }

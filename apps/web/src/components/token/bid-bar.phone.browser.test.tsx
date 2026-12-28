@@ -13,7 +13,7 @@ import * as tokens from "~/lib/tokens";
 import { disconnectWallet } from "~/lib/wallet";
 
 import { BidBar } from "./bid-bar";
-import { testCountdownDetails, whole } from "./test-details";
+import { testAuctionDetails, whole } from "./test-details";
 
 vi.mock("~/lib/tokens", { spy: true });
 
@@ -44,11 +44,11 @@ const connect = () => screen.queryByRole("dialog", { name: "Connect a wallet" })
 
 /** Taps Bid and waits for the sheet to come to rest. */
 async function openSheet() {
-  // The countdown is still on: the test's token launches 12:41 after NOW.
+  // The auction is still on: the test's token launches 12:41 after NOW.
   const launchesAt = new Date(Date.now() + 12 * 60_000).toISOString();
   render(() => (
     <main class="flex h-[3000px] flex-col">
-      <BidBar token={testCountdownDetails({ raised: whole(3_000), launchesAt })} />
+      <BidBar token={testAuctionDetails({ raised: whole(3_000), launchesAt })} />
     </main>
   ));
   await tap(centre(screen.getByRole("button", { name: "Bid" })));

@@ -6,7 +6,7 @@ import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
 import {
-  asCountdown,
+  asAuction,
   type FeeShare,
   type ScoredToken,
   SNIPER_FEE_BLOCKS,
@@ -28,7 +28,7 @@ export function FeeNote(props: { token: ScoredToken }) {
   return (
     <>
       {formatPercent(TRADING_FEE)} of every trade,{" "}
-      <Show when={!asCountdown(props.token)} fallback="from launch">
+      <Show when={!asAuction(props.token)} fallback="from launch">
         <PairAmount value={feesPaid(props.token)} pair={props.token.pair} /> so far
       </Show>
     </>
@@ -46,7 +46,7 @@ export function FeeSplit(props: { token: ScoredToken; class?: string }) {
               <SplitSwatch index={index()} />
               <FeeRecipient part={part} token={props.token} />
               <span class="flex shrink-0 gap-3 tabular-nums md:gap-5">
-                <Show when={!asCountdown(props.token)}>
+                <Show when={!asAuction(props.token)}>
                   <PairAmount
                     value={part.paid}
                     pair={props.token.pair}
@@ -60,8 +60,8 @@ export function FeeSplit(props: { token: ScoredToken; class?: string }) {
         </For>
       </ul>
       <p class={smallPrint}>
-        The split was {asCountdown(props.token) ? "set before the countdown" : "frozen at launch"}{" "}
-        and can't change. In the first {SNIPER_FEE_BLOCKS} blocks after launch, buying also costs a
+        The split was {asAuction(props.token) ? "set before the auction" : "frozen at launch"} and
+        can't change. In the first {SNIPER_FEE_BLOCKS} blocks after launch, buying also costs a
         sniper fee that falls away; all of it goes into the locked pool. Phosmo takes no share of
         trades or fees.
       </p>

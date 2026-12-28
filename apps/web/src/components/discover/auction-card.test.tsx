@@ -2,15 +2,15 @@ import { render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { CountdownCard } from "./countdown-card";
-import { NOW, testCountdown } from "./test-token";
+import { AuctionCard } from "./auction-card";
+import { NOW, testAuction } from "./test-token";
 
-describe("<CountdownCard />", () => {
+describe("<AuctionCard />", () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW }));
   afterEach(() => vi.useRealTimers());
 
   test("the time left as a clock, the score so far, the bids and by how many", () => {
-    const { container } = render(() => <CountdownCard token={testCountdown()} />);
+    const { container } = render(() => <AuctionCard token={testAuction()} />);
     flush();
     expect(screen.getByRole("link", { name: /^Tidepool/ })).toHaveTextContent("Tidepool$TIDE");
     const time = container.querySelector("time");
@@ -24,7 +24,7 @@ describe("<CountdownCard />", () => {
   });
 
   test("the bar fills with the time gone, left to right", () => {
-    const { container } = render(() => <CountdownCard token={testCountdown()} />);
+    const { container } = render(() => <AuctionCard token={testAuction()} />);
     flush();
     const fill = container.querySelector<HTMLElement>("[aria-hidden=true] > div");
     const scale = () => Number(/scaleX\((.+)\)/.exec(fill?.style.transform ?? "")?.[1]);

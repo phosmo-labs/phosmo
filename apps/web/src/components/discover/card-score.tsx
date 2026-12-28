@@ -18,7 +18,7 @@ const rates = "Rates how safely this launch is set up, from 0 to 100.";
 
 type CardScoreProps = {
   score: number;
-  /** In a countdown: the score can still change until launch. */
+  /** In an auction: the score can still change until launch. */
   soFar?: boolean;
   /** The dot and number's text and gap. */
   class?: string;

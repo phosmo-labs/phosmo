@@ -1,20 +1,21 @@
 // Mock tokens for Discover and the token page until the indexer exists: the
-// tokens of the Figma designs, launched, in countdown and after one that missed
-// its minimum. Times are offsets from the request, so ages and countdowns stay
+// tokens of the Figma designs, launched, in their auction and after one that missed
+// its minimum. Times are offsets from the request, so ages and clocks stay
 // live however long the dev server runs. Only src/lib/tokens.ts imports this;
 // the indexer replaces it. apps/web/README.md says how to open each state.
 
 import "server-only";
-import { countdownBonus, scoreFactors, scoreFrom } from "~/lib/score-factors";
+import { auctionBonus, scoreFactors, scoreFrom } from "~/lib/score-factors";
 import {
   type Activity,
+  type AuctionDetails,
+  type AuctionToken,
   type ChartRange,
-  type CountdownDetails,
-  type CountdownToken,
   type FeeShare,
   type Founder,
   foundersLocked,
   type Holder,
+  type LaunchType,
   type MissedDetails,
   type Pair,
   pairDecimals,
@@ -72,7 +73,7 @@ type Points = [locks: number, share: number, support: number, declared: number];
 /** What a mock token's score is made of. */
 type MockScore = {
   points: Points;
-  /** With a countdown: the part of its bonus that its bids' spread earned. */
+  /** With an auction: the part of its bonus that its bids' spread earned. */
   spread?: number;
   founders: Pick<MockFounder, "lockDays">[];
 };
@@ -106,7 +107,7 @@ type MockToken = {
   art?: string;
   /** The picture's colour; tokens without a picture take one from their address. */
   color?: string;
-  /** The score is their sum with the countdown's bonus, under the caps (`scoreFrom`). */
+  /** The score is their sum with the auction's bonus, under the caps (`scoreFrom`). */
   points: Points;
   spread?: number;
   /** In whole units of the pair token. */
@@ -118,7 +119,7 @@ type MockToken = {
   holders24h: number;
   /** How long ago it launched, in ms. */
   age: number;
-  countdown: boolean;
+  launch: LaunchType;
   founders: MockFounder[];
   /** Whole tokens any connected wallet holds; none by default. */
   held?: number;
@@ -140,7 +141,7 @@ const tokens: MockToken[] = [
     holders: 2_310,
     holders24h: 140,
     age: 6 * DAY + 2 * HOUR,
-    countdown: true,
+    launch: "auction",
     founders: [{ name: "mossy.eth", lockDays: 90 }, { lockDays: 60 }],
     held: 1_250_000,
     page: {
@@ -181,7 +182,7 @@ const tokens: MockToken[] = [
     holders: 1_204,
     holders24h: 96,
     age: 2 * DAY + 5 * HOUR,
-    countdown: true,
+    launch: "auction",
     founders: [{ name: "barn.eth", lockDays: 30 }],
   },
   {
@@ -198,7 +199,7 @@ const tokens: MockToken[] = [
     holders: 911,
     holders24h: 73,
     age: 5 * DAY + 3 * HOUR,
-    countdown: true,
+    launch: "auction",
     founders: [{ address: "0x9c04e1b2c3d4e5f60718293a4b5c6d7e8f9071ab", lockDays: 180 }],
     held: 4_000_000,
   },
@@ -213,7 +214,7 @@ const tokens: MockToken[] = [
     holders: 802,
     holders24h: 57,
     age: 3 * DAY + 8 * HOUR,
-    countdown: false,
+    launch: "instant",
     founders: [{ name: "dijon.eth", lockDays: 45 }, { lockDays: 45 }],
   },
   {
@@ -230,7 +231,7 @@ const tokens: MockToken[] = [
     holders: 312,
     holders24h: 48,
     age: 3 * HOUR + 20 * MINUTE,
-    countdown: true,
+    launch: "auction",
     founders: [{ name: "skip.eth", lockDays: 0 }],
     held: 5_200_000,
     page: { about: [] },
@@ -246,7 +247,7 @@ const tokens: MockToken[] = [
     holders: 455,
     holders24h: 40,
     age: DAY + 6 * HOUR,
-    countdown: false,
+    launch: "instant",
     founders: [{ lockDays: 30 }, { lockDays: 30 }],
   },
   {
@@ -262,7 +263,7 @@ const tokens: MockToken[] = [
     holders: 188,
     holders24h: 31,
     age: 9 * HOUR,
-    countdown: false,
+    launch: "instant",
     founders: [{ name: "kindling.eth", lockDays: 0 }, { lockDays: 14 }],
     held: 3_100_000,
   },
@@ -280,7 +281,7 @@ const tokens: MockToken[] = [
     holders: 640,
     holders24h: 22,
     age: 4 * DAY + 11 * HOUR,
-    countdown: true,
+    launch: "auction",
     founders: [
       { name: "quill.eth", lockDays: 120 },
       { name: "nib.eth", lockDays: 90 },
@@ -300,7 +301,7 @@ const tokens: MockToken[] = [
     holders: 97,
     holders24h: 12,
     age: HOUR + 10 * MINUTE,
-    countdown: false,
+    launch: "instant",
     founders: [{ address: "0x7a3f9d1e2b4c6a8e0f1d3b5c7e9a2b4d6f8ac21e", lockDays: 0 }],
   },
   {
@@ -314,7 +315,7 @@ const tokens: MockToken[] = [
     holders: 143,
     holders24h: 9,
     age: 12 * HOUR,
-    countdown: false,
+    launch: "instant",
     founders: [{ lockDays: 0 }],
   },
   {
@@ -331,7 +332,7 @@ const tokens: MockToken[] = [
     holders: 61,
     holders24h: 5,
     age: 40 * MINUTE,
-    countdown: true,
+    launch: "auction",
     founders: [
       { name: "cometpals.eth", lockDays: 7 },
       { lockDays: 7 },
@@ -350,7 +351,7 @@ const tokens: MockToken[] = [
     holders: 44,
     holders24h: 2,
     age: 2 * HOUR + 15 * MINUTE,
-    countdown: false,
+    launch: "instant",
     founders: [{ lockDays: 0 }],
   },
   // Founders with black, grey and white pictures, each once as the lead and
@@ -366,7 +367,7 @@ const tokens: MockToken[] = [
     holders: 520,
     holders24h: 128,
     age: 5 * HOUR,
-    countdown: false,
+    launch: "instant",
     founders: [
       { name: "obsidian.eth", picture: flat("#000000"), lockDays: 30 },
       { picture: flat("#ffffff"), lockDays: 30 },
@@ -383,7 +384,7 @@ const tokens: MockToken[] = [
     holders: 340,
     holders24h: 112,
     age: 2 * DAY,
-    countdown: false,
+    launch: "instant",
     founders: [
       { name: "tin.eth", picture: flat("#808080"), lockDays: 14 },
       { picture: flat("#000000"), lockDays: 0 },
@@ -401,7 +402,7 @@ const tokens: MockToken[] = [
     holders: 270,
     holders24h: 104,
     age: 7 * HOUR,
-    countdown: true,
+    launch: "auction",
     founders: [
       { name: "limestone.eth", picture: flat("#ffffff"), lockDays: 60 },
       { picture: flat("#808080"), lockDays: 60 },
@@ -419,13 +420,13 @@ const tokens: MockToken[] = [
     holders: 388,
     holders24h: 4,
     age: 45.37 * DAY,
-    countdown: false,
+    launch: "instant",
     founders: [{ lockDays: 30 }],
     page: { shares: [0.04], releaseDays: 60 },
   },
 ];
 
-type MockCountdown = {
+type MockAuction = {
   name: string;
   ticker: string;
   pair: Pair;
@@ -448,7 +449,7 @@ type MockCountdown = {
   links?: { x?: string; website?: string };
   /** What any connected wallet has bid; none shows the bid form. */
   walletBid?: { amount: number; spent: number; tokens: number; maxCap?: number };
-  /** Countdown length and time left, in ms. */
+  /** Auction length and time left, in ms. */
   window: number;
   left: number;
 };
@@ -456,7 +457,7 @@ type MockCountdown = {
 // Between them they show each state of the bid box: Tidepool and Cinder have
 // the form, Bramble a bid that is buying, Larkspur one that stopped and can be
 // taken back, Saltmarsh one that stopped before the minimum raise is reached.
-const countdowns: MockCountdown[] = [
+const auctions: MockAuction[] = [
   {
     name: "Tidepool",
     ticker: "TIDE",
@@ -582,7 +583,7 @@ const countdowns: MockCountdown[] = [
 ];
 
 type MockMissed = Pick<
-  MockCountdown,
+  MockAuction,
   "name" | "ticker" | "pair" | "bids" | "bidders" | "raised" | "about" | "links" | "window"
 > & {
   minimum: number;
@@ -593,11 +594,11 @@ type MockMissed = Pick<
   founders: (MockFounder & { bid: number; refunded?: number })[];
   /** What any connected wallet has bid, and how long ago it claimed that back. */
   walletBid?: { amount: number; refunded?: number };
-  /** How long ago the countdown ended, in ms. */
+  /** How long ago the auction ended, in ms. */
   ended: number;
 };
 
-// Countdowns that missed their minimum. Discover lists none of them, so their
+// Auctions that missed their minimum. Discover lists none of them, so their
 // pages open by address only (listed in apps/web/README.md). Between them they
 // show each state of the refund box: Rockrose has a bid to claim back,
 // Sandpiper one already claimed, Mudlark none.
@@ -689,21 +690,21 @@ function toToken(mock: MockToken, now: number): Token {
     holders24h: mock.holders24h,
     score: scoreOf(mock),
     launchedAt: new Date(now - mock.age).toISOString(),
-    countdown: mock.countdown,
+    launch: mock.launch,
     lpSupport: mock.points[2] > 0,
     founders: mock.founders.map((founder, index) => toFounder(founder, mock.name, index)),
   };
 }
 
 const toBonus = ({ spread }: MockScore) =>
-  spread === undefined ? undefined : countdownBonus.used + spread;
+  spread === undefined ? undefined : auctionBonus.used + spread;
 
 function scoreOf(mock: MockScore): number {
   const points = mock.points.reduce((sum, part) => sum + part, toBonus(mock) ?? 0);
   return scoreFrom(points, foundersLocked(mock));
 }
 
-function toCountdown(mock: MockCountdown, now: number): CountdownToken {
+function toAuction(mock: MockAuction, now: number): AuctionToken {
   const launchesAt = now + mock.left;
   return {
     id: idOf(mock),
@@ -768,8 +769,8 @@ const keep = {
 // The launch menu narrows whichever list the chip picked.
 const launched = {
   all: () => true,
-  instant: (token) => !token.countdown,
-  countdown: (token) => token.countdown,
+  instant: (token) => token.launch === "instant",
+  auction: (token) => token.launch === "auction",
 } satisfies Record<TokenFilter["launch"], (token: Token) => boolean>;
 
 export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
@@ -788,7 +789,7 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
 
-/** The most traded tokens of the last 24 hours, for the lane when countdowns are off. */
+/** The most traded tokens of the last 24 hours, for the lane when auctions are off. */
 export function topTokens(now = Date.now(), count = 8): Token[] {
   return tokens
     .map((mock) => toToken(mock, now))
@@ -796,10 +797,10 @@ export function topTokens(now = Date.now(), count = 8): Token[] {
     .slice(0, count);
 }
 
-/** Tokens in their countdown, launching soonest first. */
-export function launchingSoon(now = Date.now()): CountdownToken[] {
-  return countdowns
-    .map((mock) => toCountdown(mock, now))
+/** Tokens in their auction, launching soonest first. */
+export function launchingSoon(now = Date.now()): AuctionToken[] {
+  return auctions
+    .map((mock) => toAuction(mock, now))
     .sort((a, b) => a.launchesAt.localeCompare(b.launchesAt));
 }
 
@@ -981,13 +982,14 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     launchCap: units(Math.round(launchCap(mock))),
     trades24h: page.trades24h ?? Math.max(3, Math.round(mock.volume24h / (30 + 20 * random()))),
     liquidity: units(page.liquidity ?? Math.round(mock.marketCap * (0.35 + 0.1 * random()))),
-    auction: mock.countdown
-      ? (page.auction ?? {
-          minutes: [15, 60, 240][Math.floor(random() * 3)],
-          bidders: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
-          largest: round(0.03 + 0.12 * random(), 2),
-        })
-      : undefined,
+    auction:
+      mock.launch === "auction"
+        ? (page.auction ?? {
+            minutes: [15, 60, 240][Math.floor(random() * 3)],
+            bidders: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
+            largest: round(0.03 + 0.12 * random(), 2),
+          })
+        : undefined,
     factors: toFactors(mock.points),
     bonus: toBonus(mock),
     feeSplit: toFeeSplit(
@@ -1011,7 +1013,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
 }
 
 /** Each price the auction reached, the last one now: `path`, or steps drawn from the name. */
-function toSteps(mock: MockCountdown, now: number): CountdownDetails["steps"] {
+function toSteps(mock: MockAuction, now: number): AuctionDetails["steps"] {
   const elapsed = mock.window - mock.left;
   const started = now - elapsed;
   const random = seeded(`${mock.name} auction`);
@@ -1023,7 +1025,7 @@ function toSteps(mock: MockCountdown, now: number): CountdownDetails["steps"] {
       const progress = (index + 0.4 + 0.5 * random()) / (count + 1);
       return [progress, mock.startCap * rise ** (progress ** 1.5)];
     });
-  const steps: CountdownDetails["steps"] = [[started, mock.startCap]];
+  const steps: AuctionDetails["steps"] = [[started, mock.startCap]];
   for (const [progress, cap] of path) {
     steps.push([Math.round(started + progress * elapsed), Math.round(cap)]);
   }
@@ -1032,7 +1034,7 @@ function toSteps(mock: MockCountdown, now: number): CountdownDetails["steps"] {
 }
 
 /** The latest bids, each founder's own among them. */
-function toBids(mock: MockCountdown, founders: TokenFounder[], now: number): Activity[] {
+function toBids(mock: MockAuction, founders: TokenFounder[], now: number): Activity[] {
   const random = seeded(`${mock.name} bids`);
   const count = Math.min(mock.bidders, ACTIVITY);
   const step = (mock.window - mock.left) / (count + 1);
@@ -1051,11 +1053,11 @@ function toBids(mock: MockCountdown, founders: TokenFounder[], now: number): Act
   });
 }
 
-const findCountdown = (id: string) => countdowns.find((mock) => idOf(mock) === id.toLowerCase());
+const findAuction = (id: string) => auctions.find((mock) => idOf(mock) === id.toLowerCase());
 
-/** The page of a token in its countdown, or nothing when none has this id. */
-export function countdownDetails(id: string, now = Date.now()): CountdownDetails | undefined {
-  const mock = findCountdown(id);
+/** The page of a token in its auction, or nothing when none has this id. */
+export function auctionDetails(id: string, now = Date.now()): AuctionDetails | undefined {
+  const mock = findAuction(id);
   if (!mock) return undefined;
   const founders = mock.founders.map((founder, index): TokenFounder => ({
     ...toFounder(founder, mock.name, index),
@@ -1066,9 +1068,9 @@ export function countdownDetails(id: string, now = Date.now()): CountdownDetails
     past: { launches: 0, trading: 0 },
   }));
   return {
-    ...toCountdown(mock, now),
-    state: "countdown",
-    countdown: true,
+    ...toAuction(mock, now),
+    state: "auction",
+    launch: "auction",
     lpSupport: mock.points[2] > 0,
     founders,
     raised: units(mock.raised, mock.pair),
@@ -1089,7 +1091,7 @@ export function countdownDetails(id: string, now = Date.now()): CountdownDetails
   };
 }
 
-/** The latest first: refunds since the countdown ended, then the bids in it. */
+/** The latest first: refunds since the auction ended, then the bids in it. */
 function toMissedActivity(mock: MockMissed, founders: TokenFounder[], now: number): Activity[] {
   const random = seeded(`${mock.name} refunds`);
   const amount = () => units(Math.round(2 + 80 * random() ** 2), mock.pair);
@@ -1122,7 +1124,7 @@ function toMissedActivity(mock: MockMissed, founders: TokenFounder[], now: numbe
 
 const findMissed = (id: string) => missed.find((mock) => idOf(mock) === id.toLowerCase());
 
-/** The page of a token whose countdown missed its minimum, or nothing when none has this id. */
+/** The page of a token whose auction missed its minimum, or nothing when none has this id. */
 export function missedDetails(id: string, now = Date.now()): MissedDetails | undefined {
   const mock = findMissed(id);
   if (!mock) return undefined;
@@ -1193,14 +1195,14 @@ export function tokenChart(
 /** What a connected wallet has: the Figma design's figures, for whichever wallet asks. */
 export function walletBalances(id: string): WalletBalances | undefined {
   const token = tokens.find((mock) => idOf(mock) === id.toLowerCase());
-  const pair = token ? "MON" : findCountdown(id)?.pair;
+  const pair = token ? "MON" : findAuction(id)?.pair;
   const held = BigInt(token?.held ?? 0) * 10n ** BigInt(TOKEN_DECIMALS);
   return pair && { pair: units(84.2, pair), token: held };
 }
 
 /** What a connected wallet has bid, for whichever wallet asks. */
 export function walletBid(id: string, now = Date.now()): WalletBid | undefined {
-  return countdownBid(id, now) ?? missedBid(id, now);
+  return auctionBid(id, now) ?? missedBid(id, now);
 }
 
 function missedBid(id: string, now: number): WalletBid | undefined {
@@ -1223,8 +1225,8 @@ function missedBid(id: string, now: number): WalletBid | undefined {
   };
 }
 
-function countdownBid(id: string, now: number): WalletBid | undefined {
-  const mock = findCountdown(id);
+function auctionBid(id: string, now: number): WalletBid | undefined {
+  const mock = findAuction(id);
   const bid = mock?.walletBid;
   if (!mock || !bid) return undefined;
   return {

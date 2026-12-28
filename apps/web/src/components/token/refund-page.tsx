@@ -24,8 +24,8 @@ import { FoldedSection, SectionCard, sideCard } from "./section-card";
 import { TokenHeader } from "./token-header";
 import { column, columns, tradeColumn } from "./token-page";
 
-// A token whose countdown missed its minimum raise, at the address it had
-// during it and on the same frame: the refunds stand where the countdown was,
+// A token whose auction missed its minimum raise, at the address it had
+// during it and on the same frame: the refunds stand where the auction was,
 // the refund box where the bid box was. It never launched, so what only a
 // launch settles is gone: the score, the locks and the trading fee.
 

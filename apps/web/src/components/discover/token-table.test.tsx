@@ -58,7 +58,7 @@ describe("<TokenTable />", () => {
     const header = screen.getByRole("rowheader", { name: /Fernling/ });
     expect(
       within(header).getByRole("button", {
-        name: "Signals: founders locked, LP support, countdown",
+        name: "Signals: founders locked, LP support, auction launch",
       }),
     ).toBeInTheDocument();
     const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);

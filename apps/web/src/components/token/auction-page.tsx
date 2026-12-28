@@ -5,7 +5,7 @@ import { Accordion } from "~/components/ui/accordion";
 import { Card, CardContent } from "~/components/ui/card";
 import { createPassed } from "~/lib/clock";
 import { formatCount } from "~/lib/format";
-import { type CountdownDetails, minimumReached, toMissed } from "~/lib/token";
+import { type AuctionDetails, minimumReached, toMissed } from "~/lib/token";
 
 import {
   type ActivityFilter,
@@ -14,9 +14,9 @@ import {
   ActivityTable,
   LatestActivity,
 } from "./activity-list";
+import { AuctionSection } from "./auction-section";
 import { BidBar } from "./bid-bar";
 import { BidBox, BidPosition } from "./bid-box";
-import { CountdownSection } from "./countdown-section";
 import { FoundersList } from "./founders-list";
 import { lockedSummary } from "./locks";
 import { RefundPage } from "./refund-page";
@@ -27,13 +27,13 @@ import { TermsCards, TermsRows } from "./terms-sections";
 import { TokenHeader } from "./token-header";
 import { column, columns, tradeColumn } from "./token-page";
 
-// A token in its countdown, at the address it keeps once launched. The same
-// frame as the launched page: the countdown stands where the chart will, the
+// A token in its auction, at the address it keeps once launched. The same
+// frame as the launched page: the auction stands where the chart will, the
 // bid box where the trade box will. Nobody holds the token yet, so there are
 // no holders. Once the time is up below the minimum raise, the refund page
 // takes over by itself.
 
-export function CountdownPage(props: { token: CountdownDetails }) {
+export function AuctionPage(props: { token: AuctionDetails }) {
   const ended = createPassed(() => props.token.launchesAt);
   const missed = createMemo(() =>
     ended() && !minimumReached(props.token) ? toMissed(props.token) : undefined,
@@ -45,18 +45,18 @@ export function CountdownPage(props: { token: CountdownDetails }) {
   );
 }
 
-function Running(props: { token: CountdownDetails }) {
+function Running(props: { token: AuctionDetails }) {
   return (
     <>
       <Title>{`${props.token.name} ($${props.token.ticker}) - Phosmo`}</Title>
       <Meta
         name="description"
-        content={`${props.token.name} ($${props.token.ticker}) is in its countdown: an auction that sets its launch price. See its founders and their bids, what it has raised and its score so far, ${props.token.score} of 100.`}
+        content={`${props.token.name} ($${props.token.ticker}) is in the auction that sets its launch price. See its founders and their bids, what it has raised and its score so far, ${props.token.score} of 100.`}
       />
       <TokenHeader token={props.token} />
       <div class={columns}>
         <div class={column}>
-          <CountdownSection token={props.token} />
+          <AuctionSection token={props.token} />
           <ScoreSection token={props.token} />
           <SectionCards token={props.token} />
           <SectionAccordion token={props.token} />
@@ -76,7 +76,7 @@ function Running(props: { token: CountdownDetails }) {
   );
 }
 
-function SectionCards(props: { token: CountdownDetails }) {
+function SectionCards(props: { token: AuctionDetails }) {
   const [filter, setFilter] = createSignal<ActivityFilter>("all");
   return (
     <div class="flex flex-col gap-6 max-lg:hidden">
@@ -94,7 +94,7 @@ function SectionCards(props: { token: CountdownDetails }) {
   );
 }
 
-function SectionAccordion(props: { token: CountdownDetails }) {
+function SectionAccordion(props: { token: AuctionDetails }) {
   const [filter, setFilter] = createSignal<ActivityFilter>("all");
   return (
     <Accordion multiple defaultValue={["founders"]} class="mt-2 border-t border-border lg:hidden">

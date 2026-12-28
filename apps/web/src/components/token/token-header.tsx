@@ -19,10 +19,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip
 import { BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
 import {
-  asCountdown,
+  asAuction,
   asLaunched,
   asMissed,
-  countdownMinutes,
+  auctionMinutes,
   type PageToken,
   type ScoredToken,
 } from "~/lib/token";
@@ -45,7 +45,7 @@ import { AuctionStats, RefundStats, TokenStats } from "./token-stats";
 // says how it was launched in short, with the age at the end of that line, and
 // puts who made it, and the badges, on a line of their own under the picture.
 // The network has no chip while Monad is the only one, and trading no state: the
-// figures and the trade box show it (app-structure.md). A countdown is one, and
+// figures and the trade box show it (app-structure.md). An auction is one, and
 // says so in place of how it was launched. One that missed its minimum says
 // that it didn't launch there, and has neither badges nor a score: both are
 // about a launch.
@@ -125,13 +125,13 @@ export function TokenHeader(props: { token: PageToken }) {
         <Rule class="max-md:hidden" />
         <Founders token={props.token} class="max-md:hidden" />
       </div>
-      {/* The narrowest phones have no room for the line beside "Countdown". */}
-      <div class={cn(headerLaunch, asCountdown(props.token) && "max-[23rem]:gap-2")}>
+      {/* The narrowest phones have no room for the line beside "Auction". */}
+      <div class={cn(headerLaunch, asAuction(props.token) && "max-[23rem]:gap-2")}>
         <Show when={asScored(props.token)} fallback={<NotLaunched />}>
           {(token) => (
             <>
-              <ScoreLink value={token().score} soFar={Boolean(asCountdown(props.token))} />
-              <Rule class={asCountdown(props.token) && "max-[23rem]:hidden"} />
+              <ScoreLink value={token().score} soFar={Boolean(asAuction(props.token))} />
+              <Rule class={asAuction(props.token) && "max-[23rem]:hidden"} />
               <LaunchKind token={token()} />
             </>
           )}
@@ -149,7 +149,7 @@ export function TokenHeader(props: { token: PageToken }) {
         <Match when={asLaunched(props.token)}>
           {(token) => <TokenStats token={token()} class={headerStats} />}
         </Match>
-        <Match when={asCountdown(props.token)}>
+        <Match when={asAuction(props.token)}>
           {(token) => <AuctionStats token={token()} class={headerStats} />}
         </Match>
         <Match when={asMissed(props.token)}>
@@ -194,7 +194,7 @@ function Founders(props: { token: PageToken; class?: string }) {
   );
 }
 
-/** Since the launch; in a countdown since it started, or since it ended for nothing, which a word says where there is room. */
+/** Since the launch; in an auction since it started, or since it ended for nothing, which a word says where there is room. */
 function Age(props: { token: PageToken; class?: string }) {
   return (
     <p class={cn("shrink-0", props.class)}>
@@ -207,7 +207,7 @@ function Age(props: { token: PageToken; class?: string }) {
             </>
           )}
         </Match>
-        <Match when={asCountdown(props.token)}>
+        <Match when={asAuction(props.token)}>
           {(token) => (
             <>
               <span class="max-md:sr-only">Started </span>
@@ -228,21 +228,21 @@ function Age(props: { token: PageToken; class?: string }) {
   );
 }
 
-/** How long its countdown runs, or ran; an instant launch had none. */
-function auctionMinutes(token: ScoredToken): number | undefined {
-  return token.state === "countdown" ? countdownMinutes(token) : token.auction?.minutes;
+/** How long its auction runs, or ran; an instant launch had none. */
+function bidMinutes(token: ScoredToken): number | undefined {
+  return token.state === "auction" ? auctionMinutes(token) : token.auction?.minutes;
 }
 
 /**
- * At once or after a countdown, and how long that was; while it runs, just
+ * At once or after an auction, and how long that was; while it runs, just
  * that it does. Each has the colour of its icon on Discover's cards, lime or
- * violet, so at a countdown's launch only the word changes. The tip says what
+ * violet, so at an auction's launch only the word changes. The tip says what
  * it means. Below 464px a launched token's line has no room for the second word
  * beside the score's and an age like "364d ago".
  */
 function LaunchKind(props: { token: ScoredToken }) {
-  const minutes = () => auctionMinutes(props.token);
-  const color = () => (minutes() === undefined ? "text-signal-instant" : "text-signal-countdown");
+  const minutes = () => bidMinutes(props.token);
+  const color = () => (minutes() === undefined ? "text-signal-instant" : "text-signal-auction");
   return (
     <Tooltip type="description" toggleable>
       <TooltipTrigger
@@ -270,9 +270,9 @@ function LaunchKind(props: { token: ScoredToken }) {
                 <>
                   {/* Lifted: its button on top pushes the dial under the middle of the text. */}
                   <Timer aria-hidden="true" class="size-4 -translate-y-0.5" />
-                  <Show when={asLaunched(props.token)} fallback="Countdown">
+                  <Show when={asLaunched(props.token)} fallback="Auction">
                     <span>
-                      {shortMinutes(length())} <span class="max-[29rem]:sr-only">countdown</span>
+                      {shortMinutes(length())} <span class="max-[29rem]:sr-only">auction</span>
                     </span>
                   </Show>
                 </>
@@ -292,14 +292,14 @@ function LaunchKind(props: { token: ScoredToken }) {
   );
 }
 
-/** A countdown's length, which is four hours at most: "30m", "1h", "1h 30m". */
+/** An auction's length, which is four hours at most: "30m", "1h", "1h 30m". */
 function shortMinutes(minutes: number) {
   const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
   return [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(" ");
 }
 
-/** The same in words: "30 minutes", "1 hour", "1 hour 30 minutes". */
-function longMinutes(minutes: number) {
+/** The same in words, for the auction's section too: "30 minutes", "1 hour", "1 hour 30 minutes". */
+export function longMinutes(minutes: number) {
   const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
   return [hours && `${hours} hour${hours === 1 ? "" : "s"}`, rest && `${rest} minutes`]
     .filter(Boolean)
@@ -317,7 +317,7 @@ function ScoreLink(props: { value: number; soFar?: boolean }) {
       class="flex shrink-0 items-center gap-1.5 rounded-xs transition-colors duration-fast hover:text-text"
     >
       <ScoreDot value={props.value} class="gap-1.5 font-semibold text-text" />
-      {/* Phones need its room for the launch and the age, and "Countdown" takes more; the dot says it too. */}
+      {/* Phones need its room for the launch and the age, and "Auction" takes more; the dot says it too. */}
       <span
         aria-hidden="true"
         class={props.soFar ? "max-[26.5rem]:hidden" : "max-[24.375rem]:hidden"}

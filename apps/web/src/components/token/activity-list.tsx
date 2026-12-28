@@ -27,7 +27,7 @@ import {
 import { PartyName, PartyWithFace } from "./party-name";
 import { rows } from "./section-card";
 
-// Trades and fee claims, the latest first; in a countdown, its bids, and after
+// Trades and fee claims, the latest first; in an auction, its bids, and after
 // one that missed its minimum, the refunds too.
 
 export type ActivityFilter = "all" | "trades" | "founders";
@@ -38,13 +38,13 @@ const filters = [
   { value: "founders", label: "Founders" },
 ] satisfies { value: ActivityFilter; label: string }[];
 
-/** What a countdown has instead: no trades to tell from the rest, and no fees to claim. */
+/** What an auction has instead: no trades to tell from the rest, and no fees to claim. */
 const bidFilters = filters.filter((option) => option.value !== "trades");
 const emptyBids = {
   title: "No bids yet",
   text: "Bids show here as they come in, newest first.",
 };
-const noBids = { title: "No bids", text: "Nobody bid before the countdown ended." };
+const noBids = { title: "No bids", text: "Nobody bid before the auction ended." };
 
 /** How many rows show before "Show more". */
 const FIRST = 6;
@@ -67,7 +67,7 @@ function filterActivity(token: PageToken, filter: ActivityFilter): Activity[] {
 }
 
 export function ActivityFilterControl(props: {
-  /** For a countdown's bids: everyone's, or the founders'. */
+  /** For an auction's bids: everyone's, or the founders'. */
   bids?: boolean;
   value: ActivityFilter;
   onChange: (value: ActivityFilter) => void;

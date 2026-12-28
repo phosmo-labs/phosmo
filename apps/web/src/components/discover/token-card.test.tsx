@@ -75,10 +75,10 @@ describe("<TokenCard />", () => {
   test("signals: one button of icons, how it launched last, with all in full in its tip", () => {
     card();
     const signals = screen.getByRole("button", {
-      name: "Signals: founders locked, LP support, countdown",
+      name: "Signals: founders locked, LP support, auction launch",
     });
     expect(signals).toHaveAccessibleDescription(
-      "Founders locked for 60 days or more. LP support: part of the fee goes back into the pool. Launched after a countdown.",
+      "Founders locked for 60 days or more. LP support: part of the fee goes back into the pool. Launched after an auction.",
     );
     // A line parts the two signals from the launch.
     expect([...signals.children].map((it) => it.tagName.toLowerCase())).toEqual([
@@ -90,9 +90,9 @@ describe("<TokenCard />", () => {
   });
 
   test("a token without signals still says how it launched, with no line before it", () => {
-    card({ countdown: false, lpSupport: false, founders: [] });
+    card({ launch: "instant", lpSupport: false, founders: [] });
     const signals = screen.getByRole("button", { name: "Signals: instant launch" });
-    expect(signals).toHaveAccessibleDescription("Launched at once, without a countdown.");
+    expect(signals).toHaveAccessibleDescription("Launched at once, without an auction.");
     expect([...signals.children].map((it) => it.tagName.toLowerCase())).toEqual(["svg"]);
   });
 });

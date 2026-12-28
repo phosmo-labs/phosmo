@@ -24,7 +24,7 @@ export function contractsOf(token: PageToken): Contract[] {
     address,
     explorer: addressOnExplorer(token.chain, address),
   });
-  if (token.state === "countdown") {
+  if (token.state === "auction") {
     return [
       contract("Auction", "auction address", token.contracts.auction),
       contract("Token", "token address", token.address),

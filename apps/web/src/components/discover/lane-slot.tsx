@@ -10,20 +10,20 @@ import {
 import { formatCount } from "~/lib/format";
 import { getLaunchingSoon, getTopTokens } from "~/lib/tokens";
 
-import { CountdownCard, CountdownCardSkeleton } from "./countdown-card";
+import { AuctionCard, AuctionCardSkeleton } from "./auction-card";
 import { Lane } from "./lane";
 import { TopTokenCard, TopTokenCardSkeleton } from "./top-token-card";
 
-// The lane above Discover's grid: tokens launching soon while countdowns are
+// The lane above Discover's grid: tokens launching soon while auctions are
 // live, else (or while none is counting down) the top tokens by 24h volume.
 
 // Card widths: three Launching soon or four Top tokens cards span a 1280 page.
 const soonCard = "w-85 shrink-0 snap-start md:w-102.5";
 const topCard = "w-72.5 shrink-0 snap-start md:w-76.25";
 
-export function LaneSlot(props: { countdowns: boolean }) {
+export function LaneSlot(props: { auctions: boolean }) {
   return (
-    <Show when={props.countdowns} fallback={<TopTokens />}>
+    <Show when={props.auctions} fallback={<TopTokens />}>
       <LaunchingSoon />
     </Show>
   );
@@ -34,11 +34,11 @@ function LaunchingSoon() {
   return (
     <Loading
       fallback={
-        <Lane title="Launching soon" info={<CountdownInfo />} fit={3} count={0}>
+        <Lane title="Launching soon" info={<AuctionInfo />} fit={3} count={0}>
           <Repeat count={3}>
             {() => (
               <li class={soonCard}>
-                <CountdownCardSkeleton />
+                <AuctionCardSkeleton />
               </li>
             )}
           </Repeat>
@@ -54,14 +54,14 @@ function LaunchingSoon() {
               <span class="sr-only"> tokens</span>
             </>
           }
-          info={<CountdownInfo />}
+          info={<AuctionInfo />}
           fit={3}
           count={tokens().length}
         >
           <For each={tokens()} keyed={(token) => token.id}>
             {(token) => (
               <li class={soonCard}>
-                <CountdownCard token={token()} />
+                <AuctionCard token={token()} />
               </li>
             )}
           </For>
@@ -108,17 +108,17 @@ function TopTokens() {
   );
 }
 
-/** What a countdown is, behind the info button beside Launching soon. */
-function CountdownInfo() {
+/** What an auction is, behind the info button beside Launching soon. */
+function AuctionInfo() {
   return (
     <Popover>
-      <PopoverInfoTrigger label="About countdowns" />
+      <PopoverInfoTrigger label="About auction launches" />
       <PopoverContent>
-        <PopoverTitle>Countdown</PopoverTitle>
+        <PopoverTitle>Auction launch</PopoverTitle>
         <PopoverDescription>
-          A token can open with a countdown of 15 minutes to 4 hours. It is an auction: tokens sell
-          bit by bit and the price follows demand, so early bids usually pay less. If a token misses
-          its minimum raise, every bid can be claimed back.
+          A token can open with an auction of 15 minutes to 4 hours: tokens sell bit by bit and the
+          price follows demand, so early bids usually pay less. If a token misses its minimum raise,
+          every bid can be claimed back.
         </PopoverDescription>
       </PopoverContent>
     </Popover>

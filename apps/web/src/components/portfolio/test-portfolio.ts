@@ -1,7 +1,7 @@
 // A portfolio for the page's tests: every kind of claim, a bid that buys and
 // one that stopped, two launches and two holdings, at NOW.
 
-import { NOW, testCountdown, testToken } from "~/components/discover/test-token";
+import { NOW, testAuction, testToken } from "~/components/discover/test-token";
 import type { Portfolio, PortfolioToken, RunningBid } from "~/lib/portfolio";
 
 const MINUTE = 60_000;
@@ -55,7 +55,7 @@ export const testPortfolio: Portfolio = {
     { id: "unlocked", kind: "unlocked", token: juniper, tokens: whole(4_000_000) },
     { id: "fees", kind: "fees", token: juniper, amount: mon(41.8) },
   ],
-  bids: [bid(larkspur, 10_000), bid(testCountdown())],
+  bids: [bid(larkspur, 10_000), bid(testAuction())],
   launches: [
     {
       token: { ...juniper, marketCap: mon(26_000) },

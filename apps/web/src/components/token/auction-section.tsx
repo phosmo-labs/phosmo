@@ -7,9 +7,9 @@ import { Progress, ProgressLabel, ProgressValue } from "~/components/ui/progress
 import { InfoTip } from "~/components/ui/tooltip";
 import { createNow, createPassed } from "~/lib/clock";
 import {
-  afterCountdown,
-  type CountdownDetails,
-  countdownMinutes,
+  afterAuction,
+  type AuctionDetails,
+  auctionMinutes,
   minimumReached,
   SNIPER_FEE_BLOCKS,
 } from "~/lib/token";
@@ -17,24 +17,25 @@ import {
 import { AuctionChart } from "./auction-chart";
 import { SectionCard } from "./section-card";
 import { Step, steps } from "./step";
+import { longMinutes } from "./token-header";
 
-// The countdown itself, where a launched token has its chart: the time left,
-// the price so far, what happens next, and what the auction must raise.
+// The auction, where a launched token has its chart: the time left,
+// the price so far, what happens next, and what it must raise.
 
-export function CountdownSection(props: { token: CountdownDetails }) {
+export function AuctionSection(props: { token: AuctionDetails }) {
   const now = createNow();
   const ended = createPassed(() => props.token.launchesAt);
   return (
     <SectionCard
-      title="Countdown"
+      title="Auction"
       note={
         <>
           <span class="max-md:hidden">
-            A {auctionLength(props.token)} auction, {ended() ? "ended" : "live since"}{" "}
+            {longMinutes(auctionMinutes(props.token))}, {ended() ? "ended" : "live since"}{" "}
             <LocalTime at={ended() ? props.token.launchesAt : props.token.startsAt} />
           </span>
           <span class="md:hidden">
-            Auction, {ended() ? "ended" : "launches"} <LocalTime at={props.token.launchesAt} />
+            {ended() ? "Ended" : "Launches"} <LocalTime at={props.token.launchesAt} />
           </span>
         </>
       }
@@ -84,8 +85,8 @@ export function CountdownSection(props: { token: CountdownDetails }) {
 }
 
 /** The auction's length before the word: "30-minute", "4-hour"; "90-minute" where the hours aren't whole. */
-export function auctionLength(token: Pick<CountdownDetails, "startsAt" | "launchesAt">) {
-  const minutes = countdownMinutes(token);
+export function auctionLength(token: Pick<AuctionDetails, "startsAt" | "launchesAt">) {
+  const minutes = auctionMinutes(token);
   return minutes % 60 === 0 ? `${minutes / 60}-hour` : `${minutes}-minute`;
 }
 
@@ -94,10 +95,10 @@ export function auctionLength(token: Pick<CountdownDetails, "startsAt" | "launch
  * size, so it takes the figures' and says what comes next, in the clock's
  * height: nothing under it moves.
  */
-function ClockOver(props: { token: CountdownDetails }) {
+function ClockOver(props: { token: AuctionDetails }) {
   return (
     <span class="flex min-h-12 flex-col justify-center whitespace-normal md:min-h-14">
-      <span class="text-2xl leading-7">{afterCountdown(props.token)}</span>
+      <span class="text-2xl leading-7">{afterAuction(props.token)}</span>
       <span class="text-sm leading-5 font-normal tracking-normal text-text-muted">
         {minimumReached(props.token)
           ? "Bidding has ended, and the pool opens next."
@@ -108,7 +109,7 @@ function ClockOver(props: { token: CountdownDetails }) {
 }
 
 /** Whether bids can come back: only a missed minimum refunds them (docs/design/launch-rules.md). */
-function refundRule(token: CountdownDetails, ended: boolean): string {
+function refundRule(token: AuctionDetails, ended: boolean): string {
   if (token.minimum === undefined)
     return "The token can launch whatever it raises. What a bid has spent isn't refunded.";
   if (minimumReached(token))
@@ -119,7 +120,7 @@ function refundRule(token: CountdownDetails, ended: boolean): string {
 }
 
 /** What it must raise to launch, how far it is, and what that means for the bids. */
-function MinimumRaise(props: { token: CountdownDetails; ended: boolean }) {
+function MinimumRaise(props: { token: AuctionDetails; ended: boolean }) {
   return (
     <div class="flex flex-col gap-2 rounded-lg bg-surface-2 p-3.5">
       <Show when={props.token.minimum} fallback={<p class="font-medium">No minimum raise</p>}>

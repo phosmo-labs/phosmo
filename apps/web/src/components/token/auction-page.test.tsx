@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { NOW, spoken } from "~/components/discover/test-token";
 import { formatTime } from "~/lib/format";
-import type { CountdownDetails } from "~/lib/token";
+import type { AuctionDetails } from "~/lib/token";
 import * as tokens from "~/lib/tokens";
 import * as wallet from "~/lib/wallet";
 
-import { CountdownPage } from "./countdown-page";
-import { testCountdownDetails, whole } from "./test-details";
+import { AuctionPage } from "./auction-page";
+import { testAuctionDetails, whole } from "./test-details";
 
 const MINUTE = 60_000;
 
@@ -21,8 +21,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (change: Partial<CountdownDetails> = {}) => {
-  const view = render(() => <CountdownPage token={testCountdownDetails(change)} />);
+const page = (change: Partial<AuctionDetails> = {}) => {
+  const view = render(() => <AuctionPage token={testAuctionDetails(change)} />);
   flush();
   return view;
 };
@@ -30,16 +30,16 @@ const section = (name: string) => screen.getByRole("region", { name });
 /** A time of day, `minutes` from NOW, as the reader's own clock says it. */
 const time = (minutes: number) => formatTime(NOW.getTime() + minutes * MINUTE + 41_000);
 
-describe("<CountdownPage />", () => {
-  test("the header says it is a countdown, since when, and that the score isn't final", () => {
+describe("<AuctionPage />", () => {
+  test("the header says it is an auction, since when, and that the score isn't final", () => {
     page();
     const header = screen.getByRole("banner");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tidepool");
     const facts = spoken(header);
-    // Between the score and the age, where a launched token says "30m countdown", with the same tip.
-    expect(facts).toMatch(/74.*so farCountdown.*Started 17 minutes ago/);
+    // Between the score and the age, where a launched token says "30m auction", with the same tip.
+    expect(facts).toMatch(/74.*so farAuction.*Started 17 minutes ago/);
     expect(facts).not.toContain("Launched");
-    expect(within(header).getByRole("button", { name: "Countdown" })).toHaveAccessibleDescription(
+    expect(within(header).getByRole("button", { name: "Auction" })).toHaveAccessibleDescription(
       "30 minutes of bids, then trading",
     );
   });
@@ -55,21 +55,19 @@ describe("<CountdownPage />", () => {
     ]);
   });
 
-  test("the countdown: its clock, the three steps and the minimum raise", () => {
+  test("the auction: its clock, the three steps and the minimum raise", () => {
     page();
-    const countdown = section("Countdown");
-    expect(countdown).toHaveTextContent(`A 30-minute auction, live since ${time(-18)}`);
-    expect(countdown).toHaveTextContent("12:41");
-    expect(countdown).toHaveTextContent(
-      "The price started at 0.000004 MON and is 0.000013 MON now.",
-    );
-    const steps = within(countdown).getAllByRole("listitem");
+    const auction = section("Auction");
+    expect(auction).toHaveTextContent(`30 minutes, live since ${time(-18)}`);
+    expect(auction).toHaveTextContent("12:41");
+    expect(auction).toHaveTextContent("The price started at 0.000004 MON and is 0.000013 MON now.");
+    const steps = within(auction).getAllByRole("listitem");
     expect(steps.map((step) => step.getAttribute("aria-current"))).toEqual(["step", null, null]);
     expect(steps[1]).toHaveTextContent(`Launch at ${time(12)}`);
-    const raise = within(countdown).getByRole("progressbar", { name: "Minimum raise" });
+    const raise = within(auction).getByRole("progressbar", { name: "Minimum raise" });
     expect(Number(raise.getAttribute("aria-valuenow"))).toBeCloseTo(69.3);
-    expect(countdown).toHaveTextContent("2,080 MON of 3,000 MON");
-    expect(countdown).toHaveTextContent(
+    expect(auction).toHaveTextContent("2,080 MON of 3,000 MON");
+    expect(auction).toHaveTextContent(
       "If the minimum isn't reached, every bid can be claimed back in full.",
     );
   });
@@ -80,17 +78,17 @@ describe("<CountdownPage />", () => {
       "aria-valuenow",
       "100",
     );
-    expect(section("Countdown")).toHaveTextContent(
+    expect(section("Auction")).toHaveTextContent(
       "The minimum is reached, so the token can launch. What a bid has spent isn't refunded.",
     );
-    expect(section("Countdown")).not.toHaveTextContent("claimed back");
+    expect(section("Auction")).not.toHaveTextContent("claimed back");
     unmount();
     page({ minimum: undefined });
-    expect(section("Countdown")).toHaveTextContent("No minimum raise");
-    expect(section("Countdown")).toHaveTextContent(
+    expect(section("Auction")).toHaveTextContent("No minimum raise");
+    expect(section("Auction")).toHaveTextContent(
       "The token can launch whatever it raises. What a bid has spent isn't refunded.",
     );
-    expect(section("Countdown")).not.toHaveTextContent("claimed back");
+    expect(section("Auction")).not.toHaveTextContent("claimed back");
     expect(screen.queryByRole("progressbar", { name: "Minimum raise" })).not.toBeInTheDocument();
   });
 
@@ -104,20 +102,20 @@ describe("<CountdownPage />", () => {
     vi.advanceTimersByTime(13 * MINUTE);
     flush();
     const current = () =>
-      within(section("Countdown"))
+      within(section("Auction"))
         .getAllByRole("listitem")
         .findIndex((step) => step.getAttribute("aria-current"));
     expect(current()).toBe(1);
-    expect(section("Countdown")).toHaveTextContent(`A 30-minute auction, ended ${time(12)}`);
-    expect(section("Countdown")).toHaveTextContent(
+    expect(section("Auction")).toHaveTextContent(`30 minutes, ended ${time(12)}`);
+    expect(section("Auction")).toHaveTextContent(
       "LaunchingBidding has ended, and the pool opens next.",
     );
-    expect(section("Countdown")).toHaveTextContent("The auction's last price");
+    expect(section("Auction")).toHaveTextContent("The auction's last price");
     unmount();
 
     vi.setSystemTime(NOW.getTime() + 13 * MINUTE);
     page();
-    expect(screen.queryByRole("region", { name: "Countdown" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Auction" })).not.toBeInTheDocument();
     expect(section("Refunds")).toHaveTextContent("Every bid can be claimed back in full.");
     expect(section("Refunds")).toHaveTextContent("The raise ended 920 MON short");
     expect(screen.getByRole("banner")).toHaveTextContent("Didn't launch");
@@ -129,7 +127,7 @@ describe("<CountdownPage />", () => {
     const open = rows.filter((item) => item.textContent?.includes("Final at launch"));
     expect(open.map((item) => within(item).getByRole("heading").textContent)).toEqual([
       expect.stringContaining("Founder share"),
-      expect.stringContaining("Countdown bonus"),
+      expect.stringContaining("Auction bonus"),
     ]);
     expect(open[0]).toHaveTextContent("The founders' bids have bought 3.5% of the supply so far");
     expect(open[1]).toHaveTextContent("So far: 38 bidders; the largest put in 9% of the total");

@@ -25,7 +25,7 @@ import {
 } from "~/lib/token";
 
 import {
-  countdownDetails,
+  auctionDetails,
   launchingSoon,
   listTokens,
   tokenDetails,
@@ -50,7 +50,7 @@ const founded = [
 
 const ROCKROSE = "0x3d192191d3c0212500c20ff8cdc01efcaf27eb3f";
 
-/** Its countdown missed the minimum raise, so no list has it. */
+/** Its auction missed the minimum raise, so no list has it. */
 const rockrose: PortfolioToken = {
   id: tokenId({ chain: "monad", address: ROCKROSE }),
   chain: "monad",
@@ -83,7 +83,7 @@ function toHoldings(tokens: Token[]): Holding[] {
 
 function toBids(now: number): RunningBid[] {
   return launchingSoon(now).flatMap(({ id }) => {
-    const token = countdownDetails(id, now);
+    const token = auctionDetails(id, now);
     const bid = walletBid(id);
     if (!token || !bid) return [];
     const { marketCap, raised, minimum, launchesAt } = token;

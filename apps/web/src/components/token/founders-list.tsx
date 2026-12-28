@@ -22,8 +22,8 @@ import { PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
 
 // Who launched it: each founder's part of the supply, how it is locked and
-// what they launched before. During the countdown their part is what their
-// bids have bought so far, and the locks start at launch. After a countdown
+// what they launched before. During the auction their part is what their
+// bids have bought so far, and the locks start at launch. After an auction
 // that missed its minimum there is neither, only a bid to claim back.
 
 const roles = { issuer: "Issuer", "co-founder": "Co-founder" } satisfies Record<
@@ -124,7 +124,7 @@ export function FoundersList(props: { token: PageToken; compact?: boolean }) {
 type FounderProps = { token: PageToken; founder: TokenFounder; compact?: boolean };
 
 /**
- * "4.0% of the supply", or in a countdown "Bid 300 MON, ≈ 3.5% of supply so
+ * "4.0% of the supply", or in an auction "Bid 300 MON, ≈ 3.5% of supply so
  * far"; the bid alone when it came to nothing.
  */
 function Share(props: FounderProps) {

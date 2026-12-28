@@ -42,7 +42,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
 }
 
 export type PopoverInfoTriggerProps = {
-  /** What screen readers hear for the icon, like "About countdowns". */
+  /** What screen readers hear for the icon, like "About auctions". */
   label: string;
   class?: string;
 };

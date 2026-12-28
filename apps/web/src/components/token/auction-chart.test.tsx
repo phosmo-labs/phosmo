@@ -6,13 +6,13 @@ import { NOW } from "~/components/discover/test-token";
 import { formatTime } from "~/lib/format";
 
 import { AuctionChart } from "./auction-chart";
-import { testCountdownDetails } from "./test-details";
+import { testAuctionDetails } from "./test-details";
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const token = testCountdownDetails();
+const token = testAuctionDetails();
 const from = Date.parse(token.startsAt);
 const to = Date.parse(token.launchesAt);
 const now = NOW.getTime();
