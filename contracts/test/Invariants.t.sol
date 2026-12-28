@@ -79,10 +79,17 @@ contract InvariantsTest is PhosmoTest {
     function support(uint256 which) public {
         address token = tokens[which % 3];
         int24 tick = tickOf(token);
-        try hook.addSupport(token) {
+        uint256 part = nextPart(token);
+        uint256 next = uint256(hook.poolOf(token).supportBlock) + hook.supportBlocks();
+        try hook.addSupport(token) returns (uint256 amount) {
             assertEq(tickOf(token), tick, "support moved the price");
+            assertLe(amount, part, "more than one part");
+            assertGe(block.number, next, "too soon");
         } catch (bytes memory why) {
-            assertEq(bytes4(why), PhosmoHook.NothingToAdd.selector);
+            bytes4 expected = block.number < next
+                ? PhosmoHook.TooSoon.selector
+                : PhosmoHook.NothingToAdd.selector;
+            assertEq(bytes4(why), expected);
         }
     }
 

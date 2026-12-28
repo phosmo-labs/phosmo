@@ -33,7 +33,7 @@ Ask the user before a change that touches one of these.
 - **Locked means locked.** `PhosmoHook._lockLiquidity` is the only call to `modifyLiquidity`, and its amount can't be negative. No function takes liquidity out.
 - **No admin over what exists.** The owner decides about new launches only. Nothing is upgradeable.
 - **The hook holds at least what it owes.** Round every fee and share so that this stays true.
-- **Support trusts only the slow price.** It follows a fall at once, also within a block, and a rise only block by block. `test/Attacks.t.sol` shows what happens otherwise.
+- **Support trusts only the slow price, and comes in small parts.** The slow price follows a fall at once, also within a block, and a rise only block by block. One call places 1% of what waits, once every 100 blocks. Each rule covers what the other can't: `test/Attacks.t.sol` shows what happens otherwise. Remember that an issuer may get every trading fee back, so trading can be free.
 - **A swap pays nobody.** It writes the amounts down, and `claim` pays later, so a recipient that refuses money can't stop a trade.
 - **Never count with a balance.** Anyone can force MON or tokens onto a contract. Use the amounts the calls return.
 - **Values that may still change** go into `script/Launchpad.sol`, never into `src/`. The tests use the same ones.

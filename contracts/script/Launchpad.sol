@@ -28,7 +28,10 @@ library Launchpad {
             tradingFee: 5_000, // 0.5%
             firstBuyFee: 990_000, // 99%
             sniperBlocks: 50, // about 15 seconds
-            slowTicksPerBlock: 2 // 0.02%
+            slowTicksPerBlock: 2, // 0.02%
+            supportBlocks: 100, // about 30 seconds
+            supportPart: 10_000, // 1% of what waits
+            minSupportPart: 20 // 0.002% of the starting market cap: about 9 MON, $0.08
         });
     }
 

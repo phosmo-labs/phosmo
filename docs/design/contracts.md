@@ -17,20 +17,20 @@ Holding the liquidity in the hook, rather than in a separate locker, keeps it sm
 
 ## Who can call what
 
-| Call                                          | Who                                                                                   |
-| --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `InstantLauncher.launch`                      | anyone, unless paused                                                                 |
-| `InstantLauncher.setPair`                     | the owner. Sets a pair token's starting market cap for new launches; 0 stops the pair |
-| `InstantLauncher.setPaused`                   | the owner. Stops new launches, or allows them again                                   |
-| `InstantLauncher.setLaunchFee`, `setTreasury` | the owner. The launch fee up to a fixed maximum, and the address it goes to           |
-| `InstantLauncher.withdrawFees`                | anyone; it always pays the treasury                                                   |
-| `PhosmoHook.open`, `FounderLocks.lock`        | only the launcher that deployed them                                                  |
-| `PhosmoHook.claim(token, recipient)`          | anyone; it always pays the recipient                                                  |
-| `PhosmoHook.addSupport(token)`                | anyone; it moves the pool's share of the fees into locked liquidity                   |
-| `FounderLocks.claim(token, founder)`          | anyone; it always pays the founder                                                    |
-| `FounderLocks.extend`                         | only that founder                                                                     |
-| Swapping in the pool                          | anyone, through any v4 router                                                         |
-| Adding liquidity, donating, opening the pool  | nobody else: the hook refuses it                                                      |
+| Call                                          | Who                                                                                    |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `InstantLauncher.launch`                      | anyone, unless paused                                                                  |
+| `InstantLauncher.setPair`                     | the owner. Sets a pair token's starting market cap for new launches; 0 stops the pair  |
+| `InstantLauncher.setPaused`                   | the owner. Stops new launches, or allows them again                                    |
+| `InstantLauncher.setLaunchFee`, `setTreasury` | the owner. The launch fee up to a fixed maximum, and the address it goes to            |
+| `InstantLauncher.withdrawFees`                | anyone; it always pays the treasury                                                    |
+| `PhosmoHook.open`, `FounderLocks.lock`        | only the launcher that deployed them                                                   |
+| `PhosmoHook.claim(token, recipient)`          | anyone; it always pays the recipient                                                   |
+| `PhosmoHook.addSupport(token)`                | anyone, every 100 blocks; it moves 1% of the pool's waiting fees into locked liquidity |
+| `FounderLocks.claim(token, founder)`          | anyone; it always pays the founder                                                     |
+| `FounderLocks.extend`                         | only that founder                                                                      |
+| Swapping in the pool                          | anyone, through any v4 router                                                          |
+| Adding liquidity, donating, opening the pool  | nobody else: the hook refuses it                                                       |
 
 The owner can't touch a token, a pool, a fee split or a lock that exists. No contract is upgradeable.
 
@@ -75,22 +75,33 @@ Two kinds of trade revert:
 
 Fees come in as MON or USDC only, so they can't be added at both sides of the price. `addSupport` places them as a second kind of locked position: a bid that spreads from the starting price up to just under the current price. It makes selling cheaper all the way down, and it can't be taken out either.
 
-Placed at the live price, it could be abused: pump the price, call `addSupport`, sell into the fresh bid. So it uses a **slow price** that the hook keeps. The slow price follows a fall at once, but rises by at most 0.02% per block, about 17 minutes on Monad to double. Until the slow price is far enough above the start, the money waits in the hook, where nothing but `addSupport` can use it.
+Placed all at once and at the live price, it could be abused: pump the price, call `addSupport`, sell into the fresh bid. Two rules limit that:
 
-**What the slow price does and doesn't stop.** A pump within one block never pays, and neither does buying back somebody else's sale in its block. A pump held for longer can, once a lot of money is waiting and nobody else sells or calls `addSupport` in the meantime. Each block it is held puts at most 0.02% of the waiting money at stake, plus 0.6% once for rounding. Locked liquidity is never at stake. The most a pump could earn in a simulation, in MON, after its costs. The first number is for somebody who holds nothing before, the second for somebody who already holds every token sold so far:
+- **The slow price.** The bid reaches only up to a price that the hook keeps itself. It follows a fall at once, but rises by at most 0.02% per block, about 17 minutes on Monad to double. Until it is more than a step of 0.6% above the start, nothing can be placed.
+- **Small parts.** Each call places 1% of what waits, at most once every 100 blocks, about 30 seconds. The first is possible 100 blocks after the launch. A part is at least 0.002% of the starting market cap, about 9 MON, so that a small amount doesn't take hundreds of calls.
 
-| Rise per block | Waiting | Held 100 blocks (30 s) | 300 blocks     | 1,000 blocks (5 min) | 10,000 blocks (50 min) |
-| -------------- | ------- | ---------------------- | -------------- | -------------------- | ---------------------- |
-| 0.1%           | 5,000   | loses / 14             | loses / 14     | loses / 14           | loses / 14             |
-| 0.1%           | 50,000  | 547 / 1,860            | 3,568 / 5,279  | 14,447 / 15,189      | 23,527 / 23,555        |
-| 0.1%           | 200,000 | 804 / 7,309            | 7,556 / 20,980 | 52,366 / 65,088      | 141,063 / 141,123      |
-| 0.02%          | 5,000   | loses / 14             | loses / 14     | loses / 14           | loses / 14             |
-| 0.02%          | 50,000  | loses / 473            | 176 / 1,171    | 1,905 / 3,581        | 22,611 / 22,752        |
-| 0.02%          | 200,000 | loses / 1,818          | 243 / 4,575    | 3,460 / 14,193       | 106,257 / 110,314      |
+Meanwhile the money waits in the hook, where nothing but `addSupport` can use it. If the slow price allows it, half of a large amount is placed after about 35 minutes, and 70% after an hour.
 
-**That is why it rises by 0.02%** (decided 28 December 2026) and not by 0.1%, the first proposal. The price is that support follows a real climb later.
+**What a pump can still earn.** Within one block it never pays, and neither does buying back somebody else's sale in its block. A pump held for longer can, once a lot of money is waiting and nobody else sells in the meantime: at some point the pumped price is the price. The most it earned in a simulation, in MON, after its costs, for an attacker who calls `addSupport` every 100 blocks. Locked liquidity is never at stake.
 
-**It doesn't replace calling `addSupport` often.** A quiet token is the easy target: snipers paid a lot in, hold little, and nobody else sells into the pump. With 5,000 MON or less waiting, a pump earns 14 MON at best, however long it is held. So something has to call `addSupport` for every token from the first launch on, as soon as it is possible and then every few minutes (`docs/open-tasks.md`). It is possible once the slow price is more than a step of 0.6% above the start, 31 blocks after the launch at the earliest.
+| Waiting | Held for               | A stranger, all at once | In parts | The token's issuer, all at once | In parts |
+| ------- | ---------------------- | ----------------------- | -------- | ------------------------------- | -------- |
+| 5,000   | 1,000 blocks (5 min)   | loses                   | loses    | 453                             | 24       |
+| 5,000   | 10,000 blocks (50 min) | loses                   | loses    | 3,150                           | 999      |
+| 50,000  | 1,000 blocks           | 3,370                   | loses    | 4,035                           | 236      |
+| 50,000  | 10,000 blocks          | 23,826                  | 5,086    | 31,073                          | 9,602    |
+| 200,000 | 1,000 blocks           | 12,134                  | 384      | 13,123                          | 839      |
+| 200,000 | 10,000 blocks          | 110,713                 | 28,626   | 118,443                         | 35,809   |
+
+"Issuer" is the worst case: someone who gets the whole 0.5% themselves, so that trading costs them nothing. Both may already hold tokens before the pump.
+
+**Pushing the price down.** Anyone can sell down to the starting price and buy back in one transaction, without owning a token, for the fees on both trades. It earns nothing, but the slow price starts again from the bottom. In parts, that puts at most 1% of the money in the lowest step instead of all of it. The slow price still has to follow a fall within a block. If it saw only the first price of each block, buying back somebody else's sale and holding the price for five minutes would earn 5,800 to 12,000 MON in the same simulation, instead of 211 to 645.
+
+**Why these values** (decided 28 December 2026). At a rise of 0.1% per block, the first proposal, a pump could earn far more. Parts came in after a security scan, because the first version placed everything at once and counted on a service that calls often. The price of both is that support follows a real climb later.
+
+**Something still has to call `addSupport`** for every token, from the first launch on and as long as money waits (`docs/open-tasks.md`). The longer nobody calls, the more waits, and the more a pump can earn. A call takes 130,000 to 200,000 gas.
+
+**More steps, more gas.** Many bids that end at different prices make a large sale cost more: about 12,500 gas for each step of 0.6% it crosses. Selling a token from ten times its starting price all the way down took 4.9 million gas in a test.
 
 ## Founders
 
@@ -104,17 +115,19 @@ Placed at the live price, it could be abused: pump the price, call `addSupport`,
 
 Set in the constructor and fixed for that deployment. They are all in `contracts/script/Launchpad.sol`, so changing one before we deploy is one line there, and the tests run with the same values:
 
-| Value                                       | Now                        |
-| ------------------------------------------- | -------------------------- |
-| Buy fee in the launch block                 | 99%                        |
-| Blocks until the normal fee                 | 50 on Monad                |
-| Trading fee                                 | 0.5%                       |
-| Highest launch fee the owner can set        | 2,000 MON, about $17 today |
-| Founders' combined share                    | 20%                        |
-| Rise of the slow price per block            | 0.02% on Monad             |
-| Founders per launch                         | 25                         |
-| Fee recipients per launch, besides the pool | 10                         |
-| Pool's share of the trading fee             | 0% to 100%                 |
+| Value                                       | Now                                            |
+| ------------------------------------------- | ---------------------------------------------- |
+| Buy fee in the launch block                 | 99%                                            |
+| Blocks until the normal fee                 | 50 on Monad                                    |
+| Trading fee                                 | 0.5%                                           |
+| Highest launch fee the owner can set        | 2,000 MON, about $17 today                     |
+| Founders' combined share                    | 20%                                            |
+| Rise of the slow price per block            | 0.02% on Monad                                 |
+| Part of the waiting fees per `addSupport`   | 1%, at least 0.002% of the starting market cap |
+| Blocks between two parts                    | 100 on Monad                                   |
+| Founders per launch                         | 25                                             |
+| Fee recipients per launch, besides the pool | 10                                             |
+| Pool's share of the trading fee             | 0% to 100%                                     |
 
 The **starting market cap** is different. The contract knows only a price in MON or USDC, and $4,000 is about 461,000 MON today. So the owner can update the starting market cap per pair token, for new launches only. The launch fee works the same way.
 
@@ -139,7 +152,7 @@ The **starting market cap** is different. The contract knows only a price in MON
 ## Tests
 
 - **Unit and fuzz:** launch terms, every kind of swap (buy and sell, fixed in and fixed out) in MON and in USDC, the fee at each block, the split, support, locks and extending.
-- **Attacks:** a pump within a block, a dump, and buying back somebody else's sale never pay, and a held pump gains no more than the limit above.
+- **Attacks:** a pump within a block, a dump, and buying back somebody else's sale never pay. A held pump gains no more than the rise of the slow price on the parts placed meanwhile, also for an issuer who trades for free. A dip without tokens misplaces one part at most.
 - **Invariants,** over random trades, claims and support on three tokens: locked liquidity never falls; the hook always holds what it owes; the supply stays 1B; a lock never releases more than before; every token can always be sold.
 - **Fork, on Monad mainnet and testnet:** the life of a token in MON and in USDC, from launch to claims, with trades through the Universal Router that match the Quoter to the last unit. Read-only copies; nothing is sent.
 

@@ -331,15 +331,16 @@ contract PhosmoHookTest is PhosmoTest {
             int24 tick = tickOf(token);
             int24 lower = PoolMath.roundDown(tick) + TICK_SPACING;
             uint256 pending = pool.pendingSupport;
+            uint256 part = pending / 100;
             uint256 held = heldFees(pair);
 
             vm.expectEmit(true, false, false, false, address(hook));
             emit PhosmoHook.SupportAdded(token, 0, 0, 0, 0);
             uint256 amount = hook.addSupport(token);
 
-            // All of it but a rounding, and it doesn't move the price.
-            assertApproxEqAbs(amount, pending, 1e6);
-            assertLe(amount, pending);
+            // One hundredth of it but for a rounding, and it doesn't move the price.
+            assertApproxEqAbs(amount, part, 1e6);
+            assertLe(amount, part);
             assertEq(tickOf(token), tick);
             assertEq(heldFees(pair), held - amount);
             assertEq(hook.poolOf(token).pendingSupport, pending - amount);
@@ -361,8 +362,66 @@ contract PhosmoHookTest is PhosmoTest {
         assertGt(sell(trader, token, bought), without);
     }
 
+    /// A hundredth at a time, but at least 0.002% of the starting market cap, until nothing waits.
+    function test_supportComesInParts() public {
+        for (uint256 i; i < 2; ++i) {
+            address pair = [MON, usdc][i];
+            address token = launch(basicParams(pair));
+            buyFor(trader, token, starting(pair) / 300);
+            vm.roll(vm.getBlockNumber() + 50);
+            buyFor(trader, token, starting(pair) / 2);
+            vm.roll(vm.getBlockNumber() + 5_000);
+
+            uint256 least = starting(pair) / 50_000;
+            uint256 waiting = hook.poolOf(token).pendingSupport;
+            assertGt(waiting, 200 * least);
+            uint256 parts;
+            for (; waiting > 1e6; ++parts) {
+                uint256 amount = hook.addSupport(token);
+                uint256 part = waiting / 100;
+                if (part >= least * 101 / 100) {
+                    assertApproxEqAbs(amount, part, 1e6);
+                } else if (waiting >= least * 101 / 100) {
+                    // The start is up to 0.6% above the wanted market cap.
+                    assertApproxEqRel(amount, least, 0.01e18);
+                } else {
+                    assertApproxEqAbs(amount, waiting, 1e6);
+                }
+                waiting = hook.poolOf(token).pendingSupport;
+                vm.roll(vm.getBlockNumber() + hook.supportBlocks());
+            }
+            // A hundredth at a time alone would take more than 1,000 to get this far.
+            assertGt(parts, 100);
+            assertLt(parts, 250);
+        }
+    }
+
+    function test_supportWaitsBetweenParts() public {
+        vm.roll(7); // A young chain, to see that only the difference counts.
+        address token = launch(basicParams(MON));
+        buyFor(trader, token, 1_000_000 ether);
+        // Until a while after the launch, and then after each part.
+        for (uint256 i; i < 3; ++i) {
+            vm.expectRevert(PhosmoHook.TooSoon.selector);
+            hook.addSupport(token);
+            vm.roll(vm.getBlockNumber() + hook.supportBlocks() - 1);
+            vm.expectRevert(PhosmoHook.TooSoon.selector);
+            hook.addSupport(token);
+            vm.roll(vm.getBlockNumber() + 1);
+            assertGt(hook.addSupport(token), 0);
+            assertEq(hook.poolOf(token).supportBlock, vm.getBlockNumber());
+        }
+        // Each token has its own turn.
+        address other = launch(basicParams(MON));
+        buyFor(trader, other, 1_000_000 ether);
+        vm.roll(vm.getBlockNumber() + hook.supportBlocks());
+        hook.addSupport(token);
+        hook.addSupport(other);
+    }
+
     function test_supportWaitsUntilThePriceHasRisen() public {
         address token = launch(basicParams(MON));
+        vm.roll(vm.getBlockNumber() + hook.supportBlocks());
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(token);
 
@@ -379,10 +438,18 @@ contract PhosmoHookTest is PhosmoTest {
     }
 
     /// A pump counts for nothing in its own block, the launch block too.
-    function test_aPumpInTheLaunchBlockMovesNoSupport() public {
+    function test_aPumpMovesNoSupportInItsOwnBlock() public {
         address token = launch(basicParams(MON));
         int24 start = tickOf(token);
         buyFor(trader, token, 20_000_000 ether);
+        assertLt(tickOf(token), start - 1_000);
+        buyFor(trader, token, 1 ether);
+        assertEq(hook.poolOf(token).slowTick, start);
+
+        token = launch(basicParams(MON));
+        buyFor(trader, token, 1 ether);
+        vm.roll(vm.getBlockNumber() + 5_000);
+        buyFor(trader, token, 1_000_000 ether);
         assertLt(tickOf(token), start - 1_000);
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(token);
@@ -515,8 +582,9 @@ contract PhosmoHookTest is PhosmoTest {
             vm.roll(block.number + 40);
         }
         vm.roll(block.number + 1_000);
-        if (support) {
+        for (uint256 i; support && i < 5; ++i) {
             try hook.addSupport(token) {} catch {}
+            vm.roll(block.number + 100);
         }
         for (uint256 i; i < 5; ++i) {
             if (bought[i] != 0) sell(trader, token, bought[i]);
@@ -602,15 +670,18 @@ contract PhosmoHookTest is PhosmoTest {
     }
 
     function test_refusesAConfigThatMakesNoSense() public {
-        PhosmoHook.Config[4] memory bad;
-        for (uint256 i; i < 4; ++i) {
+        PhosmoHook.Config[7] memory bad;
+        for (uint256 i; i < 7; ++i) {
             bad[i] = Launchpad.hookConfig();
         }
         bad[0].firstBuyFee = 990_001;
         bad[1].firstBuyFee = bad[1].tradingFee - 1;
         bad[2].sniperBlocks = 0;
         bad[3].slowTicksPerBlock = 0;
-        for (uint256 i; i < 4; ++i) {
+        bad[4].supportBlocks = 0;
+        bad[5].supportPart = 0;
+        bad[6].supportPart = 1_000_001;
+        for (uint256 i; i < 7; ++i) {
             vm.expectRevert(PhosmoHook.InvalidConfig.selector);
             new PhosmoHook(manager, bad[i]);
         }
@@ -701,7 +772,7 @@ contract PhosmoHookTest is PhosmoTest {
     function test_tradesBelowTheLaunchPriceAndRecovers() public {
         (address token, int24 tick) = openTwoSided(MON);
         ERC20(token).transfer(trader, 300_000_000e18);
-        vm.roll(block.number + 50);
+        vm.roll(block.number + 100);
         sell(trader, token, 300_000_000e18);
         assertGt(tickOf(token), tick + 10_000);
 
@@ -727,9 +798,10 @@ contract PhosmoHookTest is PhosmoTest {
         vm.roll(block.number + 30_000);
         // At this price one unit of liquidity costs several units of MON, so a few stay behind.
         uint256 pending = hook.poolOf(token).pendingSupport;
+        uint256 part = nextPart(token);
         uint256 amount = hook.addSupport(token);
-        assertGt(amount, 0);
-        assertLt(amount, pending);
+        assertApproxEqAbs(amount, part, 1_000);
+        assertLt(amount, part);
         assertEq(hook.poolOf(token).pendingSupport, pending - amount);
     }
 

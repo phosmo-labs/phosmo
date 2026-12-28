@@ -13,7 +13,7 @@ import {Monad} from "../../script/Monad.sol";
 import {FounderLocks} from "../../src/FounderLocks.sol";
 import {InstantLauncher} from "../../src/InstantLauncher.sol";
 import {PhosmoHook} from "../../src/PhosmoHook.sol";
-import {PhosmoToken} from "../../src/PhosmoToken.sol";
+import {PhosmoToken, TOKEN_SUPPLY} from "../../src/PhosmoToken.sol";
 import {PoolMath} from "../../src/PoolMath.sol";
 import {MockUsdc} from "./MockUsdc.sol";
 import {TradeRouter} from "./TradeRouter.sol";
@@ -213,6 +213,16 @@ abstract contract PhosmoTest is Test {
 
     function pairBalance(address pair, address who) internal view returns (uint256) {
         return pair == MON ? who.balance : ERC20(pair).balanceOf(who);
+    }
+
+    /// @notice The most that the next `addSupport` locks: 1% of what waits, but at least 0.002% of
+    /// the starting market cap.
+    function nextPart(address token) internal view returns (uint256 part) {
+        PhosmoHook.Pool memory pool = hook.poolOf(token);
+        uint256 least = PoolMath.worthInPair(TOKEN_SUPPLY, pool.startTick) / 50_000;
+        part = pool.pendingSupport / 100;
+        if (part < least) part = least;
+        if (part > pool.pendingSupport) part = pool.pendingSupport;
     }
 
     /// @notice The hook's claim on the PoolManager: every fee it still holds.

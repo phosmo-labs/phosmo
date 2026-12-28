@@ -108,15 +108,17 @@ contract MonadForkTest is PhosmoTest {
         // Push the price up and leave it there, then lock the pool's share.
         checkSwap(token, true, true, starting(pair) / 5);
         // Only as far as needed: Foundry reads a block hash from the network for every block.
-        vm.roll(block.number + 20);
-        uint256 support = hook.addSupport(token);
-        assertGt(support, spend * 98 / 100);
+        vm.roll(hook.poolOf(token).openBlock + hook.supportBlocks());
+        uint256 part = nextPart(token);
+        assertGt(part, spend * 98 / 10_000);
+        assertApproxEqAbs(hook.addSupport(token), part, 2);
 
         uint256 before = pairBalance(pair, team);
         assertEq(hook.claim(token, team), pairBalance(pair, team) - before);
         assertEq(hook.claim(token, issuer) > 0, true);
         assertEq(hook.claim(token, partner) > 0, true);
-        assertLe(heldFees(pair), 4e6);
+        // Only what still waits to become support is left, but for a rounding.
+        assertApproxEqAbs(heldFees(pair), hook.poolOf(token).pendingSupport, 4e6);
 
         vm.warp(block.timestamp + 30 days);
         assertEq(locks.claim(token, partner), 20_000_000e18);

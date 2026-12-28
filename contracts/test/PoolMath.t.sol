@@ -36,8 +36,19 @@ contract PoolMathTest is Test {
         marketCap = bound(marketCap, 1e9, 1e30);
         int24 tick = PoolMath.startTickFor(marketCap, supply);
         assertEq(tick % TICK_SPACING, 0);
-        assertGe(_marketCapAt(tick, supply), marketCap - marketCap / 1e6 - 1);
-        assertLe(_marketCapAt(tick + TICK_SPACING, supply), marketCap + marketCap / 1e6 + 1);
+        assertGe(PoolMath.worthInPair(supply, tick), marketCap - marketCap / 1e6 - 1);
+        assertLe(PoolMath.worthInPair(supply, tick + TICK_SPACING), marketCap + marketCap / 1e6 + 1);
+    }
+
+    /// Each tick makes a token 0.01% cheaper.
+    function testFuzz_worthInPair(int24 tick) public pure {
+        tick = int24(bound(tick, -FURTHEST, FURTHEST));
+        uint256 worth = PoolMath.worthInPair(1e27, tick);
+        uint256 factor = FixedPointMathLib.rpow(1.0001e27, FixedPointMathLib.abs(tick), 1e27);
+        uint256 expected = tick < 0
+            ? FixedPointMathLib.fullMulDiv(1e27, factor, 1e27)
+            : FixedPointMathLib.fullMulDiv(1e27, 1e27, factor);
+        assertApproxEqRel(worth, expected, 1e9);
     }
 
     function test_roundsDown() public pure {
@@ -68,12 +79,5 @@ contract PoolMathTest is Test {
         uint256 low = TickMath.getSqrtPriceAtTick(lower);
         uint256 high = TickMath.getSqrtPriceAtTick(upper);
         return FixedPointMathLib.fullMulDiv(liquidity * Q96, high - low, high) / low;
-    }
-
-    function _marketCapAt(int24 tick, uint256 supply) private pure returns (uint256) {
-        uint256 sqrtPrice = TickMath.getSqrtPriceAtTick(tick);
-        return FixedPointMathLib.fullMulDiv(
-            FixedPointMathLib.fullMulDiv(supply, Q96, sqrtPrice), Q96, sqrtPrice
-        );
     }
 }

@@ -87,6 +87,14 @@ library PoolMath {
         return roundDown(TickMath.getTickAtSqrtPrice(FixedPointMathLib.sqrt(priceX192).toUint160()));
     }
 
+    /// @notice What `amount` launched tokens are worth in the pair token at `tick`, rounded down.
+    function worthInPair(uint256 amount, int24 tick) internal pure returns (uint256) {
+        uint256 sqrtPrice = TickMath.getSqrtPriceAtTick(tick);
+        return FixedPointMathLib.fullMulDiv(
+            FixedPointMathLib.fullMulDiv(amount, Q96, sqrtPrice), Q96, sqrtPrice
+        );
+    }
+
     /// @notice The nearest tick at or below `tick` where a position can start or end.
     function roundDown(int24 tick) internal pure returns (int24) {
         // Losing the remainder is the point.

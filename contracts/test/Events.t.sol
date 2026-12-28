@@ -85,7 +85,7 @@ contract EventsTest is PhosmoTest {
         emit PhosmoHook.FeesClaimed(token, issuer, 250 ether);
         hook.claim(token, issuer);
 
-        uint256 pending = hook.poolOf(token).pendingSupport;
+        uint256 part = nextPart(token);
         int24 lower = PoolMath.roundDown(tickOf(token)) + TICK_SPACING;
         int24 upper = hook.poolOf(token).startTick;
         uint256 snapshot = vm.snapshotState();
@@ -93,7 +93,7 @@ contract EventsTest is PhosmoTest {
         vm.revertToState(snapshot);
         vm.expectEmit(address(hook));
         emit PhosmoHook.SupportAdded(
-            token, amount, lower, upper, PoolMath.liquidityForPair(lower, upper, pending)
+            token, amount, lower, upper, PoolMath.liquidityForPair(lower, upper, part)
         );
         hook.addSupport(token);
     }

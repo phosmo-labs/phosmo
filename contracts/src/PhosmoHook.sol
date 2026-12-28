@@ -18,6 +18,7 @@ import {
 import {Currency} from "v4-core/types/Currency.sol";
 import {PoolKey} from "v4-core/types/PoolKey.sol";
 
+import {TOKEN_SUPPLY} from "./PhosmoToken.sol";
 import {PoolMath, TICK_SPACING} from "./PoolMath.sol";
 
 /// @title The hook of every Phosmo pool
@@ -42,6 +43,14 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         uint32 sniperBlocks;
         /// How far the slow price can rise in one block, in ticks (0.01% each).
         uint24 slowTicksPerBlock;
+        /// Blocks between two parts of the waiting fees that `addSupport` locks, and between the
+        /// launch and the first.
+        uint32 supportBlocks;
+        /// How much of the waiting fees one part is, in millionths.
+        uint24 supportPart;
+        /// The least one part is, in millionths of the starting market cap. Without it a small
+        /// amount would take hundreds of calls.
+        uint24 minSupportPart;
     }
 
     /// @notice Part of the trading fee for one address, in ten-thousandths of the whole fee.
@@ -75,6 +84,8 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         /// The slow price and the block it was last moved in. See `_moveSlowTick`.
         int24 slowTick;
         uint48 slowBlock;
+        /// The block `addSupport` last locked a part in, or the launch block.
+        uint48 supportBlock;
         /// Fees for all recipients together since the launch, claimed or not.
         uint128 recipientFees;
         /// Fees that `addSupport` will lock in the pool.
@@ -104,6 +115,9 @@ contract PhosmoHook is IHooks, IUnlockCallback {
     uint24 public immutable firstBuyFee;
     uint32 public immutable sniperBlocks;
     uint24 public immutable slowTicksPerBlock;
+    uint32 public immutable supportBlocks;
+    uint24 public immutable supportPart;
+    uint24 public immutable minSupportPart;
 
     mapping(address token => Pool) internal _pools;
     mapping(address token => mapping(address recipient => Account)) internal _accounts;
@@ -134,6 +148,7 @@ contract PhosmoHook is IHooks, IUnlockCallback {
     error NoLiquidity();
     error NothingToClaim();
     error NothingToAdd();
+    error TooSoon();
 
     modifier onlyPoolManager() {
         if (msg.sender != address(poolManager)) revert NotPoolManager();
@@ -146,6 +161,8 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         if (
             config.tradingFee > config.firstBuyFee || config.firstBuyFee > MAX_FEE
                 || config.sniperBlocks == 0 || config.slowTicksPerBlock == 0
+                || config.supportBlocks == 0 || config.supportPart == 0
+                || config.supportPart > MILLION
         ) revert InvalidConfig();
 
         poolManager = poolManager_;
@@ -154,6 +171,9 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         firstBuyFee = config.firstBuyFee;
         sniperBlocks = config.sniperBlocks;
         slowTicksPerBlock = config.slowTicksPerBlock;
+        supportBlocks = config.supportBlocks;
+        supportPart = config.supportPart;
+        minSupportPart = config.minSupportPart;
 
         Hooks.validateHookPermissions(IHooks(address(this)), permissions());
     }
@@ -190,6 +210,7 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         pool.poolBps = params.poolBps;
         pool.slowTick = tick;
         pool.slowBlock = _blockNumber();
+        pool.supportBlock = _blockNumber();
         emit PoolOpened(
             params.token, params.pair, params.sqrtPriceX96, params.poolBps, params.recipients
         );
@@ -355,8 +376,9 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         return uint256(pool.recipientFees) * account.bps / (BPS - pool.poolBps) - account.claimed;
     }
 
-    /// @notice Locks the pool's part of the fees as a bid that spreads from just under the current
-    /// price down to the starting price. Anyone can call it.
+    /// @notice Locks a part of the fees that wait for the pool, as a bid that spreads from just
+    /// under the current price down to the starting price. Anyone can call it, but only once every
+    /// `supportBlocks`.
     function addSupport(address token) external returns (uint256 amount) {
         if (_pools[token].openBlock == 0) revert NoPool();
         return
@@ -416,6 +438,11 @@ contract PhosmoHook is IHooks, IUnlockCallback {
 
     function _lockSupport(address token) internal returns (uint256 amount) {
         Pool storage pool = _pools[token];
+        // One small part at a time. Whoever moves the price for some minutes, up to sell into the
+        // bid or down to put it at the bottom, only reaches the parts of those minutes.
+        if (block.number < uint256(pool.supportBlock) + supportBlocks) revert TooSoon();
+        pool.supportBlock = _blockNumber();
+
         PoolKey memory key = poolKey(token);
         // The slow price keeps a pumped price from moving the bid up. It is never above the current
         // price, and below that only the pair token fits.
@@ -424,17 +451,26 @@ contract PhosmoHook is IHooks, IUnlockCallback {
         int24 tickUpper = PoolMath.roundDown(pool.startTick);
         if (tickLower >= tickUpper) revert NothingToAdd();
 
-        uint128 liquidity = PoolMath.liquidityForPair(tickLower, tickUpper, pool.pendingSupport);
+        uint128 liquidity = PoolMath.liquidityForPair(tickLower, tickUpper, _nextPart(pool));
         if (liquidity == 0) revert NothingToAdd();
 
         amount =
             FixedPointMathLib.abs(_lockLiquidity(key, tickLower, tickUpper, liquidity).amount0());
-        // At most `pendingSupport`: the liquidity is rounded down. Checked all the same.
+        // At most the part: the liquidity is rounded down. Checked all the same.
         pool.pendingSupport -= amount.toUint128();
         // The amount is only known after the call, and the PoolManager can't call back in here.
         // forge-lint: disable-next-line(reentrancy-events)
         emit SupportAdded(token, amount, tickLower, tickUpper, liquidity);
         poolManager.burn(address(this), _currencyId(pool.pair), amount);
+    }
+
+    /// @dev How much of the waiting fees `addSupport` locks next.
+    function _nextPart(Pool storage pool) internal view returns (uint256) {
+        uint256 waiting = pool.pendingSupport;
+        uint256 least =
+            PoolMath.worthInPair(TOKEN_SUPPLY, pool.startTick) * minSupportPart / MILLION;
+        uint256 part = FixedPointMathLib.max(waiting * supportPart / MILLION, least);
+        return FixedPointMathLib.min(part, waiting);
     }
 
     /// @dev The only place that changes liquidity, and `liquidity` can't be negative.
