@@ -7,20 +7,22 @@ Transparent, non-custodial launchpad for community tokens on Monad and EVM chain
 - `apps/web/`: SolidJS 2.0 app, start mode with streaming SSR. Read `apps/web/AGENTS.md` before working there.
 - `docs/`: design decisions in `docs/design/`, and `docs/open-tasks.md`, the one list of open decisions and work. A new open item goes there, not into a doc.
 - `packages/score/`: the seed score formula (`@phosmo/score`), a pure TypeScript package. See `docs/design/score-formula.md`.
-- Planned, not set up yet: `contracts/` (Foundry and Solady, own toolchain; top level because it is not a deployed app; holds only its `LICENSE.txt` so far), `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
+- `contracts/`: the instant launch's Solidity contracts (Foundry, Solady, Uniswap v4), with their own toolchain. Read `contracts/AGENTS.md` before working there.
+- Planned, not set up yet: `packages/abi/` (generated ABIs and addresses per chain, the only way the web app consumes contracts), `indexer/` (Envio HyperIndex).
 
 ## Toolchain
 
 - Run everything through `vp`. Bun is the package manager underneath (`vp install`, `vp add`); the dev tooling runs on Node 26.15.0 from `.node-version`; the production server runs on Bun (`start`), with `start:node` as the Node fallback.
+- Agents never send a transaction, deploy or handle a private key. `.claude/hooks/no-transactions.sh` stops the Foundry commands that would.
 - Repo scripts in `scripts/` run on Bun (`bun scripts/<name>.ts`, exposed through `vp run <name>`), not `vpx`: write them with Bun APIs (`Bun.file`, `Bun.write`, `Bun.Glob`). The root `tsconfig.json` covers only root files and carries the Bun types. `run.cache` is on for scripts too, and a cache hit replays output without running the script: a script that writes or deletes files becomes a `run.tasks` entry with `cache: false` in the root `vite.config.ts`.
 - Lint, format and type-check settings live only in the root `vite.config.ts`. Put package-specific rules in its `lint.overrides` / `fmt.overrides`: `vp check` ignores `lint` and `fmt` blocks in package configs.
 - The formatter sorts imports (`fmt.sortImports`). It moves a comment that touches an import along with that import: leave a blank line between a file's header comment and its first import.
 - `vp test` at the root runs each app's own Vitest config through `test.projects`.
 - Add a package to the workspace that uses it, at an exact version: `vp add -E <pkg>@<version> --filter @phosmo/web` (`-D` for dev-only). Root-only tooling: run `vp add` at the root with no `--filter` (Bun has no `-w`). `bunfig.toml` enforces exact saves and a two-day minimum release age.
 - `vp run` starts cached scripts and tasks in a clean environment, so shell variables such as `PORT` or `SESSION_SECRET` do not reach them (Bun still reads `.env` files on its own). Run the command directly when it needs them. Uncached ones, `dev` among them, get the full environment.
-- Done means `vp run ready` passes: `vp check`, every test and every build.
+- Done means `vp run ready` passes: `vp check`, the licence check, every test and every build. It leaves out the contracts, which need Foundry: after a change there, `vp run contracts:ready` has to pass too.
 - Renovate (`renovate.json`) updates dependencies weekly, so synced skills in `.claude/skills/` can lag: each names its package version in a comment under the frontmatter. If that differs from the installed version, trust the package, and run `vp run skills:sync` as its own commit, never on a Renovate branch.
-- CI (`.github/workflows/ci.yml`) runs `vp run ready` on every pull request and on pushes to `main`, plus a gitleaks scan of the history. Fallow is not part of it.
+- CI (`.github/workflows/ci.yml`) runs `vp run ready` on every pull request and on pushes to `main`, plus a gitleaks scan of the history. `contracts.yml` tests the contracts when they change; it isn't a required check. Fallow is not part of either.
 
 ## Fallow
 
@@ -34,7 +36,7 @@ Fallow reports dead code, duplication, complexity and import cycles. Its finding
 ## Licences
 
 - `LICENSING.md` is the one map of what licence applies where; update it when a folder or package is added. The app and everything else is `BUSL-1.1` (each commit turns AGPL-3.0-or-later after two years). `contracts/`, `packages/score`, `packages/abi` and the claims portal are MIT, each with its own `LICENSE.txt`.
-- Every `package.json` has a `license` field matching that map, and every Solidity file outside `contracts/lib/` starts with `// SPDX-License-Identifier: MIT`. `vp run licenses:check` checks both; it is not part of `vp run ready` or CI, so run it after adding a package or Solidity files.
+- Every `package.json` has a `license` field matching that map, and every Solidity file outside `contracts/lib/` starts with `// SPDX-License-Identifier: MIT`. `vp run licenses:check`, part of `vp run ready`, checks both, and that everything `contracts/src` imports is MIT.
 - MIT code stays MIT-clean: it imports only MIT-compatible code (Solady is MIT) and nothing from the BSL folders. The BSL app may import the MIT packages.
 - The Phosmo name, logo and identity are proprietary (`TRADEMARKS.md`): brand files added to the repo stay outside every licence and get listed in `LICENSING.md`.
 - The repo takes no outside contributions yet. Opening it to PRs needs a contributor grant first (see `docs/open-tasks.md`).

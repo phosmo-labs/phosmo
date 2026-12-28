@@ -10,7 +10,11 @@ You need [Vite+](https://viteplus.dev) (`vp`). It brings the pinned Bun (package
 vp install
 ```
 
-`vp install` also installs the pre-commit hook, which runs `vp check --fix` on staged files. For the web app's local `.env`, see [apps/web/README.md](apps/web/README.md).
+`vp install` also installs the pre-commit hook, which runs `vp check --fix` on staged files, and `forge fmt` on staged Solidity files. For the web app's local `.env`, see [apps/web/README.md](apps/web/README.md).
+
+### Smart contracts
+
+Only for work in `contracts/`: install [Foundry](https://getfoundry.sh) 1.11 or later (`brew install foundry`), then run `vp run contracts:ready`. The app needs none of it. More in [contracts/README.md](contracts/README.md).
 
 ### Windows
 
@@ -42,7 +46,10 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 | `vp check`                                 | Format, lint and type-check the whole repo                                      |
 | `vp test`                                  | Every app's tests                                                               |
 | `vp run ready`                             | Everything CI should pass: check, all tests, all builds                         |
-| `vp run licenses:check`                    | Every `package.json` licence and Solidity SPDX header matches `LICENSING.md`    |
+| `vp run licenses:check`                    | Licence fields, SPDX headers and contract imports all match `LICENSING.md`      |
+| `vp run contracts:ready`                   | Everything a change to the contracts has to pass. Needs Foundry                 |
+| `vp run contracts:fork`                    | The contracts' tests on copies of Monad and its testnet                         |
+| `vp run contracts:libs --check`            | `contracts/lib` matches its sources (without `--check`: writes it)              |
 | `vp run skills:sync`                       | Refresh the package agent skills in `.claude/skills/` from installed packages   |
 | `vp run fallow:report`                     | Fallow findings for this branch and the whole repo, in `.fallow/report.md`      |
 | `vp outdated -r`                           | Outdated packages across all workspaces                                         |
@@ -50,13 +57,13 @@ If you cloned before turning symlinks on, `.agents/skills` is a small text file 
 
 ## Layout
 
-| Path              | What                                                               |
-| ----------------- | ------------------------------------------------------------------ |
-| `apps/web/`       | SolidJS 2.0 web app, start mode with streaming SSR                 |
-| `contracts/`      | Planned: Foundry contracts (Solady), own toolchain and MIT licence |
-| `packages/score/` | Seed score formula, MIT                                            |
-| `packages/abi/`   | Planned: generated ABIs and addresses per chain                    |
-| `indexer/`        | Planned: Envio HyperIndex                                          |
+| Path              | What                                                                |
+| ----------------- | ------------------------------------------------------------------- |
+| `apps/web/`       | SolidJS 2.0 web app, start mode with streaming SSR                  |
+| `contracts/`      | [Instant launch contracts](contracts/README.md), own toolchain, MIT |
+| `packages/score/` | Seed score formula, MIT                                             |
+| `packages/abi/`   | Planned: generated ABIs and addresses per chain                     |
+| `indexer/`        | Planned: Envio HyperIndex                                           |
 
 ## Decisions worth knowing
 

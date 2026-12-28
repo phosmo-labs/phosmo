@@ -12,6 +12,7 @@ The Licensor is the Phosmo founders, GitHub users [@tgmaurer](https://github.com
 | `apps/web/`                                                                                                                  | [BSL 1.1](LICENSE.txt), later AGPL                         | The web app and its server                                              |
 | `indexer/`                                                                                                                   | BSL 1.1, later AGPL, once created                          | Part of the running service                                             |
 | `contracts/`                                                                                                                 | [MIT](contracts/LICENSE.txt)                               | Anyone can audit, verify and build on what runs on-chain                |
+| `contracts/lib/`                                                                                                             | Each source's own, beside its files                        | Third-party code, copied unchanged                                      |
 | `packages/score/`                                                                                                            | [MIT](packages/score/LICENSE.txt)                          | Anyone can recompute a seed's score                                     |
 | `packages/abi/`                                                                                                              | MIT, once created                                          | Integrators can use the ABIs and addresses freely                       |
 | The claims portal app                                                                                                        | MIT, once created                                          | Users can always claim, even without the Phosmo app                     |
@@ -41,6 +42,8 @@ Commits published before 2026-12-12 were released under the GNU AGPL v3 or later
 ## Third-party code
 
 Dependencies, `contracts/lib/` and the other third-party files named above keep their own licences.
+
+What our contracts import from `contracts/lib/` is MIT, and `vp run licenses:check` makes sure of it. Uniswap's PoolManager is there too, under Uniswap's own BSL 1.1, with one AGPL file that it uses. Only the tests run it, and none of it is in our contracts.
 
 ## Contributions
 

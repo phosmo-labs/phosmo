@@ -19,6 +19,8 @@ const web3icons = {
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
+    // `vp check` leaves Solidity alone. Not lib/, whose copies stay as they are.
+    "contracts/{src,script,test}/**/*.sol": "forge fmt --root contracts",
   },
   fmt: {
     // Groups: Node built-ins, packages, internal, relative, styles; A-Z within
@@ -127,6 +129,12 @@ export default defineConfig({
       "fallow:report": { command: "bun scripts/fallow-report.ts", cache: false },
       // Never cached: it reads files a cache key wouldn't cover, such as new .sol files.
       "licenses:check": { command: "bun scripts/check-licenses.ts", cache: false },
+      // Never cached: Foundry has a cache of its own, and the forks read a live network.
+      "contracts:ready": { command: "bun scripts/contracts.ts ready", cache: false },
+      "contracts:fork": { command: "bun scripts/contracts.ts fork", cache: false },
+      "contracts:mutate": { command: "bun scripts/contracts.ts mutate", cache: false },
+      // Never cached: it downloads the sources, and writes contracts/lib or compares it with them.
+      "contracts:libs": { command: "bun scripts/contract-libs.ts", cache: false },
       // Never cached: it reads the last comparison's git-ignored report.
       "screenshots:report": { command: "bun scripts/screenshot-report.ts", cache: false },
     },

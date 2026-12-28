@@ -1,0 +1,45 @@
+{
+  "solady": {
+    "repo": "Vectorized/solady",
+    "tag": "v0.1.27",
+    "commit": "747dafa3069af8fd1695cf34383c96d8b27272d3",
+    "licences": ["LICENSE.txt"],
+    "files": [
+      "src/auth/Ownable.sol",
+      "src/tokens/ERC20.sol",
+      "src/utils/EIP712.sol",
+      "src/utils/FixedPointMathLib.sol",
+      "src/utils/ReentrancyGuardTransient.sol",
+      "src/utils/SafeTransferLib.sol",
+      "src/utils/SignatureCheckerLib.sol"
+    ]
+  },
+  "v4-core": {
+    "repo": "Uniswap/v4-core",
+    "tag": "v4.0.0",
+    "commit": "e50237c43811bd9b526eff40f26772152a42daba",
+    "licences": ["licenses/MIT_LICENSE", "licenses/BUSL_LICENSE"],
+    "files": [
+      "src/PoolManager.sol",
+      "src/interfaces/IHooks.sol",
+      "src/interfaces/IPoolManager.sol",
+      "src/interfaces/callback/IUnlockCallback.sol",
+      "src/libraries/Hooks.sol",
+      "src/libraries/TickMath.sol"
+    ]
+  },
+  "solmate": {
+    "repo": "transmissions11/solmate",
+    "tag": null,
+    "commit": "4b47a19038b798b4a33d9749d25e570443520647",
+    "licences": ["LICENSE"],
+    "files": ["src/auth/Owned.sol"]
+  },
+  "forge-std": {
+    "repo": "foundry-rs/forge-std",
+    "tag": "v1.18.0",
+    "commit": "429be6ed31a005436cf769b5919680a53d3cefac",
+    "licences": ["LICENSE-MIT", "LICENSE-APACHE"],
+    "files": ["src/Script.sol", "src/Test.sol"]
+  }
+}

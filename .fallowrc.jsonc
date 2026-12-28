@@ -53,6 +53,11 @@
     "@fontsource-variable/zalando-sans",
   ],
 
+  "ignoreBinaries": [
+    // Foundry, for the contracts. Installed on its own: contracts/README.md, "Setup".
+    "forge",
+  ],
+
   // Generated files: their shape is the generator's, not ours.
   "ignorePatterns": ["apps/web/file-routes.d.ts", "apps/web/solid-env.d.ts"],
 

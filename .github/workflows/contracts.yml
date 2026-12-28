@@ -1,0 +1,74 @@
+name: Contracts
+
+# In a workflow of its own, so that only changes to the contracts run it. Before
+# one of its checks is made required, the `paths` have to go: GitHub waits
+# forever for a required check that was skipped this way.
+on:
+  pull_request:
+    paths: &paths
+      - contracts/**
+      - scripts/contracts.ts
+      - scripts/contract-libs.ts
+      - .github/workflows/contracts.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ready:
+    name: contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+
+      # Raised by hand: a new version can format, warn or test differently.
+      - id: foundry
+        run: echo "version=v$(cat contracts/.foundry-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: foundry-rs/foundry-toolchain@v1.9.2
+        with:
+          version: ${{ steps.foundry.outputs.version }}
+
+      - run: vp run contracts:ready
+
+      # Runs even if the tests fail: the copies in contracts/lib still match their sources.
+      - run: vp run contracts:libs --check
+        if: success() || failure()
+
+  # Beside `contracts`, because it reads public endpoints: if only this one
+  # fails, look at the endpoint first.
+  fork:
+    name: contracts on ${{ matrix.network }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [monad, monad-testnet]
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+
+      - id: foundry
+        run: echo "version=v$(cat contracts/.foundry-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: foundry-rs/foundry-toolchain@v1.9.2
+        with:
+          version: ${{ steps.foundry.outputs.version }}
+
+      - run: vp run contracts:fork ${{ matrix.network }}

@@ -1,0 +1,73 @@
+# Run Foundry from this folder. Setup and commands: README.md.
+
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+remappings = [
+  "forge-std/=lib/forge-std/src/",
+  "solady/=lib/solady/src/",
+  "solmate/=lib/solmate/",
+  "v4-core/=lib/v4-core/src/",
+]
+auto_detect_remappings = false
+# The version Uniswap's PoolManager is fixed to, so one compiler builds everything.
+solc_version = "0.8.26"
+evm_version = "cancun"
+# Runs the tests with Monad's own rules: its gas prices, limits and precompiles.
+network = "monad"
+optimizer = true
+optimizer_runs = 2_000
+# The tests load the PoolManager that the `v4` profile compiled.
+fs_permissions = [{ access = "read", path = "./out-v4" }]
+# Fork tests read a network, so they run on their own, with the `fork` profile.
+no_match_path = "test/fork/**"
+
+[profile.default.fuzz]
+runs = 1_000
+
+[profile.default.invariant]
+runs = 128
+depth = 64
+fail_on_revert = true
+
+# Monad's public endpoints. `--fork-url` takes these names or any other URL.
+[rpc_endpoints]
+monad = "https://rpc.monad.xyz"
+monad-testnet = "https://testnet-rpc.monad.xyz"
+
+[profile.default.fmt]
+line_length = 100
+
+# `vp run contracts:ready` fails on any warning. Where a warning is wrong, a comment at
+# the line says why. Off everywhere, because here they would only ever be noise:
+# - loops: they run over founders, fee recipients and positions, all short lists with a
+#   limit, and one bad entry is meant to stop the whole launch;
+# - block.timestamp: deadlines and locks don't care about a second;
+# - uninitialized locals: sums and counters that start at zero;
+# - unused returns: they are the PoolManager's, which checks its accounts by itself.
+#   Transfers have a rule of their own, which stays on.
+[profile.default.lint]
+lint_on_build = false
+exclude_lints = [
+  "block-timestamp",
+  "calls-loop",
+  "require-revert-in-loop",
+  "uninitialized-local",
+  "unused-return",
+]
+
+# Uniswap's PoolManager, for the local tests only. It isn't MIT, so nothing
+# imports it: this profile compiles it, and the tests deploy the result. Set up
+# to compile fast, not like the deployed one, which the fork tests use.
+[profile.v4]
+src = "lib/v4-core/src"
+out = "out-v4"
+cache_path = "cache-v4"
+optimizer_runs = 200
+
+[profile.fork]
+no_match_path = "none"
+match_path = "test/fork/**"
