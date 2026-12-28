@@ -30,14 +30,12 @@ import {
   queryFromSearch,
   viewFromQuery,
 } from "~/lib/tokens";
-import { showsHero } from "~/lib/wallet";
 
-// Discover, the home page: the hero for visitors without a wallet, the lane
-// (tokens launching soon, or the top tokens while countdowns are off; in
-// development `?lane=top` or `?lane=soon` picks one), then
-// every token as cards or as a table. The filter, the view and the table's
-// sort live in the URL (lib/tokens.ts), so a shared link or Back shows the
-// same list.
+// Discover, the home page: the hero, the lane (tokens launching soon, or the
+// top tokens while countdowns are off; in development `?lane=top` or
+// `?lane=soon` picks one), then every token as cards or as a table. The
+// filter, the view and the table's sort live in the URL (lib/tokens.ts), so a
+// shared link or Back shows the same list.
 
 export const route = {
   preload: ({ location }) => {
@@ -80,9 +78,7 @@ export default function Discover() {
   return (
     <main class="mx-auto flex w-full max-w-[83rem] flex-col px-4 pt-4 pb-16 md:px-6 md:pt-7">
       <Title>Discover - Phosmo</Title>
-      <Show when={showsHero()} fallback={<h1 class="sr-only">Discover</h1>}>
-        <DiscoverHero class="mb-4 md:mb-7" />
-      </Show>
+      <DiscoverHero class="mb-4 md:mb-7" />
       <ListUrl value={() => location.pathname + location.search}>
         <div class="pt-2">
           <LaneSlot countdowns={showsCountdowns(location.search)} />

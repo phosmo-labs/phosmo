@@ -10,9 +10,11 @@
 // when the HTML comes from the browser's cache. Until the wallet answers, the
 // state is "reconnecting", which counts as connected.
 //
-// The cookie outlives a locked wallet (most lock with the browser), so a
-// returning visitor never sees Discover's hero come and go. It goes with
-// Disconnect, or when the wallet is no longer installed.
+// The cookie goes as soon as the wallet turns out not to be connected: locked
+// (most lock with the browser), gone or disconnected. The next page then
+// starts with Connect instead of a placeholder that gives way to it. The
+// wallet's id stays in localStorage unless the visitor disconnects, so it
+// still connects again by itself once it is unlocked.
 
 import { getRequestEvent, isServer, parseCookieHeader, serializeCookie } from "@solidjs/web";
 import { createSignal } from "solid-js";
@@ -23,8 +25,7 @@ import type { ConnectResult, WalletClient, WalletConnection, WalletOption } from
 export type { ConnectResult, WalletConnection, WalletOption };
 
 type WalletState =
-  /** `known`: the visitor has a wallet, but it is locked, gone or no longer allows Phosmo. */
-  | { status: "disconnected"; known: boolean }
+  | { status: "disconnected" }
   | { status: "reconnecting" }
   | ({ status: "connected" } & WalletConnection);
 
@@ -34,18 +35,17 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 const LAST_WALLET_KEY = "phosmo.last-wallet";
 
 // One object each, so setting the same state again changes nothing.
-const disconnected: WalletState = { status: "disconnected", known: false };
-const unavailable: WalletState = { status: "disconnected", known: true };
+const disconnected: WalletState = { status: "disconnected" };
 const reconnecting: WalletState = { status: "reconnecting" };
 
-/** Whether a `Cookie` header says the visitor has a wallet. */
+/** Whether a `Cookie` header says the visitor's wallet was connected. */
 export function walletFromCookieHeader(header: string | null | undefined): boolean {
   return parseCookieHeader(header)[WALLET_COOKIE] === "1";
 }
 
 /** The `document.cookie` string that tells the server for the next visit. */
-function walletCookie(known: boolean): string {
-  return known
+function walletCookie(connected: boolean): string {
+  return connected
     ? serializeCookie(WALLET_COOKIE, "1", { maxAge: ONE_YEAR, sameSite: "lax" })
     : serializeCookie(WALLET_COOKIE, "", { maxAge: 0, sameSite: "lax" });
 }
@@ -74,16 +74,6 @@ export function isWalletConnected(): boolean {
   return walletState().status !== "disconnected";
 }
 
-/**
- * Whether Discover opens with its hero: only for visitors without a wallet.
- * One whose wallet is locked has seen it, and the hero turning up when the
- * wallet doesn't answer would push the page down under them.
- */
-export function showsHero(): boolean {
-  const current = walletState();
-  return current.status === "disconnected" && !current.known;
-}
-
 /** The wallets found in this browser; undefined until `findWallets` has looked. */
 export function installedWallets(): readonly WalletOption[] | undefined {
   return wallets();
@@ -91,9 +81,9 @@ export function installedWallets(): readonly WalletOption[] | undefined {
 
 let client: Promise<WalletClient> | undefined;
 
-function saveCookie(known: boolean) {
+function saveCookie(connected: boolean) {
   // oxlint-disable-next-line unicorn/no-document-cookie -- one plain preference cookie
-  document.cookie = walletCookie(known);
+  document.cookie = walletCookie(connected);
 }
 
 function onConnection(connection: WalletConnection | null) {
@@ -102,16 +92,15 @@ function onConnection(connection: WalletConnection | null) {
     safeStorage.setItem(LAST_WALLET_KEY, connection.wallet.id);
     setState({ status: "connected", ...connection });
   } else {
-    // A first visitor whose request failed stays one.
-    setState((current) => (current.status === "disconnected" ? current : unavailable));
+    saveCookie(false);
+    setState(disconnected);
   }
 }
 
-/** Back to a visitor without a wallet. */
+/** Back to a visitor without a wallet: it doesn't connect again by itself. */
 function forget() {
   safeStorage.removeItem(LAST_WALLET_KEY);
-  saveCookie(false);
-  setState(disconnected);
+  onConnection(null);
 }
 
 function loadClient(): Promise<WalletClient> {
@@ -130,9 +119,7 @@ function loadClient(): Promise<WalletClient> {
 
 async function reconnectTo(id: string) {
   try {
-    const found = await (await loadClient()).reconnect(id);
-    // Not installed any more. Its id stays, in case it was only switched off.
-    if (!found) saveCookie(false);
+    await (await loadClient()).reconnect(id);
   } catch {
     onConnection(null);
   }

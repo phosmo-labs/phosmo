@@ -162,15 +162,14 @@ export async function createWalletClient(events: WalletEvents) {
      * Connects to the wallet of the last visit without asking, if it still
      * allows it. Only that one, so another wallet with an old permission never
      * takes its place. A wallet that answers late (it was locked) still
-     * connects, through `onConnection`. Resolves to whether it is installed.
+     * connects, through `onConnection`.
      */
-    async reconnect(id: string): Promise<boolean> {
+    async reconnect(id: string): Promise<void> {
       const connector = await findConnector(id);
       const connections = connector
         ? await Promise.race([reconnect(config, { connectors: [connector] }), wait(ANSWER_MS)])
         : undefined;
       if (!connections?.length) events.onConnection(null);
-      return connector !== undefined;
     },
     disconnect: disconnectAll,
     stop() {

@@ -3,7 +3,7 @@ import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { createTestWallet, testAddress, type TestWallet } from "~/lib/test-wallet";
-import { isWalletConnected, showsHero, walletFromCookieHeader } from "~/lib/wallet";
+import { isWalletConnected, walletFromCookieHeader } from "~/lib/wallet";
 
 import { WalletButton } from "./wallet-button";
 
@@ -66,7 +66,6 @@ describe("connecting", () => {
     const wallet = install({ name: "Fernweh Wallet" });
     render(() => <WalletButton />);
     expect(isWalletConnected()).toBe(false);
-    expect(showsHero()).toBe(true);
 
     await pick("Fernweh Wallet");
     const account = await accountButton();
@@ -74,7 +73,6 @@ describe("connecting", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(account).toHaveFocus();
     expect(isWalletConnected()).toBe(true);
-    expect(showsHero()).toBe(false);
     expect(savedCookie()).toBe(true);
     expect(document.cookie).not.toContain("0x");
     expect(wallet.requests).not.toContain("personal_sign");
@@ -112,7 +110,6 @@ describe("connecting", () => {
       expect(within(dialog).getByRole("status")).toHaveTextContent("You declined in Test Wallet."),
     );
     expect(isWalletConnected()).toBe(false);
-    expect(showsHero()).toBe(true);
     wallet.answer = "approve";
     fireEvent.click(within(dialog).getByRole("button", { name: "Test Wallet" }));
     expect(await accountButton()).toBeInTheDocument();
@@ -191,7 +188,6 @@ describe("the account's menu", () => {
     const connect = await screen.findByRole("button", { name: "Connect wallet" });
     expect(connect).toHaveFocus();
     expect(isWalletConnected()).toBe(false);
-    expect(showsHero()).toBe(true);
     expect(savedCookie()).toBe(false);
     await waitFor(() => expect(wallet.requests).toContain("wallet_revokePermissions"));
     cleanup();
@@ -226,45 +222,57 @@ describe("coming back", () => {
     render(() => <WalletButton />);
     flush();
     expect(isWalletConnected()).toBe(true);
-    expect(showsHero()).toBe(false);
     expect(screen.queryByRole("button", { name: "Connect wallet" })).toBeNull();
     expect(await accountButton()).toBeInTheDocument();
     expect(wallet.requests).not.toContain("eth_requestAccounts");
     expect(wallet.requests).not.toContain("wallet_requestPermissions");
   });
 
-  test("a locked wallet offers Connect without the hero, and connects once unlocked", async () => {
+  test("a locked wallet offers Connect, and connects once unlocked", async () => {
     const wallet = install({ authorized: true });
     wallet.lock();
     comeBack(wallet.info.rdns);
     render(() => <WalletButton />);
     expect(await screen.findByRole("button", { name: "Connect wallet" })).toBeInTheDocument();
     expect(isWalletConnected()).toBe(false);
-    expect(showsHero()).toBe(false);
-    // The next page starts without the hero too.
-    expect(savedCookie()).toBe(true);
+    // The next page starts with Connect, not with a placeholder.
+    expect(savedCookie()).toBe(false);
     wallet.unlock();
     expect(await accountButton()).toBeInTheDocument();
+    expect(savedCookie()).toBe(true);
   });
 
-  test("a wallet that locks while the page is open brings no hero", async () => {
+  test("still reconnects after a visit with the wallet locked", async () => {
+    const wallet = install({ authorized: true });
+    wallet.lock();
+    comeBack(wallet.info.rdns);
+    render(() => <WalletButton />);
+    await screen.findByRole("button", { name: "Connect wallet" });
+    cleanup();
+    // The next page, rendered without the cookie; the wallet is open by now.
+    delete document.documentElement.dataset.wallet;
+    wallet.unlock();
+    render(() => <WalletButton />);
+    expect(await accountButton()).toBeInTheDocument();
+    expect(wallet.requests).not.toContain("wallet_requestPermissions");
+  });
+
+  test("a wallet that locks while the page is open gives way to Connect", async () => {
     const wallet = install({ authorized: true });
     comeBack(wallet.info.rdns);
     render(() => <WalletButton />);
     await accountButton();
     wallet.lock();
     expect(await screen.findByRole("button", { name: "Connect wallet" })).toBeInTheDocument();
-    expect(showsHero()).toBe(false);
   });
 
-  test("a wallet that is gone gives way to Connect, and to the hero on the next page", async () => {
+  test("a wallet that is gone gives way to Connect", async () => {
     comeBack("com.example.gone");
     render(() => <WalletButton />);
     expect(
       await screen.findByRole("button", { name: "Connect wallet" }, { timeout: 2000 }),
     ).toBeInTheDocument();
-    expect(showsHero()).toBe(false);
-    await waitFor(() => expect(savedCookie()).toBe(false));
+    expect(savedCookie()).toBe(false);
   });
 
   test("never takes another wallet that still has permission", async () => {

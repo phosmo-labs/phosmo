@@ -7,12 +7,13 @@ import { cn } from "~/lib/cn";
 import { launchHref } from "~/lib/token";
 import { NetworkMonad, type Web3Icon } from "~/lib/web3-icons";
 
-// Discover's opening for visitors without a wallet: one plate of brushed
-// metal from the logo's materials, the headline, a line on launching and one
-// on what every token shows, then the one way in: the tokens are right below,
-// so they need no button. The mark is pressed into the plate's far end from
-// 480px; a phone has no room for it beside the text, and drops the second line.
-// Anyone with a wallet skips it, a locked one included (showsHero, lib/wallet.ts).
+// Discover's opening: one plate of brushed metal from the logo's materials,
+// the headline, a line on launching and one on what every token shows, then
+// the one way in: the tokens are right below, so they need no button. The mark
+// is pressed into the plate's far end from 480px; a phone has no room for it
+// beside the text, and drops the second line. It shows with or without a
+// wallet: the server can't tell a locked wallet from an open one, so a hero
+// that depended on it would move the page once the wallet answers.
 //
 // Its Launch button is the page's one primary action, so the header's own
 // Launch stays hidden until this one has scrolled under the header
