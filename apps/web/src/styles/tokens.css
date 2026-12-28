@@ -186,7 +186,7 @@
   /* A list that asks for action (the portfolio's claims): its frame, and the
      lines between its rows, always quieter than the frame so they don't cut it
      up. Stronger than an accent card's border, which has no lines inside. */
-  --color-accent-frame: light-dark(var(--accent-8), var(--accent-7));
+  --color-accent-frame: light-dark(var(--accent-7), var(--accent-6));
   --color-accent-divider: light-dark(var(--accent-5), var(--accent-4));
   --color-accent-text: var(--accent-11);
   --color-focus-ring: var(--accent-9);
