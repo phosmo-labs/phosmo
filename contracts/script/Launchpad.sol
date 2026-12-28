@@ -84,9 +84,15 @@ library Launchpad {
         bytes32 codeHash = keccak256(
             abi.encodePacked(type(PhosmoHook).creationCode, abi.encode(poolManager, hookConfig_))
         );
+        bytes memory data = abi.encodePacked(bytes1(0xff), launcher, bytes32(0), codeHash);
         for (uint256 salt;; ++salt) {
-            bytes32 hash = keccak256(abi.encodePacked(bytes1(0xff), launcher, salt, codeHash));
-            if (uint160(uint256(hash)) & Hooks.ALL_HOOK_MASK == HOOK_FLAGS) return bytes32(salt);
+            // Writes the salt behind the first 21 bytes. A new copy for every try would, with bad
+            // luck, need more memory than Monad allows.
+            assembly ("memory-safe") {
+                mstore(add(data, 53), salt)
+            }
+            uint160 hook = uint160(uint256(keccak256(data)));
+            if (hook & Hooks.ALL_HOOK_MASK == HOOK_FLAGS) return bytes32(salt);
         }
         revert();
     }
