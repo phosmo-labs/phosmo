@@ -1,6 +1,7 @@
 // Copies the Solidity files the contracts use from their repos into
-// contracts/lib, unchanged, at the commits in contracts/lib/sources.json. Each
-// source lists the files to start from; the ones they import come along.
+// contracts/lib, unchanged, at the releases in contracts/lib/sources.json. Each
+// source lists the files to start from; the ones they import come along. A
+// release whose tag doesn't point to the commit written beside it is an error.
 //
 //   vp run contracts:libs           write the copies
 //   vp run contracts:libs --check   exit 1 if a copy is missing, edited or extra
@@ -14,8 +15,13 @@ import { dirname, join, normalize } from "node:path";
 
 type Source = {
   repo: string;
-  /** The release the commit belongs to, for people; the commit decides. */
-  tag: string | null;
+  /** The release. Its tag has to point to `commit`. */
+  tag?: string;
+  /**
+   * Instead of a tag: where another source keeps this repo as a submodule, like
+   * "v4-core/lib/solmate". That source's release has to use `commit`.
+   */
+  submodule?: string;
   commit: string;
   /** Licence files, copied beside the code. */
   licences: string[];
@@ -32,16 +38,38 @@ const wanted = new Map<string, string>();
 const temp = await realpath(await mkdtemp(join(tmpdir(), "contract-libs-")));
 try {
   await Promise.all(
-    Object.entries(sources).map(async ([name, { repo, commit }]) => {
+    Object.entries(sources).map(async ([name, { repo, tag, submodule, commit }]) => {
       // A branch or a tag can move, and then the copies would too.
       if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`${name}: ${commit} isn't a full commit`);
-      const response = await fetch(`https://codeload.github.com/${repo}/tar.gz/${commit}`);
-      if (!response.ok) throw new Error(`${repo}@${commit}: HTTP ${response.status}`);
-      const archive = `${temp}/${name}.tar.gz`;
-      await Bun.write(archive, response);
-      await Bun.$`mkdir ${temp}/${name} && tar -xzf ${archive} -C ${temp}/${name} --strip-components 1`;
+      if (!tag === !submodule) throw new Error(`${name}: needs either a tag or a submodule`);
+      const git = `${temp}/${name}.git`;
+      await Bun.$`git init --quiet --bare ${git}`;
+      const ref = tag ? `refs/tags/${tag}` : commit;
+      const fetched =
+        await Bun.$`git -C ${git} fetch --quiet --depth 1 https://github.com/${repo}.git ${ref}`
+          // A repo that doesn't exist fails, instead of asking for a password.
+          .env({ ...process.env, GIT_TERMINAL_PROMPT: "0" })
+          .nothrow()
+          .quiet();
+      if (fetched.exitCode)
+        throw new Error(`${name}: ${repo} ${ref}: ${fetched.stderr.toString().trim()}`);
+      // An annotated tag has an ID of its own; ^{commit} is what it points to.
+      const found = (await Bun.$`git -C ${git} rev-parse FETCH_HEAD^{commit}`.text()).trim();
+      if (found !== commit) throw new Error(`${name}: ${ref} is ${found}, not ${commit}`);
+      await Bun.$`mkdir ${temp}/${name} && git -C ${git} archive ${commit} | tar -xf - -C ${temp}/${name}`;
     }),
   );
+
+  for (const [name, { submodule, commit }] of Object.entries(sources)) {
+    if (!submodule) continue;
+    const [parent = "", ...path] = submodule.split("/");
+    const { commit: release } = sources[parent] ?? {};
+    if (!release) throw new Error(`${name}: ${parent}, from ${submodule}, isn't in sources.json`);
+    const entry =
+      await Bun.$`git -C ${temp}/${parent}.git ls-tree ${release} ${path.join("/")}`.text();
+    if (!entry.startsWith(`160000 commit ${commit}\t`))
+      throw new Error(`${name}: ${submodule} is ${entry.trim() || "missing"}, not ${commit}`);
+  }
 
   /** Adds a file and everything it imports. `path` starts with the source's name. */
   async function add(path: string, from: string): Promise<void> {

@@ -34,6 +34,15 @@
       "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
       "matchStrings": ["(?<depName>ghcr\\.io/gitleaks/gitleaks):(?<currentValue>v[\\d.]+)"],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The Solidity libraries copied into contracts/lib",
+      "managerFilePatterns": ["contracts/lib/sources.json"],
+      "matchStrings": [
+        "\"repo\": \"(?<depName>[^\"]+)\",\\s*\"tag\": \"(?<currentValue>[^\"]+)\",\\s*\"commit\": \"(?<currentDigest>[0-9a-f]{40})\""
+      ],
+      "datasourceTemplate": "github-tags"
     }
   ],
   "packageRules": [
@@ -128,6 +137,16 @@
       "description": "The Node range a consumer needs is a decision, not an update",
       "matchDepTypes": ["engines"],
       "enabled": false
+    },
+    {
+      "description": "Updating a contract library is a decision: only listed on the dashboard, one by one, until someone ticks it",
+      "matchFileNames": ["contracts/lib/sources.json"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "prBodyNotes": [
+        "This changes only `sources.json`, so the contracts check fails until the copies follow: run `vp run contracts:libs` on this branch, read the diff and commit it."
+      ]
     }
   ]
 }

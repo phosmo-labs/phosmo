@@ -139,11 +139,17 @@ The **starting market cap** is different. The contract knows only a price in MON
 
 ## Licences and dependencies
 
-`contracts/lib/` holds unchanged copies of the files we use from Solady, `forge-std` and Uniswap's `v4-core`, each with its licence and the commit it came from. A script compares them with that commit, so an edited copy can't go unnoticed. CI runs it.
+`contracts/lib/` holds unchanged copies of the files we use from Solady, `forge-std` and Uniswap's `v4-core`, each with its licence and the release it came from. A script checks that the release's tag still points to the commit we wrote down, and compares every copy with it, so neither an edited copy nor unreleased code can go unnoticed. CI runs it. `solmate`, which only the tests need, isn't pinned to a release: its commit has to be the one that `v4-core`'s release uses.
 
-**Updating** is a decision, not a routine: only for a reason such as a security fix, never between an audit and the deployment, and Renovate leaves the copies alone. The README has the steps.
+**Updating** is a decision, not a routine: only for a reason such as a security fix, never between an audit and the deployment. Renovate only lists new releases, and opens a PR when someone asks for it. The README has the steps.
 
-**Copies, not git submodules.** Git refuses to remove a worktree with a checked-out submodule unless it is forced, and we work in worktrees all the time. Copies also need no extra step after cloning, and everything that goes into a contract can be read in this repo. The price is updating by hand, which contracts need rarely. Rejected too: npm packages, because the `forge-std` there isn't the official one.
+**Copies, not git submodules.** Git refuses to remove a worktree with a checked-out submodule unless it is forced, and we work in worktrees all the time. Copies also need no extra step after cloning, and everything that goes into a contract can be read in this repo. The price is updating by hand, which contracts need rarely. Rejected too:
+
+- **npm packages**: the `forge-std` there isn't the official one.
+- **Soldeer**, Foundry's package manager: for most popular libraries its own team uploads the packages, not the authors. Worth another look if the authors publish there themselves, or if we ever need many more libraries.
+- **`git subtree`**: it needs merge commits, and it looks up the last version in commit messages, which our squash merges rewrite. It also copies whole repos, and doesn't notice an edited copy.
+
+**Licences:**
 
 - **What we import from `v4-core` is MIT**, checked file by file with everything it pulls in: `IPoolManager`, `IHooks`, `IUnlockCallback`, `Hooks`, `SafeCast`, `TickMath` and four files of the `types/` folder. `vp run licenses:check` follows the imports and fails on any file that isn't MIT.
 - **Not imported:** `StateLibrary` and `TransientStateLibrary`. They say MIT but import BUSL files, so the few reads we need are our own code.

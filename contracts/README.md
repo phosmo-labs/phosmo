@@ -50,11 +50,11 @@ CI runs `ready`, `fork` and `libs --check` when something in `contracts/` change
 
 ## Libraries
 
-`lib/` holds unchanged copies, and `lib/sources.json` says where each comes from: the repo, the release and the exact commit. CI compares every copy with its commit, so an edited one can't go unnoticed.
+`lib/` holds unchanged copies, and `lib/sources.json` says where each comes from: the repo, the release and its exact commit. CI checks that the release's tag still points to that commit and that every copy matches it, so neither an edited copy nor unreleased code can go unnoticed. `solmate` has a `submodule` instead of a `tag`: its commit has to be the one that `v4-core`'s release uses.
 
-**Updating:** change `tag` and `commit` in `sources.json`, run `vp run contracts:libs`, and read the diff. To use another file, add it to `files`; what it imports comes along.
+**Updating:** change `tag` and `commit` in `sources.json`, run `vp run contracts:libs`, and read the diff. If the two don't belong together, the script stops and names the tag's commit. To use another file, add it to `files`; what it imports comes along.
 
-Update only for a reason, such as a security fix, and never between an audit and the deployment. Renovate doesn't touch them. A deployed contract keeps the code it was deployed with, so an update only counts for the next deployment.
+Update only for a reason, such as a security fix, and never between an audit and the deployment. Renovate lists new releases on its dashboard, an issue in this repo, and opens a PR only once someone ticks one there. That PR changes just `sources.json`: run `vp run contracts:libs` on its branch and commit the copies. A deployed contract keeps the code it was deployed with, so an update only counts for the next deployment.
 
 **Licences:** what `src/` imports has to be MIT, all the way down. `vp run licenses:check` follows the imports, because a library can say MIT and still pull in a file that isn't.
 
