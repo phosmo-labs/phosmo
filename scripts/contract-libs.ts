@@ -8,7 +8,7 @@
 // Copies, not git submodules: git won't remove a worktree that has a
 // checked-out submodule (docs/design/contracts.md).
 
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize } from "node:path";
 
@@ -29,10 +29,12 @@ const check = process.argv.includes("--check");
 /** What contracts/lib must hold: path in lib, and its text. */
 const wanted = new Map<string, string>();
 
-const temp = await mkdtemp(join(tmpdir(), "contract-libs-"));
+const temp = await realpath(await mkdtemp(join(tmpdir(), "contract-libs-")));
 try {
   await Promise.all(
     Object.entries(sources).map(async ([name, { repo, commit }]) => {
+      // A branch or a tag can move, and then the copies would too.
+      if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`${name}: ${commit} isn't a full commit`);
       const response = await fetch(`https://codeload.github.com/${repo}/tar.gz/${commit}`);
       if (!response.ok) throw new Error(`${repo}@${commit}: HTTP ${response.status}`);
       const archive = `${temp}/${name}.tar.gz`;
@@ -46,6 +48,9 @@ try {
     if (wanted.has(path)) return;
     const file = Bun.file(`${temp}/${path}`);
     if (!(await file.exists())) throw new Error(`${path}, from ${from}: no such file`);
+    // A link, or a path with "..", could bring in a file from this computer.
+    if ((await realpath(`${temp}/${path}`)) !== `${temp}/${path}`)
+      throw new Error(`${path}, from ${from}: not a plain file in the download`);
     const text = await file.text();
     wanted.set(path, text);
     if (!path.endsWith(".sol")) return;
@@ -62,7 +67,8 @@ try {
 }
 
 const problems: string[] = [];
-const extra = new Set(await Array.fromAsync(new Bun.Glob("*/**").scan({ cwd: lib, dot: true })));
+const extra = new Set(await Array.fromAsync(new Bun.Glob("**").scan({ cwd: lib, dot: true })));
+extra.delete("sources.json");
 for (const [path, text] of wanted) {
   extra.delete(path);
   const copy = Bun.file(`${lib}/${path}`);
