@@ -14,7 +14,7 @@ import { walletState } from "~/lib/wallet";
 import { paths } from "~/router";
 
 import { Bids } from "./bids";
-import { Claims } from "./claims";
+import { claimLine, Claims } from "./claims";
 import { Holdings, HoldingsTotal } from "./holdings";
 import { Launches } from "./launches";
 import { PortfolioSection } from "./section";
@@ -159,7 +159,12 @@ function PortfolioSkeleton() {
           <div aria-busy="true" class={frame}>
             <Repeat count={2}>
               {() => (
-                <div class="flex h-21.75 items-center gap-3 border-b border-border px-3 last:border-0 sm:h-17.75 sm:px-4">
+                <div
+                  class={cn(
+                    claimLine,
+                    "flex h-21.5 items-center gap-3 px-3 before:border-border sm:h-17.5 sm:px-4",
+                  )}
+                >
                   <Skeleton class="size-10 shrink-0 sm:size-9" />
                   <div class="flex flex-1 flex-col gap-2.5">
                     <Skeleton class="h-3 w-24 rounded-full" />

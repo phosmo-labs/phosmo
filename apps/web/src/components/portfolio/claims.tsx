@@ -53,6 +53,14 @@ function claimText(claim: Claim): string {
   return parts.join(" and ");
 }
 
+/**
+ * The line above every row but the first. It starts at the text, past the
+ * picture, and never touches the frame, which so reads as one shape. The
+ * skeleton's rows have it too, in grey.
+ */
+export const claimLine =
+  "relative before:absolute before:top-0 before:right-3 before:left-16 before:border-t first:before:hidden sm:before:right-4";
+
 export function Claims(props: { claims: Claim[] }) {
   return (
     <PortfolioSection
@@ -65,7 +73,7 @@ export function Claims(props: { claims: Claim[] }) {
           <p class={cn(frame, "p-4 text-sm text-text-muted")}>Nothing to claim right now.</p>
         }
       >
-        <ul class={cn(frame, "border-accent-border")}>
+        <ul class={cn(frame, "border-accent-frame")}>
           <For each={props.claims} keyed={(claim) => claim.id}>
             {(claim) => <ClaimRow claim={claim()} />}
           </For>
@@ -79,7 +87,12 @@ function ClaimRow(props: { claim: Claim }) {
   const reason = () => reasons[props.claim.kind](props.claim);
   const action = () => actions[props.claim.kind];
   return (
-    <li class="flex gap-3 border-b border-border p-3 last:border-0 sm:items-center sm:px-4 sm:py-3.5">
+    <li
+      class={cn(
+        claimLine,
+        "flex gap-3 p-3 before:border-accent-divider sm:items-center sm:px-4 sm:py-3.5",
+      )}
+    >
       <TokenPicture token={props.claim.token} size="sm" class="sm:size-9" />
       <div class="min-w-0 flex-1">
         <p class="text-base leading-5.5 font-semibold tabular-nums">
