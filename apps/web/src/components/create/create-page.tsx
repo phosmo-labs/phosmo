@@ -23,6 +23,7 @@ import { ActionPlace, CreateConnectDialog } from "./action-button";
 import { createLaunchForm, LaunchFormContext, useLaunchForm } from "./create-state";
 import { FoundersSection } from "./founders-section";
 import { LastLook } from "./last-look";
+import { LaunchTypeSection } from "./launch-type-section";
 import { Launched } from "./launched";
 import { FormBar } from "./phone-bar";
 import { SignaturesStage } from "./signatures-stage";
@@ -34,9 +35,8 @@ import { coFoundersText } from "./words";
 // Launching a token, `/create` (docs/design/app-structure.md, "Create"): one
 // page with the form on the left and what it comes to beside it, a last look,
 // then the wallet. A launch with co-founders has a second page in between,
-// where their signatures come in. Only instant launches for now: auctions
-// open later, and their choice will stand first on the page, since it changes
-// how founders get their tokens.
+// where their signatures come in. Only instant launches for now, so what the
+// form asks for is what they need.
 
 export function CreatePage() {
   return (
@@ -133,6 +133,7 @@ function FormStage() {
       <div class={columns}>
         <div class={formColumn}>
           <TokenSection />
+          <LaunchTypeSection />
           <FoundersSection />
           <TradingSection />
         </div>
@@ -222,6 +223,7 @@ function CreateSkeleton() {
       <div aria-busy="true" class={columns}>
         <div class={formColumn}>
           <Skeleton class="h-104 rounded-2xl md:h-84" />
+          <Skeleton class="h-30.5 rounded-2xl md:h-22.5" />
           <Skeleton class="h-76 rounded-2xl" />
           <Skeleton class="h-64 rounded-2xl" />
         </div>

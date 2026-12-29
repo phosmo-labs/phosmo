@@ -184,6 +184,34 @@ describe("a new launch", () => {
     expect(score()).toBe(before + gain);
   });
 
+  it("rates every part of the fee the pool gets, but gives up nobody's earnings in passing", async () => {
+    const [you] = testDraft().founders;
+    const lock = { days: 180, release: 0 };
+    await openCreate(testDraft({ founders: [{ ...you, amount: "2", lock }] }));
+    const tip = within(summary()).getByText("Give the pool all you'd earn").parentElement;
+    expect(tip).toHaveTextContent("+3 points");
+    expect(within(summary()).queryByRole("button", { name: /^Give the pool/ })).toBeNull();
+    press(screen.getByRole("switch", { name: "Earn from trades" }));
+    expect(score()).toBe(100);
+    expect(within(summary()).queryByText("Give the pool all you'd earn")).toBeNull();
+  });
+
+  it("launches at once, and says what an auction will be", async () => {
+    await openCreate();
+    const types = screen.getByRole("radiogroup", { name: "Launch type" });
+    expect(within(types).getByRole("radio", { name: "Instant" })).toBeChecked();
+    expect(within(types).getByRole("radio", { name: "Auction" })).toBeDisabled();
+    press("How they differ");
+    const dialog = await screen.findByRole("dialog", { name: "Launch types" });
+    const names = within(dialog).getAllByRole("heading", { level: 3 });
+    expect(names.map((name) => name.textContent)).toEqual(["Instant launch", "Auction launch"]);
+    expect(within(dialog).getAllByText("Coming later")).toHaveLength(1);
+    expect(within(dialog).getByRole("link", { name: "How it works" })).toHaveAttribute(
+      "href",
+      "/how-it-works",
+    );
+  });
+
   it("names older tokens of the same name, and blocks nothing", async () => {
     sameNames.mockResolvedValue(2);
     await openCreate();
