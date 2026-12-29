@@ -13,6 +13,7 @@ import {
   percentFromPoints,
   percentFromTokens,
   pointsFromPercent,
+  putBack,
   remove,
   setPart,
   setPool,
@@ -166,6 +167,52 @@ describe("founders", () => {
       remove(d, "you");
     });
     expect(draft.founders).toHaveLength(2);
+  });
+});
+
+describe("undoing a removal", () => {
+  /** You with 3%, Iris with 2% and her own lock, June with a typed part of the fee. */
+  const before = filled((d) => {
+    d.founders[0].amount = "3";
+    addFounder(d, IRIS, "");
+    addWallet(d, JUNE);
+    d.founders[1].amount = "2";
+    setSameLock(d, false);
+    d.founders[1].lock = { days: 180, release: 0 };
+    setPart(d, d.wallets[0].id, "0.05");
+  });
+  const without = (id: string, change?: (draft: Draft) => void) => {
+    const draft = structuredClone(before);
+    remove(draft, id);
+    change?.(draft);
+    putBack(draft, before, id, "3");
+    return draft;
+  };
+
+  it("leaves the draft as it was", () => {
+    expect(without(before.founders[1].id)).toEqual(before);
+    expect(without(before.wallets[0].id)).toEqual(before);
+  });
+
+  it("keeps what was changed in the meantime", () => {
+    const draft = without(before.founders[1].id, (d) => {
+      d.name = "Pocket Moon";
+      setPool(d, "0.3");
+    });
+    expect(draft.name).toBe("Pocket Moon");
+    expect(draft.split).toEqual({ pool: "0.3", other: false });
+    expect(draft.founders).toEqual(before.founders);
+  });
+
+  it("puts nobody in twice, and goes back to percent for several founders", () => {
+    const again = without(before.founders[1].id, (d) => addFounder(d, IRIS, "3"));
+    expect(again.founders).toHaveLength(2);
+    const alone = without(before.founders[1].id, (d) => {
+      d.unit = "pair";
+      d.founders[0].amount = "25000";
+    });
+    expect(alone.unit).toBe("percent");
+    expect(alone.founders.map((founder) => founder.amount)).toEqual(["3", "2"]);
   });
 });
 

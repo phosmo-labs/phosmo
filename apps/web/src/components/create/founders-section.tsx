@@ -1,6 +1,6 @@
 import UserPlus from "@lucide/solid/icons/user-plus";
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
 import { SectionCard } from "~/components/token/section-card";
 import { AmountInput } from "~/components/ui/amount-input";
@@ -15,17 +15,23 @@ import {
 import { NumberStepper } from "~/components/ui/number-stepper";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Switch } from "~/components/ui/switch";
-import { formatCount } from "~/lib/format";
+import { formatAmount, formatCount } from "~/lib/format";
 import {
   type Draft,
   type DraftFounder,
   MAX_TOKENS,
   setSameLock,
   SHARE_DECIMALS,
-  tokensFromPercent,
   YOU,
 } from "~/lib/launch-draft";
-import { affordable, amountIn, dollars, foundersTokens } from "~/lib/launch-plan";
+import {
+  affordable,
+  amountIn,
+  dollars,
+  foundersTokens,
+  roundAmounts,
+  SHARE_PICKS,
+} from "~/lib/launch-plan";
 import { MAX_FOUNDERS } from "~/lib/launch-rules";
 import { pairDecimals, TOTAL_SUPPLY } from "~/lib/token";
 
@@ -60,6 +66,7 @@ function AddCoFounder(props: { note: JSX.Element; noteFirst?: boolean }) {
   return (
     <Show when={form.draft.founders.length < MAX_FOUNDERS} fallback={props.note}>
       <AddWallet
+        to="founders"
         note={props.note}
         noteFirst={props.noteFirst}
         onAdd={(address) => form.addCoFounder(address)}
@@ -91,11 +98,6 @@ function NotEnough() {
 // ---------------------------------------------------------------------------
 // One founder
 
-/** The buttons under the amount, in percent of the supply. */
-const PICKS = ["0", "1", "2", "5", "10"];
-/** What a rounded amount of the pair token can be off by, in tokens: 0.001% of the supply. */
-const CLOSE = Number(TOTAL_SUPPLY) / 100_000;
-
 function Alone() {
   const form = useLaunchForm();
   const { draft, setDraft } = form;
@@ -108,19 +110,6 @@ function Alone() {
     setDraft((now) => {
       now.founders[0].amount = text;
     });
-  const pick = (percent: string) => {
-    const tokens = tokensFromPercent(percent);
-    setAmount(
-      draft.unit === "percent" ? percent : amountIn("pair", tokens, draft.pair, startCap()),
-    );
-  };
-  const picked = () => {
-    const { tokens } = you();
-    if (tokens === 0) return "0";
-    return (
-      PICKS.slice(1).find((pick) => Math.abs(tokensFromPercent(pick) - tokens) < CLOSE) ?? null
-    );
-  };
   const setUnit = (unit: Draft["unit"]) => {
     const from = draft.founders[0].amount;
     const to =
@@ -132,6 +121,15 @@ function Alone() {
     });
   };
   const percent = () => draft.unit === "percent";
+  /** The buttons under the amount, in the unit it is typed in. */
+  const picks = createMemo(() => [
+    "0",
+    ...(percent() ? SHARE_PICKS : roundAmounts(draft.pair, startCap())),
+  ]);
+  const picked = () =>
+    you().tokens === 0
+      ? "0"
+      : (picks().find((pick) => Number(pick) === Number(draft.founders[0].amount)) ?? null);
   const invalid = () => Boolean(form.errorAt("shares") ?? form.short());
 
   return (
@@ -165,15 +163,19 @@ function Alone() {
           </Show>
         </Field>
         <SegmentedControl
-          aria-label="Your tokens, a common share"
+          aria-label={`Your tokens, a common ${percent() ? "share" : `amount in ${draft.pair}`}`}
           class="w-full *:data-[slot=segmented-control-item]:px-1"
           value={picked()}
-          onValueChange={(share) => share && pick(String(share))}
+          onValueChange={(pick) => pick && setAmount(String(pick))}
         >
-          <For each={PICKS}>
-            {(share) => (
-              <SegmentedControlItem value={share}>
-                {share === "0" ? "None" : `${share}%`}
+          <For each={picks()}>
+            {(pick) => (
+              <SegmentedControlItem value={pick}>
+                {pick === "0"
+                  ? "None"
+                  : percent()
+                    ? `${pick}%`
+                    : formatAmount(pick, { compact: true })}
               </SegmentedControlItem>
             )}
           </For>
@@ -186,9 +188,11 @@ function Alone() {
             when={you().tokens > 0}
             fallback="Buy some at launch, before anyone else and without the sniper fee. Or start with none: launching then costs only $1."
           >
-            {formatCount(you().tokens)} {form.plan().ticker || "tokens"} for about{" "}
-            {moneyText(form.cost().tokens, draft.pair)} (
-            {aboutDollars(dollars(form.cost().tokens, draft.pair, form.terms().monPrice))}). Bought
+            {formatCount(you().tokens)} {form.plan().ticker || "tokens"}
+            {percent()
+              ? ` for about ${moneyText(form.cost().tokens, draft.pair)}`
+              : `, ${shareText(you().tokens)} of the supply`}{" "}
+            ({aboutDollars(dollars(form.cost().tokens, draft.pair, form.terms().monPrice))}). Bought
             before anyone else, without the sniper fee.
           </Show>
         </p>

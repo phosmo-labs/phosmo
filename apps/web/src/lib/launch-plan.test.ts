@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { fromDecimal } from "./format";
 import { addFounder, type Draft, emptyDraft, setPool } from "./launch-draft";
 import {
   affordable,
@@ -11,6 +12,7 @@ import {
   type LaunchTerms,
   planOf,
   planScore,
+  roundAmounts,
   scoreTip,
   shortOf,
   tokensFor,
@@ -79,6 +81,18 @@ describe("what founders pay", () => {
     expect(back.founders[0].tokens / 1e7).toBeCloseTo(5, 3);
     expect(amountIn("percent", 50_000_000, "MON", terms.startCap.MON)).toBe("5");
     expect(amountIn("pair", 0, "MON", terms.startCap.MON)).toBe("");
+  });
+
+  it("offers round amounts near the usual shares, wherever the price stands", () => {
+    expect(roundAmounts("MON", terms.startCap.MON)).toEqual(["5000", "10000", "25000", "50000"]);
+    expect(roundAmounts("USDC", terms.startCap.USDC)).toEqual(["50", "100", "200", "500"]);
+    for (let cap = 3n * MON; cap < 10n ** 9n * MON; cap = (cap * 13n) / 10n) {
+      const amounts = roundAmounts("MON", cap);
+      expect(new Set(amounts).size).toBe(4);
+      const most = tokensFor(fromDecimal(amounts[3], 18), cap);
+      expect(most).toBeGreaterThan(60_000_000);
+      expect(most).toBeLessThan(150_000_000);
+    }
   });
 
   it("moves the market cap", () => {

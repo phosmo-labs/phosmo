@@ -1,7 +1,8 @@
 import { Meta, Title } from "@solidjs/meta";
+import type { JSX } from "@solidjs/web";
 import { createSignal, Loading, Match, Show, Switch } from "solid-js";
 
-import { BackLink } from "~/components/app/back-link";
+import { BackArrow, BackLink } from "~/components/app/back-link";
 import { sideCard, stickyColumn } from "~/components/token/section-card";
 import { TradeBarFrame } from "~/components/token/trade-bar";
 import { Button } from "~/components/ui/button";
@@ -45,11 +46,10 @@ export function CreatePage() {
         name="description"
         content="Launch a community token on Monad. Its pool is locked for good, and it trades from its first block."
       />
-      <BackLink />
       <Loading
         fallback={
           <>
-            <h1 class={pageTitle}>Launch a token</h1>
+            <PageTitle>Launch a token</PageTitle>
             <CreateSkeleton />
           </>
         }
@@ -60,7 +60,18 @@ export function CreatePage() {
   );
 }
 
-const pageTitle = "text-2xl font-semibold break-words md:text-3xl";
+/** The title with the way back before it, and at the end of the line what there is to say. */
+function PageTitle(props: { children: JSX.Element; note?: JSX.Element }) {
+  return (
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div class="flex min-w-0 gap-1 text-2xl font-semibold md:text-3xl">
+        <BackArrow />
+        <h1 class="min-w-0 self-baseline break-words">{props.children}</h1>
+      </div>
+      {props.note}
+    </div>
+  );
+}
 
 /** Mounts once what the contract asks for is known. */
 function Create() {
@@ -68,26 +79,36 @@ function Create() {
   return (
     <LaunchFormContext value={form}>
       <Switch fallback={<FormStage />}>
-        <Match when={form.launched()}>{(token) => <Launched token={token()} />}</Match>
+        <Match when={form.launched()}>
+          {(token) => (
+            <>
+              <BackLink />
+              <Launched token={token()} />
+            </>
+          )}
+        </Match>
         <Match when={form.restoring()}>
-          <h1 class={pageTitle}>Launch a token</h1>
+          <PageTitle>Launch a token</PageTitle>
           <CreateSkeleton />
         </Match>
         <Match when={form.signing()}>
           {(invite) => (
             <>
-              <div class={headLine}>
-                <h1 class={pageTitle}>Launch {invite().plan.name}</h1>
-                <p role="status" class="text-sm text-text-muted">
-                  {
+              <PageTitle
+                note={
+                  <p role="status" class="text-sm text-text-muted">
                     {
-                      waiting: `Waiting for ${coFoundersText(form.coFounders())}`,
-                      signed: "Everyone has signed",
-                      expired: "The signatures expired",
-                    }[form.signatures() ?? "waiting"]
-                  }
-                </p>
-              </div>
+                      {
+                        waiting: `Waiting for ${coFoundersText(form.coFounders())}`,
+                        signed: "Everyone has signed",
+                        expired: "The signatures expired",
+                      }[form.signatures() ?? "waiting"]
+                    }
+                  </p>
+                }
+              >
+                Launch {invite().plan.name}
+              </PageTitle>
               <SignaturesStage invite={invite()} />
             </>
           )}
@@ -99,7 +120,6 @@ function Create() {
   );
 }
 
-const headLine = "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1";
 /** The form, and what it comes to beside it from 1024px. */
 const columns = "grid gap-4 max-lg:pb-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6";
 const formColumn = "flex min-w-0 flex-col gap-4 md:gap-5";
@@ -109,10 +129,7 @@ const summaryColumn = `${stickyColumn} max-lg:hidden`;
 function FormStage() {
   return (
     <>
-      <div class={headLine}>
-        <h1 class={pageTitle}>Launch a token</h1>
-        <DraftNote />
-      </div>
+      <PageTitle note={<DraftNote />}>Launch a token</PageTitle>
       <div class={columns}>
         <div class={formColumn}>
           <TokenSection />

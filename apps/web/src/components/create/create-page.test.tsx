@@ -2,11 +2,12 @@
 // the draft that waits in the browser, and the co-founders' signatures. How
 // it sits on a phone is in create-page.phone.browser.test.tsx.
 
-import { cleanup, screen, waitFor, within } from "@solidjs/testing-library";
+import { cleanup, render, screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { spoken } from "~/components/discover/test-token";
+import { Toaster } from "~/components/ui/toast";
 import { loadDraft, saveDraft } from "~/lib/draft-store";
 import { launchService } from "~/lib/launch-service";
 
@@ -42,7 +43,8 @@ const name = () => screen.getByRole("textbox", { name: "Name" });
 const ticker = () => screen.getByRole("textbox", { name: "Ticker" });
 const amount = () => screen.getByRole("textbox", { name: /^Your tokens, in/ });
 /** Where the signatures stand, beside the page's title. */
-const status = () => screen.getByRole("heading", { level: 1 }).parentElement;
+/** Beside the title: where the signatures stand. */
+const status = () => within(screen.getByRole("main")).getAllByRole("status")[0];
 const score = () => Number(screen.getByRole("meter", { name: "Score at launch" }).ariaValueNow);
 /** What is wrong with a field. ui-sdk ties the text to it a moment after it shows. */
 const says = (field: HTMLElement, text: string) =>
@@ -107,6 +109,21 @@ describe("a new launch", () => {
     expect(row("Your tokens")).toContain("for 5%");
     press(screen.getByRole("radio", { name: "Percent" }));
     expect(amount()).toHaveValue("5");
+  });
+
+  it("has buttons in the unit that is chosen", async () => {
+    await openCreate();
+    const buttons = () =>
+      within(screen.getByRole("radiogroup", { name: /^Your tokens, a common/ }))
+        .getAllByRole("radio")
+        .map((radio) => (radio as HTMLElement).closest("label")?.textContent ?? spoken(radio));
+    expect(buttons()).toEqual(["None", "1%", "2%", "5%", "10%"]);
+    press(screen.getByRole("radio", { name: "MON", checked: false }));
+    expect(buttons()).toEqual(["None", "5K", "10K", "25K", "50K"]);
+    press(screen.getByRole("radio", { name: "25K" }));
+    expect(amount()).toHaveValue("25000");
+    expect(screen.getByRole("radio", { name: "25K" })).toBeChecked();
+    expect(screen.getByText(/5\.12% of the supply/)).toBeInTheDocument();
   });
 
   it("has no price over the limit, and says so at once", async () => {
@@ -186,7 +203,7 @@ describe("the trading fee", () => {
     expect(screen.queryByRole("button", { name: "Change split" })).toBeNull();
   });
 
-  it("keeps the split open while it doesn't add up", async () => {
+  it("keeps the split open until Done is pressed with one that adds up", async () => {
     await openCreate(testDraft());
     press("Change split");
     addWallet("Add a wallet", JUNE);
@@ -194,9 +211,15 @@ describe("the trading fee", () => {
     type(yours, "0.5");
     expect(screen.getByText("There is 0.4% to share out")).toBeInTheDocument();
     press("Done");
-    expect(yours).toBeInTheDocument();
+    // It leads back to the field instead, which stays once the split adds up.
+    expect(screen.getAllByRole("textbox", { name: /in percent of a trade$/ })).toContain(
+      document.activeElement,
+    );
     type(yours, "0.1");
     expect(screen.queryByText("There is 0.4% to share out")).toBeNull();
+    expect(yours).toBeInTheDocument();
+    press("Done");
+    expect(yours).not.toBeInTheDocument();
   });
 });
 
@@ -352,6 +375,24 @@ describe("a launch with co-founders", () => {
     expect(screen.getByText(/^Together 6.5%/)).toBeInTheDocument();
     type(screen.getByRole("textbox", { name: "Your share" }), "19");
     expect(screen.getByText("Together 21%, 1% over the limit")).toBeInTheDocument();
+  });
+
+  it("gives a removed co-founder back, until the draft goes", async () => {
+    render(() => <Toaster />);
+    await openCreate(teamDraft());
+    const remove = () => press(/^Remove 0x/);
+    remove();
+    expect(screen.queryByRole("textbox", { name: "Your share" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Add co-founder" })).toHaveFocus();
+    press(await screen.findByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("textbox", { name: /^Share of 0x/ })).toHaveValue("2%");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Undo" })).toBeNull());
+
+    remove();
+    await screen.findByRole("button", { name: "Undo" });
+    press("Start over");
+    press(await screen.findByRole("button", { name: "Delete draft" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Undo" })).toBeNull());
   });
 
   it("asks for signatures, waits for them, and launches with all of them", async () => {

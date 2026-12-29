@@ -73,10 +73,10 @@ export function FormBar() {
           )}
         />
         <DialogContent>
-          <DialogHeader class="sr-only">
-            <DialogTitle>Preview, score and cost</DialogTitle>
+          <DialogHeader>
+            <DialogTitle>Your launch</DialogTitle>
           </DialogHeader>
-          <div class="flex flex-col gap-4 text-sm not-sheet:pt-6">
+          <div class="flex flex-col gap-4 text-sm">
             <Preview />
             <ScoreBox />
             <div class="border-t border-border" />

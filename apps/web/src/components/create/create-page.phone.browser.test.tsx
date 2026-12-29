@@ -17,7 +17,7 @@ vi.mock(import("~/lib/launch-queries"), { spy: true });
 setUpCreate();
 
 const bar = () => screen.getByRole("button", { name: /^Score \d+/ }).parentElement!;
-const sheet = () => screen.queryByRole("dialog", { name: "Preview, score and cost" });
+const sheet = () => screen.queryByRole("dialog", { name: "Your launch" });
 
 async function open(draft?: Draft) {
   if (draft) saveDraft(draft);

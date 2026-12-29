@@ -2,6 +2,7 @@ import ArrowLeft from "@lucide/solid/icons/arrow-left";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, onSettled } from "solid-js";
 
+import { IconButton } from "~/components/ui/icon-button";
 import { isPlainClick } from "~/lib/plain-click";
 import { paths } from "~/router";
 
@@ -17,7 +18,43 @@ import type { OriginState } from "./link-origin";
 // reader too: only the browser knows which one it is, so a word that told them
 // apart would change under the reader once the page's script runs.
 
+/** On a line of its own, above a page that starts with a picture. */
 export function BackLink() {
+  const back = createBack();
+  return (
+    <a
+      href={back.href()}
+      onClick={back.onClick}
+      class="-mx-2 -mt-1 flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-base font-medium text-text-muted transition-colors duration-fast hover:text-text md:-mb-2.5"
+    >
+      <ArrowLeft aria-hidden="true" class="size-4.5" />
+      Back
+    </a>
+  );
+}
+
+/**
+ * Just the arrow, before a title on its line. It is as tall as one line of
+ * the text around it, so it stays at the first when the title takes two.
+ */
+export function BackArrow() {
+  const back = createBack();
+  return (
+    <span class="-ml-2.5 flex h-lh shrink-0 items-center">
+      <IconButton
+        href={back.href()}
+        onClick={back.onClick}
+        label="Back"
+        variant="ghost"
+        class="text-text-muted not-unavailable:hover:text-text"
+      >
+        <ArrowLeft aria-hidden="true" />
+      </IconButton>
+    </span>
+  );
+}
+
+function createBack() {
   const location = useLocation<OriginState>();
   const navigate = useNavigate();
   // The server knows neither history nor this tab, so the first client render
@@ -31,20 +68,14 @@ export function BackLink() {
   // A duplicated tab can keep the entry's state without its history.
   const goesBack = () => Boolean(opened()) && history.length > 1;
 
-  return (
-    <a
-      href={page() ?? paths()}
-      onClick={(event) => {
-        if (!isPlainClick(event) || !goesBack()) return;
-        event.preventDefault();
-        navigate(-1);
-      }}
-      class="-mx-2 -mt-1 flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-base font-medium text-text-muted transition-colors duration-fast hover:text-text md:-mb-2.5"
-    >
-      <ArrowLeft aria-hidden="true" class="size-4.5" />
-      Back
-    </a>
-  );
+  return {
+    href: () => page() ?? paths(),
+    onClick: (event: MouseEvent) => {
+      if (!isPlainClick(event) || !goesBack()) return;
+      event.preventDefault();
+      navigate(-1);
+    },
+  };
 }
 
 /** The page this tab was opened from, when that was another one on this site. */

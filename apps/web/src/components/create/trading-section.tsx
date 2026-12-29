@@ -56,7 +56,11 @@ const sumOf = (parts: { points: number }[]) => parts.reduce((sum, part) => sum +
 export function TradingSection() {
   const form = useLaunchForm();
   const { draft, setDraft } = form;
-  const [changing, setChanging] = createSignal(false);
+  // A split that doesn't add up can't be folded away, and once it does it stays
+  // open: only "Done" closes it.
+  const [changing, setChanging] = createSignal<boolean>(
+    (before) => Boolean(form.errorAt("split")) || Boolean(before),
+  );
   const split = createMemo(() => splitOf(draft));
   /**
    * Everyone with a part, in the order of the bar and its legend. The bar has
@@ -74,8 +78,11 @@ export function TradingSection() {
       { id: PHOSMO, name: "Phosmo", points: WHOLE_FEE - SHAREABLE },
     ].filter((part) => part.points > 0);
   });
-  // A split that doesn't add up can't be folded away.
-  const open = () => draft.earn && (changing() || Boolean(form.errorAt("split")));
+  const open = () => draft.earn && changing();
+  const toggle = () => {
+    if (open() && form.errorAt("split")) form.goTo("split");
+    else setChanging(!open());
+  };
 
   return (
     <SectionCard title="Trading" note={`Every trade costs ${formatPercent(TRADING_FEE)}`}>
@@ -134,7 +141,7 @@ export function TradingSection() {
               size="sm"
               class="max-md:h-10"
               aria-expanded={open() ? "true" : "false"}
-              onClick={() => setChanging(!open())}
+              onClick={toggle}
             >
               {open() ? "Done" : "Change split"}
             </Button>
@@ -313,6 +320,7 @@ function ChangeSplit() {
       <Show when={wallets().length < MAX_FEE_WALLETS}>
         <div class="border-t border-border pt-3.5">
           <AddWallet
+            to="wallets"
             note={<span class="text-text-muted">For a team or a cause</span>}
             onAdd={(address) => setDraft((now) => addWallet(now, address))}
           >

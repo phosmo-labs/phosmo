@@ -173,10 +173,7 @@ const newId = () => crypto.randomUUID().slice(0, 8);
 
 /** Adds a co-founder. The amount is in percent from then on: together they share one limit. */
 export function addFounder(draft: Draft, address: string, yourPercent: string) {
-  if (draft.unit === "pair") {
-    draft.founders[0].amount = yourPercent;
-    draft.unit = "percent";
-  }
+  inPercent(draft, yourPercent);
   draft.founders.push({
     id: newId(),
     address,
@@ -201,6 +198,43 @@ export function remove(draft: Draft, id: string) {
     if (at >= 0) list.splice(at, 1);
   }
   if (draft.founders.length === 1) draft.sameLock = true;
+}
+
+/**
+ * Undoes `remove`, given the draft from before it: the wallet is in its place
+ * again, with its share and lock. What was changed since then stays.
+ */
+export function putBack(draft: Draft, before: Draft, id: string, yourPercent: string) {
+  const wasAlone = draft.founders.length === 1;
+  const founder = missing(draft, before.founders, id);
+  const wallet = missing(draft, before.wallets, id);
+  if (founder) {
+    inPercent(draft, yourPercent);
+    draft.founders.splice(before.founders.indexOf(founder), 0, structuredClone(founder));
+    if (wasAlone) draft.sameLock = before.sameLock;
+  }
+  if (wallet) draft.wallets.splice(before.wallets.indexOf(wallet), 0, { ...wallet });
+  // The parts that were typed, unless the split was changed since.
+  const pool = percentFromPoints(splitOf(before).pool);
+  if ((founder ?? wallet) && before.split.parts && !draft.split.parts && draft.split.pool === pool)
+    Object.assign(draft.split, structuredClone(before.split));
+}
+
+/** The entry with that id, if its wallet isn't in the draft again by now. */
+const missing = <T extends FeeWallet>(draft: Draft, list: T[], id: string): T | undefined =>
+  list.find(
+    (entry) =>
+      entry.id === id &&
+      ![...draft.founders, ...draft.wallets].some(
+        (other) => other.address.toLowerCase() === entry.address.toLowerCase(),
+      ),
+  );
+
+/** Several founders share one limit, so their amounts are all in percent. */
+function inPercent(draft: Draft, yourPercent: string) {
+  if (draft.unit === "percent") return;
+  draft.founders[0].amount = yourPercent;
+  draft.unit = "percent";
 }
 
 /** Back to equal parts of what the pool leaves: someone came or went. */

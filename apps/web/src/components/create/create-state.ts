@@ -14,6 +14,7 @@ import {
   createSignal,
   createStore,
   flush,
+  onCleanup,
   onSettled,
   reconcile,
   snapshot,
@@ -36,6 +37,7 @@ import {
   linksOf,
   MAX_TOKENS,
   percentFromTokens,
+  putBack,
   remove,
   setPart,
   setPool,
@@ -100,6 +102,8 @@ export type Launched = Extract<LaunchResult, { result: "live" }> & {
 
 /** How long someone has to stop typing before we look for tokens of that name. */
 const NAME_PAUSE = 400;
+/** How long a removed wallet can be had back, in milliseconds. */
+const UNDO_TIME = 8_000;
 
 const alike = (a: string | undefined, b: string | undefined) =>
   a?.toLowerCase() === b?.toLowerCase();
@@ -173,6 +177,14 @@ export function createLaunchForm() {
     attempted() || atOnce.has(field) || left[field]
       ? errors().find((error) => error.field === field)?.text
       : undefined;
+
+  /** Toasts that offer a removed wallet back. They go with the draft they belong to. */
+  const undos = new Set<string | number>();
+  const dropUndos = () => {
+    for (const shown of undos) toast.dismiss(shown);
+    undos.clear();
+  };
+  onCleanup(dropUndos);
 
   // -------------------------------------------------------------------------
   // The draft in this browser
@@ -317,6 +329,8 @@ export function createLaunchForm() {
       }
     }
     setSetback(undefined);
+    // From here on the terms are looked at and signed, not changed.
+    dropUndos();
     setReviewing(true);
   }
 
@@ -380,6 +394,7 @@ export function createLaunchForm() {
     sameNames,
     sameNamesFor: askedName,
     errorAt,
+    goTo: focusField,
     /** Marks a field as left, so what is wrong with it shows. An empty one is just not filled in yet. */
     leave: (field: string, text: string) => {
       setLeft((now) => {
@@ -392,6 +407,7 @@ export function createLaunchForm() {
     blank,
     /** Deletes the draft, its picture and its invite, and starts again. */
     startOver() {
+      dropUndos();
       const sent = invite();
       setInvite(undefined);
       setPicture(undefined);
@@ -427,9 +443,25 @@ export function createLaunchForm() {
         if (founder) changeLock(founder.lock, lock);
       });
     },
-    /** Takes out a co-founder or a wallet that gets a part of the fee. */
+    /** Takes out a co-founder or a wallet that gets a part of the fee, and offers it back for a while. */
     removeWallet(id: string) {
+      const before = snapshot(draft);
+      const list = before.wallets.some((wallet) => wallet.id === id) ? "wallets" : "founders";
       setDraft((now) => remove(now, id));
+      flush();
+      // Its button is gone, and the keyboard with it: on to the one that adds another.
+      document.querySelector<HTMLElement>(`[data-adds="${list}"]`)?.focus({ preventScroll: true });
+      const undo = () => {
+        const percent = percentFromTokens(plan().founders[0].tokens);
+        setDraft((now) => putBack(now, before, id, percent));
+      };
+      const shown = toast(list === "founders" ? "Co-founder removed" : "Wallet removed", {
+        action: { label: "Undo", onClick: undo },
+        duration: UNDO_TIME,
+        onDismiss: () => undos.delete(shown),
+        onAutoClose: () => undos.delete(shown),
+      });
+      undos.add(shown);
     },
     /** What one wallet gets of the fee, as it was typed. */
     setPart(id: string, percent: string) {

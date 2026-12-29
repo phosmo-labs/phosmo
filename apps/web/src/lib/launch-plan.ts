@@ -213,6 +213,28 @@ export function amountIn(
   return toDecimal(divideUp(costOf(tokens, startCap), step), digits);
 }
 
+/** What the buttons under the amount stand for in percent, beside none. */
+export const SHARE_PICKS = ["1", "2", "5", "10"];
+/** The digits of a round amount: 25 and 50 are round, 30 isn't as much. */
+const ROUND = [1, 2, 2.5, 5, 10];
+
+/**
+ * The buttons while the amount is typed in the pair token: round ones near
+ * what each share costs, such as 5,000 to 50,000 MON. They follow the starting
+ * market cap, which moves with MON's price.
+ */
+export function roundAmounts(pair: Pair, startCap: bigint): string[] {
+  return SHARE_PICKS.map((percent) => {
+    const cost = costOf(tokensFromPercent(percent), startCap);
+    const amount = Number(toDecimal(cost, pairDecimals[pair]));
+    const unit = 10 ** Math.floor(Math.log10(amount));
+    const off = (digits: number) => Math.abs(Math.log(amount / (digits * unit)));
+    const nearest = ROUND.reduce((best, digits) => (off(digits) < off(best) ? digits : best));
+    // Off the float dust, as in 0.30000000000000004.
+    return String(Number((nearest * unit).toPrecision(2)));
+  });
+}
+
 // ---------------------------------------------------------------------------
 // The score
 

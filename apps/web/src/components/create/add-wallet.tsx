@@ -12,6 +12,8 @@ import { useLaunchForm } from "./create-state";
 import { RowClose } from "./row-close";
 
 type AddWalletProps = {
+  /** What a new one becomes: a founder, or a wallet that only gets a part of the fee. */
+  to: "founders" | "wallets";
   /** The button that opens the field, its icon included. */
   children: JSX.Element;
   /** Beside the button. */
@@ -57,6 +59,7 @@ export function AddWallet(props: AddWalletProps) {
             <Button
               variant="outline"
               size="sm"
+              data-adds={props.to}
               class={cn("max-md:h-10 [&_svg]:size-4", props.noteFirst && "order-1")}
               onClick={() => show(true)}
             >
