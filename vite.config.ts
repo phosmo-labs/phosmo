@@ -125,9 +125,9 @@ export default defineConfig({
     tasks: {
       // Never cached: a replayed run can't delete files the packages dropped.
       "skills:sync": { command: "bun scripts/sync-skills.ts", cache: false },
-      // Writes .fallow/report.md, which a cache hit would not recreate.
+      // Never cached: the report depends on the branch and its merge base, not only on files.
       "fallow:report": { command: "bun scripts/fallow-report.ts", cache: false },
-      // Never cached: it reads files a cache key wouldn't cover, such as new .sol files.
+      // Never cached: it takes milliseconds, and a check should look at the files every time.
       "licenses:check": { command: "bun scripts/check-licenses.ts", cache: false },
       // Never cached: Foundry has a cache of its own, and the forks read a live network.
       "contracts:ready": { command: "bun scripts/contracts.ts ready", cache: false },
