@@ -3,6 +3,7 @@ import { For } from "solid-js";
 
 import { FAIR_FROM, STRONG_FROM } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
+import { LOCKED_FROM } from "~/lib/token";
 
 // How the score works: what a card's score links to. The four things it looks
 // at and an auction's bonus, without their weights, which aren't settled yet
@@ -44,7 +45,8 @@ export default function ScorePage() {
           </For>
         </dl>
         <p class="text-text-muted">
-          If a founder's tokens aren't locked, the score stays Weak, however good the rest is.
+          If a founder's tokens aren't locked for at least {LOCKED_FROM} days, the score stays Weak,
+          however good the rest is.
         </p>
       </section>
 

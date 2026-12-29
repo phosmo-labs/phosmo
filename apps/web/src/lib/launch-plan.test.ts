@@ -170,8 +170,13 @@ describe("the score", () => {
     expect(planScore(plan("0.1", lock(180))).factors[0].points).toBe(5);
   });
 
-  it("stops at 49 without a lock", () => {
+  it("stops at 49 without a lock, and with one under 7 days", () => {
     expect(score("2", lock(0))).toBe(49);
+    expect(score("2", lock(6, 90))).toBe(49);
+    expect(score("2", lock(7))).toBe(68);
+    // Such a lock still adds points, a few for each day, where the limit is far away.
+    const points = [1, 3, 6, 7].map((days) => planScore(plan("2", lock(days))).factors[0].points);
+    expect(points).toEqual([2, 7, 14, 16]);
     expect(score("20", lock(0))).toBe(22);
   });
 

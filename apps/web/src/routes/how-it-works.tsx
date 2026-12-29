@@ -4,7 +4,7 @@ import { For } from "solid-js";
 import { Fact, Facts, TextLink } from "~/components/app/info-page";
 import { formatCount, formatPercent, formatPrice } from "~/lib/format";
 import { FIRST_BUY_FEE, LOCK_DAYS, START_MARKET_CAP, START_PRICE } from "~/lib/launch-rules";
-import { FOUNDERS_CAP, scoreHref, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
+import { FOUNDERS_CAP, LOCKED_FROM, scoreHref, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
 import { paths } from "~/router";
 
 // How a launch works, in plain words: the two kinds, the locked pool, founder
@@ -133,7 +133,8 @@ export default function HowItWorksPage() {
           </Fact>
           <Fact name="Changed later">A founder can make a lock longer, never shorter.</Fact>
           <Fact name="No lock">
-            Allowed, but the <TextLink href={scoreHref}>token's score</TextLink> then stays Weak.
+            Allowed, and so is one under {LOCKED_FROM} days, but the{" "}
+            <TextLink href={scoreHref}>token's score</TextLink> then stays Weak.
           </Fact>
         </Facts>
         <p class="text-text-muted">

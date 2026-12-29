@@ -116,12 +116,19 @@ describe("a new launch", () => {
     expect(within(lockPicks()).getByRole("radio", { name: "30" })).toBeChecked();
 
     // Nothing is wrong while someone is still typing.
-    type(days, "5");
+    type(days, "200");
     expect(days).not.toBeInvalid();
     days.focus();
     days.blur();
     flush();
-    await says(days, "7 to 180 days, or none");
+    await says(days, "180 days at most");
+
+    // Allowed, but the founder hears what it means.
+    type(days, "3");
+    expect(days).not.toBeInvalid();
+    expect(screen.getByText(/under 7 days the token doesn't count as locked/)).toBeInTheDocument();
+    type(days, "7");
+    expect(screen.queryByText(/doesn't count as locked/)).toBeNull();
 
     press(within(lockPicks()).getByRole("radio", { name: "None" }));
     expect(days).toHaveValue("");

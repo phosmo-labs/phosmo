@@ -231,12 +231,12 @@ describe("locks", () => {
   const typed = (days: number, release = 0) =>
     filled((d) => (d.founders[0].lock = { days, release }));
 
-  it("are 7 to 180 days or none, and only count while there is something to lock", () => {
-    expect(errorAt(typed(6), "lock-you", 1)).toBe("7 to 180 days, or none");
-    expect(errorAt(typed(181), "lock-you", 1)).toBe("7 to 180 days, or none");
-    expect(errorAt(typed(0), "lock-you", 1)).toBeUndefined();
-    expect(errorAt(typed(7), "lock-you", 1)).toBeUndefined();
-    expect(errorAt(typed(6), "lock-you", 0)).toBeUndefined();
+  it("are up to 180 days or none, and only count while there is something to lock", () => {
+    expect(errorAt(typed(181), "lock-you", 1)).toBe("180 days at most");
+    for (const days of [0, 1, 6, 180]) {
+      expect(errorAt(typed(days), "lock-you", 1)).toBeUndefined();
+    }
+    expect(errorAt(typed(181), "lock-you", 0)).toBeUndefined();
   });
 
   it("are released over 90 days at most", () => {

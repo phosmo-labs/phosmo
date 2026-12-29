@@ -1,5 +1,5 @@
 import LockOpen from "@lucide/solid/icons/lock-open";
-import { For, Show } from "solid-js";
+import { For, type ParentProps, Show } from "solid-js";
 
 import { Avatar } from "~/components/ui/avatar";
 import { Field, FieldError } from "~/components/ui/field";
@@ -11,6 +11,7 @@ import {
   LOCK_CHOICES,
   RELEASE_CHOICES,
 } from "~/lib/launch-draft";
+import { LOCKED_FROM } from "~/lib/token";
 
 import { useLaunchForm } from "./create-state";
 import { figureField, PickRow, selectAll } from "./pick-row";
@@ -73,7 +74,7 @@ function DaysInput(props: {
         onFocus={selectAll}
         onBlur={() => props.control.leave(props.part)}
       />
-      <InputGroupText>days</InputGroupText>
+      <InputGroupText>{days() === 1 ? "day" : "days"}</InputGroupText>
     </InputGroup>
   );
 }
@@ -119,8 +120,21 @@ export function SharedLock(props: LockProps) {
           <DaysInput control={control} part="release" disabled={lock().days === 0} />
         </PickRow>
       </div>
-      <Show when={lock().days > 0} fallback={<NotLocked />}>
+      <Show
+        when={lock().days > 0}
+        fallback={
+          <LockNote>
+            Founders can sell from the first block. Buyers see that, and the score stops at 49.
+          </LockNote>
+        }
+      >
         <LockTimeline days={lock().days} release={lock().release} />
+        <Show when={lock().days < LOCKED_FROM}>
+          <LockNote>
+            Buyers see this lock, but under {LOCKED_FROM} days the token doesn't count as locked,
+            and the score stops at 49.
+          </LockNote>
+        </Show>
       </Show>
     </div>
   );
@@ -190,13 +204,12 @@ function LockTimeline(props: { days: number; release: number }) {
   );
 }
 
-function NotLocked() {
+/** What a missing or short lock means for the token. */
+function LockNote(props: ParentProps<{ class?: string }>) {
   return (
-    <p class="flex gap-2 rounded-lg bg-surface-2 px-3.5 py-2.5">
+    <p class={cn("flex gap-2 rounded-lg bg-surface-2 px-3.5 py-2.5", props.class)}>
       <LockOpen aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-text-muted" />
-      <span>
-        Founders can sell from the first block. Buyers see that, and the score stops at 49.
-      </span>
+      <span>{props.children}</span>
     </p>
   );
 }
@@ -222,6 +235,12 @@ export function OwnLocks() {
           {(founder) => <OwnLock founder={founder()} />}
         </For>
       </ul>
+      <Show when={holding().some((founder) => founder.lock.days < LOCKED_FROM)}>
+        <LockNote class="mt-4">
+          Unless every founder locks for {LOCKED_FROM} days or more, the token doesn't count as
+          locked, and the score stops at 49.
+        </LockNote>
+      </Show>
     </div>
   );
 }

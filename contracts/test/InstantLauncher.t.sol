@@ -465,14 +465,15 @@ contract InstantLauncherTest is PhosmoTest {
     }
 
     function test_refusesBadLocks() public {
+        uint32 shortest = uint32(launcher.minLock());
         uint32[2][7] memory bad = [
-            [uint32(7 days) - 1, 0],
+            [shortest - 1, 0],
             [uint32(180 days) + 1, 0],
-            [uint32(7 days), uint32(90 days) + 1],
+            [shortest, uint32(90 days) + 1],
             [uint32(180 days) + 1, uint32(90 days) + 1],
             [uint32(0), 1],
             // With no tokens, any lock is an empty promise.
-            [uint32(7 days), 0],
+            [shortest, 0],
             [uint32(0), 1]
         ];
         for (uint256 i; i < bad.length; ++i) {
@@ -576,8 +577,10 @@ contract InstantLauncherTest is PhosmoTest {
             if (i != 0) {
                 (wallet, keys[i]) = makeAddrAndKey(string.concat("founder ", vm.toString(i)));
             }
-            (uint32 lockFor, uint32 releaseOver) =
-                i % 2 == 0 ? (uint32(7 days), uint32(90 days)) : (uint32(180 days), uint32(0));
+            // The shortest and the longest lock.
+            (uint32 lockFor, uint32 releaseOver) = i % 2 == 0
+                ? (uint32(launcher.minLock()), uint32(launcher.maxRelease()))
+                : (uint32(launcher.maxLock()), uint32(0));
             p.founders[i] = InstantLauncher.Founder(
                 wallet, uint128(TOKEN_SUPPLY / 5 / p.founders.length), lockFor, releaseOver
             );

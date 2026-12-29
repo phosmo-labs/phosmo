@@ -13,6 +13,7 @@ import {
   asAuction,
   type AuctionDetails,
   foundersLocked,
+  LOCKED_FROM,
   type ScoredToken,
   type ScoreFactorKey,
   scoreHref,
@@ -124,7 +125,7 @@ export function ScoreSection(props: { token: ScoredToken }) {
             The points add up to {points()}, but{" "}
             {foundersLocked(props.token)
               ? `a score stops at ${props.token.score}.`
-              : `a score stops at ${props.token.score} unless every founder's tokens are locked.`}
+              : `a score stops at ${props.token.score} unless every founder's tokens are locked for ${LOCKED_FROM} days or more.`}
           </p>
         </Show>
         <p class={cn(smallPrint, "pt-4")}>

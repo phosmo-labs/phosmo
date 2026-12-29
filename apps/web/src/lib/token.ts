@@ -95,11 +95,18 @@ type Locks = {
   founders: (Pick<Founder, "lockDays"> & { share?: number })[];
 };
 
-/** Every founder who holds tokens has them locked for some time after launch, and at least one does. */
+/**
+ * The days from which a lock makes a token "locked": for its sign on the cards
+ * and for the score. Shorter ones are allowed and shown, but a lock that ends
+ * tomorrow promises nobody much.
+ */
+export const LOCKED_FROM = 7;
+
+/** Every founder who holds tokens has them locked for `LOCKED_FROM` days or more, and at least one does. */
 export function foundersLocked({ founders }: Locks): boolean {
   return (
-    founders.some((founder) => founder.lockDays > 0) &&
-    founders.every((founder) => founder.lockDays > 0 || founder.share === 0)
+    founders.some((founder) => founder.lockDays >= LOCKED_FROM) &&
+    founders.every((founder) => founder.lockDays >= LOCKED_FROM || founder.share === 0)
   );
 }
 

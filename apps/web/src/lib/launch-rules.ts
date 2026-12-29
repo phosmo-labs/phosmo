@@ -22,7 +22,7 @@ export const START_MARKET_CAP = 4_000;
 export const START_PRICE = START_MARKET_CAP / Number(TOTAL_SUPPLY);
 
 /** How long a founder's lock can hold everything back, then release it over, in days. */
-export const LOCK_DAYS = { min: 7, max: 180, maxRelease: 90 };
+export const LOCK_DAYS = { min: 1, max: 180, maxRelease: 90 };
 
 /** The most founders a launch can have, the issuer included. */
 export const MAX_FOUNDERS = 25;

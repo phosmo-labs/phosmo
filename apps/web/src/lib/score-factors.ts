@@ -7,6 +7,7 @@ import { LOCK_DAYS } from "~/lib/launch-rules";
 import {
   FOUNDERS_CAP,
   foundersLocked,
+  LOCKED_FROM,
   PHOSMO_FEE,
   type ScoreFactor,
   type ScoreFactorKey,
@@ -54,7 +55,7 @@ export const auctionBonus = {
 
 const FULL_SCORE = 100;
 
-/** The most a token can score while a founder's tokens aren't locked: Weak, whatever else it does. */
+/** The most a token can score while a founder's tokens aren't locked, or for too short: Weak, whatever else it does. */
 const UNLOCKED_CAP = 49;
 
 /** The score its points come to. The caps count last, so the bonus can't lift a token over them. */
@@ -73,7 +74,7 @@ export type ScoreInput = {
   pool: number;
 };
 
-/** The points any lock gets, before its length counts. */
+/** The points for having a lock, before its length counts. One under `LOCKED_FROM` days gets a part of them. */
 const LOCK_BASE = 15;
 /** The founders' part of the supply from which a lock has all its points: locking a crumb proves little. */
 const LOCK_FULL_FROM = 0.01;
@@ -96,18 +97,19 @@ export function supportPoints(pool: number): number {
 const total = (founders: ScoreInput["founders"]) =>
   founders.reduce((sum, founder) => sum + founder.share, 0);
 
-/** A lock's length for the score: its cliff, and half of the days it is released over. */
-const lockLength = (lock: { lockDays: number; releaseDays: number }) =>
-  lock.lockDays > 0 ? clamp((lock.lockDays + lock.releaseDays / 2) / LOCK_DAYS.max) : 0;
+/** One lock's points. Its length is its cliff and half of the days it is released over. */
+function lockPoints({ lockDays, releaseDays }: { lockDays: number; releaseDays: number }): number {
+  if (lockDays <= 0) return 0;
+  const length = clamp((lockDays + releaseDays / 2) / LOCK_DAYS.max);
+  return LOCK_BASE * clamp(lockDays / LOCKED_FROM) + (scoreFactors.locks.max - LOCK_BASE) * length;
+}
 
 const points = {
   // The shortest lock counts, since that founder can sell first.
   locks: ({ founders }) => {
     const holding = founders.filter((founder) => founder.share > 0);
-    const shortest = Math.min(...holding.map(lockLength));
-    if (holding.length === 0 || shortest === 0) return 0;
-    const most = scoreFactors.locks.max - LOCK_BASE;
-    return (LOCK_BASE + most * shortest) * clamp(total(holding) / LOCK_FULL_FROM);
+    if (holding.length === 0) return 0;
+    return Math.min(...holding.map(lockPoints)) * clamp(total(holding) / LOCK_FULL_FROM);
   },
   share: ({ founders }) =>
     scoreFactors.share.max * clamp((FOUNDERS_CAP - total(founders)) / (FOUNDERS_CAP - SHARE_FREE)),

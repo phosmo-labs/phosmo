@@ -51,7 +51,7 @@ library Launchpad {
             founderCapBps: 2_000, // 20%
             maxFounders: 25,
             maxRecipients: 10,
-            minLock: 7 days,
+            minLock: 1 days,
             maxLock: 180 days,
             maxRelease: 90 days
         });

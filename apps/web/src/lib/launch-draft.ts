@@ -348,10 +348,9 @@ const typeErrors: Record<LaunchType, string | undefined> = {
   auction: "Auctions can't launch yet",
 };
 
+/** Whole days, so any that is typed is at least the shortest. */
 const lockError = ({ days }: DraftLock): string | undefined =>
-  days !== 0 && (days < LOCK_DAYS.min || days > LOCK_DAYS.max)
-    ? `${LOCK_DAYS.min} to ${LOCK_DAYS.max} days, or none`
-    : undefined;
+  days > LOCK_DAYS.max ? `${LOCK_DAYS.max} days at most` : undefined;
 
 const releaseError = ({ days, release }: DraftLock): string | undefined =>
   days > 0 && release > LOCK_DAYS.maxRelease ? `${LOCK_DAYS.maxRelease} days at most` : undefined;

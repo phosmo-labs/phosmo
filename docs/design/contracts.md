@@ -121,7 +121,7 @@ Meanwhile the money waits in the hook, where nothing but `addSupport` can use it
 - Together at most 20% of the supply. This covers the launch only: nobody can stop a founder from buying more on the market.
 - The sender pays for everyone's tokens. This buy pays the 0.5% but not the sniper fee.
 - Every co-founder signs the launch's terms (EIP-712), and the contract checks it, so nobody can be named as a founder without agreeing.
-- **Locks:** nothing until a start date, then evenly until an end date. Start 7 to 180 days after launch, release over 0 to 90 days, or no lock. `extend` can move either date later, never earlier, so at no moment is more released than before. It reaches at most 5 years ahead, so a typo can't lock tokens for good.
+- **Locks:** nothing until a start date, then evenly until an end date. Start 1 to 180 days after launch, release over 0 to 90 days, or no lock. `extend` can move either date later, never earlier, so at no moment is more released than before. It reaches at most 5 years ahead, so a typo can't lock tokens for good.
 
 ## Values
 

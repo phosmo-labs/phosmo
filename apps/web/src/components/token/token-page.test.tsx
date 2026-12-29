@@ -147,7 +147,7 @@ describe("<TokenPage />", () => {
     const [first, second] = testDetails().founders;
     page({ score: 49, founders: [first, { ...second, lockDays: 0 }] });
     expect(section("Score")).toHaveTextContent(
-      "The points add up to 84, but a score stops at 49 unless every founder's tokens are locked.",
+      "The points add up to 84, but a score stops at 49 unless every founder's tokens are locked for 7 days or more.",
     );
   });
 
