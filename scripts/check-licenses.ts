@@ -21,6 +21,11 @@ const inMit = (path: string) => mitFolders.find((dir) => path.startsWith(`${dir}
 const listed = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard"], {
   cwd: root,
 });
+// Without the list there is nothing to check, and that would pass.
+if (listed.exitCode !== 0) {
+  console.error(`git ls-files failed: ${listed.stderr.toString().trim()}`);
+  process.exit(1);
+}
 const files: string[] = [];
 for (const path of listed.stdout.toString().split("\n")) {
   // A file deleted but not yet staged is still listed; skip it.
