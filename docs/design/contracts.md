@@ -53,7 +53,7 @@ With a starting market cap of $4,000, buying 5% of the supply costs about $211 a
 
 ## Launch fee
 
-Launching costs a flat $1, paid in MON whatever the pair token is, and about 115 MON today. It is separate from the trading fee, of which Phosmo takes nothing.
+Launching costs a flat $1, paid in MON whatever the pair token is, and about 115 MON today. It is separate from the trading fee, of which the contracts give Phosmo nothing yet (see "Phosmo's share" below).
 
 The contract knows only an amount in MON, so the owner updates it as MON's price moves, up to a maximum fixed in the constructor. The fee stays in the launcher until someone sends it to the treasury, so a treasury that can't be paid never blocks a launch.
 
@@ -70,6 +70,14 @@ Two kinds of trade revert:
 
 - One that fixes its pair-token amount but can only be filled in part, because it would pay the fee on the part that didn't trade.
 - A sell into a pool with nothing left to buy tokens with. It would get nothing and push the price to its lowest point for free.
+
+### Phosmo's share, decided but not built
+
+Phosmo is to get 0.1% of every trade, out of the 0.5% ([launch-rules.md](launch-rules.md)). This plan comes from reading the code and isn't tested:
+
+- **Only the `InstantLauncher` changes.** It gives the hook one more recipient with 20% of the trading fee and shares out the rest by the founders' split. The `AuctionLauncher` does the same later.
+- **The owner sets the rate for new launches,** up to 0.15% of a trade, fixed in the constructor. `launch()` reverts if the rate changed since the founder saw it, as it does for the launch fee.
+- **The recipient is the launcher, not the treasury.** A token's recipients never change, so naming the treasury would tie every token to the address it has that day. The launcher passes the money on to the current treasury, as with the launch fee. For that it has to accept MON from the hook and send on USDC too: `withdrawFees` sends only MON.
 
 ### How the pool's share gets into the pool
 
