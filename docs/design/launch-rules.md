@@ -111,5 +111,8 @@ How the score is put together was decided 27 December 2026; the numbers are valu
 - **An auction adds a bonus:** 5 points for having one, and up to 5 for bids spread across many people. It still rewards the auction, but it can only lift a launch that is nearly there, not hide a weak one. The spread counts for no more than 5 because one person can bid from several wallets. The total stops at 100.
 - **Founders who hold tokens with no lock cap the score at 49,** with the bonus or without it.
 - A founder can lengthen a lock after launch, and the score then rises, so it isn't final at launch.
+- **How a lock turns into points:** 15 for having one, and up to 30 more for its length, all of them from 180 days. The days it is released over count half, so 90 days and then 60 of release count as 120. The shortest lock among the founders who hold tokens counts, since that founder can sell first. Under 1% of the supply the points shrink with the share, because locking a crumb proves little.
+- **How a share turns into points:** all 30 up to 2% of the supply, then evenly less, down to none at the founders' cap of 20%.
+- **Founders without any tokens** get no points for locks, as there is nothing to lock, and all for the share. The limit of 49 doesn't apply to them. With the defaults that is 55; buying 2% with the default lock is 90.
 - **LP support gets all its points when the pool has half of what Phosmo's share leaves,** which is the default: 0.2% of a trade, or 40% of the whole fee. Founders can't share out Phosmo's part, so it doesn't count against them.
 - **Not scored:** a missing picture, which everyone sees anyway, and a name that other tokens have too, which a founder can't prevent.
