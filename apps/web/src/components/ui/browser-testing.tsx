@@ -8,6 +8,13 @@ import type { ParentProps } from "solid-js";
 import { afterEach, expect, vi } from "vite-plus/test";
 import { cdp, userEvent } from "vite-plus/test/browser/context";
 
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "./alert-dialog";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from "./drawer";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "./menu";
@@ -30,6 +37,16 @@ const overlays = {
         <DialogClose>Last</DialogClose>
       </DialogContent>
     </Dialog>
+  ),
+  AlertDialog: (props: OverlayProps) => (
+    <AlertDialog {...props}>
+      <AlertDialogTrigger>Open</AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogTitle>Overlay</AlertDialogTitle>
+        <AlertDialogClose>First</AlertDialogClose>
+        <AlertDialogClose>Last</AlertDialogClose>
+      </AlertDialogContent>
+    </AlertDialog>
   ),
   Drawer: (props: OverlayProps) => (
     <Drawer {...props}>
@@ -80,8 +97,9 @@ function Page(props: ParentProps<{ onBehind?: () => void }>) {
 export const poll = <T,>(read: () => T) => expect.poll(read, { interval: 16 });
 
 export const button = (name: string) => screen.getByRole("button", { name, hidden: true });
-/** The open Dialog, Drawer, Popover or Menu. */
-export const overlay = () => screen.queryByRole("dialog") ?? screen.queryByRole("menu");
+/** The open Dialog, Alert Dialog, Drawer, Popover or Menu. */
+export const overlay = () =>
+  screen.queryByRole("dialog") ?? screen.queryByRole("alertdialog") ?? screen.queryByRole("menu");
 export const closed = () => poll(overlay).toBeNull();
 
 function renderPage(name: OverlayName, props: OverlayProps) {

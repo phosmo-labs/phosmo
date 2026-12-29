@@ -41,6 +41,7 @@ const variants: ButtonVariant[] = [
   "tinted",
   "outline",
   "ghost",
+  "ghost-danger",
   "danger",
   "link",
 ];

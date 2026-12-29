@@ -41,7 +41,7 @@ export function overlaySuite(name: OverlayName) {
   });
 }
 
-/** An overlay that takes over the page: Dialog, Drawer. */
+/** An overlay that takes over the page: Dialog, Alert Dialog, Drawer. */
 export function modalSuite(name: OverlayName) {
   test("Tab and Shift+Tab stay inside", async () => {
     await openWithKeyboard(name);
@@ -53,16 +53,6 @@ export function modalSuite(name: OverlayName) {
     expect(button("Last")).toHaveFocus();
   });
 
-  test("an outside press closes it and never reaches the page", async () => {
-    const { behind, onBehind } = await openWithKeyboard(name);
-    await press(behind);
-    await closed();
-    expect(onBehind).not.toHaveBeenCalled();
-    expect(button("Open")).toHaveFocus();
-    await press(behind);
-    expect(onBehind).toHaveBeenCalledOnce();
-  });
-
   test("the page doesn't scroll until it closes", async () => {
     const { behind } = await openWithKeyboard(name);
     await wheel(behind, 200);
@@ -71,6 +61,19 @@ export function modalSuite(name: OverlayName) {
     await closed();
     await wheel(behind, 200);
     await poll(() => window.scrollY).toBe(200);
+  });
+}
+
+/** A modal that a press beside it closes: Dialog, Drawer. An Alert Dialog wants an answer. */
+export function outsidePressSuite(name: OverlayName) {
+  test("an outside press closes it and never reaches the page", async () => {
+    const { behind, onBehind } = await openWithKeyboard(name);
+    await press(behind);
+    await closed();
+    expect(onBehind).not.toHaveBeenCalled();
+    expect(button("Open")).toHaveFocus();
+    await press(behind);
+    expect(onBehind).toHaveBeenCalledOnce();
   });
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
-import { modalSuite, overlaySuite } from "./browser-suites";
+import { modalSuite, outsidePressSuite, overlaySuite } from "./browser-suites";
 import {
   button,
   closed,
@@ -14,6 +14,7 @@ import {
 
 overlaySuite("Drawer");
 modalSuite("Drawer");
+outsidePressSuite("Drawer");
 
 describe("dragged with the mouse", () => {
   async function open(props: OverlayProps = {}) {

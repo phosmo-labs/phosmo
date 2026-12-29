@@ -33,6 +33,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Forms      | NumberStepper                                                   | `number-input`      | –                     | Create: founder shares                         |
 | Forms      | FileInput                                                       | `file-input`        | –                     | Create: the picture                            |
 | Overlays   | Dialog                                                          | `dialog`            | `dialog`              | wallet connect, confirmations                  |
+| Overlays   | AlertDialog                                                     | `alert-dialog`      | `alert-dialog`        | asking before a loss: a draft, signatures      |
 | Overlays   | Drawer                                                          | `drawer`            | `drawer`              | mobile commit sheet                            |
 | Overlays   | Popover                                                         | `popover`           | `popover`             | score breakdown on tap                         |
 | Overlays   | Tooltip                                                         | `tooltip`           | `tooltip`             | score info icon (hover and tap)                |
@@ -65,6 +66,7 @@ Notes:
 - **Menu keeps ui-sdk's name**, not solid-ui's DropdownMenu, so its docs read straight onto the wrapper. No submenus or shortcuts yet: no screen has one.
 - **Sheets on phones are a per-use choice**: `presentation` decides it for each popup, so nothing is locked in. The defaults: Dialog is `"auto"` (ui-sdk's own default is not), a bottom sheet on a small touch screen, with the Drawer's look (`sheet` in `popup.tsx`), within thumb reach for a task like committing. Menu, Select and Popover keep ui-sdk's default and stay beside their trigger, as native menus on iOS and Android do. A use where the other choice fits better passes `presentation`: `"auto"` for a long list, `"dialog"` for a quick Dialog. The commit sheet can be a Dialog that turns into a sheet, or a Drawer when it needs snap points or the `pointer` driver.
 - **Data formatting lives in `lib/format.ts`**, for the components and pages alike; `components/ui` may import it, like `cn`, so it moves with them. One locale (en-US) for now. Amounts are cut to 4 fraction digits (1 when compact) and never rounded up; dust reads "<0.0001". Prices round to 4 significant digits. Amounts stay `bigint` until shown.
+- **AlertDialog asks before a loss, Dialog is for everything else**: it has no X, a press outside does nothing, and it stays a small box in the middle on a phone instead of a sheet, so no swipe answers it by accident. The safe answer comes first and has the focus; Escape means no.
 - **Countdown shows the two largest units** ("3d 4h", "12m 30s"), ticking each minute and each second in the last hour. The full date shows in its title once the browser knows the reader's time zone.
 - **Avatar without a picture** shows a gradient made from the address, stable across visits, with initials when there's a name (not at sm); a square pattern is the alternative the style pass decides on. AvatarStack shows `max` avatars, then "+N".
 - **Address** cuts in the middle (`0x71c4…2f00`) and copies with a toast. No explorer link yet: that needs each chain's explorer.
@@ -83,7 +85,6 @@ Notes:
 | Search (Combobox or Autocomplete) | `combobox` / `autocomplete` | search by name, ticker, handle                                                                  |
 | DatePicker, TimeInput             | `date-picker`, `time-input` | Create, if a presale gets a start time                                                          |
 | Pagination                        | `pagination`                | only if "load more" isn't enough                                                                |
-| AlertDialog                       | `alert-dialog`              | a destructive confirmation, if one comes up                                                     |
 | ScrollArea                        | `scroll-area`               | only if native scrolling looks wrong in a panel                                                 |
 | Kbd, keyboard shortcuts           | plain, `shortcuts`          | shortcuts like the palette on `mod+k`, shown in menus and tooltips                              |
 | CommandPalette                    | `command` in a Dialog       | site-wide on `mod+k`: go to a page, find a seed, run an action (connect, switch network, theme) |
