@@ -396,7 +396,7 @@ export function createLaunchForm() {
       setInvite(undefined);
       setPicture(undefined);
       setDraft((now) => {
-        Object.assign(now, emptyDraft());
+        reconcile(emptyDraft(), "id")(now);
       });
       setLeft((now) => {
         for (const field of Object.keys(now)) now[field] = false;

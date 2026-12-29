@@ -290,9 +290,12 @@ function EditTextForm(props: { onDone: () => void }) {
   const save = async () => {
     setTried(true);
     if (aboutError() || (["x", "telegram", "website"] as const).some(linkError)) return;
-    const next = { about: about(), links: { ...links() } };
+    const next = { about: about(), links: links() };
     form.setPicture(picture());
-    form.setDraft((now) => Object.assign(now, next));
+    form.setDraft((now) => {
+      now.about = next.about;
+      Object.assign(now.links, next.links);
+    });
     flush();
     if (await form.updateInvite()) props.onDone();
   };

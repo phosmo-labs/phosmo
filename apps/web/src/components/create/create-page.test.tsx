@@ -294,12 +294,14 @@ describe("the draft", () => {
     vi.useFakeTimers({ now: new Date("2027-01-04T10:00:00Z"), toFake: ["Date"] });
     const draft = testDraft();
     draft.founders[0].amount = "2";
+    draft.split.parts = { you: "0.05" };
     saveDraft(draft);
     vi.setSystemTime(new Date("2027-01-06T10:00:00Z"));
     await openCreate();
     expect(screen.getByText("Your draft from 2 days ago")).toBeInTheDocument();
     expect(name()).toHaveValue("Pocket Comet");
     expect(amount()).toHaveValue("2");
+    expect(screen.getByText(/^You get 0.05% of every trade/)).toBeInTheDocument();
 
     type(name(), "Pocket Moon");
     expect(screen.getByText("Saved in this browser")).toBeInTheDocument();
@@ -311,6 +313,7 @@ describe("the draft", () => {
     press("Delete draft");
     expect(name()).toHaveValue("");
     expect(amount()).toHaveValue("");
+    expect(screen.getByText(/^You get 0.2% of every trade/)).toBeInTheDocument();
     expect(loadDraft()).toBeUndefined();
     expect(screen.queryByText("Give the token a name")).toBeNull();
   });
@@ -374,6 +377,31 @@ describe("a launch with co-founders", () => {
     wallet.switchAccount(JUNE);
     await waitFor(() => expect(summary()).toHaveTextContent("Another account is connected"));
     expect(action()).toBeNull();
+  });
+
+  it("changes the text and links under the signatures, which all stay", async () => {
+    await withWallet();
+    await openCreate(teamDraft());
+    press(action());
+    press(await screen.findByRole("button", { name: "Get the link" }));
+    await waitFor(() => expect(status()).toHaveTextContent("Waiting for your co-founder"));
+    const { invite: id } = loadDraft()!;
+    await launchService.signInvite((await launchService.readInvite(id!))!, IRIS);
+
+    press("Edit picture, text and links");
+    const dialog = await screen.findByRole("dialog", { name: "Picture, text and links" });
+    type(within(dialog).getByRole("textbox", { name: /^About/ }), "A comet for your pocket.");
+    type(within(dialog).getByRole("textbox", { name: /^Website/ }), "comet.example");
+    press(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    const invite = await launchService.readInvite(id!);
+    expect(invite).toMatchObject({ about: "A comet for your pocket.", signed: [IRIS] });
+    expect(invite?.links.website).toContain("comet.example");
+    expect(loadDraft()?.draft).toMatchObject({
+      about: "A comet for your pocket.",
+      links: { x: "", telegram: "", website: "comet.example" },
+    });
   });
 
   it("asks before a change costs a signature, and has the terms back in the form", async () => {

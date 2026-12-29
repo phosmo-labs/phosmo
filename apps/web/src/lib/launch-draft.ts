@@ -196,8 +196,10 @@ export function remove(draft: Draft, id: string) {
   if (id === YOU) return;
   // Before they go, or the pool would take their part.
   equalParts(draft);
-  draft.founders = draft.founders.filter((founder) => founder.id !== id);
-  draft.wallets = draft.wallets.filter((wallet) => wallet.id !== id);
+  for (const list of [draft.founders, draft.wallets]) {
+    const at = list.findIndex((entry) => entry.id === id);
+    if (at >= 0) list.splice(at, 1);
+  }
   if (draft.founders.length === 1) draft.sameLock = true;
 }
 
@@ -205,7 +207,7 @@ export function remove(draft: Draft, id: string) {
 function equalParts(draft: Draft) {
   if (!draft.split.parts) return;
   const pool = percentFromPoints(splitOf(draft).pool);
-  draft.split = { pool, other: !isPoolChoice(pool) };
+  setPool(draft, pool, !isPoolChoice(pool));
 }
 
 /** Writes a lock value by value, so a page draws only what moved again. */
@@ -230,7 +232,9 @@ export const isPoolChoice = (pool: string) => POOL_CHOICES.includes(pool);
 
 /** What the pool gets, picked or typed; everyone else shares the rest equally again. */
 export function setPool(draft: Draft, pool: string, other = false) {
-  draft.split = { pool, other };
+  draft.split.pool = pool;
+  draft.split.other = other;
+  delete draft.split.parts;
 }
 
 /** What one founder or wallet gets, typed; the others keep theirs, and the pool gets what is left. */
