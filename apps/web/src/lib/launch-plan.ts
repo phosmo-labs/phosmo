@@ -19,7 +19,6 @@ import {
   cleanTicker,
   type Draft,
   type DraftFounder,
-  lockDays,
   lockOf,
   percentFromTokens,
   splitOf,
@@ -137,7 +136,7 @@ export function planOf(draft: Draft, terms: LaunchTerms, issuer = ""): LaunchPla
       const tokens = tokensOf(draft, founder, terms.startCap[draft.pair]);
       const lock = lockOf(draft, founder);
       // The contract takes no lock without tokens, and no release without a lock.
-      const days = tokens > 0 ? lockDays(lock) : 0;
+      const days = tokens > 0 ? lock.days : 0;
       return {
         id: founder.id,
         address: address(founder),

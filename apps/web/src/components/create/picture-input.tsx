@@ -109,7 +109,7 @@ export function PictureInput(props: PictureInputProps) {
         <Show when={props.picture}>
           <IconButton
             label="Remove the picture"
-            variant="ghost"
+            variant="ghost-danger"
             size="sm"
             class="absolute top-1.5 right-1.5 size-7 rounded-md bg-surface/90 [&_svg]:size-3.5"
             onClick={() => {

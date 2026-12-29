@@ -12,6 +12,7 @@ import { LOCK_DAYS, MAX_FEE_WALLETS, TEXT_LIMITS } from "~/lib/launch-rules";
 import { linkErrors, type LinkKind, toLink } from "~/lib/social-links";
 import {
   FOUNDERS_CAP,
+  type LaunchType,
   type Pair,
   PHOSMO_FEE,
   type TokenLinks,
@@ -24,8 +25,6 @@ export type DraftLock = {
   days: number;
   /** Days it is then released over; 0 is all at once. */
   release: number;
-  /** Days as typed, once "Other" is picked: they count instead of `days`. */
-  other?: string;
 };
 
 export type DraftFounder = {
@@ -42,6 +41,8 @@ export type DraftFounder = {
 type FeeWallet = { id: string; address: string };
 
 export type Draft = {
+  /** How it starts trading, once the founder picked it. With one type open there is nothing to pick. */
+  type?: LaunchType;
   name: string;
   ticker: string;
   about: string;
@@ -57,10 +58,8 @@ export type Draft = {
   /** Founders and `wallets` get a part of every trade. Off, all of it goes back into the pool. */
   earn: boolean;
   split: {
-    /** What goes back into the pool, in percent of a trade. */
+    /** What goes back into the pool, in percent of a trade as typed. */
     pool: string;
-    /** "Other" is picked, so the pool's part is typed. */
-    other: boolean;
     /**
      * What each founder and wallet gets, in percent of a trade, by id, once one
      * of them was typed: the pool then gets what is left. Without it they share
@@ -74,7 +73,7 @@ export type Draft = {
 /** The id of whoever launches. */
 export const YOU = "you";
 
-/** The lock buttons, in days; every other length is typed. */
+/** The buttons beside a lock's fields, in days. */
 export const LOCK_CHOICES = [0, 30, 90, 180];
 export const RELEASE_CHOICES = [0, 30, 60, 90];
 
@@ -91,14 +90,14 @@ export function emptyDraft(): Draft {
     unit: "percent",
     sameLock: true,
     earn: true,
-    split: { pool: "0.2", other: false },
+    split: { pool: "0.2" },
     wallets: [],
   };
 }
 
-/** Nothing in it that is worth keeping, or asking about before it goes. */
+/** Nothing in it that is worth keeping, or asking about before it goes. The launch type alone isn't. */
 export function isEmptyDraft(draft: Draft): boolean {
-  return JSON.stringify(draft) === JSON.stringify(emptyDraft());
+  return JSON.stringify({ ...draft, type: undefined }) === JSON.stringify(emptyDraft());
 }
 
 // ---------------------------------------------------------------------------
@@ -141,11 +140,6 @@ export function percentFromPoints(points: number): string {
 
 /** The most that can be shared out, in percent of a trade: "0.4". */
 const SHAREABLE_PERCENT = percentFromPoints(SHAREABLE);
-
-/** A lock's days, typed or picked. A typed one that isn't a number yet is no lock. */
-export function lockDays(lock: DraftLock): number {
-  return lock.other === undefined ? lock.days : Number(lock.other || "0");
-}
 
 /** The lock that counts for a founder: their own, or the first founder's for all. */
 export function lockOf(draft: Draft, founder: DraftFounder): DraftLock {
@@ -240,15 +234,13 @@ function inPercent(draft: Draft, yourPercent: string) {
 /** Back to equal parts of what the pool leaves: someone came or went. */
 function equalParts(draft: Draft) {
   if (!draft.split.parts) return;
-  const pool = percentFromPoints(splitOf(draft).pool);
-  setPool(draft, pool, !isPoolChoice(pool));
+  setPool(draft, percentFromPoints(splitOf(draft).pool));
 }
 
 /** Writes a lock value by value, so a page draws only what moved again. */
 export function changeLock(lock: DraftLock, next: DraftLock) {
   lock.days = next.days;
   lock.release = next.release;
-  lock.other = next.other;
 }
 
 /** One lock for all again, or each founder's own, which starts as the one they had. */
@@ -260,14 +252,12 @@ export function setSameLock(draft: Draft, same: boolean) {
   draft.sameLock = same;
 }
 
-/** The pool's buttons, in percent of a trade. */
+/** The buttons beside the pool's field, in percent of a trade. */
 export const POOL_CHOICES = ["0", "0.1", "0.2", "0.3"];
-export const isPoolChoice = (pool: string) => POOL_CHOICES.includes(pool);
 
 /** What the pool gets, picked or typed; everyone else shares the rest equally again. */
-export function setPool(draft: Draft, pool: string, other = false) {
+export function setPool(draft: Draft, pool: string) {
   draft.split.pool = pool;
-  draft.split.other = other;
   delete draft.split.parts;
 }
 
@@ -352,10 +342,19 @@ function tickerError(ticker: string): string | undefined {
     : `${min} to ${max} letters and numbers`;
 }
 
-const lockError = (lock: DraftLock): string | undefined =>
-  lock.other !== undefined && (lockDays(lock) < LOCK_DAYS.min || lockDays(lock) > LOCK_DAYS.max)
-    ? `${LOCK_DAYS.min} to ${LOCK_DAYS.max} days`
+const typeErrors: Record<LaunchType, string | undefined> = {
+  instant: undefined,
+  // Only a development build lets anyone pick it (`launchTypes` in ./features.ts).
+  auction: "Auctions can't launch yet",
+};
+
+const lockError = ({ days }: DraftLock): string | undefined =>
+  days !== 0 && (days < LOCK_DAYS.min || days > LOCK_DAYS.max)
+    ? `${LOCK_DAYS.min} to ${LOCK_DAYS.max} days, or none`
     : undefined;
+
+const releaseError = ({ days, release }: DraftLock): string | undefined =>
+  days > 0 && release > LOCK_DAYS.maxRelease ? `${LOCK_DAYS.maxRelease} days at most` : undefined;
 
 function splitError(split: Split): string | undefined {
   if (split.over > 0) return `There is ${SHAREABLE_PERCENT}% to share out`;
@@ -377,10 +376,16 @@ function shareError(tokens: number, alone: boolean): string | undefined {
 }
 
 /**
- * Everything to fix before a launch, in the page's order. `tokens` is what the
- * founders get together, `issuer` the connected wallet, if there is one.
+ * Everything to fix before a launch, in the page's order. `type` is how it
+ * launches, `tokens` what the founders get together, `issuer` the connected
+ * wallet, if there is one.
  */
-export function draftErrors(draft: Draft, tokens: number, issuer?: string): DraftError[] {
+export function draftErrors(
+  draft: Draft,
+  type: LaunchType | undefined,
+  tokens: number,
+  issuer?: string,
+): DraftError[] {
   const errors: DraftError[] = [];
   const check = (field: string, text: string | undefined) => {
     if (text) errors.push({ field, text });
@@ -394,6 +399,7 @@ export function draftErrors(draft: Draft, tokens: number, issuer?: string): Draf
     const text = draft.links[kind];
     if (text.trim() && !toLink(kind, text)) check(kind, linkErrors[kind]);
   }
+  check("type", type ? typeErrors[type] : "Pick how your token launches");
   if (issuer && walletRole(draft, issuer) === "founder") {
     check("shares", "You added your own wallet as a co-founder. Remove it.");
   }
@@ -401,6 +407,7 @@ export function draftErrors(draft: Draft, tokens: number, issuer?: string): Draf
   if (tokens > 0) {
     for (const founder of draft.sameLock ? draft.founders.slice(0, 1) : draft.founders) {
       check(`lock-${founder.id}`, lockError(founder.lock));
+      check(`release-${founder.id}`, releaseError(founder.lock));
     }
   }
   if (draft.earn) check("split", splitError(splitOf(draft)));

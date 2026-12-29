@@ -135,7 +135,7 @@ describe("the plan", () => {
 
   it("leaves out who gets no part of the fee", () => {
     expect(plan("", (d) => (d.earn = false)).parts).toEqual([]);
-    expect(plan("", (d) => setPool(d, "0.4", true)).parts).toEqual([]);
+    expect(plan("", (d) => setPool(d, "0.4")).parts).toEqual([]);
   });
 });
 
@@ -194,7 +194,7 @@ describe("the score", () => {
 
   it("gives more for every step the pool gets", () => {
     const support = (pool: string) =>
-      planScore(plan("", (d) => setPool(d, pool, pool === "0.4"))).factors[2].points;
+      planScore(plan("", (d) => setPool(d, pool))).factors[2].points;
     expect(["0", "0.1", "0.2", "0.3", "0.4"].map(support)).toEqual([0, 6, 12, 14, 15]);
   });
 });

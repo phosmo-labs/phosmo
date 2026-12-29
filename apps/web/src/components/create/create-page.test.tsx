@@ -36,6 +36,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.mocked(window.scrollTo).mockRestore();
+  history.replaceState(null, "", "/");
   vi.useRealTimers();
 });
 
@@ -45,6 +46,8 @@ const amount = () => screen.getByRole("textbox", { name: /^Your tokens, in/ });
 /** Where the signatures stand, beside the page's title. */
 /** Beside the title: where the signatures stand. */
 const status = () => within(screen.getByRole("main")).getAllByRole("status")[0];
+/** The usual lengths beside the lock's field. */
+const lockPicks = () => screen.getByRole("radiogroup", { name: "Locked for, usual lengths" });
 const score = () => Number(screen.getByRole("meter", { name: "Score at launch" }).ariaValueNow);
 /** What is wrong with a field. ui-sdk ties the text to it a moment after it shows. */
 const says = (field: HTMLElement, text: string) =>
@@ -101,6 +104,31 @@ describe("a new launch", () => {
     expect(score()).toBeGreaterThan(before);
   });
 
+  it("takes any lock that is typed, and lights up a usual one", async () => {
+    await openCreate(testDraft());
+    type(amount(), "2");
+    const days = screen.getByRole("textbox", { name: "Locked for, in days" });
+    const release = screen.getByRole("textbox", { name: "Then released over, in days" });
+    expect([days, release].map((field) => (field as HTMLInputElement).value)).toEqual(["90", "60"]);
+    type(days, "120");
+    expect(within(lockPicks()).queryByRole("radio", { checked: true })).toBeNull();
+    type(days, "30");
+    expect(within(lockPicks()).getByRole("radio", { name: "30" })).toBeChecked();
+
+    // Nothing is wrong while someone is still typing.
+    type(days, "5");
+    expect(days).not.toBeInvalid();
+    days.focus();
+    days.blur();
+    flush();
+    await says(days, "7 to 180 days, or none");
+
+    press(within(lockPicks()).getByRole("radio", { name: "None" }));
+    expect(days).toHaveValue("");
+    expect(release).toBeDisabled();
+    expect(screen.getByText(/^Founders can sell from the first block/)).toBeInTheDocument();
+  });
+
   it("takes the amount in the pair token too, and finds back to the percent", async () => {
     await openCreate();
     type(amount(), "5");
@@ -114,7 +142,7 @@ describe("a new launch", () => {
   it("has buttons in the unit that is chosen", async () => {
     await openCreate();
     const buttons = () =>
-      within(screen.getByRole("radiogroup", { name: /^Your tokens, a common/ }))
+      within(screen.getByRole("radiogroup", { name: /^Your tokens, usual/ }))
         .getAllByRole("radio")
         .map((radio) => (radio as HTMLElement).closest("label")?.textContent ?? spoken(radio));
     expect(buttons()).toEqual(["None", "1%", "2%", "5%", "10%"]);
@@ -175,8 +203,7 @@ describe("a new launch", () => {
   it("does what the score's tip says", async () => {
     await openCreate(testDraft());
     type(amount(), "5");
-    const lock = screen.getByRole("radiogroup", { name: "Locked for" });
-    press(within(lock).getByRole("radio", { name: "30" }));
+    press(within(lockPicks()).getByRole("radio", { name: "30" }));
     const before = score();
     const tip = within(summary()).getByRole("button", { name: /^Lock for \d+ days/ });
     const gain = Number(/\+(\d+) points/.exec(tip.textContent ?? "")?.[1]);
@@ -212,6 +239,27 @@ describe("a new launch", () => {
     );
   });
 
+  it("picks no launch type for the founder once there are two, and asks for one", async () => {
+    history.replaceState(null, "", "/create?types=both");
+    await withWallet();
+    await openCreate(testDraft());
+    const types = screen.getByRole("radiogroup", { name: "Launch type" });
+    expect(within(types).queryByRole("radio", { checked: true })).toBeNull();
+    expect(screen.getByText("Pick how trading starts.")).toBeInTheDocument();
+
+    press(action());
+    expect(within(types).getByRole("radio", { name: "Instant" })).toHaveFocus();
+    await says(types, "Pick how your token launches.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    press(within(types).getByRole("radio", { name: "Auction" }));
+    expect(loadDraft()?.draft.type).toBe("auction");
+    press(within(types).getByRole("radio", { name: "Instant" }));
+    expect(types).not.toBeInvalid();
+    press(action());
+    expect(await screen.findByRole("dialog", { name: /^Launch Pocket Comet/ })).toBeInTheDocument();
+  });
+
   it("names older tokens of the same name, and blocks nothing", async () => {
     sameNames.mockResolvedValue(2);
     await openCreate();
@@ -229,6 +277,22 @@ describe("the trading fee", () => {
     press(screen.getByRole("switch", { name: "Earn from trades" }));
     expect(screen.getByText(/^Off: your part goes into/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change split" })).toBeNull();
+  });
+
+  it("gives the pool what is typed, or a usual part", async () => {
+    await openCreate(testDraft());
+    press("Change split");
+    const pool = screen.getByRole("textbox", {
+      name: "Goes back into the pool, in percent of a trade",
+    });
+    const picks = screen.getByRole("radiogroup", { name: "Goes back into the pool, usual parts" });
+    expect(pool).toHaveValue("0.2");
+    type(pool, "0.25");
+    expect(within(picks).queryByRole("radio", { checked: true })).toBeNull();
+    expect(screen.getByText("You get 0.15% of every trade, paid in MON")).toBeInTheDocument();
+    press(within(picks).getByRole("radio", { name: "0.3%" }));
+    expect(pool).toHaveValue("0.3");
+    expect(screen.getByText("You get 0.1% of every trade, paid in MON")).toBeInTheDocument();
   });
 
   it("keeps the split open until Done is pressed with one that adds up", async () => {
@@ -359,7 +423,7 @@ describe("the draft", () => {
     expect(loadDraft()?.draft.name).toBe("Pocket Moon");
 
     press("Start over");
-    const dialog = await screen.findByRole("dialog", { name: "Start over?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Start over?" });
     expect(within(dialog).getByRole("button", { name: "Keep it" })).toHaveFocus();
     press("Delete draft");
     expect(name()).toHaveValue("");
@@ -485,7 +549,9 @@ describe("a launch with co-founders", () => {
     await waitFor(() => expect(status()).toHaveTextContent("Everyone has signed"));
 
     press("Change terms");
-    const dialog = await screen.findByRole("dialog", { name: "Change the signed terms?" });
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Change the signed terms?",
+    });
     expect(within(dialog).getByRole("button", { name: "Keep them" })).toHaveFocus();
     press(within(dialog).getByRole("button", { name: "Change terms" }));
     await screen.findByRole("heading", { name: "Launch a token" });

@@ -2,171 +2,190 @@ import LockOpen from "@lucide/solid/icons/lock-open";
 import { For, Show } from "solid-js";
 
 import { Avatar } from "~/components/ui/avatar";
-import { Field, FieldError, FieldLabel } from "~/components/ui/field";
+import { Field, FieldError } from "~/components/ui/field";
 import { Input, InputGroup, InputGroupText } from "~/components/ui/input";
-import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
 import { cn } from "~/lib/cn";
 import {
   type DraftFounder,
   type DraftLock,
   LOCK_CHOICES,
-  lockDays,
   RELEASE_CHOICES,
 } from "~/lib/launch-draft";
-import { LOCK_DAYS } from "~/lib/launch-rules";
 
 import { useLaunchForm } from "./create-state";
+import { figureField, PickRow, selectAll } from "./pick-row";
 import { WalletName } from "./wallet-name";
 import { dayIn, nameFor } from "./words";
 
 // The founders' locks: one for all of them, or one each. A lock is a time in
 // which nothing moves, then a release over some days, or all at once.
 
-const OTHER = "other";
-
-/** The option a lock stands on: a length, or "Other" once it is typed. */
-const choiceOf = (lock: DraftLock) => (lock.other === undefined ? String(lock.days) : OTHER);
-
-/** The lock with another option picked. "Other" starts from the length that was there. */
-function pick(lock: DraftLock, choice: string): DraftLock {
-  const { release } = lock;
-  if (choice !== OTHER) return { days: Number(choice), release };
-  return { days: lock.days, release, other: lock.days > 0 ? String(lock.days) : "" };
-}
-
 type LockProps = {
   /** Whose lock it is, to change it and to find its error. */
   founder: DraftFounder;
 };
 
+/** Which of a lock's two lengths: the time nothing moves, or the release after it. */
+type Part = keyof DraftLock;
+
+const FIELD = { days: "lock", release: "release" } satisfies Record<Part, string>;
+
 /** Reads and changes one founder's lock. */
 function createLockControl(founder: () => DraftFounder) {
   const form = useLaunchForm();
+  const fieldOf = (part: Part) => `${FIELD[part]}-${founder().id}`;
   return {
     lock: () => founder().lock,
-    error: () => form.errorAt(`lock-${founder().id}`),
-    set: (next: DraftLock) => form.setLock(founder().id, next),
+    fieldOf,
+    error: (part: Part) => form.errorAt(fieldOf(part)),
+    leave: (part: Part) => form.leave(fieldOf(part), String(founder().lock[part])),
+    set: (part: Part, days: number) =>
+      form.setLock(founder().id, { ...founder().lock, [part]: days }),
   };
 }
 
-/** The days of a lock that is none of the buttons'. */
-function OtherDays(props: LockProps & { label: string; class?: string }) {
-  const { lock, error, set } = createLockControl(() => props.founder);
+type LockControl = ReturnType<typeof createLockControl>;
+
+/** The days themselves. An empty field is none. */
+function DaysInput(props: {
+  control: LockControl;
+  part: Part;
+  label?: string;
+  disabled?: boolean;
+  class?: string;
+}) {
+  const days = () => props.control.lock()[props.part];
   return (
-    <Field invalid={Boolean(error())} class={cn("w-40", props.class)}>
-      <InputGroup>
-        <Input
-          data-field={`lock-${props.founder.id}`}
-          aria-label={props.label}
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder={String(LOCK_DAYS.max)}
-          class="tabular-nums"
-          value={lock().other ?? ""}
-          onValueChange={(text, details) => {
-            if (/^\d{0,3}$/.test(text)) set({ ...lock(), other: text });
-            else details.cancel();
-          }}
-        />
-        <InputGroupText>days</InputGroupText>
-      </InputGroup>
-      <Show when={error()}>{(text) => <FieldError match>{text()}</FieldError>}</Show>
-    </Field>
+    <InputGroup class={cn(figureField, props.disabled && "opacity-50", props.class)}>
+      <Input
+        data-field={props.control.fieldOf(props.part)}
+        aria-label={props.label}
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="0"
+        // The box around it fades as one.
+        class="data-disabled:opacity-100"
+        value={days() === 0 ? "" : String(days())}
+        onValueChange={(text, details) => {
+          if (/^\d{0,3}$/.test(text)) props.control.set(props.part, Number(text));
+          else details.cancel();
+        }}
+        onFocus={selectAll}
+        onBlur={() => props.control.leave(props.part)}
+      />
+      <InputGroupText>days</InputGroupText>
+    </InputGroup>
   );
 }
 
-/** One lock for everyone, as two rows of buttons, and the days it comes to. */
+const picksOf = (days: number[], none: string) =>
+  days.map((length) => ({ value: String(length), text: length === 0 ? none : String(length) }));
+const lockPicks = picksOf(LOCK_CHOICES, "None");
+const releasePicks = picksOf(RELEASE_CHOICES, "At once");
+
+/** One lock for everyone, and the days it comes to. */
 export function SharedLock(props: LockProps) {
-  const { lock, set } = createLockControl(() => props.founder);
-  const days = () => lockDays(lock());
+  const control = createLockControl(() => props.founder);
+  const { lock, set, error } = control;
   return (
-    <div class="flex flex-col gap-4 border-t border-border pt-4">
-      <div class="grid items-start gap-4 md:grid-cols-2">
-        <div class="flex flex-col gap-2">
-          <Field>
-            <div class="flex w-full items-baseline justify-between gap-3">
-              <FieldLabel>Locked for</FieldLabel>
-              <span class="text-text-muted">days</span>
-            </div>
-            <SegmentedControl
-              class="w-full *:data-[slot=segmented-control-item]:px-1"
-              value={choiceOf(lock())}
-              onValueChange={(choice) => choice && set(pick(lock(), String(choice)))}
-            >
-              <For each={LOCK_CHOICES}>
-                {(length) => (
-                  <SegmentedControlItem value={String(length)}>
-                    {length === 0 ? "No lock" : length}
-                  </SegmentedControlItem>
-                )}
-              </For>
-              <SegmentedControlItem value={OTHER}>Other</SegmentedControlItem>
-            </SegmentedControl>
-          </Field>
-          <Show when={lock().other !== undefined}>
-            <OtherDays founder={props.founder} label="Locked for, in days" />
-          </Show>
-        </div>
-        <Show when={choiceOf(lock()) !== "0"}>
-          <Field>
-            <div class="flex w-full items-baseline justify-between gap-3">
-              <FieldLabel>Then released over</FieldLabel>
-              <span class="text-text-muted">days</span>
-            </div>
-            <SegmentedControl
-              class="w-full *:data-[slot=segmented-control-item]:px-1"
-              value={String(lock().release)}
-              onValueChange={(release) => set({ ...lock(), release: Number(release) })}
-            >
-              <For each={RELEASE_CHOICES}>
-                {(length) => (
-                  <SegmentedControlItem value={String(length)}>
-                    {length === 0 ? "At once" : length}
-                  </SegmentedControlItem>
-                )}
-              </For>
-            </SegmentedControl>
-          </Field>
-        </Show>
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-4 md:gap-2.5">
+        <PickRow
+          label="Locked for"
+          unit="days"
+          error={error("days")}
+          picks={{
+            label: "Locked for, usual lengths",
+            choices: lockPicks,
+            value: String(lock().days),
+            onPick: (days) => set("days", Number(days)),
+          }}
+        >
+          <DaysInput control={control} part="days" />
+        </PickRow>
+        <PickRow
+          label="Then released over"
+          unit="days"
+          error={error("release")}
+          // Without a lock there is nothing to release.
+          disabled={lock().days === 0}
+          picks={{
+            label: "Then released over, usual lengths",
+            choices: releasePicks,
+            value: String(lock().release),
+            onPick: (days) => set("release", Number(days)),
+          }}
+        >
+          <DaysInput control={control} part="release" disabled={lock().days === 0} />
+        </PickRow>
       </div>
-      <Show when={days() > 0} fallback={<NotLocked />}>
-        <LockTimeline days={days()} release={lock().release} />
+      <Show when={lock().days > 0} fallback={<NotLocked />}>
+        <LockTimeline days={lock().days} release={lock().release} />
       </Show>
     </div>
   );
 }
 
-/** The lock and its release as one bar, with the days they end on if the launch is today. */
+/** Solid, so that two parts of it can overlap. */
+const lockedFill = "bg-[color-mix(in_oklab,var(--color-signal-locks)_20%,var(--color-surface))]";
+
+/**
+ * How much is still locked, day by day: all of it, then less and less until
+ * the last day of the release. The dates stand where their days are.
+ */
 function LockTimeline(props: { days: number; release: number }) {
+  const end = () => dayIn(props.days + props.release);
   return (
     <div class="flex flex-col gap-2">
-      <div aria-hidden="true" class="flex h-2.5 gap-0.5 overflow-hidden rounded-xs">
+      <p class="sr-only">
+        Launched today: nothing moves until {dayIn(props.days)}
+        {props.release > 0
+          ? `, then a little each day until ${end()}.`
+          : ", then all of it is free."}
+      </p>
+      <p aria-hidden="true" class="text-text-muted">
+        Still locked, if you launch today
+      </p>
+      <div
+        aria-hidden="true"
+        class="grid gap-y-1.5 text-text-muted"
+        style={{
+          "grid-template-columns":
+            props.release > 0
+              ? `minmax(max-content, ${props.days}fr) minmax(max-content, ${props.release}fr)`
+              : "1fr",
+        }}
+      >
         <span
-          class="rounded-[2px] bg-signal-locks"
-          style={{ "flex-grow": props.days, "flex-basis": 0 }}
+          class={cn(
+            "h-9 rounded-tl-xs border-t-2 border-signal-locks",
+            // All of it at once: the line falls straight down.
+            props.release === 0 && "rounded-tr-xs border-r-2",
+            lockedFill,
+          )}
         />
         <Show when={props.release > 0}>
-          <span
-            class="rounded-[2px] bg-linear-to-r from-signal-locks to-track"
-            style={{ "flex-grow": props.release, "flex-basis": 0 }}
-          />
+          {/* A pixel into the part before it, or a seam shows between the two. */}
+          <span class="relative -ml-px h-9">
+            <span
+              class={cn("absolute inset-0 [clip-path:polygon(0_0,100%_100%,0_100%)]", lockedFill)}
+            />
+            <span class="absolute inset-0 bg-signal-locks [clip-path:polygon(0_0,100%_calc(100%-2px),100%_100%,0_2px)]" />
+          </span>
+        </Show>
+        <span class={cn("flex justify-between gap-4", props.release > 0 && "pr-3")}>
+          Today
+          <Show when={props.release === 0}>
+            <strong class="font-medium text-text">{end()}</strong>
+          </Show>
+        </span>
+        <Show when={props.release > 0}>
+          <span class="flex justify-between gap-4 font-medium text-text">
+            <span>{dayIn(props.days)}</span>
+            <span>{end()}</span>
+          </span>
         </Show>
       </div>
-      <p class="text-text-muted">
-        Launched today: nothing moves until{" "}
-        <strong class="font-medium text-text">{dayIn(props.days)}</strong>
-        <Show when={props.release > 0} fallback=", then all of it is free.">
-          , then a little each day until{" "}
-          <strong class="font-medium text-text">{dayIn(props.days + props.release)}</strong>.
-        </Show>
-      </p>
     </div>
   );
 }
@@ -182,9 +201,6 @@ function NotLocked() {
   );
 }
 
-const lengthText = (days: number) => (days === 0 ? "No lock" : `${days} days`);
-const releaseText = (days: number) => (days === 0 ? "At once" : `Over ${days} days`);
-
 /** A lock for each founder who gets tokens. */
 export function OwnLocks() {
   const form = useLaunchForm();
@@ -192,11 +208,15 @@ export function OwnLocks() {
   const holding = () =>
     form.draft.founders.filter((_, i) => (form.plan().founders[i]?.tokens ?? 0) > 0);
   return (
-    <div class="flex flex-col gap-3 border-t border-border pt-4">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 class="font-medium">Locks</h3>
-        <span class="text-text-muted">Locked for, then released over</span>
-      </div>
+    <div>
+      {/* On a phone each field says it itself. */}
+      <p
+        aria-hidden="true"
+        class="flex justify-end gap-3 text-text-muted *:w-25 *:whitespace-nowrap max-md:hidden"
+      >
+        <span>Locked for</span>
+        <span>Released over</span>
+      </p>
       <ul class="flex flex-col divide-y divide-border">
         <For each={holding()} keyed={(founder) => founder.id}>
           {(founder) => <OwnLock founder={founder()} />}
@@ -208,11 +228,11 @@ export function OwnLocks() {
 
 function OwnLock(props: LockProps) {
   const form = useLaunchForm();
-  const { lock, set } = createLockControl(() => props.founder);
+  const control = createLockControl(() => props.founder);
   const name = () => nameFor(props.founder);
   const whose = () => (name() === "You" ? "your tokens" : name());
   return (
-    <li class="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+    <li class="flex flex-wrap items-center gap-x-3 gap-y-2.5 py-3 last:pb-0 max-md:first:pt-0 md:first:pt-2">
       <span class="flex min-w-36 flex-1 items-center gap-3">
         <Avatar
           address={props.founder.address || form.issuer() || ""}
@@ -224,50 +244,52 @@ function OwnLock(props: LockProps) {
           <WalletName wallet={props.founder} />
         </span>
       </span>
-      <span class="flex w-full gap-2 md:w-auto">
-        <Select
-          value={choiceOf(lock())}
-          onValueChange={(choice) => choice && set(pick(lock(), String(choice)))}
-        >
-          <SelectTrigger aria-label={`Lock ${whose()} for`} class="flex-1 md:w-36 md:flex-none">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <For each={LOCK_CHOICES}>
-              {(length) => <SelectItem value={String(length)}>{lengthText(length)}</SelectItem>}
-            </For>
-            <SelectItem value={OTHER}>Other</SelectItem>
-          </SelectContent>
-        </Select>
-        <Show
-          when={choiceOf(lock()) !== "0"}
-          fallback={<span class="flex-1 md:w-41 md:flex-none" />}
-        >
-          <Select
-            value={String(lock().release)}
-            onValueChange={(release) => set({ ...lock(), release: Number(release) })}
-          >
-            <SelectTrigger
-              aria-label={`Then release ${whose()} over`}
-              class="flex-1 md:w-41 md:flex-none"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <For each={RELEASE_CHOICES}>
-                {(length) => <SelectItem value={String(length)}>{releaseText(length)}</SelectItem>}
-              </For>
-            </SelectContent>
-          </Select>
-        </Show>
-      </span>
-      <Show when={lock().other !== undefined}>
-        <OtherDays
-          founder={props.founder}
+      <span class="flex w-full items-start gap-3 md:w-auto">
+        <OwnDays
+          control={control}
+          part="days"
+          heading="Locked for"
           label={`Lock ${whose()} for, in days`}
-          class="md:ml-auto md:w-79"
         />
-      </Show>
+        <OwnDays
+          control={control}
+          part="release"
+          heading="Released over"
+          label={`Then release ${whose()} over, in days`}
+          disabled={control.lock().days === 0}
+        />
+      </span>
     </li>
+  );
+}
+
+function OwnDays(props: {
+  control: LockControl;
+  part: Part;
+  /** Above the field. */
+  heading: string;
+  /** What screen readers hear, with the name. */
+  label: string;
+  disabled?: boolean;
+}) {
+  const error = () => props.control.error(props.part);
+  return (
+    <Field
+      invalid={Boolean(error())}
+      disabled={props.disabled}
+      class="flex-1 gap-1 md:w-25 md:flex-none"
+    >
+      <span aria-hidden="true" class="text-text-muted md:hidden">
+        {props.heading}
+      </span>
+      <DaysInput
+        control={props.control}
+        part={props.part}
+        label={props.label}
+        disabled={props.disabled}
+        class="w-full"
+      />
+      <Show when={error()}>{(text) => <FieldError match>{text()}</FieldError>}</Show>
+    </Field>
   );
 }

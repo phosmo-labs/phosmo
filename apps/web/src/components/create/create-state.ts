@@ -65,7 +65,7 @@ import {
   reopenInvite,
 } from "~/lib/launch-service";
 import type { Picture } from "~/lib/picture";
-import type { Pair } from "~/lib/token";
+import type { LaunchType, Pair } from "~/lib/token";
 import { switchNetwork, walletState } from "~/lib/wallet";
 
 /** The network new tokens launch on. While there is one, nobody has to pick it. */
@@ -122,7 +122,8 @@ function focusField(field: string) {
   control.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
 }
 
-export function createLaunchForm() {
+/** `types` are the launch types the founder can pick from. */
+export function createLaunchForm(types: () => LaunchType[]) {
   const [draft, setDraft] = createStore<Draft>(emptyDraft());
   const [picture, setPicture] = createSignal<Picture | undefined>(undefined);
   const [invite, setInvite] = createSignal<Invite | undefined>(undefined);
@@ -147,7 +148,12 @@ export function createLaunchForm() {
   const cost = createMemo(() => launchCost(plan(), terms()));
   const score = createMemo(() => planScore(plan()));
   const tip = createMemo(() => (signing() ? undefined : scoreTip(plan())));
-  const errors = createMemo(() => draftErrors(draft, foundersTokens(plan()), issuer()));
+  /** The launch type: the one that is open, or among several the one that was picked. */
+  const type = () => {
+    const [first, ...others] = types();
+    return others.length === 0 ? first : types().find((open) => open === draft.type);
+  };
+  const errors = createMemo(() => draftErrors(draft, type(), foundersTokens(plan()), issuer()));
   /** The founders get more than the contract allows, so there is no such launch and no price. */
   const over = () => foundersTokens(plan()) > MAX_TOKENS;
   /** The currency the wallet has too little of. Over the founders' limit that comes first. */
@@ -421,6 +427,13 @@ export function createLaunchForm() {
       if (sent) void launchService.deleteInvite(sent.id);
     },
 
+    types,
+    type,
+    setType(next: LaunchType) {
+      setDraft((now) => {
+        now.type = next;
+      });
+    },
     /** Another pair token. An amount typed in the old one becomes the same share in the new one. */
     setPair(pair: Pair) {
       const { tokens } = plan().founders[0];

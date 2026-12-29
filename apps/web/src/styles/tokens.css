@@ -100,6 +100,10 @@
   --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
   --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
+  /* The two launches as light on a surface, never as text: as bright in both
+     themes, since the light theme's own shades turn muddy when they are thin. */
+  --signal-auction-glow: oklch(78% 0.13 303);
+  --signal-instant-glow: oklch(87% 0.18 118);
 
   /* Brushed metal: the hero plate and a token picture without an image
      (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
@@ -221,6 +225,8 @@
   --color-signal-locks: var(--signal-locks);
   --color-signal-auction: var(--signal-auction);
   --color-signal-instant: var(--signal-instant);
+  --color-signal-auction-glow: var(--signal-auction-glow);
+  --color-signal-instant-glow: var(--signal-instant-glow);
   --color-signal-support: var(--signal-support);
   /* A bar split into parts that rank nothing (where a token's trading fee
      goes): greys from the strongest to the faintest, in the parts' order. */

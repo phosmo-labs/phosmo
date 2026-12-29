@@ -327,6 +327,30 @@
     inset 0 0 0 1px color-mix(in oklab, currentcolor 34%, transparent);
 }
 
+/*
+ * Create's launch type: the picked button (`--segment-*` of a
+ * SegmentedControl) in its colour, and its light on the card around it.
+ * `--signal` is the colour and `--glow-at` where the button is, both set on
+ * the card. The light theme takes more of it, or it fades into the card.
+ */
+@utility signal-lit {
+  --signal-light: light-dark(
+    color-mix(in oklab, var(--signal) 34%, transparent),
+    color-mix(in oklab, var(--signal) 15%, transparent)
+  );
+  --segment-fill: light-dark(
+    color-mix(in oklab, var(--signal) 30%, var(--color-surface-raised)),
+    color-mix(in oklab, var(--signal) 18%, var(--color-surface-raised))
+  );
+  --segment-ring: color-mix(in oklab, currentcolor 45%, transparent);
+  background-image: radial-gradient(
+    circle 20rem at var(--glow-at),
+    var(--signal-light),
+    color-mix(in oklab, var(--signal-light) 45%, transparent) 40%,
+    transparent
+  );
+}
+
 /* The badge's tip: a trace of the same colour over its surface, so it is clear whose tip it is. */
 @utility signal-tip {
   background-image: linear-gradient(color-mix(in oklab, currentcolor 8%, transparent) 0 0);

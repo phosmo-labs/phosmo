@@ -60,6 +60,8 @@ What comes after the wallet can only be played. Add one of these to the address,
 | `/create?launch=rejected`      | Declined in the wallet                         |
 | `/create?launch=terms-changed` | The starting price moved in the meantime       |
 
+To see the launch type with a choice to make, open `/create?types=both`: neither type is picked, and an auction can be picked but not launched.
+
 ## Scripts
 
 Run them with `vp run <script>`, from here or from the root (`vp run @phosmo/web#<script>`).

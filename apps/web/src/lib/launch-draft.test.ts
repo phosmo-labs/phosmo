@@ -34,7 +34,7 @@ function filled(change?: (draft: Draft) => void): Draft {
 }
 
 const errorAt = (draft: Draft, field: string, tokens = 0, issuer?: string) =>
-  draftErrors(draft, tokens, issuer).find((error) => error.field === field)?.text;
+  draftErrors(draft, "instant", tokens, issuer).find((error) => error.field === field)?.text;
 
 describe("percent and tokens", () => {
   it("reads a percent of the supply as whole tokens", () => {
@@ -59,12 +59,23 @@ describe("percent and tokens", () => {
 
 describe("a new draft", () => {
   it("needs only a name and a ticker", () => {
-    expect(draftErrors(emptyDraft(), 0).map((error) => error.field)).toEqual(["name", "ticker"]);
-    expect(draftErrors(filled(), 0)).toEqual([]);
+    const fields = draftErrors(emptyDraft(), "instant", 0).map((error) => error.field);
+    expect(fields).toEqual(["name", "ticker"]);
+    expect(draftErrors(filled(), "instant", 0)).toEqual([]);
+  });
+
+  it("needs a launch type that can launch", () => {
+    expect(draftErrors(filled(), undefined, 0)).toEqual([
+      { field: "type", text: "Pick how your token launches" },
+    ]);
+    expect(draftErrors(filled(), "auction", 0)).toEqual([
+      { field: "type", text: "Auctions can't launch yet" },
+    ]);
   });
 
   it("is empty until something is typed", () => {
     expect(isEmptyDraft(emptyDraft())).toBe(true);
+    expect(isEmptyDraft({ ...emptyDraft(), type: "auction" })).toBe(true);
     expect(isEmptyDraft(filled())).toBe(false);
   });
 });
@@ -133,7 +144,7 @@ describe("links", () => {
       telegram: undefined,
       website: undefined,
     });
-    expect(draftErrors(draft, 0).map((error) => error.field)).toEqual(["website"]);
+    expect(draftErrors(draft, "instant", 0).map((error) => error.field)).toEqual(["website"]);
   });
 });
 
@@ -200,7 +211,7 @@ describe("undoing a removal", () => {
       setPool(d, "0.3");
     });
     expect(draft.name).toBe("Pocket Moon");
-    expect(draft.split).toEqual({ pool: "0.3", other: false });
+    expect(draft.split).toEqual({ pool: "0.3" });
     expect(draft.founders).toEqual(before.founders);
   });
 
@@ -217,13 +228,22 @@ describe("undoing a removal", () => {
 });
 
 describe("locks", () => {
-  it("takes 7 to 180 typed days, and only while there is something to lock", () => {
-    const typed = (other: string) => filled((d) => (d.founders[0].lock.other = other));
-    expect(errorAt(typed("6"), "lock-you", 1)).toBe("7 to 180 days");
-    expect(errorAt(typed("181"), "lock-you", 1)).toBe("7 to 180 days");
-    expect(errorAt(typed(""), "lock-you", 1)).toBe("7 to 180 days");
-    expect(errorAt(typed("7"), "lock-you", 1)).toBeUndefined();
-    expect(errorAt(typed("6"), "lock-you", 0)).toBeUndefined();
+  const typed = (days: number, release = 0) =>
+    filled((d) => (d.founders[0].lock = { days, release }));
+
+  it("are 7 to 180 days or none, and only count while there is something to lock", () => {
+    expect(errorAt(typed(6), "lock-you", 1)).toBe("7 to 180 days, or none");
+    expect(errorAt(typed(181), "lock-you", 1)).toBe("7 to 180 days, or none");
+    expect(errorAt(typed(0), "lock-you", 1)).toBeUndefined();
+    expect(errorAt(typed(7), "lock-you", 1)).toBeUndefined();
+    expect(errorAt(typed(6), "lock-you", 0)).toBeUndefined();
+  });
+
+  it("are released over 90 days at most", () => {
+    expect(errorAt(typed(30, 91), "release-you", 1)).toBe("90 days at most");
+    expect(errorAt(typed(30, 90), "release-you", 1)).toBeUndefined();
+    // Without a lock nothing is released.
+    expect(errorAt(typed(0, 91), "release-you", 1)).toBeUndefined();
   });
 
   it("gives every founder the lock they had when each gets their own", () => {
@@ -261,7 +281,7 @@ describe("the fee split", () => {
       for (let i = 0; i < 11; i++) addFounder(d, `0x${String(i).padStart(40, "1")}`, "");
     });
     expect(points(many).filter((part) => part > 0)).toHaveLength(10);
-    expect(draftErrors(many, 0)).toEqual([]);
+    expect(draftErrors(many, "instant", 0)).toEqual([]);
     setPart(many, many.founders[11].id, "0.01");
     expect(errorAt(many, "split")).toBe("10 wallets can get a part at most");
   });
@@ -280,12 +300,8 @@ describe("the fee split", () => {
   it("says when the parts, or the pool alone, are more than there is", () => {
     const parts = filled((d) => setPart(d, "you", "0.41"));
     expect(errorAt(parts, "split")).toBe("There is 0.4% to share out");
-    expect(
-      errorAt(
-        filled((d) => setPool(d, "0.5", true)),
-        "split",
-      ),
-    ).toBeTruthy();
+    const pool = filled((d) => setPool(d, "0.5"));
+    expect(errorAt(pool, "split")).toBeTruthy();
   });
 
   it("is equal again after the pool is picked, or once someone leaves", () => {
@@ -294,7 +310,7 @@ describe("the fee split", () => {
       setPart(d, "you", "0.1");
     });
     remove(draft, draft.founders[1].id);
-    expect(draft.split).toEqual({ pool: "0.2", other: false });
+    expect(draft.split).toEqual({ pool: "0.2" });
     setPart(draft, "you", "0.1");
     setPool(draft, "0.3");
     expect(points(draft)).toEqual([2_000]);

@@ -8,11 +8,16 @@ import { IconButton } from "~/components/ui/icon-button";
  * edge, or on a phone in the middle above the steppers' plus. It is quieter
  * than those keys, so its shape is smaller, but as easy to touch.
  */
-export function RowClose(props: { label: string; onClick: () => void }) {
+export function RowClose(props: {
+  label: string;
+  /** It takes the row out, so it turns red under the pointer. */
+  removes?: boolean;
+  onClick: () => void;
+}) {
   return (
     <IconButton
       label={props.label}
-      variant="ghost"
+      variant={props.removes ? "ghost-danger" : "ghost"}
       size="sm"
       class="self-center text-text-muted after:absolute after:-inset-0.5 max-md:mx-1 max-md:after:-inset-1.5"
       onClick={() => props.onClick()}

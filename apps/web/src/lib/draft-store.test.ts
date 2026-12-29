@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { deleteDraft, loadDraft, saveDraft, saveDraftPicture } from "./draft-store";
-import { addFounder, addWallet, emptyDraft } from "./launch-draft";
+import { addFounder, addWallet, type Draft, emptyDraft } from "./launch-draft";
 
 const IRIS = "0x2be0A7c5d84e2F9b1300000000000000000077D1";
 
@@ -12,10 +12,11 @@ afterEach(() => {
 
 describe("the saved draft", () => {
   it("comes back as it was, with its picture and its invite", () => {
-    const draft = { ...emptyDraft(), name: "Pocket Comet" };
+    const draft: Draft = { ...emptyDraft(), name: "Pocket Comet" };
     addFounder(draft, IRIS, "");
     addWallet(draft, IRIS);
-    draft.founders[0].lock.other = "45";
+    draft.founders[0].lock.days = 45;
+    draft.type = "auction";
     const picture = { src: "data:image/webp;base64,AAAA", color: "#8b6fe0" };
     expect(saveDraft(draft, "abc")).toBe(true);
     expect(saveDraftPicture(picture)).toBe(true);

@@ -38,6 +38,7 @@ import { pairDecimals, TOTAL_SUPPLY } from "~/lib/token";
 import { AddWallet } from "./add-wallet";
 import { useLaunchForm } from "./create-state";
 import { OwnLocks, SharedLock } from "./lock-fields";
+import { QuickPicks } from "./pick-row";
 import { RowClose } from "./row-close";
 import { WalletName } from "./wallet-name";
 import { aboutDollars, moneyText, nameFor, shareText } from "./words";
@@ -123,13 +124,15 @@ function Alone() {
   const percent = () => draft.unit === "percent";
   /** The buttons under the amount, in the unit it is typed in. */
   const picks = createMemo(() => [
-    "0",
-    ...(percent() ? SHARE_PICKS : roundAmounts(draft.pair, startCap())),
+    { value: "0", text: "None" },
+    ...(percent()
+      ? SHARE_PICKS.map((share) => ({ value: share, text: `${share}%` }))
+      : roundAmounts(draft.pair, startCap()).map((amount) => ({
+          value: amount,
+          text: formatAmount(amount, { compact: true }),
+        }))),
   ]);
-  const picked = () =>
-    you().tokens === 0
-      ? "0"
-      : (picks().find((pick) => Number(pick) === Number(draft.founders[0].amount)) ?? null);
+  const picked = () => (you().tokens === 0 ? "0" : String(Number(draft.founders[0].amount)));
   const invalid = () => Boolean(form.errorAt("shares") ?? form.short());
 
   return (
@@ -162,24 +165,12 @@ function Alone() {
             {(error) => <FieldError match>{error()}</FieldError>}
           </Show>
         </Field>
-        <SegmentedControl
-          aria-label={`Your tokens, a common ${percent() ? "share" : `amount in ${draft.pair}`}`}
-          class="w-full *:data-[slot=segmented-control-item]:px-1"
+        <QuickPicks
+          label={`Your tokens, usual ${percent() ? "shares" : `amounts in ${draft.pair}`}`}
+          choices={picks()}
           value={picked()}
-          onValueChange={(pick) => pick && setAmount(String(pick))}
-        >
-          <For each={picks()}>
-            {(pick) => (
-              <SegmentedControlItem value={pick}>
-                {pick === "0"
-                  ? "None"
-                  : percent()
-                    ? `${pick}%`
-                    : formatAmount(pick, { compact: true })}
-              </SegmentedControlItem>
-            )}
-          </For>
-        </SegmentedControl>
+          onPick={setAmount}
+        />
       </div>
       <NotEnough />
       <Show when={!form.over()}>
@@ -198,7 +189,9 @@ function Alone() {
         </p>
       </Show>
       <Show when={you().tokens > 0}>
-        <SharedLock founder={draft.founders[0]} />
+        <div class="border-t border-border pt-4 md:pt-5">
+          <SharedLock founder={draft.founders[0]} />
+        </div>
       </Show>
       <div class="border-t border-border pt-4">
         <AddCoFounder
@@ -246,26 +239,25 @@ function Team() {
         />
       </div>
       <Show when={total() > 0}>
-        <Show when={draft.sameLock} fallback={<OwnLocks />}>
-          <SharedLock founder={draft.founders[0]} />
-        </Show>
-      </Show>
-      <Show when={holding() > 1 || !draft.sameLock}>
-        <Field
-          orientation="horizontal"
-          class="items-center justify-between gap-4 border-t border-border pt-4"
-        >
-          <FieldContent>
-            <FieldLabel>Same lock for every founder</FieldLabel>
-            <Show when={!draft.sameLock}>
-              <FieldDescription>The shortest lock counts for the score</FieldDescription>
-            </Show>
-          </FieldContent>
-          <Switch
-            checked={draft.sameLock}
-            onCheckedChange={(same) => setDraft((now) => setSameLock(now, same))}
-          />
-        </Field>
+        <div class="flex flex-col gap-4 border-t border-border pt-4 md:pt-5">
+          <Show when={holding() > 1 || !draft.sameLock}>
+            <Field orientation="horizontal" class="justify-between gap-4">
+              <FieldContent>
+                <FieldLabel>Same lock for every founder</FieldLabel>
+                <Show when={!draft.sameLock}>
+                  <FieldDescription>The shortest lock counts for the score</FieldDescription>
+                </Show>
+              </FieldContent>
+              <Switch
+                checked={draft.sameLock}
+                onCheckedChange={(same) => setDraft((now) => setSameLock(now, same))}
+              />
+            </Field>
+          </Show>
+          <Show when={draft.sameLock} fallback={<OwnLocks />}>
+            <SharedLock founder={draft.founders[0]} />
+          </Show>
+        </div>
       </Show>
     </>
   );
@@ -308,7 +300,11 @@ function FounderRow(props: { founder: DraftFounder; full: boolean; invalid: bool
         class="max-md:order-1"
       />
       <Show when={!isYou()} fallback={<span class="w-8 max-md:hidden" />}>
-        <RowClose label={`Remove ${name()}`} onClick={() => form.removeWallet(props.founder.id)} />
+        <RowClose
+          removes
+          label={`Remove ${name()}`}
+          onClick={() => form.removeWallet(props.founder.id)}
+        />
       </Show>
     </li>
   );

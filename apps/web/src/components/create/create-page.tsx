@@ -1,22 +1,24 @@
 import { Meta, Title } from "@solidjs/meta";
+import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { createSignal, Loading, Match, Show, Switch } from "solid-js";
 
 import { BackArrow, BackLink } from "~/components/app/back-link";
 import { sideCard, stickyColumn } from "~/components/token/section-card";
 import { TradeBarFrame } from "~/components/token/trade-bar";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
 import { Skeleton } from "~/components/ui/skeleton";
+import { launchTypes } from "~/lib/features";
 import { formatTimeAgo } from "~/lib/format";
 
 import { ActionPlace, CreateConnectDialog } from "./action-button";
@@ -75,7 +77,8 @@ function PageTitle(props: { children: JSX.Element; note?: JSX.Element }) {
 
 /** Mounts once what the contract asks for is known. */
 function Create() {
-  const form = createLaunchForm();
+  const location = useLocation();
+  const form = createLaunchForm(() => launchTypes(location.search));
   return (
     <LaunchFormContext value={form}>
       <Switch fallback={<FormStage />}>
@@ -189,25 +192,23 @@ function DraftNote() {
         >
           Start over
         </Button>
-        <Dialog open={asking()} onOpenChange={setAsking}>
-          <DialogContent initialFocus="[data-safe]">
-            <DialogHeader>
-              <DialogTitle>Start over?</DialogTitle>
-              <DialogDescription>
+        <AlertDialog open={asking()} onOpenChange={setAsking}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Start over?</AlertDialogTitle>
+              <AlertDialogDescription>
                 This deletes your draft {form.plan().name ? `of ${form.plan().name} ` : ""}from this
                 browser, picture and text included. You can't get it back.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose variant="danger" onClick={() => form.startOver()}>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose>Keep it</AlertDialogClose>
+              <AlertDialogClose value="confirm" variant="danger" onClick={() => form.startOver()}>
                 Delete draft
-              </DialogClose>
-              <DialogClose variant="secondary" data-safe>
-                Keep it
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+              </AlertDialogClose>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </Show>
   );
@@ -222,10 +223,10 @@ function CreateSkeleton() {
       </p>
       <div aria-busy="true" class={columns}>
         <div class={formColumn}>
-          <Skeleton class="h-104 rounded-2xl md:h-84" />
-          <Skeleton class="h-30.5 rounded-2xl md:h-22.5" />
-          <Skeleton class="h-76 rounded-2xl" />
-          <Skeleton class="h-64 rounded-2xl" />
+          <Skeleton class="h-130 rounded-2xl md:h-85" />
+          <Skeleton class="h-38 rounded-2xl md:h-22.5" />
+          <Skeleton class="h-81.5 rounded-2xl md:h-77.5" />
+          <Skeleton class="h-76.5 rounded-2xl md:h-71.5" />
         </div>
         <div class={summaryColumn}>
           <Skeleton class="mb-5.5 h-31.5 rounded-2xl" />

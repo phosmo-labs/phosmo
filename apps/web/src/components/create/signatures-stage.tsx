@@ -6,6 +6,15 @@ import { createSignal, flush, For, Show } from "solid-js";
 import { rows, SectionCard, sideCard, stickyColumn } from "~/components/token/section-card";
 import { Address } from "~/components/ui/address";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -208,6 +217,10 @@ function ChangeTerms(props: { invite: Invite }) {
   const form = useLaunchForm();
   const [asking, setAsking] = createSignal(false);
   const signed = () => props.invite.signed.length;
+  /** Rejects when it couldn't be saved, so the question stays open. */
+  const change = async () => {
+    if (!(await form.changeTerms())) throw new Error("The invite wasn't saved");
+  };
   return (
     <>
       <Button
@@ -222,26 +235,24 @@ function ChangeTerms(props: { invite: Invite }) {
       >
         Change terms
       </Button>
-      <Dialog open={asking()} onOpenChange={setAsking}>
-        <DialogContent initialFocus="[data-safe]">
-          <DialogHeader>
-            <DialogTitle>Change the signed terms?</DialogTitle>
-            <DialogDescription>
+      <AlertDialog open={asking()} onOpenChange={setAsking}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Change the signed terms?</AlertDialogTitle>
+            <AlertDialogDescription>
               {signed() === 1 ? "The signature stops" : `All ${signed()} signatures stop`} counting,
               and your {form.coFounders() === 1 ? "co-founder has" : "co-founders have"} to sign the
               new terms.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="danger" onClick={() => form.changeTerms().then(() => {})}>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose>Keep them</AlertDialogClose>
+            <AlertDialogClose value="confirm" variant="danger" action={change}>
               Change terms
-            </Button>
-            <DialogClose variant="secondary" data-safe>
-              Keep them
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogClose>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

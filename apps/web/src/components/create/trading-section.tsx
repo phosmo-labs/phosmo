@@ -7,19 +7,13 @@ import { SplitBar, SplitSwatch } from "~/components/token/split-bar";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "~/components/ui/field";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "~/components/ui/field";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Switch as SwitchInput } from "~/components/ui/switch";
+import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
 import {
   addWallet,
-  isPoolChoice,
   PART_DECIMALS,
   percentFromPoints,
   POOL_CHOICES,
@@ -34,6 +28,7 @@ import { type Pair, TRADING_FEE } from "~/lib/token";
 
 import { AddWallet } from "./add-wallet";
 import { useLaunchForm } from "./create-state";
+import { figureField, PickRow, selectAll } from "./pick-row";
 import { RowClose, rowCloseGap } from "./row-close";
 import { WalletName } from "./wallet-name";
 import { nameFor, partText } from "./words";
@@ -44,7 +39,6 @@ import { nameFor, partText } from "./words";
 
 const POOL = "pool";
 const PHOSMO = "phosmo";
-const OTHER = "other";
 
 type Wallet = { id: string; address: string };
 
@@ -209,11 +203,9 @@ function ChangeSplit() {
   const { draft, setDraft } = form;
   const split = createMemo(() => splitOf(draft));
   const alone = () => draft.founders.length + draft.wallets.length === 1;
-  const poolChoice = () => {
-    if (draft.split.other) return OTHER;
-    const pool = percentFromPoints(split().pool);
-    return isPoolChoice(pool) ? pool : null;
-  };
+  /** As typed, or what the typed parts leave. */
+  const pool = () => (draft.split.parts ? percentFromPoints(split().pool) : draft.split.pool);
+  const pickPool = (percent: string) => setDraft((now) => setPool(now, percent));
   const wallets = () => [
     ...draft.founders.map(({ id, address }, i) => ({
       id,
@@ -225,40 +217,22 @@ function ChangeSplit() {
   const pointsOf = (id: string) => split().parts.find((part) => part.id === id)?.points ?? 0;
   return (
     <div data-field="split" class="flex flex-col gap-3.5">
-      <Field invalid={Boolean(form.errorAt("split"))}>
-        <FieldLabel>Goes back into the pool</FieldLabel>
-        <SegmentedControl
-          class="w-full *:data-[slot=segmented-control-item]:px-1"
-          value={poolChoice()}
-          onValueChange={(pool) => {
-            if (!pool) return;
-            const now = percentFromPoints(split().pool);
-            setDraft((next) =>
-              pool === OTHER ? setPool(next, now, true) : setPool(next, String(pool)),
-            );
-          }}
-        >
-          <For each={POOL_CHOICES}>
-            {(pool) => (
-              <SegmentedControlItem value={pool}>
-                {pool === "0" ? "None" : `${pool}%`}
-              </SegmentedControlItem>
-            )}
-          </For>
-          <SegmentedControlItem value={OTHER}>Other</SegmentedControlItem>
-        </SegmentedControl>
-        <Show when={form.errorAt("split")}>
-          {(error) => <FieldError match>{error()}</FieldError>}
-        </Show>
-      </Field>
-      <Show when={draft.split.other}>
-        <PercentInput
-          label="Goes back into the pool, in percent of a trade"
-          value={draft.split.pool}
-          onChange={(text) => setDraft((now) => setPool(now, text, true))}
-          class="w-40"
-        />
-      </Show>
+      <PickRow
+        label="Goes back into the pool"
+        unit="percent of a trade"
+        error={form.errorAt("split")}
+        picks={{
+          label: "Goes back into the pool, usual parts",
+          choices: POOL_CHOICES.map((value) => ({
+            value,
+            text: value === "0" ? "None" : `${value}%`,
+          })),
+          value: String(Number(pool())),
+          onPick: pickPool,
+        }}
+      >
+        <PercentInput value={pool()} onChange={pickPool} />
+      </PickRow>
       <ul class="flex flex-col divide-y divide-border">
         <For each={wallets()} keyed={(wallet) => wallet.id}>
           {(wallet) => (
@@ -297,7 +271,6 @@ function ChangeSplit() {
                     draft.split.parts?.[wallet().id] ?? percentFromPoints(pointsOf(wallet().id))
                   }
                   onChange={(text) => form.setPart(wallet().id, text)}
-                  class="w-24 md:w-26"
                 />
                 <Show
                   when={draft.wallets.some((other) => other.id === wallet().id)}
@@ -308,6 +281,7 @@ function ChangeSplit() {
                   }
                 >
                   <RowClose
+                    removes
                     label={`Remove ${nameFor(wallet())}`}
                     onClick={() => form.removeWallet(wallet().id)}
                   />
@@ -334,10 +308,10 @@ function ChangeSplit() {
 }
 
 function PercentInput(props: {
-  label: string;
+  /** Without one, the field's own label names it. */
+  label?: string;
   value: string;
   onChange: (text: string) => void;
-  class?: string;
 }) {
   return (
     <AmountInput
@@ -345,8 +319,9 @@ function PercentInput(props: {
       value={props.value}
       onValueChange={(text) => props.onChange(text)}
       decimals={PART_DECIMALS}
-      symbol="%"
-      class={props.class}
+      symbol={<span class="font-normal text-text-muted">%</span>}
+      onFocus={selectAll}
+      class={cn(figureField, "max-md:w-24")}
     />
   );
 }
