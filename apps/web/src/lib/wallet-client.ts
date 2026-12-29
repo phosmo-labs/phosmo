@@ -14,6 +14,7 @@ import {
   hydrate,
   injected,
   reconnect,
+  switchChain,
   watchConnection,
   watchConnectors,
 } from "@wagmi/core";
@@ -41,7 +42,9 @@ export type WalletConnection = {
 };
 
 /** `busy`: the wallet already shows a request and takes no second one. */
-export type ConnectResult = "connected" | "rejected" | "busy" | "failed";
+type Refusal = "rejected" | "busy" | "failed";
+export type ConnectResult = "connected" | Refusal;
+export type SwitchResult = "switched" | Refusal;
 
 type WalletEvents = {
   onConnection: (connection: WalletConnection | null) => void;
@@ -60,6 +63,13 @@ const REQUEST_ALREADY_OPEN = -32002;
 /** How long a remembered wallet may take to announce itself, then to answer. */
 const ANNOUNCE_MS = 1000;
 const ANSWER_MS = 4000;
+
+function refusalOf(error: unknown): Refusal {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === USER_REJECTED) return "rejected";
+  if (code === REQUEST_ALREADY_OPEN) return "busy";
+  return "failed";
+}
 
 const wait = (ms: number) => new Promise<undefined>((resolve) => setTimeout(resolve, ms));
 
@@ -152,10 +162,16 @@ export async function createWalletClient(events: WalletEvents) {
         return "connected";
       } catch (error) {
         if (error instanceof ConnectorAlreadyConnectedError) return "connected";
-        const code = (error as { code?: unknown } | null)?.code;
-        if (code === USER_REJECTED) return "rejected";
-        if (code === REQUEST_ALREADY_OPEN) return "busy";
-        return "failed";
+        return refusalOf(error);
+      }
+    },
+    /** Asks the wallet to move to one of our networks, and to add it if it doesn't know it. */
+    async switchTo(chainId: ChainId): Promise<SwitchResult> {
+      try {
+        await switchChain(config, { chainId });
+        return "switched";
+      } catch (error) {
+        return refusalOf(error);
       }
     },
     /**

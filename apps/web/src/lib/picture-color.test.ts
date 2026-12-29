@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { colorFromHue, pictureInk } from "./picture-color";
+import { colorFromHue, colorFromPixels, pictureInk } from "./picture-color";
 
 describe("pictureInk", () => {
   test("dark keeps the picture colour; light darkens it and keeps its hue", () => {
@@ -24,5 +24,35 @@ describe("colorFromHue", () => {
     expect(colorFromHue(300)).toMatch(/^#[\da-f]{6}$/);
     expect(colorFromHue(300)).not.toBe(colorFromHue(140));
     expect(colorFromHue(0)).toBe(colorFromHue(360));
+  });
+});
+
+describe("colorFromPixels", () => {
+  /** That many pixels of each colour, as a canvas would give them. */
+  const pixels = (...parts: [count: number, hex: string, alpha?: number][]) =>
+    parts.flatMap(([count, hex, alpha = 255]) =>
+      Array.from({ length: count }, () => [
+        ...[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)),
+        alpha,
+      ]).flat(),
+    );
+
+  test("takes the vivid subject, not the dull background around it", () => {
+    expect(colorFromPixels(pixels([700, "#20242b"], [300, "#8b6fe0"]))).toMatch(/^#8.6.d/);
+  });
+
+  test("keeps to a lightness that shows in both themes", () => {
+    expect(colorFromPixels(pixels([10, "#000060"]))).toBe(colorFromPixels(pixels([20, "#000060"])));
+    expect(colorFromPixels(pixels([10, "#ffffff"]))).toBe("#cecece");
+    expect(colorFromPixels(pixels([10, "#000000"]))).toBe("#808080");
+  });
+
+  test("ignores what is see-through", () => {
+    const color = colorFromPixels(pixels([500, "#ff0000", 0], [10, "#2fbf71"]));
+    expect(color).toMatch(/^#[23]/);
+  });
+
+  test("has an answer for an empty picture", () => {
+    expect(colorFromPixels([])).toMatch(/^#[\da-f]{6}$/);
   });
 });

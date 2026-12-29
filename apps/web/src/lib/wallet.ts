@@ -19,10 +19,17 @@
 import { getRequestEvent, isServer, parseCookieHeader, serializeCookie } from "@solidjs/web";
 import { createSignal } from "solid-js";
 
+import type { ChainId } from "./chains";
 import { safeStorage } from "./safe-storage";
-import type { ConnectResult, WalletClient, WalletConnection, WalletOption } from "./wallet-client";
+import type {
+  ConnectResult,
+  SwitchResult,
+  WalletClient,
+  WalletConnection,
+  WalletOption,
+} from "./wallet-client";
 
-export type { ConnectResult, WalletConnection, WalletOption };
+export type { ConnectResult, SwitchResult, WalletConnection, WalletOption };
 
 type WalletState =
   | { status: "disconnected" }
@@ -153,6 +160,15 @@ export async function findWallets(): Promise<void> {
 export async function connectWallet(uid: string): Promise<ConnectResult> {
   try {
     return await (await loadClient()).connect(uid);
+  } catch {
+    return "failed";
+  }
+}
+
+/** Asks the connected wallet to move to a network. Sends nothing. Settles once the visitor has answered. */
+export async function switchNetwork(chainId: ChainId): Promise<SwitchResult> {
+  try {
+    return await (await loadClient()).switchTo(chainId);
   } catch {
     return "failed";
   }

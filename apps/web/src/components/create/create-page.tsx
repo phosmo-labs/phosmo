@@ -1,0 +1,218 @@
+import { Meta, Title } from "@solidjs/meta";
+import { createSignal, Loading, Match, Show, Switch } from "solid-js";
+
+import { sideCard } from "~/components/token/section-card";
+import { TradeBarFrame } from "~/components/token/trade-bar";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Skeleton } from "~/components/ui/skeleton";
+import { formatTimeAgo } from "~/lib/format";
+
+import { ActionPlace, CreateConnectDialog } from "./action-button";
+import { createLaunchForm, LaunchFormContext, useLaunchForm } from "./create-state";
+import { FoundersSection } from "./founders-section";
+import { LastLook } from "./last-look";
+import { Launched } from "./launched";
+import { FormBar } from "./phone-bar";
+import { SignaturesStage } from "./signatures-stage";
+import { CostRows, NotLiveNote, Preview, ScoreCard } from "./summary";
+import { TokenSection } from "./token-section";
+import { TradingSection } from "./trading-section";
+import { coFoundersText } from "./words";
+
+// Launching a token, `/create` (docs/design/app-structure.md, "Create"): one
+// page with the form on the left and what it comes to beside it, a last look,
+// then the wallet. A launch with co-founders has a second page in between,
+// where their signatures come in. Only instant launches for now: auctions
+// open later, and their choice will stand first on the page, since it changes
+// how founders get their tokens.
+
+export function CreatePage() {
+  return (
+    <main class="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-5 px-4 pt-5 roomy md:px-6 md:pt-8 lg:gap-6 lg:pb-16">
+      <Title>Launch a token - Phosmo</Title>
+      <Meta
+        name="description"
+        content="Launch a community token on Monad. Its pool is locked for good, and it trades from its first block."
+      />
+      <Loading
+        fallback={
+          <>
+            <h1 class={pageTitle}>Launch a token</h1>
+            <CreateSkeleton />
+          </>
+        }
+      >
+        <Create />
+      </Loading>
+    </main>
+  );
+}
+
+const pageTitle = "text-2xl font-semibold break-words md:text-3xl";
+
+/** Mounts once what the contract asks for is known. */
+function Create() {
+  const form = createLaunchForm();
+  return (
+    <LaunchFormContext value={form}>
+      <Switch fallback={<FormStage />}>
+        <Match when={form.launched()}>{(token) => <Launched token={token()} />}</Match>
+        <Match when={form.restoring()}>
+          <h1 class={pageTitle}>Launch a token</h1>
+          <CreateSkeleton />
+        </Match>
+        <Match when={form.signing()}>
+          {(invite) => (
+            <>
+              <div class={headLine}>
+                <h1 class={pageTitle}>Launch {invite().plan.name}</h1>
+                <p role="status" class="text-sm text-text-muted">
+                  {
+                    {
+                      waiting: `Waiting for ${coFoundersText(form.coFounders())}`,
+                      signed: "Everyone has signed",
+                      expired: "The signatures expired",
+                    }[form.signatures() ?? "waiting"]
+                  }
+                </p>
+              </div>
+              <SignaturesStage invite={invite()} />
+            </>
+          )}
+        </Match>
+      </Switch>
+      <LastLook />
+      <CreateConnectDialog />
+    </LaunchFormContext>
+  );
+}
+
+const headLine = "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1";
+/** The form, and what it comes to beside it from 1024px. */
+const columns = "grid gap-4 max-lg:pb-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6";
+const formColumn = "flex min-w-0 flex-col gap-4 md:gap-5";
+const summaryColumn = "flex min-w-0 flex-col gap-4 max-lg:hidden";
+
+function FormStage() {
+  return (
+    <>
+      <div class={headLine}>
+        <h1 class={pageTitle}>Launch a token</h1>
+        <DraftNote />
+      </div>
+      <div class={columns}>
+        <div class={formColumn}>
+          <TokenSection />
+          <FoundersSection />
+          <TradingSection />
+        </div>
+        <aside aria-label="Preview, cost and score" class={summaryColumn}>
+          <div class="flex flex-col gap-2">
+            <p class="text-sm text-text-muted">On Discover</p>
+            <Preview />
+          </div>
+          <Card class={sideCard}>
+            <div class="flex flex-col gap-4 px-(--card-inset)">
+              <CostRows />
+              <div class="flex flex-col gap-3">
+                <ActionPlace />
+                <NotLiveNote class="text-xs" />
+              </div>
+            </div>
+          </Card>
+          <ScoreCard />
+        </aside>
+      </div>
+      <FormBar />
+    </>
+  );
+}
+
+/** Whether the draft is kept, and the way to be rid of it. */
+function DraftNote() {
+  const form = useLaunchForm();
+  const [asking, setAsking] = createSignal(false);
+  const text = () => {
+    const kept = form.kept();
+    switch (kept?.how) {
+      case "returned":
+        return `Your draft from ${formatTimeAgo(Date.now() - kept.at, true)}`;
+      case "lost":
+        return "This browser doesn't keep drafts";
+      default:
+        return "Saved in this browser";
+    }
+  };
+  return (
+    <Show when={!form.blank()}>
+      <div class="flex items-baseline gap-2 text-sm text-text-muted">
+        <span role="status">{text()}</span>
+        <Button
+          variant="link"
+          size="sm"
+          aria-haspopup="dialog"
+          class="text-text underline decoration-border-strong underline-offset-4 not-unavailable:hover:decoration-current"
+          onClick={() => setAsking(true)}
+        >
+          Start over
+        </Button>
+        <Dialog open={asking()} onOpenChange={setAsking}>
+          <DialogContent initialFocus="[data-safe]">
+            <DialogHeader>
+              <DialogTitle>Start over?</DialogTitle>
+              <DialogDescription>
+                This deletes your draft {form.plan().name ? `of ${form.plan().name} ` : ""}from this
+                browser, picture and text included. You can't get it back.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose variant="danger" onClick={() => form.startOver()}>
+                Delete draft
+              </DialogClose>
+              <DialogClose variant="secondary" data-safe>
+                Keep it
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </Show>
+  );
+}
+
+/** The page at its real size, while it waits for the starting price or for the draft's invite. */
+function CreateSkeleton() {
+  return (
+    <>
+      <p role="status" class="sr-only">
+        Loading
+      </p>
+      <div aria-busy="true" class={columns}>
+        <div class={formColumn}>
+          <Skeleton class="h-104 rounded-2xl md:h-84" />
+          <Skeleton class="h-76 rounded-2xl" />
+          <Skeleton class="h-64 rounded-2xl" />
+        </div>
+        <div class={summaryColumn}>
+          <Skeleton class="mt-7 h-31.5 rounded-2xl" />
+          <Skeleton class="h-48 rounded-2xl" />
+          <Skeleton class="h-60 rounded-2xl" />
+        </div>
+      </div>
+      <TradeBarFrame>
+        <Skeleton class="h-10 w-32 rounded-lg" />
+        <Skeleton class="h-10 w-28 rounded-lg" />
+      </TradeBarFrame>
+    </>
+  );
+}

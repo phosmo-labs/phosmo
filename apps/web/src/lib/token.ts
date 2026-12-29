@@ -90,14 +90,26 @@ export type AuctionToken = {
   launchesAt: string;
 };
 
-/** Every founder's share is locked for some time after launch. */
-export function foundersLocked(token: { founders: Pick<Founder, "lockDays">[] }): boolean {
-  return token.founders.length > 0 && token.founders.every((founder) => founder.lockDays > 0);
+type Locks = {
+  /** With the share where it is known: a founder without tokens has nothing to lock. */
+  founders: (Pick<Founder, "lockDays"> & { share?: number })[];
+};
+
+/** Every founder who holds tokens has them locked for some time after launch, and at least one does. */
+export function foundersLocked({ founders }: Locks): boolean {
+  return (
+    founders.some((founder) => founder.lockDays > 0) &&
+    founders.every((founder) => founder.lockDays > 0 || founder.share === 0)
+  );
 }
 
 /** The shortest lock among the founders, in days: what the lock signal's tip names. */
-export function shortestLock(token: { founders: Pick<Founder, "lockDays">[] }): number {
-  return Math.min(...token.founders.map((founder) => founder.lockDays));
+export function shortestLock({ founders }: Locks): number {
+  return Math.min(
+    ...founders
+      .filter((founder) => founder.lockDays > 0 || founder.share !== 0)
+      .map((founder) => founder.lockDays),
+  );
 }
 
 /**
@@ -140,7 +152,7 @@ export function tokenFromParams(params: {
  */
 export const allTokensHref = "/tokens";
 
-/** Where launching a token starts. Not built yet, so this lands on the 404 page. */
+/** Where launching a token starts (src/routes/create). */
 export const launchHref = "/create";
 
 /** The page that explains the score, which a card's score links to. */
@@ -216,6 +228,9 @@ export type Holder = {
   share: number;
 };
 
+/** Where a token's founders can be found, as whole URLs. */
+export type TokenLinks = { x?: string; telegram?: string; website?: string };
+
 /** A launched token with everything its page shows but the chart (`TokenChart`). */
 export type TokenDetails = Omit<Token, "founders"> & {
   state: "launched";
@@ -249,7 +264,7 @@ export type TokenDetails = Omit<Token, "founders"> & {
   about: string[];
   /** Times the text changed since launch. */
   edits: number;
-  links: { x?: string; website?: string };
+  links: TokenLinks;
   contracts: {
     pool: string;
     poolLock: string;

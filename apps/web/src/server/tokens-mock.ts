@@ -1,8 +1,9 @@
 // Mock tokens for Discover and the token page until the indexer exists: the
 // tokens of the Figma designs, launched, in their auction and after one that missed
 // its minimum. Times are offsets from the request, so ages and clocks stay
-// live however long the dev server runs. Only src/lib/tokens.ts imports this;
-// the indexer replaces it. apps/web/README.md says how to open each state.
+// live however long the dev server runs. Only src/lib/tokens.ts and
+// launch-queries.ts import this; the indexer replaces it. apps/web/README.md
+// says how to open each state.
 
 import "server-only";
 import { auctionBonus, FULL_SUPPORT, scoreFactors, scoreFrom } from "~/lib/score-factors";
@@ -30,6 +31,7 @@ import {
   type TokenDetails,
   type TokenFilter,
   type TokenFounder,
+  type TokenLinks,
   type TokenPage,
   type TokenSortKey,
   TOKEN_DECIMALS,
@@ -98,7 +100,7 @@ type MockPage = {
   teamFee?: number;
   about?: string[];
   edits?: number;
-  links?: { x?: string; website?: string };
+  links?: TokenLinks;
 };
 
 type MockToken = {
@@ -166,7 +168,11 @@ const tokens: MockToken[] = [
         "Every drop is posted with photos, so you can see what the fees paid for.",
       ],
       edits: 2,
-      links: { x: "https://example.com/x/fernling", website: "https://example.com/fernling" },
+      links: {
+        x: "https://example.com/x/fernling",
+        telegram: "https://example.com/telegram/fernling",
+        website: "https://example.com/fernling",
+      },
     },
   },
   {
@@ -447,7 +453,7 @@ type MockAuction = {
   founders: (MockFounder & { bid: number; share: number })[];
   releaseDays: number;
   about?: string[];
-  links?: { x?: string; website?: string };
+  links?: TokenLinks;
   /** What any connected wallet has bid; none shows the bid form. */
   walletBid?: { amount: number; spent: number; tokens: number; maxCap?: number };
   /** Auction length and time left, in ms. */
@@ -788,6 +794,12 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
     )
     .sort(order);
   return { tokens: matches.slice(0, limit), total: matches.length };
+}
+
+/** Launched tokens with this name, however it is written. */
+export function countNamed(name: string): number {
+  const wanted = name.trim().toLowerCase();
+  return tokens.filter((mock) => mock.name.toLowerCase() === wanted).length;
 }
 
 /** The most traded tokens of the last 24 hours, for the lane when auctions are off. */
