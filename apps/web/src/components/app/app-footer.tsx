@@ -28,9 +28,9 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: "Learn",
     links: [
-      { href: "/how-it-works", label: "How it works" },
+      { href: paths["how-it-works"](), label: "How it works" },
       { href: scoreHref, label: "How the score works" },
-      { href: "/fees", label: "Fees" },
+      { href: paths.fees(), label: "Fees" },
     ],
   },
   {

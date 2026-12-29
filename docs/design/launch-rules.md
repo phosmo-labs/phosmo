@@ -88,6 +88,8 @@ The full path was simulated on both networks' live state with `eth_simulateV1`, 
 
 The auction's screen already shows the founders' cap (`FOUNDERS_CAP` in `apps/web/src/lib/token.ts`), so when it changes here, change it there too.
 
+How it works and Fees show most of these values, the launch fee and the lock's lengths. The ones no other page needs are in `apps/web/src/lib/launch-rules.ts`.
+
 ### Score
 
 How the score is put together was decided 27 December 2026; the numbers are values to test. They live in `apps/web/src/lib/score-factors.ts`, so when one changes here, change it there too.
