@@ -86,8 +86,8 @@ export function testDetails(change: Partial<TokenDetails> = {}): TokenDetails {
     auction: { minutes: 30, bidders: 212, largest: 0.04 },
     factors: [
       { key: "locks", points: 30, max: 45 },
-      { key: "share", points: 20, max: 30 },
-      { key: "support", points: 15, max: 15 },
+      { key: "share", points: 23, max: 30 },
+      { key: "support", points: 12, max: 15 },
       { key: "declared", points: 10, max: 10 },
     ],
     bonus: 9,
@@ -171,7 +171,7 @@ export function testAuctionDetails(change: Partial<AuctionDetails> = {}): Auctio
     factors: [
       { key: "locks", points: 18, max: 45 },
       { key: "share", points: 23, max: 30 },
-      { key: "support", points: 15, max: 15 },
+      { key: "support", points: 12, max: 15 },
       { key: "declared", points: 10, max: 10 },
     ],
     bonus: 8,

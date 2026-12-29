@@ -147,12 +147,19 @@ describe("the score", () => {
     (draft: Draft) =>
       void (draft.founders[0].lock = { days, release });
 
-  it("is 55 without founder tokens: nothing to lock, and no cap", () => {
-    expect(planScore(plan("")).factors.map((factor) => factor.points)).toEqual([0, 30, 15, 10]);
-    expect(score("")).toBe(55);
+  it("is 52 without founder tokens: nothing to lock, and no cap", () => {
+    expect(planScore(plan("")).factors.map((factor) => factor.points)).toEqual([0, 30, 12, 10]);
+    expect(score("")).toBe(52);
   });
 
-  it("can reach 100", () => expect(score("1", lock(180))).toBe(100));
+  it("can reach 100, if the founders earn nothing from trades", () => {
+    expect(score("1", lock(180))).toBe(97);
+    const noEarnings = (draft: Draft) => {
+      lock(180)(draft);
+      draft.earn = false;
+    };
+    expect(score("1", noEarnings)).toBe(100);
+  });
 
   it("counts a lock's cliff and half of its release", () => {
     expect(planScore(plan("2", lock(90, 60))).factors[0].points).toBe(35);
@@ -165,7 +172,7 @@ describe("the score", () => {
 
   it("stops at 49 without a lock", () => {
     expect(score("2", lock(0))).toBe(49);
-    expect(score("20", lock(0))).toBe(25);
+    expect(score("20", lock(0))).toBe(22);
   });
 
   it("takes points for a large share, up to all of them at 20%", () => {
@@ -181,14 +188,14 @@ describe("the score", () => {
       d.founders[1].amount = amount;
       d.founders[1].lock = { days: 0, release: 0 };
     };
-    expect(score("2", two(""))).toBe(100);
+    expect(score("2", two(""))).toBe(97);
     expect(score("2", two("1"))).toBe(49);
   });
 
-  it("gives the pool's points up to half of what can be shared out", () => {
+  it("gives more for every step the pool gets", () => {
     const support = (pool: string) =>
-      planScore(plan("", (d) => setPool(d, pool))).factors[2].points;
-    expect([support("0"), support("0.1"), support("0.2"), support("0.3")]).toEqual([0, 8, 15, 15]);
+      planScore(plan("", (d) => setPool(d, pool, pool === "0.4"))).factors[2].points;
+    expect(["0", "0.1", "0.2", "0.3", "0.4"].map(support)).toEqual([0, 6, 12, 14, 15]);
   });
 });
 
@@ -197,16 +204,21 @@ describe("the score's tip", () => {
     expect(scoreTip(plan(""))).toEqual({ kind: "buy", gain: 45 });
   });
 
-  it("suggests a lock, then a longer one, then the pool, then nothing", () => {
+  it("suggests a lock, then a longer one, then the pool, then giving up earnings", () => {
     const lock = (days: number) => (d: Draft) => void (d.founders[0].lock = { days, release: 0 });
-    expect(scoreTip(plan("2", lock(0)))).toMatchObject({ kind: "lock", days: 90, gain: 36 });
+    expect(scoreTip(plan("2", lock(0)))).toMatchObject({ kind: "lock", days: 90, gain: 33 });
     expect(scoreTip(plan("2", lock(90)))).toMatchObject({ kind: "lock", days: 180, gain: 15 });
     const noPool = plan("2", (d) => {
       lock(180)(d);
       setPool(d, "0");
     });
-    expect(scoreTip(noPool)).toEqual({ kind: "pool", gain: 15 });
-    expect(scoreTip(plan("2", lock(180)))).toBeUndefined();
+    expect(scoreTip(noPool)).toEqual({ kind: "pool", gain: 12 });
+    expect(scoreTip(plan("2", lock(180)))).toEqual({ kind: "earnings", gain: 3 });
+    const noEarnings = plan("2", (d) => {
+      lock(180)(d);
+      d.earn = false;
+    });
+    expect(scoreTip(noEarnings)).toBeUndefined();
   });
 
   it("names the one founder it is about", () => {

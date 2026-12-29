@@ -7,7 +7,7 @@ import { Card } from "~/components/ui/card";
 import { ScoreBar, scoreFills, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { cn } from "~/lib/cn";
 import { MAX_TOKENS } from "~/lib/launch-draft";
-import { capAfter, dollars, foundersTokens } from "~/lib/launch-plan";
+import { capAfter, dollars, foundersTokens, type ScoreTip } from "~/lib/launch-plan";
 import { launchesAreLive } from "~/lib/launch-service";
 import { scoreFactors } from "~/lib/score-factors";
 import { TOTAL_SUPPLY, type Token } from "~/lib/token";
@@ -200,6 +200,8 @@ function Tip() {
         return "Buy and lock some of the supply";
       case "pool":
         return "Give the pool 0.2% of trades";
+      case "earnings":
+        return "Give the pool all you'd earn";
       case "lock": {
         if (!tip.only) return `Lock for ${tip.days} days`;
         const name = nameFor(tip.only);
@@ -208,6 +210,8 @@ function Tip() {
       }
     }
   };
+  // How much to buy, and whether to give up earnings, is not a thing to set in passing.
+  const onlyTold = (tip: ScoreTip) => tip.kind === "buy" || tip.kind === "earnings";
   const gain = () => {
     const tip = form.tip();
     return tip && `${tip.kind === "buy" ? "up to " : ""}+${tip.gain}`;
@@ -224,7 +228,7 @@ function Tip() {
   return (
     <Show when={form.tip()}>
       {(tip) => (
-        <Show when={tip().kind !== "buy"} fallback={<p class={tipLine}>{inside()}</p>}>
+        <Show when={!onlyTold(tip())} fallback={<p class={tipLine}>{inside()}</p>}>
           <button
             type="button"
             onClick={() => form.applyTip()}

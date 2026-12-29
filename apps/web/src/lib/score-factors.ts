@@ -27,7 +27,7 @@ export const scoreFactors = {
   },
   support: {
     name: "LP support",
-    text: "Whether part of the trading fee goes back into the pool.",
+    text: "How much of the trading fee goes back into the pool. More scores higher.",
     max: 15,
   },
   declared: {
@@ -38,11 +38,12 @@ export const scoreFactors = {
 } satisfies Record<ScoreFactorKey, { name: string; text: string; max: number }>;
 
 /**
- * The pool's part of the trading fee from which LP support has all its points:
- * half of what Phosmo's part leaves, which is the default. Founders can't share
- * out Phosmo's part, so it doesn't count against them.
+ * The part of the trading fee that can go to the pool: all that Phosmo's part
+ * leaves. Founders can't share out that part, so it doesn't count against them.
  */
-export const FULL_SUPPORT = (1 - PHOSMO_FEE / TRADING_FEE) / 2;
+export const MOST_SUPPORT = 1 - PHOSMO_FEE / TRADING_FEE;
+/** Half of it, the default, and the points that has. The rest is for giving up earnings. */
+export const HALF_SUPPORT = { pool: MOST_SUPPORT / 2, points: 12 };
 
 /** What an auction adds: a part for having one, and up to a part for how widely its bids spread. */
 export const auctionBonus = {
@@ -81,6 +82,17 @@ const SHARE_FREE = 0.02;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+/**
+ * LP support's points, before rounding, for the pool's part of the trading fee.
+ * They rise evenly to the default and slower after it, so a larger part always
+ * counts for more.
+ */
+export function supportPoints(pool: number): number {
+  const { pool: half, points: atHalf } = HALF_SUPPORT;
+  const above = (pool - half) / (MOST_SUPPORT - half);
+  return atHalf * clamp(pool / half) + (scoreFactors.support.max - atHalf) * clamp(above);
+}
+
 const total = (founders: ScoreInput["founders"]) =>
   founders.reduce((sum, founder) => sum + founder.share, 0);
 
@@ -99,7 +111,7 @@ const points = {
   },
   share: ({ founders }) =>
     scoreFactors.share.max * clamp((FOUNDERS_CAP - total(founders)) / (FOUNDERS_CAP - SHARE_FREE)),
-  support: ({ pool }) => scoreFactors.support.max * clamp(pool / FULL_SUPPORT),
+  support: ({ pool }) => supportPoints(pool),
   // The contract launches nothing without every founder's signature.
   declared: () => scoreFactors.declared.max,
 } satisfies Record<ScoreFactorKey, (input: ScoreInput) => number>;

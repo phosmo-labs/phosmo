@@ -477,7 +477,7 @@ export function createLaunchForm() {
     /** Does what the score's tip says. */
     applyTip() {
       const now = tip();
-      if (!now || now.kind === "buy") return;
+      if (!now || now.kind === "buy" || now.kind === "earnings") return;
       if (now.kind === "pool") {
         setDraft((next) => setPool(next, "0.2"));
         return;

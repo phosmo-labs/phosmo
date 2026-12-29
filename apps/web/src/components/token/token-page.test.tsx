@@ -128,8 +128,8 @@ describe("<TokenPage />", () => {
       .map((item) => spoken(item));
     expect(factors).toHaveLength(5);
     expect(factors[0]).toContain("Every founder: a 90-day cliff, then 60 days of release30 of 45");
-    expect(factors[1]).toContain("The founders hold 6.5% of the supply together20 of 30");
-    expect(factors[2]).toContain("40% of the trading fee goes back into the pool15 of 15");
+    expect(factors[1]).toContain("The founders hold 6.5% of the supply together23 of 30");
+    expect(factors[2]).toContain("40% of the trading fee goes back into the pool12 of 15");
     expect(factors[4]).toContain("Auction bonus");
     expect(factors[4]).toContain("212 bidders; the largest put in 4% of the total+9");
     expect(score).not.toHaveTextContent("The points add up to");

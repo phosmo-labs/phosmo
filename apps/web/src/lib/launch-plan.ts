@@ -5,7 +5,7 @@
 
 import { fromDecimal, toDecimal } from "~/lib/format";
 import { LOCK_DAYS } from "~/lib/launch-rules";
-import { FULL_SUPPORT, scoreLaunch, type ScoreInput } from "~/lib/score-factors";
+import { HALF_SUPPORT, MOST_SUPPORT, scoreLaunch, type ScoreInput } from "~/lib/score-factors";
 import {
   FOUNDERS_CAP,
   pairDecimals,
@@ -254,11 +254,14 @@ export function planScore(plan: LaunchPlan): { score: number; factors: ScoreFact
 }
 
 /** The next change that would lift the score most plainly, and by how much. */
-type ScoreTip =
+export type ScoreTip =
   | { kind: "buy"; gain: number }
   /** `only` is the one founder it is about, when the others already lock that long. */
   | { kind: "lock"; days: number; only?: PlanFounder; gain: number }
-  | { kind: "pool"; gain: number };
+  /** The pool's part back to the default. */
+  | { kind: "pool"; gain: number }
+  /** All of the fee that can go to the pool, so nobody earns from trades. */
+  | { kind: "earnings"; gain: number };
 
 /** The lengths a tip suggests, in days. */
 const TIP_LOCKS = [90, LOCK_DAYS.max];
@@ -292,6 +295,9 @@ export function scoreTip(plan: LaunchPlan): ScoreTip | undefined {
     const only = short.length === 1 && holding.length > 1 ? short[0] : undefined;
     return { kind: "lock", days, only, gain };
   }
-  const gain = gainOf({ ...plan, pool: Math.round(FULL_SUPPORT * WHOLE_FEE) });
-  return gain > 0 ? { kind: "pool", gain } : undefined;
+  const poolGain = (part: number) => gainOf({ ...plan, pool: Math.round(part * WHOLE_FEE) });
+  const toDefault = poolGain(HALF_SUPPORT.pool);
+  if (toDefault > 0) return { kind: "pool", gain: toDefault };
+  const toAll = poolGain(MOST_SUPPORT);
+  return toAll > 0 ? { kind: "earnings", gain: toAll } : undefined;
 }
