@@ -11,6 +11,8 @@
 
 ## Networks (EVM first)
 
+Which networks could follow Monad, compared: [networks.md](networks.md).
+
 - **No global network switch.** The network is part of each action, not an app-wide setting.
 - **Discover:** shows all networks by default. Each card has a small chain badge, and a "Network: All ▾" filter sits next to the status chips; it only narrows the list.
 - **Seed page:** shows its chain next to the state. If the wallet is on another network, the commit button becomes "Switch to <chain>", which asks the wallet to switch; then it turns back into Commit.
