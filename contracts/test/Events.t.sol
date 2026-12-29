@@ -28,7 +28,7 @@ contract EventsTest is PhosmoTest {
         uint256 time = vm.getBlockTimestamp();
         vm.expectEmit(address(hook));
         emit PhosmoHook.PoolOpened(
-            token, MON, TickMath.getSqrtPriceAtTick(p.startTick), p.poolBps, p.recipients
+            token, MON, TickMath.getSqrtPriceAtTick(p.startTick), p.poolBps, allRecipients(p)
         );
         vm.expectEmit(address(hook));
         emit PhosmoHook.FeeCharged(token, true, ceilDiv(cost, 5_000, MILLION), 0);
@@ -82,8 +82,12 @@ contract EventsTest is PhosmoTest {
         vm.roll(vm.getBlockNumber() + 5_000);
 
         vm.expectEmit(address(hook));
-        emit PhosmoHook.FeesClaimed(token, issuer, 250 ether);
+        emit PhosmoHook.FeesClaimed(token, issuer, 200 ether);
         hook.claim(token, issuer);
+        // 0.1% of the trade.
+        vm.expectEmit(address(hook));
+        emit PhosmoHook.FeesClaimed(token, address(launcher), 100 ether);
+        hook.claim(token, address(launcher));
 
         uint256 part = nextPart(token);
         int24 lower = PoolMath.roundDown(tickOf(token)) + TICK_SPACING;
@@ -124,6 +128,9 @@ contract EventsTest is PhosmoTest {
         vm.expectEmit(address(launcher));
         emit InstantLauncher.LaunchFeeSet(7);
         launcher.setLaunchFee(7);
+        vm.expectEmit(address(launcher));
+        emit InstantLauncher.PlatformBpsSet(8);
+        launcher.setPlatformBps(8);
         vm.expectEmit(address(launcher));
         emit InstantLauncher.TreasurySet(team);
         launcher.setTreasury(team);

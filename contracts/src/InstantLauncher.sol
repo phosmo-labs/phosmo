@@ -21,17 +21,24 @@ import {PoolMath, TICK_SPACING} from "./PoolMath.sol";
 /// @notice `launch` creates the token, locks its whole supply in a Uniswap v4 pool, buys the
 /// founders' share and locks it, all in one transaction.
 ///
+/// Phosmo gets the launch fee and a share of the trading fee. This contract is the one that the
+/// hook pays, because a token's recipients never change and the treasury can: see `withdrawFees`.
+///
 /// The owner decides only about new launches: which pair tokens they can use and at what starting
-/// price, the launch fee up to a fixed maximum, and whether launching is paused. Nothing here
-/// reaches a token that has launched.
+/// price, the launch fee and Phosmo's share, both up to a fixed maximum, and whether launching is
+/// paused. Nothing here reaches a token that has launched.
 contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTransient {
-    /// @notice Fixed for this deployment, except `launchFee`, `treasury` and the owner.
+    /// @notice Fixed for this deployment, except `launchFee`, `platformBps`, `treasury` and the
+    /// owner.
     struct Config {
         address owner;
         address treasury;
         /// In MON, whatever the pair token is.
         uint256 launchFee;
         uint256 maxLaunchFee;
+        /// Phosmo's share of the trading fee, in ten-thousandths of the whole fee.
+        uint16 platformBps;
+        uint16 maxPlatformBps;
         /// The most the founders can buy together, in ten-thousandths of the supply.
         uint16 founderCapBps;
         uint8 maxFounders;
@@ -73,15 +80,18 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         bytes32 salt;
         /// The sender first. Every other founder signs `consentDigest`.
         Founder[] founders;
-        /// The pool's own part of the trading fee, in ten-thousandths.
+        /// The pool's own part of the trading fee, in ten-thousandths of the whole fee. Together with
+        /// the recipients' and `platformBps` it has to come to 10,000.
         uint16 poolBps;
+        /// Without Phosmo, which the launch adds.
         PhosmoHook.FeeShare[] recipients;
         uint256 deadline;
         /// The most the founders' tokens may cost, fee included, in the pair token.
         uint256 maxCost;
-        /// What the sender saw. The launch reverts if either has changed since.
+        /// What the sender saw. The launch reverts if any of them has changed since.
         int24 startTick;
         uint256 launchFee;
+        uint16 platformBps;
     }
 
     struct Purchase {
@@ -99,7 +109,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     bytes32 internal constant FEE_SHARE_TYPEHASH =
         keccak256("FeeShare(address recipient,uint16 bps)");
     bytes32 internal constant CONSENT_TYPEHASH = keccak256(
-        "Consent(address issuer,string name,string symbol,address pair,bytes32 salt,Founder[] founders,uint16 poolBps,FeeShare[] recipients,uint256 deadline)"
+        "Consent(address issuer,string name,string symbol,address pair,bytes32 salt,Founder[] founders,uint16 platformBps,uint16 poolBps,FeeShare[] recipients,uint256 deadline)"
         "FeeShare(address recipient,uint16 bps)"
         "Founder(address wallet,uint128 amount,uint32 lockFor,uint32 releaseOver)"
     );
@@ -109,6 +119,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     FounderLocks public immutable locks;
 
     uint256 public immutable maxLaunchFee;
+    uint256 public immutable maxPlatformBps;
     uint256 public immutable founderCap;
     uint256 public immutable maxFounders;
     uint256 public immutable maxRecipients;
@@ -118,6 +129,9 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
 
     address public treasury;
     bool public paused;
+    /// @notice Phosmo's share of the trading fee of new launches, in ten-thousandths of the whole
+    /// fee. What a launched token pays is in the hook: `feeShareOf(token, this contract)`.
+    uint16 public platformBps;
     uint256 public launchFee;
     mapping(address pair => PairTerms) public pairs;
 
@@ -133,6 +147,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     );
     event PairSet(address indexed pair, bool allowed, int24 startTick);
     event LaunchFeeSet(uint256 launchFee);
+    event PlatformBpsSet(uint16 platformBps);
     event TreasurySet(address indexed treasury);
     event PausedSet(bool paused);
 
@@ -147,6 +162,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     error PairNotAllowed();
     error TermsChanged();
     error LaunchFeeTooHigh();
+    error PlatformBpsTooHigh();
     error TooManyFounders();
     error TooManyRecipients();
     error FounderCapExceeded();
@@ -163,12 +179,14 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         bytes32 hookSalt
     ) {
         if (
-            config.owner == address(0) || config.founderCapBps >= BPS || config.maxFounders == 0
-                || config.minLock == 0 || config.minLock > config.maxLock
+            config.owner == address(0) || config.maxPlatformBps >= BPS
+                || config.founderCapBps >= BPS || config.maxFounders == 0 || config.minLock == 0
+                || config.minLock > config.maxLock
         ) revert InvalidConfig();
 
         poolManager = poolManager_;
         maxLaunchFee = config.maxLaunchFee;
+        maxPlatformBps = config.maxPlatformBps;
         founderCap = TOKEN_SUPPLY * config.founderCapBps / BPS;
         maxFounders = config.maxFounders;
         maxRecipients = config.maxRecipients;
@@ -179,6 +197,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         _initializeOwner(config.owner);
         _setTreasury(config.treasury);
         _setLaunchFee(config.launchFee);
+        _setPlatformBps(config.platformBps);
         for (uint256 i; i < pairs_.length; ++i) {
             _setPair(pairs_[i].token, pairs_[i].startMarketCap);
         }
@@ -204,9 +223,10 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         if (block.timestamp > params.deadline) revert Expired();
         PairTerms memory terms = pairs[params.pair];
         if (!terms.allowed) revert PairNotAllowed();
-        if (terms.startTick != params.startTick || launchFee != params.launchFee) {
-            revert TermsChanged();
-        }
+        if (
+            terms.startTick != params.startTick || launchFee != params.launchFee
+                || platformBps != params.platformBps
+        ) revert TermsChanged();
         if (msg.value < params.launchFee) revert NotEnoughValue();
         if (bytes(params.name).length == 0 || bytes(params.symbol).length == 0) {
             revert InvalidName();
@@ -270,7 +290,8 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     }
 
     /// @notice What each founder after the first signs (EIP-712): every term that can't change later.
-    /// It leaves out the starting price and the launch fee, which can move before the launch.
+    /// Phosmo's share is one of them, so what they sign shows who gets the whole trading fee. It
+    /// leaves out the starting price and the launch fee, which can move before the launch.
     function consentDigest(address issuer, LaunchParams calldata params)
         public
         view
@@ -294,6 +315,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
                     params.pair,
                     params.salt,
                     keccak256(abi.encodePacked(founders)),
+                    params.platformBps,
                     params.poolBps,
                     keccak256(abi.encodePacked(recipients)),
                     params.deadline
@@ -344,8 +366,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     }
 
     /// @dev One position holds the whole supply, from the starting price up to the highest there is.
-    /// Rounding leaves a speck of it here, far less than a millionth of a token, which nobody can
-    /// move.
+    /// Rounding leaves a speck of it here, far less than a millionth of a token.
     function _openPool(address token, LaunchParams calldata params) internal {
         int24 lowest = TickMath.minUsableTick(TICK_SPACING);
         PhosmoHook.Position[] memory positions = new PhosmoHook.Position[](1);
@@ -363,10 +384,26 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
                 sqrtPriceX96: TickMath.getSqrtPriceAtTick(params.startTick),
                 positions: positions,
                 poolBps: params.poolBps,
-                recipients: params.recipients
+                recipients: _withPlatform(params.recipients, params.platformBps)
             })
         );
         SafeTransferLib.safeApprove(token, address(hook), 0);
+    }
+
+    /// @dev The hook refuses a split that doesn't come to 10,000, and one that names a recipient
+    /// twice, this contract included. It also refuses a share of 0, so without one Phosmo is left
+    /// out.
+    function _withPlatform(PhosmoHook.FeeShare[] calldata recipients, uint16 platformBps_)
+        internal
+        view
+        returns (PhosmoHook.FeeShare[] memory all)
+    {
+        uint256 count = recipients.length;
+        all = new PhosmoHook.FeeShare[](platformBps_ == 0 ? count : count + 1);
+        for (uint256 i; i < count; ++i) {
+            all[i] = recipients[i];
+        }
+        if (platformBps_ != 0) all[count] = PhosmoHook.FeeShare(address(this), platformBps_);
     }
 
     /// @dev Buys the founders' tokens from the pool. The hook charges the trading fee on it, but no
@@ -375,7 +412,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         internal
         returns (uint256 cost)
     {
-        // For MON, stay within what was sent: this contract also holds launch fees.
+        // For MON, stay within what was sent: this contract also holds Phosmo's fees.
         uint256 maxCost = params.maxCost;
         if (params.pair == address(0) && value < maxCost) maxCost = value;
         cost = abi.decode(
@@ -453,6 +490,12 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         _setLaunchFee(launchFee_);
     }
 
+    /// @notice Sets Phosmo's share of the trading fee for new launches. A launched token keeps its
+    /// own.
+    function setPlatformBps(uint16 platformBps_) external onlyOwner {
+        _setPlatformBps(platformBps_);
+    }
+
     function setTreasury(address treasury_) external onlyOwner {
         _setTreasury(treasury_);
     }
@@ -463,11 +506,26 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         emit PausedSet(paused_);
     }
 
-    /// @notice Sends the launch fees collected so far to the treasury. Anyone can call it.
-    function withdrawFees() external nonReentrant {
+    /// @notice Sends what this contract holds of a pair token to the treasury: MON with `address(0)`,
+    /// or an ERC-20. Anyone can call it. Phosmo's share of a token's trading fee gets here through
+    /// the hook's `claim(token, this contract)`, which anyone can call too.
+    ///
+    /// It takes any address, so that a pair the owner has stopped still pays out. Outside of a
+    /// launch, nothing in here belongs to anybody else.
+    function withdrawFees(address pair) external nonReentrant {
         // Only the owner chooses the treasury.
-        // forge-lint: disable-next-line(arbitrary-send-eth)
-        SafeTransferLib.safeTransferAllETH(treasury);
+        if (pair == address(0)) {
+            // forge-lint: disable-next-line(arbitrary-send-eth)
+            SafeTransferLib.safeTransferAllETH(treasury);
+        } else {
+            SafeTransferLib.safeTransferAll(pair, treasury);
+        }
+    }
+
+    /// @notice Takes Phosmo's share in MON, which the hook has the PoolManager send. Anyone else's
+    /// would be a mistake.
+    receive() external payable {
+        if (msg.sender != address(poolManager)) revert NotPoolManager();
     }
 
     function _setPair(address pair, uint256 startMarketCap) internal {
@@ -483,6 +541,12 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         if (launchFee_ > maxLaunchFee) revert LaunchFeeTooHigh();
         launchFee = launchFee_;
         emit LaunchFeeSet(launchFee_);
+    }
+
+    function _setPlatformBps(uint16 platformBps_) internal {
+        if (platformBps_ > maxPlatformBps) revert PlatformBpsTooHigh();
+        platformBps = platformBps_;
+        emit PlatformBpsSet(platformBps_);
     }
 
     function _setTreasury(address treasury_) internal {

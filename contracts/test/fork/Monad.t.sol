@@ -117,12 +117,25 @@ contract MonadForkTest is PhosmoTest {
         assertEq(hook.claim(token, team), pairBalance(pair, team) - before);
         assertEq(hook.claim(token, issuer) > 0, true);
         assertEq(hook.claim(token, partner) > 0, true);
+        checkPhosmosShare(token, pair);
         // Only what still waits to become support is left, but for a rounding.
         assertApproxEqAbs(heldFees(pair), hook.poolOf(token).pendingSupport, 4e6);
 
         vm.warp(block.timestamp + 30 days);
         assertEq(locks.claim(token, partner), 20_000_000e18);
         checkSwap(token, false, true, ERC20(token).balanceOf(trader));
+    }
+
+    /// The real PoolManager pays the launcher, which passes it on.
+    function checkPhosmosShare(address token, address pair) internal {
+        uint256 kept = pairBalance(pair, address(launcher));
+        assertEq(kept, pair == MON ? launcher.launchFee() : 0);
+        uint256 share = hook.claim(token, address(launcher));
+        assertGt(share, 0);
+        uint256 before = pairBalance(pair, treasury);
+        launcher.withdrawFees(pair);
+        assertEq(pairBalance(pair, treasury) - before, kept + share);
+        assertEq(pairBalance(pair, address(launcher)), 0);
     }
 
     function feesOn(address token) internal view returns (uint256) {

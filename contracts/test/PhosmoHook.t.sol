@@ -61,11 +61,17 @@ contract PhosmoHookTest is PhosmoTest {
         uint256 held;
         uint256 pending;
         uint256 recipients;
+        uint256 phosmo;
     }
 
     function see(address token) internal view returns (Seen memory s) {
         PhosmoHook.Pool memory pool = hook.poolOf(token);
-        s = Seen(heldFees(pool.pair), pool.pendingSupport, pool.recipientFees);
+        s = Seen(
+            heldFees(pool.pair),
+            pool.pendingSupport,
+            pool.recipientFees,
+            hook.claimable(token, address(launcher))
+        );
     }
 
     /// Checks that one trade was charged `rate` of `gross`, and that the fee went to the right
@@ -79,9 +85,11 @@ contract PhosmoHookTest is PhosmoTest {
         // `gross` counts the fee, so on a fixed net amount the fee can be a unit above.
         assertApproxEqAbs(fee, ceilDiv(gross, rate, MILLION), 1, "fee");
         uint256 trading = FixedPointMathLib.min(ceilDiv(gross, 5_000, MILLION), fee);
-        uint256 toPool = trading / 2 + (fee - trading);
+        // Phosmo has a fifth of it, and the pool half of the rest and the whole sniper fee.
+        uint256 toPool = trading * 2 / 5 + (fee - trading);
         assertEq(now_.pending - before.pending, toPool, "pool's part");
         assertEq(now_.recipients - before.recipients, fee - toPool, "recipients' part");
+        assertApproxEqAbs(now_.phosmo - before.phosmo, trading / 5, 2, "Phosmo's part");
     }
 
     function testFuzz_buyWithAFixedAmountIn(uint256 spend, uint8 age, bool inUsdc) public {
@@ -202,11 +210,13 @@ contract PhosmoHookTest is PhosmoTest {
     function test_sniperFeeGoesToThePool() public {
         address token = launch(basicParams(MON));
         buyFor(trader, token, 1_000 ether);
-        // 0.5% is split in halves; the other 98.5% belongs to the pool.
+        // The trading fee is split: 0.1% for Phosmo, 0.2% for the issuer and 0.2% for the pool. The
+        // other 98.5% belongs to the pool.
         PhosmoHook.Pool memory pool = hook.poolOf(token);
-        assertEq(pool.recipientFees, 2.5 ether);
-        assertEq(pool.pendingSupport, 987.5 ether);
-        assertEq(hook.claimable(token, issuer), 2.5 ether);
+        assertEq(pool.recipientFees, 3 ether);
+        assertEq(pool.pendingSupport, 987 ether);
+        assertEq(hook.claimable(token, issuer), 2 ether);
+        assertEq(hook.claimable(token, address(launcher)), 1 ether);
     }
 
     function test_sellsNeverPayTheSniperFee() public {
@@ -227,20 +237,20 @@ contract PhosmoHookTest is PhosmoTest {
         buyFor(trader, token, 2_000e6);
         uint256 all = hook.poolOf(token).recipientFees;
 
-        uint16[3] memory bps = [2_500, 1_501, 999];
+        uint16[4] memory bps = [2_000, 1_201, 799, 2_000];
         uint256 sum;
-        for (uint256 i; i < 3; ++i) {
-            address who = [issuer, partner, team][i];
+        for (uint256 i; i < 4; ++i) {
+            address who = [issuer, partner, team, address(launcher)][i];
             assertEq(hook.feeShareOf(token, who), bps[i]);
             uint256 before = pairBalance(usdc, who);
             vm.prank(trader);
             uint256 amount = hook.claim(token, who);
-            assertEq(amount, all * bps[i] / 5_000);
+            assertEq(amount, all * bps[i] / 6_000);
             assertEq(pairBalance(usdc, who) - before, amount);
             assertEq(hook.claimable(token, who), 0);
             sum += amount;
         }
-        assertLe(all - sum, 2);
+        assertLe(all - sum, 3);
 
         vm.expectRevert(PhosmoHook.NothingToClaim.selector);
         hook.claim(token, issuer);
@@ -257,15 +267,15 @@ contract PhosmoHookTest is PhosmoTest {
             buyFor(trader, token, bound(spends[i], 1 ether, 10_000 ether));
             if (hook.claimable(token, team) != 0) hook.claim(token, team);
         }
-        assertEq(team.balance - before, uint256(hook.poolOf(token).recipientFees) * 999 / 5_000);
+        assertEq(team.balance - before, uint256(hook.poolOf(token).recipientFees) * 799 / 6_000);
     }
 
     function test_aRecipientThatRefusesMoneyBlocksOnlyItself() public {
         InstantLauncher.LaunchParams memory p = basicParams(MON);
         // The PoolManager takes no plain MON.
         p.recipients = new PhosmoHook.FeeShare[](2);
-        p.recipients[0] = PhosmoHook.FeeShare(address(manager), 2_500);
-        p.recipients[1] = PhosmoHook.FeeShare(team, 2_500);
+        p.recipients[0] = PhosmoHook.FeeShare(address(manager), 2_000);
+        p.recipients[1] = PhosmoHook.FeeShare(team, 2_000);
         address token = launch(p);
         vm.roll(block.number + 50);
         sell(trader, token, buyFor(trader, token, 1_000 ether));
@@ -275,28 +285,31 @@ contract PhosmoHookTest is PhosmoTest {
         assertGt(hook.claim(token, team), 0);
     }
 
+    /// Of what Phosmo leaves, that is: its share is the same either way.
     function test_thePoolCanTakeAllOrNothing() public {
         InstantLauncher.LaunchParams memory p = basicParams(MON);
-        p.poolBps = 10_000;
+        p.poolBps = 8_000;
         p.recipients = new PhosmoHook.FeeShare[](0);
         address all = launch(p);
 
         p = basicParams(MON);
         p.name = "Second";
         p.poolBps = 0;
-        p.recipients[0].bps = 10_000;
+        p.recipients[0].bps = 8_000;
         address nothing = launch(p);
         vm.roll(block.number + 50);
 
         buyFor(trader, all, 1_000 ether);
-        assertEq(hook.poolOf(all).recipientFees, 0);
-        assertEq(hook.poolOf(all).pendingSupport, 5 ether);
+        assertEq(hook.poolOf(all).recipientFees, 1 ether);
+        assertEq(hook.poolOf(all).pendingSupport, 4 ether);
         assertEq(hook.claimable(all, issuer), 0);
+        assertEq(hook.claim(all, address(launcher)), 1 ether);
 
         buyFor(trader, nothing, 1_000 ether);
         assertEq(hook.poolOf(nothing).recipientFees, 5 ether);
         assertEq(hook.poolOf(nothing).pendingSupport, 0);
-        assertEq(hook.claim(nothing, issuer), 5 ether);
+        assertEq(hook.claim(nothing, issuer), 4 ether);
+        assertEq(hook.claim(nothing, address(launcher)), 1 ether);
 
         // The price has risen, but no fees wait to become support.
         vm.roll(vm.getBlockNumber() + 5_000);
@@ -304,6 +317,22 @@ contract PhosmoHookTest is PhosmoTest {
         vm.roll(vm.getBlockNumber() + 5_000);
         vm.expectRevert(PhosmoHook.NothingToAdd.selector);
         hook.addSupport(nothing);
+    }
+
+    /// Without a share for Phosmo, the pool can have the whole fee, and nobody is left to claim.
+    function test_thePoolCanTakeTheWholeFee() public {
+        setPlatformBps(0);
+        InstantLauncher.LaunchParams memory p = basicParams(MON);
+        p.poolBps = 10_000;
+        p.recipients = new PhosmoHook.FeeShare[](0);
+        address token = launch(p);
+        vm.roll(block.number + 50);
+
+        buyFor(trader, token, 1_000 ether);
+        assertEq(hook.poolOf(token).recipientFees, 0);
+        assertEq(hook.poolOf(token).pendingSupport, 5 ether);
+        assertEq(hook.claimable(token, issuer), 0);
+        assertEq(hook.claimable(token, address(launcher)), 0);
     }
 
     /// The smallest sale is worth less than the smallest amount of MON. It goes through, for nothing.
