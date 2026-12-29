@@ -6,6 +6,7 @@ import {
   amountIn,
   capAfter,
   costOf,
+  foundersTokens,
   launchCost,
   type LaunchTerms,
   planOf,
@@ -84,6 +85,19 @@ describe("what founders pay", () => {
     expect(capAfter(0, terms.startCap.MON)).toBe(terms.startCap.MON);
     // Both sides of the pool move: 1 / 0.9².
     expect(Number(capAfter(100_000_000, terms.startCap.MON) / MON)).toBe(569_135);
+  });
+
+  // The field takes any share, and the last token in a pool has no price: x / 0.
+  it.each(["99", "100", "150", "99999"])("still works with a share of %s percent", (share) => {
+    const all = plan(share);
+    const tokens = foundersTokens(all);
+    const twenty = costOf(200_000_000, terms.startCap.MON);
+    expect(launchCost(all, terms).tokens).toBeGreaterThan(twenty);
+    expect(capAfter(tokens, terms.startCap.MON)).toBeGreaterThan(terms.startCap.MON);
+    // Still far over the limit in the pair token.
+    const amount = amountIn("pair", tokens, "MON", terms.startCap.MON);
+    const back = foundersTokens(plan(amount, (d) => (d.unit = "pair")));
+    expect(back / 1e9).toBeCloseTo(Math.min(Number(share), 100) / 100, 3);
   });
 });
 

@@ -180,17 +180,19 @@ function Alone() {
         </SegmentedControl>
       </div>
       <NotEnough />
-      <p class="text-text-muted">
-        <Show
-          when={you().tokens > 0}
-          fallback="Buy some at launch, before anyone else and without the sniper fee. Or start with none: launching then costs only $1."
-        >
-          {formatCount(you().tokens)} {form.plan().ticker || "tokens"} for about{" "}
-          {moneyText(form.cost().tokens, draft.pair)} (
-          {aboutDollars(dollars(form.cost().tokens, draft.pair, form.terms().monPrice))}). Bought
-          before anyone else, without the sniper fee.
-        </Show>
-      </p>
+      <Show when={!form.over()}>
+        <p class="text-text-muted">
+          <Show
+            when={you().tokens > 0}
+            fallback="Buy some at launch, before anyone else and without the sniper fee. Or start with none: launching then costs only $1."
+          >
+            {formatCount(you().tokens)} {form.plan().ticker || "tokens"} for about{" "}
+            {moneyText(form.cost().tokens, draft.pair)} (
+            {aboutDollars(dollars(form.cost().tokens, draft.pair, form.terms().monPrice))}). Bought
+            before anyone else, without the sniper fee.
+          </Show>
+        </p>
+      </Show>
       <Show when={you().tokens > 0}>
         <SharedLock founder={draft.founders[0]} />
       </Show>

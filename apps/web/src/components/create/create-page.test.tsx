@@ -6,6 +6,7 @@ import { cleanup, screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { spoken } from "~/components/discover/test-token";
 import { loadDraft, saveDraft } from "~/lib/draft-store";
 import { launchService } from "~/lib/launch-service";
 
@@ -117,6 +118,41 @@ describe("a new launch", () => {
     expect(screen.queryByText(/^You have/)).toBeNull();
     press(action());
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("goes on working when someone types the whole supply, or more", async () => {
+    await openCreate(testDraft());
+    const card = () => summary().querySelector("[inert]")!;
+    type(amount(), "20");
+    const most = spoken(card());
+    for (const share of ["100", "150"]) {
+      type(amount(), share);
+      await says(amount(), "20% of the supply at most");
+      expect(row("Your tokens")).toBe("Over the limit");
+      expect(screen.queryByText(/without the sniper fee/)).toBeNull();
+      // No launch gets there, so the card stops at the most one can.
+      expect(spoken(card())).toBe(most);
+    }
+    press(screen.getByRole("radio", { name: "MON", checked: false }));
+    expect(row("Your tokens")).toBe("Over the limit");
+    press(screen.getByRole("radio", { name: "Percent" }));
+    expect(amount()).toHaveValue("150");
+    type(amount(), "5");
+    expect(row("Your tokens")).toContain("for 5%");
+  });
+
+  it("opens a draft that was left at the whole supply", async () => {
+    await openCreate(
+      teamDraft({
+        founders: teamDraft().founders.map((founder, i) => ({
+          ...founder,
+          amount: ["99.5", "0.5"][i],
+        })),
+      }),
+    );
+    expect(screen.getByText("Together 100%, 80% over the limit")).toBeInTheDocument();
+    type(screen.getByRole("textbox", { name: "Your share" }), "3");
+    expect(row("Founders' tokens")).toContain("for 3.5%");
   });
 
   it("does what the score's tip says", async () => {

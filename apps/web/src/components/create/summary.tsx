@@ -6,6 +6,7 @@ import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { ScoreBar, scoreFills, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { cn } from "~/lib/cn";
+import { MAX_TOKENS } from "~/lib/launch-draft";
 import { capAfter, dollars, foundersTokens } from "~/lib/launch-plan";
 import { launchesAreLive } from "~/lib/launch-service";
 import { scoreFactors } from "~/lib/score-factors";
@@ -36,7 +37,8 @@ export function Preview(props: { class?: string }) {
     picture: form.picture()?.src,
     color: form.picture()?.color ?? NO_COLOR,
     pair: plan().pair,
-    marketCap: capAfter(tokens(), form.terms().startCap[plan().pair]),
+    // Over the limit there is no such launch: it stops at the most one can sell the founders.
+    marketCap: capAfter(Math.min(tokens(), MAX_TOKENS), form.terms().startCap[plan().pair]),
     change1h: 0,
     change24h: 0,
     volume24h: 0n,

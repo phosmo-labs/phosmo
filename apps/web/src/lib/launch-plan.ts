@@ -49,13 +49,19 @@ const FEE = BigInt(Math.round(TRADING_FEE * Number(MILLION)));
 const divideUp = (value: bigint, by: bigint) => (value + by - 1n) / by;
 
 /**
+ * What a pool can sell of that many tokens: all but the last one, which has no
+ * price. The form takes any share, and shows this much as over the limit.
+ */
+const sellable = (tokens: number): bigint =>
+  BigInt(Math.min(Math.max(tokens, 0), Number(TOTAL_SUPPLY) - 1));
+
+/**
  * What the founders' tokens cost at launch, in the pair token's base units:
  * they are the pool's first trade, and the whole supply is in the pool. The
  * trading fee is on top, the sniper fee isn't. Rounded up, as the hook rounds.
  */
 export function costOf(tokens: number, startCap: bigint): bigint {
-  if (tokens <= 0) return 0n;
-  const bought = BigInt(tokens);
+  const bought = sellable(tokens);
   const net = divideUp(startCap * bought, TOTAL_SUPPLY - bought);
   return net + divideUp(net * FEE, MILLION - FEE);
 }
@@ -69,7 +75,7 @@ export function tokensFor(amount: bigint, startCap: bigint): number {
 
 /** The market cap once the founders have bought. */
 export function capAfter(tokens: number, startCap: bigint): bigint {
-  const left = TOTAL_SUPPLY - BigInt(tokens);
+  const left = TOTAL_SUPPLY - sellable(tokens);
   return (startCap * TOTAL_SUPPLY * TOTAL_SUPPLY) / (left * left);
 }
 
