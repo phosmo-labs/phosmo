@@ -12,6 +12,7 @@ import {
   Switch,
 } from "solid-js";
 
+import { useOriginRef } from "~/components/app/link-origin";
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
 import { formatCount } from "~/lib/format";
@@ -180,6 +181,7 @@ export function NoTokens(props: {
   onAllLaunches: () => void;
   onClear: () => void;
 }) {
+  const origin = useOriginRef();
   const empty = () => {
     const { chip, launch } = props.filter;
     if (launch === "all") return empties[chip];
@@ -214,7 +216,7 @@ export function NoTokens(props: {
         <Show
           when={empty().action}
           fallback={
-            <Button href={launchHref} variant="outline" size="sm">
+            <Button href={launchHref} ref={origin} variant="outline" size="sm">
               Launch a token
             </Button>
           }

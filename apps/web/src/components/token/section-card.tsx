@@ -17,6 +17,14 @@ export const sectionCard =
 /** A card of the right column, which is narrower. */
 export const sideCard = "rounded-2xl xl:[--card-inset:--spacing(5)]";
 
+/**
+ * The right column from 1024px: it stays in view under the header while the
+ * left one scrolls, as tall as the screen allows, and scrolls by itself in a
+ * short window. Its padding is room for the focus rings it would cut off.
+ */
+export const stickyColumn =
+  "flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:-m-1 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:p-1";
+
 /** A section's title, whether it heads a card, a tab or a line of the accordion. */
 export const sectionTitle = "text-base font-semibold md:text-lg";
 

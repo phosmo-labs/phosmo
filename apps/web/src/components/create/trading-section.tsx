@@ -1,11 +1,11 @@
 import Plus from "@lucide/solid/icons/plus";
-import X from "@lucide/solid/icons/x";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 
 import { SectionCard } from "~/components/token/section-card";
 import { SplitBar, SplitSwatch } from "~/components/token/split-bar";
 import { AmountInput } from "~/components/ui/amount-input";
+import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import {
   Field,
@@ -14,7 +14,6 @@ import {
   FieldError,
   FieldLabel,
 } from "~/components/ui/field";
-import { IconButton } from "~/components/ui/icon-button";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Switch as SwitchInput } from "~/components/ui/switch";
 import { formatPercent } from "~/lib/format";
@@ -35,6 +34,7 @@ import { type Pair, TRADING_FEE } from "~/lib/token";
 
 import { AddWallet } from "./add-wallet";
 import { useLaunchForm } from "./create-state";
+import { RowClose, rowCloseGap } from "./row-close";
 import { WalletName } from "./wallet-name";
 import { nameFor, partText } from "./words";
 
@@ -213,7 +213,7 @@ function ChangeSplit() {
       address,
       role: i === 0 ? "Issuer" : "Co-founder",
     })),
-    ...draft.wallets.map(({ id, address }) => ({ id, address, role: "Gets a part of the fee" })),
+    ...draft.wallets.map(({ id, address }) => ({ id, address, role: "Fee only" })),
   ];
   const pointsOf = (id: string) => split().parts.find((part) => part.id === id)?.points ?? 0;
   return (
@@ -255,9 +255,21 @@ function ChangeSplit() {
       <ul class="flex flex-col divide-y divide-border">
         <For each={wallets()} keyed={(wallet) => wallet.id}>
           {(wallet) => (
-            <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            // Tight enough on a phone for the whole short address, which is all there is to tell
+            // wallets apart; the narrowest give up the face for it.
+            <li class="flex items-center gap-2 py-3 first:pt-0 last:pb-0 md:gap-3">
+              <Avatar
+                address={wallet().address || form.issuer() || ""}
+                look="shapes"
+                size="md"
+                decorative
+                class="max-[22.5rem]:hidden"
+              />
               <span class="min-w-0 flex-1">
-                <span title={wallet().address || undefined} class="block truncate font-medium">
+                <span
+                  title={wallet().address || undefined}
+                  class="block truncate text-base font-medium"
+                >
                   <WalletName wallet={wallet()} />
                 </span>
                 <span class="block text-text-muted">{wallet().role}</span>
@@ -278,25 +290,20 @@ function ChangeSplit() {
                     draft.split.parts?.[wallet().id] ?? percentFromPoints(pointsOf(wallet().id))
                   }
                   onChange={(text) => form.setPart(wallet().id, text)}
-                  class="w-26"
+                  class="w-24 md:w-26"
                 />
                 <Show
                   when={draft.wallets.some((other) => other.id === wallet().id)}
                   fallback={
                     <Show when={draft.wallets.length > 0}>
-                      <span class="w-8" />
+                      <span class={rowCloseGap} />
                     </Show>
                   }
                 >
-                  <IconButton
+                  <RowClose
                     label={`Remove ${nameFor(wallet())}`}
-                    variant="ghost"
-                    size="sm"
-                    class="text-text-muted max-md:-mr-3 max-md:size-11"
                     onClick={() => form.removeWallet(wallet().id)}
-                  >
-                    <X aria-hidden="true" />
-                  </IconButton>
+                  />
                 </Show>
               </Show>
             </li>
@@ -304,13 +311,15 @@ function ChangeSplit() {
         </For>
       </ul>
       <Show when={wallets().length < MAX_FEE_WALLETS}>
-        <AddWallet
-          note={<span class="text-text-muted">For a team or a cause</span>}
-          onAdd={(address) => setDraft((now) => addWallet(now, address))}
-        >
-          <Plus aria-hidden="true" />
-          Add a wallet
-        </AddWallet>
+        <div class="border-t border-border pt-3.5">
+          <AddWallet
+            note={<span class="text-text-muted">For a team or a cause</span>}
+            onAdd={(address) => setDraft((now) => addWallet(now, address))}
+          >
+            <Plus aria-hidden="true" />
+            Add a wallet
+          </AddWallet>
+        </div>
       </Show>
     </div>
   );

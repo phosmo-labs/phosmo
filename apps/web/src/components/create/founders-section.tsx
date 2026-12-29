@@ -1,5 +1,4 @@
 import UserPlus from "@lucide/solid/icons/user-plus";
-import X from "@lucide/solid/icons/x";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
@@ -13,7 +12,6 @@ import {
   FieldError,
   FieldLabel,
 } from "~/components/ui/field";
-import { IconButton } from "~/components/ui/icon-button";
 import { NumberStepper } from "~/components/ui/number-stepper";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Switch } from "~/components/ui/switch";
@@ -34,6 +32,7 @@ import { pairDecimals, TOTAL_SUPPLY } from "~/lib/token";
 import { AddWallet } from "./add-wallet";
 import { useLaunchForm } from "./create-state";
 import { OwnLocks, SharedLock } from "./lock-fields";
+import { RowClose } from "./row-close";
 import { WalletName } from "./wallet-name";
 import { aboutDollars, moneyText, nameFor, shareText } from "./words";
 
@@ -47,7 +46,7 @@ export function FoundersSection() {
   return (
     <SectionCard
       title={team() ? "Founders' tokens" : "Your tokens"}
-      note={team() ? "Optional, 20% together at most" : "Optional, 20% at most"}
+      note={team() ? "Up to 20% together" : "Optional, up to 20%"}
     >
       <Show when={team()} fallback={<Alone />}>
         <Team />
@@ -226,18 +225,20 @@ function Team() {
         </For>
       </ul>
       <NotEnough />
-      <AddCoFounder
-        note={
-          <span role="status" class={error() ? "text-danger-text" : "text-text-muted"}>
-            <Show when={!error()} fallback={error()}>
-              Together {shareText(total())}
-              <Show when={total() > 0}>
-                , about {moneyText(form.cost().tokens, draft.pair)}. You pay for all
+      <div class="border-t border-border pt-4">
+        <AddCoFounder
+          note={
+            <span role="status" class={error() ? "text-danger-text" : "text-text-muted"}>
+              <Show when={!error()} fallback={error()}>
+                Together {shareText(total())}
+                <Show when={total() > 0}>
+                  , about {moneyText(form.cost().tokens, draft.pair)}. You pay for all
+                </Show>
               </Show>
-            </Show>
-          </span>
-        }
-      />
+            </span>
+          }
+        />
+      </div>
       <Show when={total() > 0}>
         <Show when={draft.sameLock} fallback={<OwnLocks />}>
           <SharedLock founder={draft.founders[0]} />
@@ -274,7 +275,10 @@ function FounderRow(props: { founder: DraftFounder; full: boolean; invalid: bool
       <span class="flex min-w-0 flex-1 items-center gap-3">
         <Avatar address={address()} look="shapes" size="lg" decorative />
         <span class="min-w-0">
-          <span title={props.founder.address || undefined} class="block truncate font-medium">
+          <span
+            title={props.founder.address || undefined}
+            class="block truncate text-base font-medium"
+          >
             <WalletName wallet={props.founder} />
           </span>
           <span class="block text-text-muted">{isYou() ? "Issuer" : "Co-founder"}</span>
@@ -298,15 +302,7 @@ function FounderRow(props: { founder: DraftFounder; full: boolean; invalid: bool
         class="max-md:order-1"
       />
       <Show when={!isYou()} fallback={<span class="w-8 max-md:hidden" />}>
-        <IconButton
-          label={`Remove ${name()}`}
-          variant="ghost"
-          size="sm"
-          class="text-text-muted max-md:-mr-3 max-md:size-11"
-          onClick={() => form.removeWallet(props.founder.id)}
-        >
-          <X aria-hidden="true" />
-        </IconButton>
+        <RowClose label={`Remove ${name()}`} onClick={() => form.removeWallet(props.founder.id)} />
       </Show>
     </li>
   );

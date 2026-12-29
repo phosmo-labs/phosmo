@@ -1,7 +1,9 @@
 // For the tests of Create: its page with mock terms and a wallet, and the
 // short ways to fill it in.
 
+import { createRouter } from "@solidjs/router";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import type { JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, beforeAll, beforeEach, vi } from "vite-plus/test";
 
@@ -98,13 +100,20 @@ export const teamDraft = (change: Partial<Draft> = {}) => {
  * and jsdom has no media queries that would hide one of them.
  */
 export const summary = () => screen.getByRole("complementary");
-/** The page's one button. */
-export const action = () => summary().querySelector<HTMLElement>("[data-create-action]")!;
+/** The page's one button, on a wide screen: the bar's comes after it. */
+export const action = () =>
+  screen.getByRole("main").querySelector<HTMLElement>("[data-create-action]")!;
+
+/** A page in a router, which its back link asks where it was opened from. */
+export function renderPage(page: () => JSX.Element) {
+  const Router = createRouter({ routes: [{ path: "*", component: page }] });
+  return render(() => <Router />);
+}
 
 /** The page, once it knows the terms. A draft is one from an earlier visit. */
 export async function openCreate(draft?: Draft) {
   if (draft) saveDraft(draft);
-  render(() => <CreatePage />);
+  renderPage(CreatePage);
   await screen.findByRole("complementary");
   flush();
 }

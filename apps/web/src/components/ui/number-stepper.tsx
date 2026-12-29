@@ -18,9 +18,11 @@ import { controlBase } from "./input";
 // purpose: neither way is the good one, red already means that something is
 // lost, and green and red are prices. Their signs and sides tell them apart.
 //
-// From a tablet up the three parts are joined in one box. On a phone they
-// stand apart, so a thumb can't hit the wrong one: two buttons of 44px, 8px
-// from the number, which can also be typed.
+// From a tablet up the three parts are joined in one box, and the buttons are
+// flat: a raised edge inside the box's border reads as a second one. On a phone
+// they stand apart, so a thumb can't hit the wrong one, 8px from the number,
+// which can also be typed. They are as high as any field, answer 2px around
+// them, so to 44px, and take a stronger fill, as nothing else frames them.
 
 export type NumberStepperProps = Omit<
   ComponentProps<typeof SdkNumberInput>,
@@ -43,7 +45,7 @@ export type NumberStepperProps = Omit<
 };
 
 const button =
-  "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface-2 text-text edge-neutral transition-colors duration-fast ease-out select-none not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-active data-disabled:cursor-not-allowed data-disabled:text-text-disabled md:h-10 md:w-9 md:border md:border-border-strong [&>svg]:size-4.5 md:[&>svg]:size-4";
+  "relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface-2 text-text transition-colors duration-fast ease-out select-none data-disabled:cursor-not-allowed data-disabled:text-text-disabled max-md:after:absolute max-md:after:-inset-0.5 max-md:not-data-disabled:bg-step-key max-md:not-data-disabled:edge-neutral max-md:not-data-disabled:hover:bg-step-key-hover max-md:not-data-disabled:active:bg-step-key-pressed md:w-9 md:border md:border-border-strong md:not-data-disabled:hover:bg-surface-hover md:not-data-disabled:active:bg-surface-active [&>svg]:size-4.5 md:[&>svg]:size-4";
 
 export function NumberStepper(props: NumberStepperProps) {
   const rest = omit(
@@ -96,6 +98,8 @@ export function NumberStepper(props: NumberStepperProps) {
       <SdkNumberInputGroup class="flex gap-2 md:gap-0">
         <SdkNumberInputDecrement
           aria-label={`Less, ${props.label}`}
+          // ui-sdk stops at `min` by itself, but not at an empty field, which counts as 0.
+          disabled={props.value === null && now() <= (props.min ?? -Infinity)}
           class={cn(button, "md:rounded-r-none md:border-r-0")}
         >
           <Minus aria-hidden="true" />
@@ -107,7 +111,7 @@ export function NumberStepper(props: NumberStepperProps) {
           class={cn(
             controlBase,
             // Over its neighbours' borders while it has the focus ring.
-            "h-11 flex-1 px-1 text-center text-lg tabular-nums focus-visible:relative focus-visible:z-10 md:h-10 md:rounded-none md:text-base",
+            "h-10 flex-1 px-1 text-center text-base tabular-nums focus-visible:relative focus-visible:z-10 md:rounded-none",
           )}
         />
         <SdkNumberInputIncrement

@@ -1,7 +1,7 @@
 // Create on a phone: the bar with the button stays in view, thumbs can hit
 // the shares, and what is wrong is never behind the bar.
 
-import { render, screen, within } from "@solidjs/testing-library";
+import { screen, within } from "@solidjs/testing-library";
 import { expect, test, vi } from "vite-plus/test";
 
 import { centre, poll, settled, tap } from "~/components/ui/browser-testing";
@@ -9,7 +9,7 @@ import { saveDraft } from "~/lib/draft-store";
 import type { Draft } from "~/lib/launch-draft";
 
 import { CreatePage } from "./create-page";
-import { setUpCreate, teamDraft, testDraft, withWallet } from "./test-launch";
+import { renderPage, setUpCreate, teamDraft, testDraft, withWallet } from "./test-launch";
 
 // A real browser can't replace a module's exports later, so they are spies from the start.
 vi.mock(import("~/lib/launch-queries"), { spy: true });
@@ -21,7 +21,7 @@ const sheet = () => screen.queryByRole("dialog", { name: "Preview, score and cos
 
 async function open(draft?: Draft) {
   if (draft) saveDraft(draft);
-  render(() => <CreatePage />);
+  renderPage(CreatePage);
   await poll(() => screen.queryByRole("textbox", { name: "Name" })).toBeVisible();
 }
 
@@ -53,11 +53,21 @@ test("minus and plus are large enough for a thumb, with the share between them",
   await open(teamDraft());
   const less = screen.getByRole("button", { name: "Less, Your share" });
   const more = screen.getByRole("button", { name: "More, Your share" });
-  for (const button of [less, more]) {
-    const { width, height } = button.getBoundingClientRect();
-    expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
-  }
   const share = screen.getByRole("textbox", { name: "Your share" });
+  // As high as the field, but a thumb has 44px: 22 to every side of the middle.
+  for (const button of [less, more]) {
+    expect(button.getBoundingClientRect().height).toBe(share.getBoundingClientRect().height);
+    button.scrollIntoView({ block: "center" });
+    const { x, y } = centre(button);
+    for (const [dx, dy] of [
+      [-21.5, 0],
+      [21.5, 0],
+      [0, -21.5],
+      [0, 21.5],
+    ]) {
+      expect(button.contains(document.elementFromPoint(x + dx, y + dy))).toBe(true);
+    }
+  }
   expect(share.getBoundingClientRect().left).toBeGreaterThan(less.getBoundingClientRect().right);
   expect(share.getBoundingClientRect().right).toBeLessThan(more.getBoundingClientRect().left);
 

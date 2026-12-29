@@ -1,7 +1,8 @@
 import { Meta, Title } from "@solidjs/meta";
 import { createSignal, Loading, Match, Show, Switch } from "solid-js";
 
-import { sideCard } from "~/components/token/section-card";
+import { BackLink } from "~/components/app/back-link";
+import { sideCard, stickyColumn } from "~/components/token/section-card";
 import { TradeBarFrame } from "~/components/token/trade-bar";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -38,12 +39,13 @@ import { coFoundersText } from "./words";
 
 export function CreatePage() {
   return (
-    <main class="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-5 px-4 pt-5 roomy md:px-6 md:pt-8 lg:gap-6 lg:pb-16">
+    <main class="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-4 px-4 pt-5 roomy md:gap-6 md:px-6 md:pt-7 lg:pb-16">
       <Title>Launch a token - Phosmo</Title>
       <Meta
         name="description"
         content="Launch a community token on Monad. Its pool is locked for good, and it trades from its first block."
       />
+      <BackLink />
       <Loading
         fallback={
           <>
@@ -101,7 +103,8 @@ const headLine = "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
 /** The form, and what it comes to beside it from 1024px. */
 const columns = "grid gap-4 max-lg:pb-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6";
 const formColumn = "flex min-w-0 flex-col gap-4 md:gap-5";
-const summaryColumn = "flex min-w-0 flex-col gap-4 max-lg:hidden";
+/** In view while the form scrolls, so the button always is. */
+const summaryColumn = `${stickyColumn} max-lg:hidden`;
 
 function FormStage() {
   return (
@@ -117,10 +120,12 @@ function FormStage() {
           <TradingSection />
         </div>
         <aside aria-label="Preview, cost and score" class={summaryColumn}>
-          <div class="flex flex-col gap-2">
-            <p class="text-sm text-text-muted">On Discover</p>
+          <figure class="flex flex-col gap-1.5">
             <Preview />
-          </div>
+            <figcaption class="px-1 text-xs text-text-muted">
+              How it will look on Discover
+            </figcaption>
+          </figure>
           <Card class={sideCard}>
             <div class="flex flex-col gap-4 px-(--card-inset)">
               <CostRows />
@@ -204,7 +209,7 @@ function CreateSkeleton() {
           <Skeleton class="h-64 rounded-2xl" />
         </div>
         <div class={summaryColumn}>
-          <Skeleton class="mt-7 h-31.5 rounded-2xl" />
+          <Skeleton class="mb-5.5 h-31.5 rounded-2xl" />
           <Skeleton class="h-48 rounded-2xl" />
           <Skeleton class="h-60 rounded-2xl" />
         </div>

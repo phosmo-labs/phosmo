@@ -1,7 +1,7 @@
 // The page a co-founder signs on: what they read, who can sign, and what
 // happens when the terms or the time have moved on.
 
-import { render, screen, waitFor, within } from "@solidjs/testing-library";
+import { screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -21,6 +21,7 @@ import {
   ISSUER,
   JUNE,
   press,
+  renderPage,
   row,
   setUpCreate,
   teamDraft,
@@ -46,7 +47,7 @@ const inviteFor = (change: Partial<Invite> = {}, now?: number): Invite => ({
 /** Opens the link of an invite that is kept in this browser. */
 async function openInvite(invite: Invite) {
   await launchService.saveInvite(invite);
-  render(() => <CosignPage id={invite.id} />);
+  renderPage(() => <CosignPage id={invite.id} />);
   await screen.findByRole("heading", { level: 1, name: "Pocket Comet" });
   flush();
 }
@@ -78,7 +79,7 @@ describe("reading the terms", () => {
   });
 
   it("says so when the link leads nowhere", async () => {
-    render(() => <CosignPage id="gone" />);
+    renderPage(() => <CosignPage id="gone" />);
     expect(await screen.findByText("This link leads nowhere")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to Discover" })).toHaveAttribute("href", "/");
   });

@@ -305,6 +305,12 @@
   --color-bar-key-accent: light-dark(var(--accent-3), var(--accent-4));
   --color-bar-key-accent-hover: light-dark(var(--accent-4), var(--accent-5));
   --color-bar-key-accent-pressed: light-dark(var(--accent-5), var(--accent-3));
+  /* Minus and plus on a phone, where they stand alone on a card
+     (number-stepper.tsx): two steps off a secondary button's fill, which is
+     hard to make out there. */
+  --color-step-key: var(--neutral-5);
+  --color-step-key-hover: var(--neutral-6);
+  --color-step-key-pressed: var(--neutral-7);
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the

@@ -208,7 +208,7 @@ export function Forms() {
 
       <Demo
         title="NumberStepper"
-        hint="For a small number changed by the same step: joined on a wide screen, apart and 44px high on a phone. Minus and plus look the same, since neither is the better one. Empty, full (no room left for more), invalid, disabled."
+        hint="For a small number changed by the same step: joined and flat on a wide screen, apart and with a stronger fill on a phone. Minus and plus look the same, since neither is the better one. Empty, full (no room left for more), invalid, disabled."
       >
         <div class="flex flex-wrap items-center gap-4">
           <NumberStepper

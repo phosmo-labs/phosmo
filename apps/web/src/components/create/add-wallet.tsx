@@ -1,16 +1,15 @@
-import X from "@lucide/solid/icons/x";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush, Show } from "solid-js";
 import { isAddress } from "viem";
 
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
-import { IconButton } from "~/components/ui/icon-button";
 import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/cn";
 import { newWalletError } from "~/lib/launch-draft";
 
 import { useLaunchForm } from "./create-state";
+import { RowClose } from "./row-close";
 
 type AddWalletProps = {
   /** The button that opens the field, its icon included. */
@@ -78,7 +77,7 @@ export function AddWallet(props: AddWalletProps) {
             <FieldLabel>Wallet address</FieldLabel>
             <div class="flex gap-2">
               <Input
-                class="font-mono text-sm"
+                class="font-mono"
                 placeholder="0x…"
                 autocomplete="off"
                 autocapitalize="none"
@@ -95,9 +94,7 @@ export function AddWallet(props: AddWalletProps) {
               <Button type="submit" variant="secondary">
                 Add
               </Button>
-              <IconButton label="Cancel" variant="ghost" onClick={() => show(false)}>
-                <X aria-hidden="true" />
-              </IconButton>
+              <RowClose label="Cancel" onClick={() => show(false)} />
             </div>
             <Show when={error()}>{(wrong) => <FieldError match>{wrong()}</FieldError>}</Show>
           </Field>

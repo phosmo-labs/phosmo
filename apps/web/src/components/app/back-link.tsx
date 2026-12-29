@@ -2,12 +2,14 @@ import ArrowLeft from "@lucide/solid/icons/arrow-left";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, onSettled } from "solid-js";
 
-import type { TokenLinkState } from "~/components/discover/token-link";
 import { isPlainClick } from "~/lib/plain-click";
 import { paths } from "~/router";
 
-// The way back from a token to the page it was opened from: Discover with its
-// filters and search, the portfolio, or any other. It goes back in history
+import type { OriginState } from "./link-origin";
+
+// The way back from a token or the Create page to the page it was opened from:
+// Discover with its filters and search, the portfolio, or any other. The link
+// that opened it says which (link-origin.tsx). It goes back in history
 // rather than to that page's URL, so the page is where it was scrolled to and
 // Back doesn't bounce between the two. Opened in a new tab there is nothing to
 // go back to, but the browser still names the page; from another site or a
@@ -16,7 +18,7 @@ import { paths } from "~/router";
 // apart would change under the reader once the page's script runs.
 
 export function BackLink() {
-  const location = useLocation<TokenLinkState>();
+  const location = useLocation<OriginState>();
   const navigate = useNavigate();
   // The server knows neither history nor this tab, so the first client render
   // links to plain Discover as it does, or they wouldn't match.

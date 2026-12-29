@@ -4,6 +4,7 @@ import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 
+import { BackLink } from "~/components/app/back-link";
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
 import { SectionCard, sideCard, smallPrint } from "~/components/token/section-card";
 import { TradeBarFrame } from "~/components/token/trade-bar";
@@ -55,9 +56,10 @@ function createInviteOf(id: () => string) {
 export function CosignPage(props: { id: string }) {
   const invite = createInviteOf(() => props.id);
   return (
-    <main class="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-5 px-4 pt-6 roomy md:px-6 md:pt-10 lg:gap-7 lg:pb-16">
+    <main class="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-4 px-4 pt-5 roomy md:gap-6 md:px-6 md:pt-7 lg:pb-16">
       <Title>Sign a launch - Phosmo</Title>
       <Meta name="robots" content="noindex" />
+      <BackLink />
       <Switch fallback={<CosignSkeleton />}>
         <Match when={invite() === null}>
           <EmptyState

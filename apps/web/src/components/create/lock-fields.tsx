@@ -220,7 +220,7 @@ function OwnLock(props: LockProps) {
           size="md"
           decorative
         />
-        <span class="font-medium">
+        <span class="text-base font-medium">
           <WalletName wallet={props.founder} />
         </span>
       </span>

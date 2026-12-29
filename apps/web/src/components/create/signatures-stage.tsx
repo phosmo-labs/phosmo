@@ -3,7 +3,7 @@ import Clock from "@lucide/solid/icons/clock";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush, For, Show } from "solid-js";
 
-import { rows, SectionCard, sideCard } from "~/components/token/section-card";
+import { rows, SectionCard, sideCard, stickyColumn } from "~/components/token/section-card";
 import { Address } from "~/components/ui/address";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Avatar } from "~/components/ui/avatar";
@@ -28,7 +28,7 @@ import { hasSigned, type Invite, invitesAreLocal } from "~/lib/launch-service";
 import type { Picture } from "~/lib/picture";
 import { type LinkKind, linkErrors, toLink } from "~/lib/social-links";
 
-import { ActionPlace } from "./action-button";
+import { ActionButton, ActionPlace } from "./action-button";
 import { useLaunchForm } from "./create-state";
 import { SignaturesBar } from "./phone-bar";
 import { PictureInput } from "./picture-input";
@@ -49,22 +49,14 @@ export function SignaturesStage(props: { invite: Invite }) {
           <Signatures invite={props.invite} />
           <Terms invite={props.invite} />
         </div>
-        <aside aria-label="Cost and score" class="flex min-w-0 flex-col gap-4">
+        <aside aria-label="Cost and score" class={stickyColumn}>
           <Card class={sideCard}>
             <div class="flex flex-col gap-4 px-(--card-inset)">
               <h2 class="text-base font-semibold">What it costs</h2>
               <CostRows />
-              {/* On a narrow screen the button is in the bar. */}
-              <Show
-                when={form.action() === "other"}
-                fallback={
-                  <div class="flex flex-col gap-3 max-lg:hidden">
-                    <ActionPlace />
-                  </div>
-                }
-              >
+              <div class="flex flex-col gap-3 empty:hidden">
                 <ActionPlace />
-              </Show>
+              </div>
               <Show when={form.signatures() === "signed"}>
                 <NotLiveNote />
               </Show>
@@ -92,7 +84,7 @@ function Signatures(props: { invite: Invite }) {
             <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <Avatar address={founder().address} look="shapes" size="lg" decorative />
               <span class="min-w-0 flex-1">
-                <span class="block font-medium">
+                <span class="block text-base font-medium">
                   <Show when={index() > 0} fallback="You">
                     <Address
                       value={founder().address}
@@ -136,6 +128,7 @@ function Signatures(props: { invite: Invite }) {
               They count for 7 days. The terms are unchanged: send the new link, and{" "}
               {others().length === 1 ? "your co-founder signs" : "they sign"} once more.
             </AlertDescription>
+            <ActionButton class="col-start-2 mt-3 justify-self-start max-lg:hidden" />
           </Alert>
         }
       >
@@ -145,11 +138,15 @@ function Signatures(props: { invite: Invite }) {
         >
           <Field class="border-t border-border pt-4">
             <FieldLabel>Invite link</FieldLabel>
-            <Input
-              readonly
-              value={form.inviteLink()}
-              onFocus={(event) => event.currentTarget.select()}
-            />
+            <div class="flex w-full gap-2">
+              <Input
+                readonly
+                value={form.inviteLink()}
+                onFocus={(event) => event.currentTarget.select()}
+              />
+              {/* On a narrow screen it is in the bar. */}
+              <ActionButton class="max-lg:hidden" />
+            </div>
             <FieldDescription>
               Send it to {others().length === 1 ? "your co-founder" : "every co-founder"} yourself.
               It works until {until()}, and this page updates once someone signs.

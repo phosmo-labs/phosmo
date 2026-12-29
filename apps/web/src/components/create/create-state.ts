@@ -70,7 +70,7 @@ import { switchNetwork, walletState } from "~/lib/wallet";
 export const launchNetwork = chains[0];
 
 /** What the main button does. */
-type LaunchAction =
+export type LaunchAction =
   /** No wallet yet. */
   | "connect"
   /** The wallet from the last visit is being asked. */

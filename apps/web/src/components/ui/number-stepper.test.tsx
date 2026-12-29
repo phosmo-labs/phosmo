@@ -57,6 +57,15 @@ describe("NumberStepper", () => {
     expect(field().value).toBe("2.25%");
   });
 
+  it("offers no minus while nothing is filled in, since that is 0", () => {
+    render(() => <Share start={null} />);
+    const less = screen.getByRole("button", { name: "Less, Your share" });
+    expect(less).toBeDisabled();
+    press("More, Your share");
+    expect(value()).toBe("0.5");
+    expect(less).toBeEnabled();
+  });
+
   it("goes by the arrow keys too", () => {
     render(() => <Share start={5} />);
     field().focus();

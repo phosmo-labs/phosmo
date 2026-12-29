@@ -1,6 +1,6 @@
 import Copy from "@lucide/solid/icons/copy";
 import Rocket from "@lucide/solid/icons/rocket";
-import { Match, Show, Switch } from "solid-js";
+import { Match, Switch } from "solid-js";
 
 import { ConnectDialog } from "~/components/app/connect-dialog";
 import { copyToClipboard, shortenAddress } from "~/components/ui/address";
@@ -9,11 +9,13 @@ import { Button } from "~/components/ui/button";
 import { networkInfo } from "~/lib/chains";
 import { walletState } from "~/lib/wallet";
 
-import { launchNetwork, useLaunchForm } from "./create-state";
+import { type LaunchAction, launchNetwork, useLaunchForm } from "./create-state";
 
 // The page's one main button. It always does the next thing that is needed:
 // connect, switch the network, ask the co-founders, copy their link, launch.
 // It stands beside the form on a wide screen and in the bar on a narrow one.
+// To copy the co-founders' link it stands beside that link instead: under
+// "You pay" it would look like a step of paying.
 
 const marked = "[data-create-action]";
 
@@ -98,10 +100,7 @@ function ActionNote() {
         </p>
       </Match>
       <Match when={form.action() === "ask"}>
-        <p class="text-text-muted">
-          You can launch once {form.coFounders() === 1 ? "your co-founder has" : "they have all"}{" "}
-          signed.
-        </p>
+        <SignedFirst />
       </Match>
       <Match
         when={form.action() === "launch" && form.plan().pair === "USDC" && form.cost().tokens > 0n}
@@ -113,6 +112,19 @@ function ActionNote() {
     </Switch>
   );
 }
+
+function SignedFirst() {
+  const form = useLaunchForm();
+  return (
+    <p class="text-text-muted">
+      You can launch once {form.coFounders() === 1 ? "your co-founder has" : "they have all"}{" "}
+      signed.
+    </p>
+  );
+}
+
+/** The next step is to send the co-founders their link. */
+const sendsLink = (action: LaunchAction) => action === "copy" || action === "renew";
 
 /** In the button's place while a wallet is connected that can't use the signatures. */
 function OtherAccount() {
@@ -149,9 +161,20 @@ export function CreateConnectDialog() {
 export function ActionPlace() {
   const form = useLaunchForm();
   return (
-    <Show when={form.action() !== "other"} fallback={<OtherAccount />}>
-      <ActionButton class="w-full" />
-      <ActionNote />
-    </Show>
+    <Switch
+      fallback={
+        <>
+          <ActionButton class="w-full max-lg:hidden" />
+          <ActionNote />
+        </>
+      }
+    >
+      <Match when={form.action() === "other"}>
+        <OtherAccount />
+      </Match>
+      <Match when={sendsLink(form.action())}>
+        <SignedFirst />
+      </Match>
+    </Switch>
   );
 }
