@@ -92,9 +92,10 @@ export function testDetails(change: Partial<TokenDetails> = {}): TokenDetails {
     ],
     bonus: 9,
     feeSplit: [
-      { kind: "pool", share: 0.5, paid: whole(1_300) },
-      { kind: "founder", to: founders[0], share: 0.3, paid: whole(780) },
-      { kind: "team", to: { address: address("5") }, share: 0.2, paid: whole(520) },
+      { kind: "pool", share: 0.4, paid: whole(1_040) },
+      { kind: "founder", to: founders[0], share: 0.25, paid: whole(650) },
+      { kind: "team", to: { address: address("5") }, share: 0.15, paid: whole(390) },
+      { kind: "phosmo", share: 0.2, paid: whole(520) },
     ],
     activity,
     topHolders: [
@@ -175,8 +176,9 @@ export function testAuctionDetails(change: Partial<AuctionDetails> = {}): Auctio
     ],
     bonus: 8,
     feeSplit: [
-      { kind: "pool", share: 0.5, paid: 0n },
-      { kind: "founder", to: founders[0], share: 0.5, paid: 0n },
+      { kind: "pool", share: 0.4, paid: 0n },
+      { kind: "founder", to: founders[0], share: 0.4, paid: 0n },
+      { kind: "phosmo", share: 0.2, paid: 0n },
     ],
     activity: [
       {

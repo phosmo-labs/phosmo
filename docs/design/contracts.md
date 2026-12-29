@@ -17,31 +17,32 @@ Holding the liquidity in the hook, rather than in a separate locker, keeps it sm
 
 ## Who can call what
 
-| Call                                          | Who                                                                                    |
-| --------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `InstantLauncher.launch`                      | anyone, unless paused                                                                  |
-| `InstantLauncher.setPair`                     | the owner. Sets a pair token's starting market cap for new launches; 0 stops the pair  |
-| `InstantLauncher.setPaused`                   | the owner. Stops new launches, or allows them again                                    |
-| `InstantLauncher.setLaunchFee`, `setTreasury` | the owner. The launch fee up to a fixed maximum, and the address it goes to            |
-| `InstantLauncher.withdrawFees`                | anyone; it always pays the treasury                                                    |
-| `PhosmoHook.open`, `FounderLocks.lock`        | only the launcher that deployed them                                                   |
-| `PhosmoHook.claim(token, recipient)`          | anyone; it always pays the recipient                                                   |
-| `PhosmoHook.addSupport(token)`                | anyone, every 100 blocks; it moves 1% of the pool's waiting fees into locked liquidity |
-| `FounderLocks.claim(token, founder)`          | anyone; it always pays the founder                                                     |
-| `FounderLocks.extend`                         | only that founder                                                                      |
-| Swapping in the pool                          | anyone, through any v4 router                                                          |
-| Adding liquidity, donating, opening the pool  | nobody else: the hook refuses it                                                       |
+| Call                                             | Who                                                                                                                   |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `InstantLauncher.launch`                         | anyone, unless paused                                                                                                 |
+| `InstantLauncher.setPair`                        | the owner. Sets a pair token's starting market cap for new launches; 0 stops the pair                                 |
+| `InstantLauncher.setPaused`                      | the owner. Stops new launches, or allows them again                                                                   |
+| `InstantLauncher.setLaunchFee`, `setPlatformBps` | the owner. The launch fee and Phosmo's share of the trading fee, for new launches only and each up to a fixed maximum |
+| `InstantLauncher.setTreasury`                    | the owner. The address Phosmo's money goes to                                                                         |
+| `InstantLauncher.withdrawFees(pair)`             | anyone; it sends the launcher's MON or USDC, always to the treasury                                                   |
+| `PhosmoHook.open`, `FounderLocks.lock`           | only the launcher that deployed them                                                                                  |
+| `PhosmoHook.claim(token, recipient)`             | anyone; it always pays the recipient                                                                                  |
+| `PhosmoHook.addSupport(token)`                   | anyone, every 100 blocks; it moves 1% of the pool's waiting fees into locked liquidity                                |
+| `FounderLocks.claim(token, founder)`             | anyone; it always pays the founder                                                                                    |
+| `FounderLocks.extend`                            | only that founder                                                                                                     |
+| Swapping in the pool                             | anyone, through any v4 router                                                                                         |
+| Adding liquidity, donating, opening the pool     | nobody else: the hook refuses it                                                                                      |
 
 The owner can't touch a token, a pool, a fee split or a lock that exists. No contract is upgradeable.
 
 ## One launch
 
 1. The founder's app picks a salt that gives the token an address above the pair token's. The token is then always the pool's second currency, so there is one direction to write and test. The salt is mixed with the sender, so nobody can take the address first.
-2. `launch()` takes the launch fee and checks the terms: founders, locks, fee split, and that the starting price and the launch fee are still the ones the founder saw.
+2. `launch()` takes the launch fee and checks the terms: founders, locks, fee split, and that the starting price, the launch fee and Phosmo's share are still the ones the founder saw.
 3. It creates the token and opens the pool at the starting price. The whole supply goes in as one position.
 4. It buys the founders' tokens from the pool and sends them to `FounderLocks`, or to the wallet of a founder without a lock. Money left over goes back to the sender.
 
-If a step fails, nothing happened, and the launch fee isn't charged. A launch takes 1.0 to 1.5 million gas in the tests.
+If a step fails, nothing happened, and the launch fee isn't charged. A launch takes 1.1 to 1.5 million gas in the tests.
 
 ### The position
 
@@ -53,7 +54,7 @@ With a starting market cap of $4,000, buying 5% of the supply costs about $211 a
 
 ## Launch fee
 
-Launching costs a flat $1, paid in MON whatever the pair token is, and about 115 MON today. It is separate from the trading fee, of which the contracts give Phosmo nothing yet (see "Phosmo's share" below).
+Launching costs a flat $1, paid in MON whatever the pair token is, and about 115 MON today. It is separate from Phosmo's share of the trading fee, below.
 
 The contract knows only an amount in MON, so the owner updates it as MON's price moves, up to a maximum fixed in the constructor. The fee stays in the launcher until someone sends it to the treasury, so a treasury that can't be paid never blocks a launch.
 
@@ -63,7 +64,7 @@ The contract knows only an amount in MON, so the owner updates it as MON's price
 
 - **Trading fee:** 0.5% of what the buyer pays or the seller receives, rounded up.
 - **Sniper fee:** only on buys. In the launch block a buy pays 99% in total, and this falls in equal steps to 0.5% at block 50. It is the same fee whether the trader fixes the amount in or the amount out.
-- **Split:** the 0.5% follows the launch's frozen split, half to the pool by default. Everything above 0.5% goes to the pool.
+- **Split:** the 0.5% follows the launch's frozen split. By default 0.1% goes to Phosmo, 0.2% to the founders' recipients and 0.2% to the pool. Everything above 0.5% goes to the pool.
 - **Paying out:** a swap only writes down the amounts, so a recipient that can't be paid never blocks a trade. Recipients then claim.
 
 Two kinds of trade revert:
@@ -71,13 +72,16 @@ Two kinds of trade revert:
 - One that fixes its pair-token amount but can only be filled in part, because it would pay the fee on the part that didn't trade.
 - A sell into a pool with nothing left to buy tokens with. It would get nothing and push the price to its lowest point for free.
 
-### Phosmo's share, decided but not built
+### Phosmo's share
 
-Phosmo is to get 0.1% of every trade, out of the 0.5% ([launch-rules.md](launch-rules.md)). This plan comes from reading the code and isn't tested:
+Phosmo gets 0.1% of every trade, out of the 0.5% ([launch-rules.md](launch-rules.md)), and nothing of the sniper fee. The founders' own purchase at launch pays it too.
 
-- **Only the `InstantLauncher` changes.** It gives the hook one more recipient with 20% of the trading fee and shares out the rest by the founders' split. The `AuctionLauncher` does the same later.
-- **The owner sets the rate for new launches,** up to 0.15% of a trade, fixed in the constructor. `launch()` reverts if the rate changed since the founder saw it, as it does for the launch fee.
-- **The recipient is the launcher, not the treasury.** A token's recipients never change, so naming the treasury would tie every token to the address it has that day. The launcher passes the money on to the current treasury, as with the launch fee. For that it has to accept MON from the hook and send on USDC too: `withdrawFees` sends only MON.
+- **One more recipient, and no change to the hook.** The launcher adds itself to the launch's recipients with 20% of the trading fee. For the hook it is a recipient like any other.
+- **The founders share out the other 80%.** The pool's part, the recipients' and Phosmo's are all parts of the whole fee and have to come to 100%, or the launch reverts. The contract scales nothing, so there is nothing to round, and what founders enter and sign is exactly what gets frozen. The pool can take all of the 80% or none of it. Naming the launcher as a recipient reverts, because that would be a second share.
+- **The owner sets the share for new launches,** from 0 up to 30% of the fee, which is 0.15% of a trade. That maximum is fixed in the constructor. `launch()` reverts if the share changed since the founder saw it. A launched token's share never changes.
+- **Co-founders sign it.** They sign every term that can't change later, and this is one, unlike the starting price and the launch fee. With it, what they sign adds up to the whole fee, so nobody has to wonder where a fifth of it went. The price: if the owner changes the share while signatures are being collected, everyone signs again. That should be rare, because the share doesn't follow MON's price as the other two do.
+- **The hook pays the launcher, not the treasury.** A token's recipients never change, so naming the treasury would tie every token to the address it has that day. The money takes two steps, and anyone can call both: `claim(token, launcher)` on the hook, then `withdrawFees(pair)` on the launcher, which pays the treasury of that moment. A treasury that can't be paid stops only the second step, never a trade, a claim or a launch.
+- **The launcher takes MON only from the PoolManager,** which pays out the hook's claims. MON that anyone else sends by mistake bounces.
 
 ### How the pool's share gets into the pool
 
@@ -101,7 +105,7 @@ Meanwhile the money waits in the hook, where nothing but `addSupport` can use it
 | 200,000 | 1,000 blocks           | 12,134                  | 384      | 13,123                          | 839      |
 | 200,000 | 10,000 blocks          | 110,713                 | 28,626   | 118,443                         | 35,809   |
 
-"Issuer" is the worst case: someone who gets the whole 0.5% themselves, so that trading costs them nothing. Both may already hold tokens before the pump.
+"Issuer" is the worst case: someone who gets the whole 0.5% themselves, so that trading costs them nothing. That takes a launch without Phosmo's share: with it, an issuer pays 0.1% on each trade and earns less than this. The simulation and the tests keep the harder case, because the owner can set the share to 0. Both may already hold tokens before the pump.
 
 **Pushing the price down.** Anyone can sell down to the starting price and buy back in one transaction, without owning a token, for the fees on both trades. It earns nothing, but the slow price starts again from the bottom. In parts, that puts at most 1% of the money in the lowest step instead of all of it. The slow price still has to follow a fall within a block. If it saw only the first price of each block, buying back somebody else's sale and holding the price for five minutes would earn 5,800 to 12,000 MON in the same simulation, instead of 211 to 645.
 
@@ -123,26 +127,28 @@ Meanwhile the money waits in the hook, where nothing but `addSupport` can use it
 
 Set in the constructor and fixed for that deployment. They are all in `contracts/script/Launchpad.sol`, so changing one before we deploy is one line there, and the tests run with the same values:
 
-| Value                                       | Now                                            |
-| ------------------------------------------- | ---------------------------------------------- |
-| Buy fee in the launch block                 | 99%                                            |
-| Blocks until the normal fee                 | 50 on Monad                                    |
-| Trading fee                                 | 0.5%                                           |
-| Highest launch fee the owner can set        | 2,000 MON, about $17 today                     |
-| Founders' combined share                    | 20%                                            |
-| Rise of the slow price per block            | 0.02% on Monad                                 |
-| Part of the waiting fees per `addSupport`   | 1%, at least 0.002% of the starting market cap |
-| Blocks between two parts                    | 100 on Monad                                   |
-| Founders per launch                         | 25                                             |
-| Fee recipients per launch, besides the pool | 10                                             |
-| Pool's share of the trading fee             | 0% to 100%                                     |
+| Value                                                  | Now                                            |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| Buy fee in the launch block                            | 99%                                            |
+| Blocks until the normal fee                            | 50 on Monad                                    |
+| Trading fee                                            | 0.5%                                           |
+| Phosmo's share of the trading fee                      | 20%, which is 0.1% of a trade                  |
+| Highest share the owner can set                        | 30%, which is 0.15% of a trade                 |
+| Highest launch fee the owner can set                   | 2,000 MON, about $17 today                     |
+| Founders' combined share                               | 20%                                            |
+| Rise of the slow price per block                       | 0.02% on Monad                                 |
+| Part of the waiting fees per `addSupport`              | 1%, at least 0.002% of the starting market cap |
+| Blocks between two parts                               | 100 on Monad                                   |
+| Founders per launch                                    | 25                                             |
+| Fee recipients per launch, besides the pool and Phosmo | 10                                             |
+| Pool's share of the trading fee                        | 0% to all that Phosmo leaves                   |
 
-The **starting market cap** is different. The contract knows only a price in MON or USDC, and $4,000 is about 461,000 MON today. So the owner can update the starting market cap per pair token, for new launches only. The launch fee works the same way.
+The **starting market cap** is different. The contract knows only a price in MON or USDC, and $4,000 is about 461,000 MON today. So the owner can update the starting market cap per pair token, for new launches only. The launch fee and Phosmo's share work the same way, but only up to the maximum above.
 
 ## Left ready for the auction launch
 
 - `PhosmoHook.open` takes a starting price and a list of positions, so an auction's money and tokens can open a pool at its final price without a change to the hook.
-- The auction launch gets its own `AuctionLauncher`, which deploys its own hook and `FounderLocks` from the same code. Both obey only the launcher that deployed them, so no contract needs an admin who can add launchers.
+- The auction launch gets its own `AuctionLauncher`, which deploys its own hook and `FounderLocks` from the same code. Both obey only the launcher that deployed them, so no contract needs an admin who can add launchers. It adds itself as a recipient for Phosmo's share, as the `InstantLauncher` does.
 - Auctions therefore start later without touching the instant launch: they are off until the `AuctionLauncher` is deployed.
 
 ## Licences and dependencies
@@ -165,10 +171,10 @@ The **starting market cap** is different. The contract knows only a price in MON
 
 ## Tests
 
-- **Unit and fuzz:** launch terms, every kind of swap (buy and sell, fixed in and fixed out) in MON and in USDC, the fee at each block, the split, support, locks and extending.
+- **Unit and fuzz:** launch terms, every kind of swap (buy and sell, fixed in and fixed out) in MON and in USDC, the fee at each block, the split, Phosmo's share and its way to the treasury, support, locks and extending.
 - **Attacks:** a pump within a block, a dump, and buying back somebody else's sale never pay. A held pump gains no more than the rise of the slow price on the parts placed meanwhile, also for an issuer who trades for free. A dip without tokens misplaces one part at most.
-- **Invariants,** over random trades, claims and support on three tokens: locked liquidity never falls; the hook always holds what it owes; the supply stays 1B; a lock never releases more than before; every token can always be sold.
-- **Fork, on Monad mainnet and testnet:** the life of a token in MON and in USDC, from launch to claims, with trades through the Universal Router that match the Quoter to the last unit. Read-only copies; nothing is sent.
+- **Invariants,** over random trades, claims and support on three tokens: locked liquidity never falls; the hook always holds what it owes; the supply stays 1B; a lock never releases more than before; every token can always be sold; a launched token's share for Phosmo stays, whatever the owner sets; Phosmo gets the launch fees and its share, and nothing else.
+- **Fork, on Monad mainnet and testnet:** the life of a token in MON and in USDC, from launch to claims and Phosmo's share in the treasury, with trades through the Universal Router that match the Quoter to the last unit. Read-only copies; nothing is sent.
 
 The local tests use Uniswap's PoolManager built from its source, the fork tests the deployed one. Both follow Monad's own rules for gas and limits.
 

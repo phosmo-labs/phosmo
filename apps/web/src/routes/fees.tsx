@@ -4,25 +4,36 @@ import { For } from "solid-js";
 
 import { Fact, Facts } from "~/components/app/info-page";
 import { SplitBar, SplitSwatch } from "~/components/token/split-bar";
-import { formatPercent } from "~/lib/format";
-import { buyFeeAfter, FIRST_BUY_FEE, LAUNCH_FEE } from "~/lib/launch-rules";
-import { SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
+import { formatFee, formatPercent } from "~/lib/format";
+import { buyFeeAfter, FIRST_BUY_FEE, LAUNCH_FEE, MAX_PHOSMO_FEE } from "~/lib/launch-rules";
+import { PHOSMO_FEE, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
 
 // What a trade and a launch cost, and who gets the money
 // (docs/design/launch-rules.md and contracts.md). Instant launches only:
 // what an auction costs joins once they open.
 
-/** The default split of the trading fee, in the order of its rows. */
+/** What Phosmo's part leaves of a trade, which the founders share out. */
+const SHARED_OUT = TRADING_FEE - PHOSMO_FEE;
+
+/**
+ * The default split of the trading fee, as parts of a trade and in the order of
+ * its rows: half of what Phosmo's part leaves for the founders, half for the pool.
+ */
 const split = [
   {
-    share: 0.5,
+    fee: SHARED_OUT / 2,
     name: "founders",
     text: "To the wallets the founders named at launch.",
   },
   {
-    share: 0.5,
+    fee: SHARED_OUT / 2,
     name: "locked pool",
     text: "Added to the pool in small parts over time, and locked there for good.",
+  },
+  {
+    fee: PHOSMO_FEE,
+    name: "Phosmo",
+    text: "To us, for building and running Phosmo.",
   },
 ];
 
@@ -67,17 +78,17 @@ export default function FeesPage() {
         <p class="text-text-muted">
           You pay {formatPercent(TRADING_FEE)} of what you spend when you buy, or of what you get
           when you sell. It's always taken in MON or USDC, whichever the token trades against. By
-          default it's split in half:
+          default it's split like this:
         </p>
         <div class="flex flex-col gap-1">
-          <SplitBar shares={split.map((part) => part.share)} />
+          <SplitBar shares={split.map((part) => part.fee / TRADING_FEE)} />
           <dl class="flex flex-col divide-y divide-border border-b border-border">
             <For each={split}>
               {(part, index) => (
                 <div class="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                   <dt class="flex items-center gap-2.5 self-start font-medium sm:w-40 sm:shrink-0">
                     <SplitSwatch index={index()} />
-                    {formatPercent(part.share)} {part.name}
+                    {formatFee(part.fee)} {part.name}
                   </dt>
                   <dd class="text-text-muted">{part.text}</dd>
                 </div>
@@ -86,12 +97,14 @@ export default function FeesPage() {
           </dl>
         </div>
         <p class="text-text-muted">
-          Founders can choose another split before launch, from nothing to everything for the pool.
-          After launch it can't change, and each token's page shows it. Phosmo takes no part of it.
+          Founders can share out their and the pool's {formatFee(SHARED_OUT)} differently before
+          launch, from nothing to all of it for the pool. After launch the split can't change, and
+          each token's page shows it. We can change our part only for tokens that launch later, and
+          the contract caps it at {formatFee(MAX_PHOSMO_FEE)}.
         </p>
         <p class="text-text-muted">
-          For example, if you buy for 100 MON, 0.5 MON is the fee: 0.25 for the founders and 0.25
-          for the pool. The other 99.5 MON buys tokens.
+          For example, if you buy for 100 MON, 0.5 MON is the fee: 0.2 for the founders, 0.2 for the
+          pool and 0.1 for Phosmo. The other 99.5 MON buys tokens.
         </p>
       </section>
 
@@ -120,8 +133,8 @@ export default function FeesPage() {
           </For>
         </dl>
         <p class="text-text-muted">
-          Everything above the {formatPercent(TRADING_FEE)} goes into the locked pool. Selling never
-          costs extra.
+          Everything above the {formatPercent(TRADING_FEE)} goes into the locked pool, none of it to
+          the founders or Phosmo. Selling never costs extra.
         </p>
         <p class="text-text-muted">
           The tokens founders buy as part of the launch skip the sniper fee and pay only the{" "}
@@ -134,9 +147,10 @@ export default function FeesPage() {
         <h2 class="text-xl font-semibold">Launch fee</h2>
         <p class="text-text-muted">
           Launching a token costs a flat ${LAUNCH_FEE}, paid in MON, even if the token trades
-          against USDC. It goes to Phosmo and is the only fee we take. The contract holds it as an
-          amount in MON, so it can be slightly more or less than ${LAUNCH_FEE} when MON's price
-          moves. If a launch fails, you don't pay it.
+          against USDC. It goes to Phosmo. The contract holds it as an amount in MON, so it can be
+          slightly more or less than ${LAUNCH_FEE} when MON's price moves. If a launch fails, you
+          don't pay it. This and our {formatFee(PHOSMO_FEE)} of every trade are the only fees we
+          take.
         </p>
         <p class="text-text-muted">Founders also pay for the tokens they buy at launch.</p>
       </section>

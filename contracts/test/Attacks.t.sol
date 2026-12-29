@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {ERC20} from "solady/tokens/ERC20.sol";
 import {FixedPointMathLib} from "solady/utils/FixedPointMathLib.sol";
 
+import {Launchpad} from "../script/Launchpad.sol";
 import {InstantLauncher} from "../src/InstantLauncher.sol";
 import {PhosmoHook} from "../src/PhosmoHook.sol";
 import {Dipper} from "./utils/Dipper.sol";
@@ -19,7 +20,9 @@ contract AttacksTest is PhosmoTest {
     address internal token;
 
     /// A token with a lot of sniper fee waiting, and an attacker who already holds some of it.
-    /// @param ownToken The attacker launched it and gets every trading fee, so trading is free.
+    /// @param ownToken The attacker launched it and gets every trading fee, so trading is free. That
+    /// takes a launch without Phosmo's share, which the owner can set to 0. With it, an issuer pays
+    /// 0.1% on every trade and earns less than here.
     function prepare(uint256 snipers, uint256 trading, uint256 holding, bool ownToken) internal {
         prepareQuiet(bound(snipers, 1 ether, 500_000 ether), ownToken);
         buyFor(partner, token, bound(trading, 5_000 ether, 500_000 ether));
@@ -34,6 +37,7 @@ contract AttacksTest is PhosmoTest {
 
     /// Only snipers have bought so far, and got almost nothing for it.
     function prepareQuiet(uint256 snipers, bool ownToken) internal {
+        setPlatformBps(ownToken ? 0 : Launchpad.launcherConfig(owner, treasury).platformBps);
         InstantLauncher.LaunchParams memory p = basicParams(MON);
         attacker = trader;
         if (ownToken) {

@@ -5,7 +5,7 @@
 // the indexer replaces it. apps/web/README.md says how to open each state.
 
 import "server-only";
-import { auctionBonus, scoreFactors, scoreFrom } from "~/lib/score-factors";
+import { auctionBonus, FULL_SUPPORT, scoreFactors, scoreFrom } from "~/lib/score-factors";
 import {
   type Activity,
   type AuctionDetails,
@@ -20,6 +20,7 @@ import {
   type Pair,
   pairDecimals,
   type Party,
+  PHOSMO_FEE,
   type ScoreFactor,
   type ScoreFactorKey,
   STRONG_SCORE,
@@ -923,29 +924,33 @@ function toHolders(mock: MockToken, founders: TokenFounder[], pool: string): Hol
 
 /**
  * The fee's split: LP support's part, then the founders by their share, then a
- * team wallet. Half to the pool is the default, and takes all of LP support's
- * points here; how less scores isn't settled, so it is in steps of 5%. `paid` is all of it so far, in
- * whole pair tokens.
+ * team wallet, then Phosmo. LP support has all its points from `FULL_SUPPORT`
+ * up; how less scores isn't settled, so here it is in tenths of that. `paid` is
+ * all of it so far, in whole pair tokens.
  */
 function toFeeSplit(
   mock: { name: string; points: Points; teamFee?: number },
   founders: TokenFounder[],
   paid: number,
 ): FeeShare[] {
-  const support = Math.round((mock.points[2] / scoreFactors.support.max) * 10) / 20;
+  const tenths = Math.round((mock.points[2] / scoreFactors.support.max) * 10);
+  const support = round((tenths / 10) * FULL_SUPPORT, 2);
   const team = mock.teamFee ?? 0;
+  const phosmo = PHOSMO_FEE / TRADING_FEE;
+  const forFounders = round(1 - support - team - phosmo, 2);
   const held = founders.reduce((sum, founder) => sum + founder.share, 0);
-  let left = 1 - support - team;
+  let left = forFounders;
   const split: Omit<FeeShare, "paid">[] = support > 0 ? [{ kind: "pool", share: support }] : [];
   founders.forEach((founder, index) => {
     const last = index === founders.length - 1;
-    const share = last ? left : round(((1 - support - team) * founder.share) / held, 2);
+    const share = last ? left : round((forFounders * founder.share) / held, 2);
     left = round(left - share, 2);
     split.push({ kind: "founder", to: founder, share });
   });
   if (team > 0) {
     split.push({ kind: "team", to: { address: fakeAddress(`${mock.name} team`) }, share: team });
   }
+  split.push({ kind: "phosmo", share: phosmo });
   return split.map((part) => ({ ...part, paid: units(Math.round(paid * part.share)) }));
 }
 

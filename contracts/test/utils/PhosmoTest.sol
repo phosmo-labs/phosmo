@@ -102,9 +102,12 @@ abstract contract PhosmoTest is Test {
         p.pair = pair;
         p.founders = new InstantLauncher.Founder[](1);
         p.founders[0].wallet = issuer;
-        p.poolBps = 5_000;
+        // Phosmo's share, then half of the rest for the issuer and half for the pool.
+        p.platformBps = launcher.platformBps();
+        uint16 half = (10_000 - p.platformBps) / 2;
+        p.poolBps = 10_000 - p.platformBps - half;
         p.recipients = new PhosmoHook.FeeShare[](1);
-        p.recipients[0] = PhosmoHook.FeeShare(issuer, 5_000);
+        p.recipients[0] = PhosmoHook.FeeShare(issuer, half);
         p.deadline = block.timestamp + 1 hours;
         p.maxCost = type(uint128).max;
         p.startTick = startTick;
@@ -112,7 +115,8 @@ abstract contract PhosmoTest is Test {
         p.salt = findSalt(p);
     }
 
-    /// @notice Two founders with locked shares, and three ways to split the fee.
+    /// @notice Two founders with locked shares, and three recipients for 40% of the fee. Phosmo gets
+    /// 20% and the pool 40%.
     function fullParams(address pair)
         internal
         view
@@ -123,9 +127,28 @@ abstract contract PhosmoTest is Test {
         p.founders[0] = InstantLauncher.Founder(issuer, 40_000_000e18, 90 days, 60 days);
         p.founders[1] = InstantLauncher.Founder(partner, 20_000_000e18, 30 days, 0);
         p.recipients = new PhosmoHook.FeeShare[](3);
-        p.recipients[0] = PhosmoHook.FeeShare(issuer, 2_500);
-        p.recipients[1] = PhosmoHook.FeeShare(partner, 1_501);
-        p.recipients[2] = PhosmoHook.FeeShare(team, 999);
+        p.recipients[0] = PhosmoHook.FeeShare(issuer, 2_000);
+        p.recipients[1] = PhosmoHook.FeeShare(partner, 1_201);
+        p.recipients[2] = PhosmoHook.FeeShare(team, 799);
+    }
+
+    /// @notice Everyone the hook pays for this launch: the recipients it names, and Phosmo last.
+    function allRecipients(InstantLauncher.LaunchParams memory p)
+        internal
+        view
+        returns (PhosmoHook.FeeShare[] memory all)
+    {
+        uint256 count = p.recipients.length;
+        all = new PhosmoHook.FeeShare[](count + 1);
+        for (uint256 i; i < count; ++i) {
+            all[i] = p.recipients[i];
+        }
+        all[count] = PhosmoHook.FeeShare(address(launcher), p.platformBps);
+    }
+
+    function setPlatformBps(uint256 bps) internal {
+        vm.prank(owner);
+        launcher.setPlatformBps(uint16(bps));
     }
 
     /// @notice A salt whose token address is above the pair's and still free.

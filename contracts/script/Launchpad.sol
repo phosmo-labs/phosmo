@@ -45,6 +45,9 @@ library Launchpad {
             treasury: treasury,
             launchFee: 115 ether, // $1 at $0.0087 per MON, 28 December 2026
             maxLaunchFee: 2_000 ether,
+            // Of the trading fee: 0.1% of a trade is 20% of the 0.5% that `hookConfig` sets.
+            platformBps: 2_000,
+            maxPlatformBps: 3_000, // 0.15% of a trade
             founderCapBps: 2_000, // 20%
             maxFounders: 25,
             maxRecipients: 10,

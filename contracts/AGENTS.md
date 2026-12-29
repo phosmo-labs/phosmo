@@ -23,7 +23,7 @@ Solidity, Foundry and v4 examples from memory or the web are often for another v
 - The pool's price is tokens per pair token. **When a token gets dearer, its tick falls.** A comment that says "price" means the token's price.
 - A buy is `zeroForOne`. A negative `amountSpecified` fixes what goes in, a positive one what comes out. So there are four kinds of trade, and the fee is charged in `beforeSwap` for two of them and in `afterSwap` for the others.
 - Positions start and end at multiples of `TICK_SPACING`.
-- Fees are in millionths (5,000 is 0.5%), shares in ten-thousandths. MON has 18 decimals, USDC 6.
+- Fees are in millionths (5,000 is 0.5%), shares in ten-thousandths of the whole trading fee: Phosmo's 2,000 are 0.1% of a trade. MON has 18 decimals, USDC 6.
 - In a hook, `sender` is the router, never the trader.
 
 ## What must stay true
@@ -31,7 +31,7 @@ Solidity, Foundry and v4 examples from memory or the web are often for another v
 Ask the user before a change that touches one of these.
 
 - **Locked means locked.** `PhosmoHook._lockLiquidity` is the only call to `modifyLiquidity`, and its amount can't be negative. No function takes liquidity out.
-- **No admin over what exists.** The owner decides about new launches only. Nothing is upgradeable.
+- **No admin over what exists.** The owner decides about new launches only, and where Phosmo's own money goes. Nothing is upgradeable.
 - **The hook holds at least what it owes.** Round every fee and share so that this stays true.
 - **Support trusts only the slow price, and comes in small parts.** The slow price follows a fall at once, also within a block, and a rise only block by block. One call places 1% of what waits, once every 100 blocks. Each rule covers what the other can't: `test/Attacks.t.sol` shows what happens otherwise. Remember that an issuer may get every trading fee back, so trading can be free.
 - **A swap pays nobody.** It writes the amounts down, and `claim` pays later, so a recipient that refuses money can't stop a trade.

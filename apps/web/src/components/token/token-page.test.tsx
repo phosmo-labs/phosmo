@@ -129,7 +129,7 @@ describe("<TokenPage />", () => {
     expect(factors).toHaveLength(5);
     expect(factors[0]).toContain("Every founder: a 90-day cliff, then 60 days of release30 of 45");
     expect(factors[1]).toContain("The founders hold 6.5% of the supply together20 of 30");
-    expect(factors[2]).toContain("50% of the trading fee goes back into the pool15 of 15");
+    expect(factors[2]).toContain("40% of the trading fee goes back into the pool15 of 15");
     expect(factors[4]).toContain("Auction bonus");
     expect(factors[4]).toContain("212 bidders; the largest put in 4% of the total+9");
     expect(score).not.toHaveTextContent("The points add up to");
@@ -194,8 +194,12 @@ describe("<TokenPage />", () => {
     expect(fees).toHaveTextContent("0.5% of every trade, 2,600 MON so far");
     const parts = within(fees).getAllByRole("listitem");
     expect(parts[0]).toHaveTextContent("Back into the pool");
-    expect(parts[1]).toHaveTextContent("Fee recipient, issuer780 MON30%");
+    expect(parts[1]).toHaveTextContent("Fee recipient, issuer650 MON25%");
     expect(parts[2]).toHaveTextContent("Team walletFee recipient, 0x5555…5555");
+    expect(parts[3]).toHaveTextContent(
+      "Phosmo0.1% of every trade, for building and running Phosmo520 MON20%",
+    );
+    expect(fees).toHaveTextContent("frozen at launch and can't change, Phosmo's part included");
     expect(fees).toHaveTextContent("In the first 50 blocks after launch");
   });
 

@@ -4,10 +4,11 @@ import { PairAmount } from "~/components/discover/token-card";
 import { Address } from "~/components/ui/address";
 import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
-import { formatPercent } from "~/lib/format";
+import { formatFee, formatPercent } from "~/lib/format";
 import {
   asAuction,
   type FeeShare,
+  phosmoFee,
   type ScoredToken,
   SNIPER_FEE_BLOCKS,
   TRADING_FEE,
@@ -61,9 +62,8 @@ export function FeeSplit(props: { token: ScoredToken; class?: string }) {
       </ul>
       <p class={smallPrint}>
         The split was {asAuction(props.token) ? "set before the auction" : "frozen at launch"} and
-        can't change. In the first {SNIPER_FEE_BLOCKS} blocks after launch, buying also costs a
-        sniper fee that falls away; all of it goes into the locked pool. Phosmo takes no share of
-        trades or fees.
+        can't change, Phosmo's part included. In the first {SNIPER_FEE_BLOCKS} blocks after launch,
+        buying also costs a sniper fee that falls away; all of it goes into the locked pool.
       </p>
     </>
   );
@@ -79,6 +79,12 @@ function FeeRecipient(props: { part: FeeShare; token: ScoredToken }) {
           <p class="font-medium text-text">Back into the pool</p>
           <p class="text-text-muted">
             LP support: added to the locked pool, so the market gets deeper
+          </p>
+        </Match>
+        <Match when={props.part.kind === "phosmo"}>
+          <p class="font-medium text-text">Phosmo</p>
+          <p class="text-text-muted">
+            {formatFee(phosmoFee(props.token))} of every trade, for building and running Phosmo
           </p>
         </Match>
         <Match when={props.part.kind === "founder" && props.part.to}>

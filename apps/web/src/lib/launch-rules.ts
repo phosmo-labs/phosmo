@@ -1,13 +1,16 @@
 // The rules every launch follows, for the pages that explain them. The values
 // come from docs/design/launch-rules.md and are set for the contracts in
 // contracts/script/Launchpad.sol: when one changes there, change it here too.
-// The trading fee, the sniper fee's length, the founders' cap and the supply
+// The trading fee, Phosmo's part of it, the sniper fee's length, the founders' cap and the supply
 // are in `lib/token.ts`, which the token page reads.
 
 import { SNIPER_FEE_BLOCKS, TOTAL_SUPPLY, TRADING_FEE } from "~/lib/token";
 
 /** What a buy pays in the launch block, the trading fee included, as a fraction. */
 export const FIRST_BUY_FEE = 0.99;
+
+/** The most Phosmo can take of a trade from tokens that launch later; the contract allows no more. */
+export const MAX_PHOSMO_FEE = 0.0015;
 
 /** What launching costs, in dollars. Paid in MON. */
 export const LAUNCH_FEE = 1;

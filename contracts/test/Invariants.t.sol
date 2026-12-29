@@ -13,7 +13,8 @@ import {TOKEN_SUPPLY} from "../src/PhosmoToken.sol";
 import {PhosmoTest} from "./utils/PhosmoTest.sol";
 
 /// @notice Three launched tokens that anyone trades, claims from, supports and extends in any
-/// order: two in MON, whose fees share one balance, and one in USDC.
+/// order: two in MON, whose fees share one balance, and one in USDC. Meanwhile the owner keeps
+/// changing Phosmo's share for launches to come.
 contract InvariantsTest is PhosmoTest {
     using PoolMath for IPoolManager;
 
@@ -24,19 +25,26 @@ contract InvariantsTest is PhosmoTest {
     mapping(address token => mapping(address founder => uint256)) internal allowed;
     /// Paid out per pool, to check against what was charged.
     mapping(address token => uint256) internal paidOut;
+    /// Phosmo's part of that, per pair token.
+    mapping(address pair => uint256) internal paidToPhosmo;
+    /// Each token's share for Phosmo when it launched.
+    uint16[3] internal launchedWith = [2_000, 2_000, 3_000];
 
     function setUp() public override {
         super.setUp();
         traders = [trader, partner];
         address[3] memory pairs = [MON, MON, usdc];
         for (uint256 i; i < 3; ++i) {
+            setPlatformBps(launchedWith[i]);
             InstantLauncher.LaunchParams memory p = fullParams(pairs[i]);
             p.salt = findSalt(p);
-            if (i == 1) (p.poolBps, p.recipients[0].bps) = (0, 7_500);
+            // The pool gets nothing, or what a higher share for Phosmo leaves.
+            if (i == 1) (p.poolBps, p.recipients[0].bps) = (0, 6_000);
+            if (i == 2) p.poolBps = 3_000;
             tokens[i] = launch(p);
         }
 
-        bytes4[] memory actions = new bytes4[](7);
+        bytes4[] memory actions = new bytes4[](9);
         actions[0] = this.buy.selector;
         actions[1] = this.sellSome.selector;
         actions[2] = this.claimFees.selector;
@@ -44,6 +52,8 @@ contract InvariantsTest is PhosmoTest {
         actions[4] = this.extendLock.selector;
         actions[5] = this.claimLock.selector;
         actions[6] = this.wait.selector;
+        actions[7] = this.withdraw.selector;
+        actions[8] = this.changeShare.selector;
         targetSelector(FuzzSelector({addr: address(this), selectors: actions}));
         targetContract(address(this));
     }
@@ -71,9 +81,19 @@ contract InvariantsTest is PhosmoTest {
 
     function claimFees(uint256 which, uint256 who) public {
         address token = tokens[which % 3];
-        address recipient = [issuer, partner, team][who % 3];
+        address recipient = [issuer, partner, team, address(launcher)][who % 4];
         if (hook.claimable(token, recipient) == 0) return;
-        paidOut[token] += hook.claim(token, recipient);
+        uint256 amount = hook.claim(token, recipient);
+        paidOut[token] += amount;
+        if (recipient == address(launcher)) paidToPhosmo[hook.poolOf(token).pair] += amount;
+    }
+
+    function withdraw(bool inUsdc) public {
+        launcher.withdrawFees(inUsdc ? usdc : MON);
+    }
+
+    function changeShare(uint256 bps) public {
+        setPlatformBps(bound(bps, 0, launcher.maxPlatformBps()));
     }
 
     function support(uint256 which) public {
@@ -134,9 +154,10 @@ contract InvariantsTest is PhosmoTest {
             PhosmoHook.Pool memory pool = hook.poolOf(tokens[i]);
             uint256 unclaimed = pool.recipientFees - paidOut[tokens[i]];
             uint256 claimable = hook.claimable(tokens[i], issuer)
-                + hook.claimable(tokens[i], partner) + hook.claimable(tokens[i], team);
+                + hook.claimable(tokens[i], partner) + hook.claimable(tokens[i], team)
+                + hook.claimable(tokens[i], address(launcher));
             assertLe(claimable, unclaimed);
-            assertLe(unclaimed - claimable, 3);
+            assertLe(unclaimed - claimable, 4);
             owed[i / 2] += pool.pendingSupport + unclaimed;
         }
         assertEq(heldFees(MON), owed[0]);
@@ -198,13 +219,30 @@ contract InvariantsTest is PhosmoTest {
         }
     }
 
-    /// The slow price never overtakes the start, and the launcher keeps nothing but launch fees.
+    /// Whatever the owner sets for new launches, a launched token's share for Phosmo stays.
+    function invariant_phosmosShareIsFrozen() public view {
+        for (uint256 i; i < 3; ++i) {
+            assertEq(hook.feeShareOf(tokens[i], address(launcher)), launchedWith[i]);
+        }
+    }
+
+    /// The launcher and the treasury together have the launch fees and what Phosmo claimed.
+    function invariant_phosmoGetsItsFeesAndNothingElse() public view {
+        assertEq(
+            address(launcher).balance + treasury.balance,
+            3 * launcher.launchFee() + paidToPhosmo[MON]
+        );
+        assertEq(
+            pairBalance(usdc, address(launcher)) + pairBalance(usdc, treasury), paidToPhosmo[usdc]
+        );
+    }
+
+    /// The slow price never overtakes the start, and the hook keeps no MON.
     function invariant_nothingElseMoves() public view {
         for (uint256 i; i < 3; ++i) {
             PhosmoHook.Pool memory pool = hook.poolOf(tokens[i]);
             assertLe(pool.slowTick, pool.startTick);
         }
-        assertEq(address(launcher).balance, 3 * launcher.launchFee());
         assertEq(address(hook).balance, 0);
     }
 }

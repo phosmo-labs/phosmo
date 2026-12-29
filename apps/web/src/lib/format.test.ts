@@ -6,6 +6,7 @@ import {
   formatClock,
   formatDay,
   formatDuration,
+  formatFee,
   formatPercent,
   formatPrice,
   formatTime,
@@ -130,6 +131,10 @@ test("a part of a whole", () => {
   expect(formatPercent(0.04, 1)).toBe("4.0%");
   expect(formatPercent(0.0002)).toBe("<0.1%");
   expect(formatPercent(0)).toBe("0%");
+});
+
+test("a fee keeps its hundredths of a percent, and shows none it doesn't have", () => {
+  expect([0.005, 0.001, 0.0015, 0].map(formatFee)).toEqual(["0.5%", "0.1%", "0.15%", "0%"]);
 });
 
 test("a day in UTC, with the year once it is far off", () => {
