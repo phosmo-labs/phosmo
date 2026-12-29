@@ -40,6 +40,19 @@ describe("<TradeForm /> without a wallet", () => {
     expect(screen.getByRole("button", { name: "Connect wallet" })).toBeEnabled();
   });
 
+  test("says what this token pays Phosmo, whatever new tokens pay by then", () => {
+    render(() => <TradeForm token={testDetails()} />);
+    expect(screen.getByText(/locked Uniswap pool/)).toHaveTextContent(
+      "Your trade goes straight to the locked Uniswap pool. The trading fee includes 0.1% for Phosmo.",
+    );
+    cleanup();
+    const feeSplit = testDetails().feeSplit.map((part) =>
+      part.kind === "phosmo" ? { ...part, share: 0.3 } : part,
+    );
+    render(() => <TradeForm token={testDetails({ feeSplit })} />);
+    expect(screen.getByText(/locked Uniswap pool/)).toHaveTextContent("0.15% for Phosmo");
+  });
+
   test("Sell takes tokens and gives the pair, and starts empty", () => {
     render(() => <TradeForm token={testDetails()} />);
     type(screen.getByRole("textbox", { name: "Buy FERN" }), "25");

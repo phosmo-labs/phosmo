@@ -3,7 +3,7 @@
 // an instant launch has nothing to make up for; an auction adds a small bonus
 // on top. The numbers are values to test (docs/design/launch-rules.md).
 
-import type { ScoreFactorKey } from "~/lib/token";
+import { PHOSMO_FEE, type ScoreFactorKey, TRADING_FEE } from "~/lib/token";
 
 /** In the order pages list them: the most a factor can add, first. */
 export const scoreFactors = {
@@ -28,6 +28,13 @@ export const scoreFactors = {
     max: 10,
   },
 } satisfies Record<ScoreFactorKey, { name: string; text: string; max: number }>;
+
+/**
+ * The pool's part of the trading fee from which LP support has all its points:
+ * half of what Phosmo's part leaves, which is the default. Founders can't share
+ * out Phosmo's part, so it doesn't count against them.
+ */
+export const FULL_SUPPORT = (1 - PHOSMO_FEE / TRADING_FEE) / 2;
 
 /** What an auction adds: a part for having one, and up to a part for how widely its bids spread. */
 export const auctionBonus = {

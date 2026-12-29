@@ -1,11 +1,13 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { averageCap } from "~/lib/bid";
-import { scoreFrom } from "~/lib/score-factors";
+import { FULL_SUPPORT, scoreFrom } from "~/lib/score-factors";
 import {
   auctionMinutes,
   foundersLocked,
   pairDecimals,
+  PHOSMO_FEE,
+  phosmoFee,
   type ScoredToken,
   STRONG_SCORE,
   type Token,
@@ -203,6 +205,13 @@ describe("the token page", () => {
 
     expect(token.feeSplit.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
     expect(token.feeSplit.some((part) => part.kind === "pool")).toBe(token.lpSupport);
+    // Phosmo has its 0.1% of every trade on each of them, and nobody is left with less than nothing.
+    expect(phosmoFee(token)).toBeCloseTo(PHOSMO_FEE);
+    expect(token.feeSplit.every((part) => part.share > 0)).toBe(true);
+    // All of LP support's points from half of what that leaves.
+    const [support] = token.factors.filter((factor) => factor.key === "support");
+    const pool = token.feeSplit.find((part) => part.kind === "pool")?.share ?? 0;
+    expect(pool >= FULL_SUPPORT).toBe(support.points === support.max);
     expect(Boolean(token.auction)).toBe(token.launch === "auction");
 
     const held = token.topHolders.map((holder) => holder.share);

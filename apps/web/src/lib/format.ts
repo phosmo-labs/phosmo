@@ -108,6 +108,14 @@ export function formatPercent(fraction: number, digits?: number): string {
   }).format(fraction);
 }
 
+/**
+ * A fee as a part of a trade: "0.5%", "0.15%". Fees are set in hundredths of a
+ * percent, so it shows two digits where there are two, and never rounds one away.
+ */
+export function formatFee(fraction: number): string {
+  return formatter({ style: "percent", maximumFractionDigits: 2 }).format(fraction);
+}
+
 const units = [
   { short: "d", long: "day", ms: 86_400_000 },
   { short: "h", long: "hour", ms: 3_600_000 },

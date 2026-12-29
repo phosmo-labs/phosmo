@@ -8,9 +8,9 @@ import { Price } from "~/components/ui/price";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Skeleton } from "~/components/ui/skeleton";
 import { toast } from "~/components/ui/toast";
-import { formatPercent, fromDecimal } from "~/lib/format";
+import { formatFee, formatPercent, fromDecimal } from "~/lib/format";
 import { quoteTrade, type Side, tradeUnits } from "~/lib/quote";
-import { priceFromCap, type TokenDetails, TRADING_FEE } from "~/lib/token";
+import { phosmoFee, priceFromCap, type TokenDetails, TRADING_FEE } from "~/lib/token";
 import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
@@ -125,7 +125,7 @@ export function TradeForm(props: TradeFormProps) {
             <BoxRow label="Price impact">{formatPercent(quote().impact)}</BoxRow>
             <BoxRow
               label="Trading fee"
-              tip="Part of every trade. It goes to the pool and the wallets listed under “Where the trading fee goes”."
+              tip="Part of every trade. It goes to the pool, the wallets and Phosmo, as listed under “Where the trading fee goes”."
             >
               {formatPercent(TRADING_FEE)}
               <Show when={quote().fee > 0n}>
@@ -161,7 +161,8 @@ export function TradeForm(props: TradeFormProps) {
           </Show>
 
           <p class={smallPrint}>
-            Your trade goes straight to the locked Uniswap pool. Phosmo takes no fee.
+            Your trade goes straight to the locked Uniswap pool. The trading fee includes{" "}
+            {formatFee(phosmoFee(props.token))} for Phosmo.
           </p>
         </form>
       </Loading>

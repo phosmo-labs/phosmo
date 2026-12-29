@@ -184,10 +184,10 @@ export type ScoreFactorKey = "locks" | "share" | "support" | "declared";
 /** What a factor adds to the score, out of what it can. */
 export type ScoreFactor = { key: ScoreFactorKey; points: number; max: number };
 
-/** Where part of the trading fee goes: back into the pool, or to a wallet. */
+/** Where part of the trading fee goes: back into the pool, to a wallet, or to Phosmo. */
 export type FeeShare = {
-  kind: "pool" | "founder" | "team";
-  /** The wallet it is paid to; the pool has none. */
+  kind: "pool" | "founder" | "team" | "phosmo";
+  /** The wallet it is paid to; the pool and Phosmo have none. */
   to?: Party;
   /** Part of the fee, as a fraction. */
   share: number;
@@ -239,7 +239,7 @@ export type TokenDetails = Omit<Token, "founders"> & {
   factors: ScoreFactor[];
   /** The points an auction adds on top; an instant launch has none to miss. */
   bonus?: number;
-  /** The pool first, then each recipient, largest first. */
+  /** The pool first, then each recipient, largest first, and Phosmo last. */
   feeSplit: FeeShare[];
   /** The latest first; not all of it. */
   activity: Activity[];
@@ -376,6 +376,18 @@ export type WalletBid = {
 
 /** The trading fee, as a fraction of every trade. */
 export const TRADING_FEE = 0.005;
+
+/**
+ * Phosmo's part of every trade, out of the trading fee, for tokens that launch
+ * now. Each token keeps the part it launched with: see `phosmoFee`.
+ */
+export const PHOSMO_FEE = 0.001;
+
+/** What Phosmo gets of a trade in this token, as a fraction of the trade. */
+export function phosmoFee(token: Pick<TokenDetails, "feeSplit">): number {
+  const part = token.feeSplit.find((share) => share.kind === "phosmo");
+  return (part?.share ?? 0) * TRADING_FEE;
+}
 
 /** Blocks after launch in which buying costs a sniper fee, which falls to the trading fee. */
 export const SNIPER_FEE_BLOCKS = 50;
