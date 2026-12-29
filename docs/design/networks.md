@@ -34,6 +34,12 @@ The figures age quickly, so look them up again before deciding ("How it was chec
 
 HyperEVM's figure leaves out the order books of Hyperliquid's own exchange, which are not on the EVM. With them it is $11.8B.
 
+Also looked up, by trading and launchpad fees only, and left out of the table because launchpads earn next to nothing there:
+
+- **EVM, with Uniswap v4:** Celo ($73M of trading), World Chain ($6M), Zora (under $1M).
+- **EVM, not on Uniswap's v4 list:** Sei ($191M), Plasma ($96M), Sonic ($33M), Berachain ($23M), Linea ($17M), Abstract ($1M).
+- **Other technology:** Tron ($2.2B, but only $6,100 in launchpad fees; it runs a variant of the EVM, without Uniswap v4), Starknet ($0.7B), TON ($112M), Aptos ($76M).
+
 ## How they rank
 
 1. **Base** fits best. Its trading has been steady, between $21B and $33B in each month of the second half of 2026, launchpads there earn about 150 times what they do on Monad, and nothing found speaks against running the contracts there with new settings.
