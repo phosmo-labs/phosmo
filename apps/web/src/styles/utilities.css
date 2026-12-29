@@ -42,6 +42,14 @@
   --edge-line: var(--color-edge-tinted-line);
 }
 
+/* The same in red. */
+@utility edge-tinted-danger {
+  @apply edge-base;
+  --edge-top: var(--color-edge-tinted-danger-top);
+  --edge-ring: var(--color-edge-tinted-danger-ring);
+  --edge-line: var(--color-edge-tinted-danger-line);
+}
+
 /* Outline: its border is its edge, so only the line, in the top row. */
 @utility edge-outline {
   @apply edge-base;

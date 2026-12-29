@@ -40,13 +40,14 @@ export function BackLink() {
 export function BackArrow() {
   const back = createBack();
   return (
-    <span class="-ml-2.5 flex h-lh shrink-0 items-center">
+    <span class="-ml-2 flex h-lh shrink-0 items-center">
       <IconButton
         href={back.href()}
         onClick={back.onClick}
         label="Back"
         variant="ghost"
-        class="text-text-muted not-unavailable:hover:text-text"
+        // Smaller than a button, with a larger arrow, to stand by a title; as easy to touch.
+        class="size-9 text-text-muted after:absolute after:-inset-1 not-unavailable:hover:text-text [&_svg]:size-6"
       >
         <ArrowLeft aria-hidden="true" />
       </IconButton>

@@ -66,7 +66,7 @@ export function CreatePage() {
 function PageTitle(props: { children: JSX.Element; note?: JSX.Element }) {
   return (
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <div class="flex min-w-0 gap-1 text-2xl font-semibold md:text-3xl">
+      <div class="flex min-w-0 gap-2 text-2xl font-semibold md:text-3xl">
         <BackArrow />
         <h1 class="min-w-0 self-baseline break-words">{props.children}</h1>
       </div>

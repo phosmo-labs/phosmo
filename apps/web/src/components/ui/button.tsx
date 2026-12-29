@@ -58,7 +58,7 @@ const variants = {
   // A ghost that turns red under the pointer, for taking something away that
   // can still be had back: an X in a row, with an Undo toast.
   "ghost-danger":
-    "text-text not-unavailable:hover:bg-danger-subtle not-unavailable:hover:text-danger-text not-unavailable:active:bg-danger-subtle not-unavailable:active:text-danger-text focus-visible:outline-danger",
+    "text-text popup-open:bg-danger-subtle popup-open:text-danger-text not-unavailable:hover:bg-danger-subtle not-unavailable:hover:text-danger-text not-unavailable:active:text-danger-text focus-visible:outline-danger",
   // The focus ring turns danger too, like an invalid field's.
   danger:
     "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover focus-visible:outline-danger",
@@ -75,7 +75,8 @@ const edges = {
   // A hovered ghost looks like a secondary: same fill, same edge.
   ghost:
     "popup-open:edge-neutral not-unavailable:hover:edge-neutral not-unavailable:active:edge-neutral",
-  "ghost-danger": "",
+  "ghost-danger":
+    "popup-open:edge-tinted-danger not-unavailable:hover:edge-tinted-danger not-unavailable:active:edge-tinted-danger",
   danger: "edge",
   link: "",
 } satisfies Record<ButtonVariant, string>;
@@ -98,7 +99,8 @@ const presses = {
       "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     ghost:
       "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
-    "ghost-danger": "motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    "ghost-danger":
+      "motion-safe:not-unavailable:active:bg-danger-subtle motion-reduce:not-unavailable:active:bg-danger-subtle-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     danger:
       "motion-safe:not-unavailable:active:bg-danger-hover motion-reduce:not-unavailable:active:bg-danger-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     link: "",
@@ -109,7 +111,7 @@ const presses = {
     tinted: "not-unavailable:active:bg-accent-subtle-pressed",
     outline: "not-unavailable:active:bg-surface-active",
     ghost: "not-unavailable:active:bg-surface-active",
-    "ghost-danger": "",
+    "ghost-danger": "not-unavailable:active:bg-danger-subtle-pressed",
     danger: "not-unavailable:active:bg-danger-pressed",
     link: "",
   },

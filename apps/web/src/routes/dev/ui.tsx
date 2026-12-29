@@ -64,6 +64,7 @@ const pairs: { group: string; items: Pair[] }[] = [
       { fg: "text-muted", bg: "accent-subtle", min: 4.5 },
       { fg: "danger-fg", bg: "danger", min: 4.5 },
       { fg: "danger-text", bg: "danger-subtle", min: 4.5 },
+      { fg: "danger-text", bg: "danger-subtle-pressed", min: 4.5 },
       { fg: "success", bg: "success-subtle", min: 4.5 },
       { fg: "danger-fg", bg: "danger-hover", min: 4.5 },
       { fg: "danger-fg", bg: "danger-pressed", min: 4.5 },
