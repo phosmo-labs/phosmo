@@ -104,9 +104,10 @@
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
   /* The two launches as light on a surface, never as text. Thin, their own
      shades turn muddy: the light theme's are too dark for it, and on near black
-     a yellow lime looks olive. So these are brighter, stronger and greener. */
+     a yellow lime looks olive. So these are brighter, stronger and greener;
+     the light theme's lime less so, or it glares like a marker pen. */
   --signal-auction-glow: light-dark(oklch(78% 0.14 300), oklch(68% 0.2 298));
-  --signal-instant-glow: light-dark(oklch(88% 0.19 122), oklch(82% 0.22 130));
+  --signal-instant-glow: light-dark(oklch(85% 0.16 125), oklch(82% 0.22 130));
 
   /* Brushed metal: the hero plate and a token picture without an image
      (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
@@ -306,27 +307,44 @@
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
      and a light line. "edge" for the colour fills, "edge-neutral" for the
      secondary, "edge-tinted" for the tinted accent, "edge-outline" for the
-     outline's line. In dark the outline's
-     line sits right under its lighter border, so it stays faint, hover or
-     not: any brighter and the two read as a 2px border, and an edge that
-     changes on hover makes the button seem to shrink. */
-  --color-edge-top: light-dark(transparent, rgb(0 0 0 / 0.25));
+     outline's line. The "-hover" ones are for a fill under the pointer. In
+     light it gets darker, so the line steps down with it, or it would stand
+     out more and more; the top row then matches the sides, softer than them
+     only at rest. In dark the fill gets lighter and the edge stays as it is.
+     In dark the outline's line sits right under its lighter border, so it
+     stays faint: any brighter and the two read as a 2px border. */
+  --color-edge-top: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.25));
+  --color-edge-top-hover: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.25));
   --color-edge-ring: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.15));
   --color-edge-line: rgb(255 255 255 / 0.2);
-  --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
+  --color-edge-line-hover: light-dark(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.2));
+  --color-edge-neutral-top: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35));
+  --color-edge-neutral-top-hover: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  --color-edge-neutral-line-hover: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.06));
   /* In light the ring and the line are blue: the secondary's black and white
      read as a grey rim across the top of a pale blue button. In dark they
      sit on a deep blue and take its hue. */
-  --color-edge-tinted-top: var(--color-edge-neutral-top);
+  --color-edge-tinted-top: light-dark(
+    color-mix(in oklab, var(--accent-9) 5%, transparent),
+    rgb(0 0 0 / 0.35)
+  );
+  --color-edge-tinted-top-hover: light-dark(
+    color-mix(in oklab, var(--accent-9) 9%, transparent),
+    rgb(0 0 0 / 0.35)
+  );
   --color-edge-tinted-ring: light-dark(
     color-mix(in oklab, var(--accent-9) 16%, transparent),
     rgb(0 0 0 / 0.12)
   );
   --color-edge-tinted-line: light-dark(var(--accent-2), rgb(255 255 255 / 0.06));
+  --color-edge-tinted-line-hover: light-dark(var(--accent-3), rgb(255 255 255 / 0.06));
   /* The same in red, for a ghost-danger button under the pointer. */
-  --color-edge-tinted-danger-top: var(--color-edge-neutral-top);
+  --color-edge-tinted-danger-top: light-dark(
+    color-mix(in oklab, var(--danger-9) 5%, transparent),
+    rgb(0 0 0 / 0.35)
+  );
   --color-edge-tinted-danger-ring: light-dark(
     color-mix(in oklab, var(--danger-9) 16%, transparent),
     rgb(0 0 0 / 0.12)
@@ -349,11 +367,18 @@
   --color-step-key-hover: var(--neutral-6);
   --color-step-key-pressed: var(--neutral-7);
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+  --color-edge-outline-hover: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the
-     steps sit closer there, so it mixes halfway to be seen at all. */
+     steps sit closer there, so it mixes halfway to be seen at all. Under the
+     pointer the darker face would make that soft top look loose, so it takes
+     the sides' colour. */
   --color-edge-outline-border-top: light-dark(
     color-mix(in oklab, var(--neutral-7) 50%, var(--neutral-6)),
+    color-mix(in oklab, var(--neutral-7) 75%, var(--neutral-8))
+  );
+  --color-edge-outline-border-top-hover: light-dark(
+    var(--neutral-7),
     color-mix(in oklab, var(--neutral-7) 75%, var(--neutral-8))
   );
 }

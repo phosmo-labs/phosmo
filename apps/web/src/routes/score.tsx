@@ -1,7 +1,7 @@
 import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
-import { FAIR_FROM, STRONG_FROM } from "~/components/ui/score-bar";
+import { scoreFills, scoreLevels, scoreWords } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
 import { LOCKED_FROM } from "~/lib/token";
 
@@ -9,12 +9,6 @@ import { LOCKED_FROM } from "~/lib/token";
 // at and an auction's bonus, without their weights, which aren't settled yet
 // (docs/open-tasks.md), the three levels, and what it doesn't say. Plain
 // words, no formula.
-
-const levels = [
-  { name: "Strong", range: `${STRONG_FROM}–100`, dot: "bg-score-strong" },
-  { name: "Fair", range: `${FAIR_FROM}–${STRONG_FROM - 1}`, dot: "bg-score-fair" },
-  { name: "Weak", range: `0–${FAIR_FROM - 1}`, dot: "bg-score-weak" },
-];
 
 export default function ScorePage() {
   return (
@@ -63,12 +57,15 @@ export default function ScorePage() {
       <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold">Levels</h2>
         <ul class="flex flex-col gap-2">
-          <For each={levels}>
-            {(level) => (
+          <For each={scoreLevels}>
+            {({ level, range }) => (
               <li class="flex items-center gap-2">
-                <span aria-hidden="true" class={["size-2.5 shrink-0 rounded-full", level.dot]} />
-                <span class="w-16 font-medium">{level.name}</span>
-                <span class="text-text-muted">{level.range}</span>
+                <span
+                  aria-hidden="true"
+                  class={["size-2.5 shrink-0 rounded-full", scoreFills[level]]}
+                />
+                <span class="w-16 font-medium">{scoreWords[level]}</span>
+                <span class="text-text-muted">{range}</span>
               </li>
             )}
           </For>

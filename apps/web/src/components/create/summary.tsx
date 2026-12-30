@@ -3,8 +3,9 @@ import { For, Show } from "solid-js";
 import { TokenCard } from "~/components/discover/token-card";
 import { sideCard } from "~/components/token/section-card";
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
-import { ScoreBar, scoreFills, scoreLevel, scoreWords } from "~/components/ui/score-bar";
+import { ScoreBar } from "~/components/ui/score-bar";
 import { cn } from "~/lib/cn";
 import { MAX_TOKENS } from "~/lib/launch-draft";
 import { capAfter, dollars, foundersTokens, type ScoreTip } from "~/lib/launch-plan";
@@ -13,6 +14,7 @@ import { scoreFactors } from "~/lib/score-factors";
 import { TOTAL_SUPPLY, type Token } from "~/lib/token";
 
 import { useLaunchForm } from "./create-state";
+import { ScoreLevel } from "./score-level";
 import { TermRow } from "./term-row";
 import { aboutDollars, moneyText, nameFor, shareText } from "./words";
 
@@ -134,21 +136,17 @@ export function NotLiveNote(props: { class?: string }) {
 export function ScoreBox() {
   const form = useLaunchForm();
   const score = () => form.score().score;
-  const level = () => scoreLevel(score());
   return (
     <div class="flex flex-col gap-4">
       <div class="flex items-center justify-between gap-3">
         <h2 class="text-base font-semibold">Score at launch</h2>
-        {/* The bar under it says all of this to a screen reader. */}
-        <span aria-hidden="true" class="flex items-center gap-2.5 text-text-muted">
-          <Badge variant={level() === "strong" ? "success" : "neutral"} class="gap-1.5">
-            <span class={cn("size-1.5 rounded-full", scoreFills[level()])} />
-            {scoreWords[level()]}
-          </Badge>
-          <span class="tabular-nums">
+        <div class="flex items-center gap-2.5 text-text-muted">
+          <ScoreLevel />
+          {/* The bar under it says this to a screen reader. */}
+          <span aria-hidden="true" class="tabular-nums">
             <span class="text-xl leading-none font-semibold text-text">{score()}</span> / 100
           </span>
-        </span>
+        </div>
       </div>
       <ScoreBar
         value={score()}
@@ -186,10 +184,11 @@ export function ScoreBox() {
   );
 }
 
-const tipLine =
-  "flex w-full items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 text-left max-md:min-h-11";
-
-/** One press does what it says. Buying is a choice of its own, so that one is only a line. */
+/**
+ * One press does what it says, so it is a button, lifted off the card: it is
+ * the quickest way to a better score. Buying is a choice of its own, so that
+ * one is only a line.
+ */
 function Tip() {
   const form = useLaunchForm();
   const text = () => {
@@ -216,29 +215,35 @@ function Tip() {
     const tip = form.tip();
     return tip && `${tip.kind === "buy" ? "up to " : ""}+${tip.gain}`;
   };
-  const inside = () => (
-    <>
-      <span>{text()}</span>
-      <span class="font-medium whitespace-nowrap text-success tabular-nums">
-        {gain()}
-        <span class="sr-only"> points</span>
-      </span>
-    </>
+  const points = () => (
+    <span class="tabular-nums">
+      {gain()}
+      <span class="sr-only"> points</span>
+    </span>
   );
   return (
     <Show when={form.tip()}>
       {(tip) => (
-        <Show when={!onlyTold(tip())} fallback={<p class={tipLine}>{inside()}</p>}>
-          <button
-            type="button"
+        <Show
+          when={!onlyTold(tip())}
+          fallback={
+            <p class="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2">
+              {text()}
+              <span class="font-medium whitespace-nowrap text-success">{points()}</span>
+            </p>
+          }
+        >
+          <Button
+            variant="secondary"
             onClick={() => form.applyTip()}
-            class={cn(
-              tipLine,
-              "cursor-pointer font-medium edge-neutral transition-colors duration-fast ease-out hover:bg-surface-hover active:bg-surface-active",
-            )}
+            class="h-auto min-h-10 w-full gap-3 px-3 py-2 text-left text-sm whitespace-normal shadow-xs *:first:w-full *:first:justify-between max-md:min-h-11"
           >
-            {inside()}
-          </button>
+            {text()}
+            {/* On its own fill: the green is too faint on a button's grey in light. */}
+            <Badge variant="success" class="px-2 text-sm">
+              {points()}
+            </Badge>
+          </Button>
         </Show>
       )}
     </Show>

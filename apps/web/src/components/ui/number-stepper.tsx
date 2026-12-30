@@ -45,7 +45,7 @@ export type NumberStepperProps = Omit<
 };
 
 const button =
-  "relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface-2 text-text transition-colors duration-fast ease-out select-none data-disabled:cursor-not-allowed data-disabled:text-text-disabled max-md:after:absolute max-md:after:-inset-0.5 max-md:not-data-disabled:bg-step-key max-md:not-data-disabled:edge-neutral max-md:not-data-disabled:hover:bg-step-key-hover max-md:not-data-disabled:active:bg-step-key-pressed md:w-9 md:border md:border-border-strong md:not-data-disabled:hover:bg-surface-hover md:not-data-disabled:active:bg-surface-active [&>svg]:size-4.5 md:[&>svg]:size-4";
+  "relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface-2 text-text transition-colors duration-fast ease-out select-none data-disabled:cursor-not-allowed data-disabled:text-text-disabled max-md:after:absolute max-md:after:-inset-0.5 max-md:not-data-disabled:bg-step-key max-md:not-data-disabled:edge-neutral max-md:not-data-disabled:hover:bg-step-key-hover max-md:not-data-disabled:hover:edge-hover max-md:not-data-disabled:active:bg-step-key-pressed max-md:not-data-disabled:active:edge-hover md:w-9 md:border md:border-border-strong md:not-data-disabled:hover:bg-surface-hover md:not-data-disabled:active:bg-surface-active [&>svg]:size-4.5 md:[&>svg]:size-4";
 
 export function NumberStepper(props: NumberStepperProps) {
   const rest = omit(

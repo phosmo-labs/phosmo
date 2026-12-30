@@ -135,10 +135,10 @@ describe("<Button />", () => {
     ));
     const edged = screen.getByRole("button", { name: "Share" });
     expect(edged).not.toHaveAttribute("data-flat");
-    expect(edged.className).toContain("edge-neutral");
+    expect(edged).toHaveClass("edge-neutral", "not-unavailable:hover:edge-hover");
     const flat = screen.getByRole("button", { name: "Watch" });
     expect(flat).toHaveAttribute("data-flat");
-    expect(flat.className).not.toMatch(/\bedge-neutral\b/);
+    expect(flat.className).not.toMatch(/\bedge-/);
   });
 
   // ui-sdk 0.1.0-beta.24 made an owner lazily on an ancestor of the running

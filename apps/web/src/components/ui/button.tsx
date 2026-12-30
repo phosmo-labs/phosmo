@@ -66,18 +66,23 @@ const variants = {
   link: "h-auto px-0 text-accent-text underline-offset-4 not-unavailable:hover:underline",
 } satisfies Record<ButtonVariant, string>;
 
-// The edge and its highlight (utilities.css).
+// The edge and its highlight (utilities.css). Both go along with the hover fill.
 const edges = {
-  primary: "edge",
-  secondary: "edge-neutral",
-  tinted: "edge-tinted",
-  outline: "edge-outline",
+  primary:
+    "edge popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
+  secondary:
+    "edge-neutral popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
+  tinted:
+    "edge-tinted popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
+  outline:
+    "edge-outline popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
   // A hovered ghost looks like a secondary: same fill, same edge.
   ghost:
     "popup-open:edge-neutral not-unavailable:hover:edge-neutral not-unavailable:active:edge-neutral",
   "ghost-danger":
     "popup-open:edge-tinted-danger not-unavailable:hover:edge-tinted-danger not-unavailable:active:edge-tinted-danger",
-  danger: "edge",
+  danger:
+    "edge popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
   link: "",
 } satisfies Record<ButtonVariant, string>;
 

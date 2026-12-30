@@ -33,6 +33,13 @@ export const scoreWords = { weak: "Weak", fair: "Fair", strong: "Strong" } satis
   string
 >;
 
+/** The levels with the scores they span, the best first. */
+export const scoreLevels = [
+  { level: "strong", range: `${STRONG_FROM}–100` },
+  { level: "fair", range: `${FAIR_FROM}–${STRONG_FROM - 1}` },
+  { level: "weak", range: `0–${FAIR_FROM - 1}` },
+] satisfies { level: ScoreLevel; range: string }[];
+
 /** Each level's colour, for a bar or a dot. */
 export const scoreFills = {
   weak: "bg-score-weak",

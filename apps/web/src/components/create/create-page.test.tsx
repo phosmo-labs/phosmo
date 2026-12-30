@@ -218,6 +218,37 @@ describe("a new launch", () => {
     expect(score()).toBe(before + gain);
   });
 
+  it("says behind the score's level what it means and how far the next one is", async () => {
+    await openCreate(testDraft());
+    const panel = async (level: string) => {
+      press(`${level}: what the score means`);
+      return screen.findByRole("dialog", { name: "What the score means" });
+    };
+    const here = (dialog: HTMLElement) =>
+      within(dialog)
+        .getAllByRole("listitem")
+        .filter((item) => item.ariaCurrent === "true")
+        .map((item) => item.textContent);
+
+    let dialog = await panel("Fair");
+    expect(here(dialog)).toEqual(["Fair50–74"]);
+    expect(dialog).toHaveTextContent(`${75 - score()} more points make it Strong.`);
+    expect(within(dialog).getByRole("link", { name: /^How the score works/ })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
+    press("Fair: what the score means");
+
+    // More points alone don't help while the tokens aren't locked.
+    type(amount(), "5");
+    press(within(lockPicks()).getByRole("radio", { name: "None" }));
+    dialog = await panel("Weak");
+    expect(here(dialog)).toEqual(["Weak0–49"]);
+    expect(dialog).toHaveTextContent(
+      "It stays Weak until all founders' tokens are locked for at least 7 days.",
+    );
+  });
+
   it("rates every part of the fee the pool gets, but gives up nobody's earnings in passing", async () => {
     const [you] = testDraft().founders;
     const lock = { days: 180, release: 0 };
