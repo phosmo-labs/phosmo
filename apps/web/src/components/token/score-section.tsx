@@ -3,7 +3,13 @@ import { For, Show } from "solid-js";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { ScoreBar, scoreFills, scoreLevel, scoreWords } from "~/components/ui/score-bar";
+import {
+  ScoreBar,
+  scoreFills,
+  scoreLevel,
+  ScorePartBar,
+  scoreWords,
+} from "~/components/ui/score-bar";
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
@@ -88,15 +94,7 @@ export function ScoreSection(props: { token: ScoredToken }) {
                 open={soFar() && factor.key === "share"}
               >
                 <div class="flex shrink-0 flex-col-reverse items-end gap-1.5 md:flex-row md:items-center md:gap-4">
-                  <span
-                    aria-hidden="true"
-                    class="h-1 w-12 overflow-hidden rounded-full bg-score-track md:w-18"
-                  >
-                    <span
-                      class="block h-full rounded-full bg-text-muted"
-                      style={{ width: `${(factor.points / factor.max) * 100}%` }}
-                    />
-                  </span>
+                  <ScorePartBar points={factor.points} max={factor.max} class="w-12 md:w-18" />
                   <span class="text-right font-medium tabular-nums md:w-13">
                     {factor.points}
                     <span aria-hidden="true"> / </span>

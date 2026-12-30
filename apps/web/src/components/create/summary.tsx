@@ -4,7 +4,7 @@ import { TokenCard } from "~/components/discover/token-card";
 import { sideCard } from "~/components/token/section-card";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
-import { ScoreBar } from "~/components/ui/score-bar";
+import { ScoreBar, ScorePartBar } from "~/components/ui/score-bar";
 import { cn } from "~/lib/cn";
 import { MAX_TOKENS } from "~/lib/launch-draft";
 import { capAfter, dollars, foundersTokens, type ScoreTip } from "~/lib/launch-plan";
@@ -158,15 +158,7 @@ export function ScoreBox() {
             <div class="flex items-center justify-between gap-3">
               <dt class="text-text-muted">{scoreFactors[factor().key].name}</dt>
               <dd class="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  class="h-1 w-14 overflow-hidden rounded-full bg-score-track"
-                >
-                  <span
-                    class="block h-full rounded-full bg-text-muted"
-                    style={{ width: `${(factor().points / factor().max) * 100}%` }}
-                  />
-                </span>
+                <ScorePartBar points={factor().points} max={factor().max} class="w-14" />
                 <span class="w-14 text-right font-medium whitespace-nowrap tabular-nums">
                   {factor().points}
                   <span aria-hidden="true"> / </span>

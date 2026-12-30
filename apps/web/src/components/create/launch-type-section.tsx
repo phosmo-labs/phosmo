@@ -1,15 +1,14 @@
 import BotOff from "@lucide/solid/icons/bot-off";
 import CircleDollarSign from "@lucide/solid/icons/circle-dollar-sign";
 import Target from "@lucide/solid/icons/target";
-import Timer from "@lucide/solid/icons/timer";
 import TrendingUp from "@lucide/solid/icons/trending-up";
 import Undo2 from "@lucide/solid/icons/undo-2";
 import Users from "@lucide/solid/icons/users";
-import Zap from "@lucide/solid/icons/zap";
 import { dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
 import { TextLink } from "~/components/app/info-page";
+import { signs } from "~/components/app/sign";
 import { sectionCard, sectionTitle } from "~/components/token/section-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -41,7 +40,7 @@ type TypeFacts = {
   /** On its button. */
   short: string;
   name: string;
-  Icon: typeof Zap;
+  Icon: typeof Users;
   /** The colour it has everywhere: on Discover's cards and the token page. */
   color: string;
   /** Where its button is on the row, for the light: at the bottom on a phone, else at the end. */
@@ -51,15 +50,14 @@ type TypeFacts = {
   /** What it means, in the row once it is picked and on its card. */
   line: string;
   /** What a founder gets with it: a few words each, for its card. */
-  points: { Icon: typeof Zap; text: string }[];
+  points: { Icon: typeof Users; text: string }[];
 };
 
 const facts: Record<LaunchType, TypeFacts> = {
   instant: {
     short: "Instant",
     name: "Instant launch",
-    Icon: Zap,
-    color: "text-signal-instant",
+    ...signs.instant,
     glow: "[--signal:var(--color-signal-instant-glow)]",
     light: "[--glow-at:27%_calc(100%-2.25rem)] md:[--glow-at:calc(100%-11rem)_50%]",
     line: "Trades from its first block.",
@@ -75,8 +73,7 @@ const facts: Record<LaunchType, TypeFacts> = {
   auction: {
     short: "Auction",
     name: "Auction launch",
-    Icon: Timer,
-    color: "text-signal-auction",
+    ...signs.auction,
     glow: "[--signal:var(--color-signal-auction-glow)]",
     light: "[--glow-at:73%_calc(100%-2.25rem)] md:[--glow-at:calc(100%-5rem)_50%]",
     line: "Sold over one hour, then it trades.",

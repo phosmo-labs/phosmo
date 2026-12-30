@@ -317,6 +317,20 @@
 }
 
 /*
+ * A token card's border at rest: the grey one with a hint of the picture's
+ * colour, enough to belong to the picture without outlining the card in it.
+ * Hover takes the neutral `card-hover-border`, so the card under the pointer
+ * stands apart from the tinted ones. No picture's colour comes near that:
+ * its lightness stays between 0.6 and 0.85 (lib/picture-color.ts).
+ */
+@utility picture-edge {
+  border-color: light-dark(
+    color-mix(in oklab, var(--picture) 30%, var(--color-border)),
+    color-mix(in oklab, var(--picture) 22%, var(--color-border))
+  );
+}
+
+/*
  * The founders band at the foot of a token card: surface-2 tinted by the
  * picture's colour, 16 % in dark and 12 % in light. `--band` is its paint,
  * so a founder's cut ring can match it.

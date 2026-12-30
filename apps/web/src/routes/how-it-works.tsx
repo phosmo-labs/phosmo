@@ -48,19 +48,12 @@ export default function HowItWorksPage() {
         <h2 class="text-xl font-semibold">Two kinds of launch</h2>
         <p class="text-text-muted">Phosmo opens with instant launches only.</p>
         <Facts>
-          <Fact name="Instant launch">
+          <Fact name="Instant launch" sign="instant">
             The token trades from its first block, starting at about ${formatPrice(START_PRICE)}{" "}
             each. With 1 billion tokens, that makes a market cap of about $
             {formatCount(START_MARKET_CAP)}.
           </Fact>
-          <Fact
-            name={
-              <>
-                Auction launch{" "}
-                <span class="text-sm font-normal text-text-muted sm:block">Coming later</span>
-              </>
-            }
-          >
+          <Fact name="Auction launch" sign="auction" note="Coming later">
             Tokens are sold in an auction first. Trading starts after it has ended.
           </Fact>
         </Facts>

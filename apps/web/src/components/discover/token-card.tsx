@@ -1,25 +1,14 @@
-import Droplets from "@lucide/solid/icons/droplets";
-import Lock from "@lucide/solid/icons/lock";
-import Timer from "@lucide/solid/icons/timer";
 import Users from "@lucide/solid/icons/users";
-import Zap from "@lucide/solid/icons/zap";
-import { dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
+import { Sign, type SignKey, signs } from "~/components/app/sign";
 import { PriceChange } from "~/components/ui/price";
 import { Skeleton } from "~/components/ui/skeleton";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatAmount, formatCount, toDecimal } from "~/lib/format";
-import {
-  foundersLocked,
-  type LaunchType,
-  pairDecimals,
-  type Pair,
-  shortestLock,
-  type Token,
-} from "~/lib/token";
+import { foundersLocked, pairDecimals, type Pair, shortestLock, type Token } from "~/lib/token";
 
 import { CardScore } from "./card-score";
 import { FounderFaces, FounderName } from "./founder-faces";
@@ -29,7 +18,7 @@ import { pictureStyle, TokenPicture } from "./token-picture";
 // A token in Discover's grid (Figma "Token card", d + f): the picture, the
 // name over the ticker paired with the score, the market cap and its 24h
 // change paired with the holders, then the founders band, tinted with the
-// picture's colour: the founders on the left; on the right the signals, then
+// picture's colour, as the card's border is, more faintly: the founders on the left; on the right the signals, then
 // how and when it launched, one icon and the age. A faint glow of the same colour sits behind the picture. The card is
 // one link to the token page; the signals carry tips above it for pointers
 // that hover.
@@ -111,8 +100,8 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
 }
 
 type Signal = {
-  key: "locks" | "support" | LaunchType;
-  Icon: typeof Lock;
+  key: SignKey;
+  Icon: (typeof signs)[SignKey]["Icon"];
   name: string;
   tip: string;
   /** The icon's colour, the same everywhere. */
@@ -131,19 +120,17 @@ export function signalsOf(token: SignalToken): Signal[] {
     const days = shortestLock(token);
     list.push({
       key: "locks",
-      Icon: Lock,
+      ...signs.locks,
       name: "founders locked",
       tip: `Founders ${token.launchesAt ? "lock at launch" : "locked"} for ${days === 1 ? "1 day" : `${formatCount(days)} days`} or more`,
-      color: "text-signal-locks",
     });
   }
   if (token.lpSupport) {
     list.push({
       key: "support",
-      Icon: Droplets,
+      ...signs.support,
       name: "LP support",
       tip: "LP support: part of the fee goes back into the pool",
-      color: "text-signal-support",
     });
   }
   return list;
@@ -154,17 +141,15 @@ function launchSignal(token: Pick<Token, "launch">): Signal {
   return token.launch === "auction"
     ? {
         key: "auction",
-        Icon: Timer,
+        ...signs.auction,
         name: "auction launch",
         tip: "Launched after an auction",
-        color: "text-signal-auction",
       }
     : {
         key: "instant",
-        Icon: Zap,
+        ...signs.instant,
         name: "instant launch",
         tip: "Launched at once, without an auction",
-        color: "text-signal-instant",
       };
 }
 
@@ -196,12 +181,12 @@ export function Signals(props: { token: Token; class?: string }) {
             )}
           >
             <For each={signals()} keyed={(signal) => signal.key}>
-              {(signal) => <SignalIcon signal={signal()} class="size-3" />}
+              {(signal) => <Sign of={signal().key} class="size-3" />}
             </For>
             <Show when={signals().length > 0}>
               <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-current/30" />
             </Show>
-            <SignalIcon signal={launchSignal(props.token)} class="size-3" />
+            <Sign of={props.token.launch} class="size-3" />
           </button>
         )}
       />
@@ -209,7 +194,7 @@ export function Signals(props: { token: Token; class?: string }) {
         <For each={all()} keyed={(signal) => signal.key}>
           {(signal) => (
             <div class="flex gap-2">
-              <SignalIcon signal={signal()} class="mt-0.75 size-3.5" />
+              <Sign of={signal().key} class="mt-0.75 size-3.5" />
               <span>
                 {signal().tip}
                 <span class="sr-only">.</span>
@@ -222,11 +207,6 @@ export function Signals(props: { token: Token; class?: string }) {
   );
 }
 
-function SignalIcon(props: { signal: Signal; class: string }) {
-  const Icon = dynamic(() => props.signal.Icon);
-  return <Icon aria-hidden="true" class={cn("shrink-0", props.class, props.signal.color)} />;
-}
-
 type TokenCardProps = {
   token: Token;
   class?: string;
@@ -237,7 +217,7 @@ export function TokenCard(props: TokenCardProps) {
     <article class={cn(cardLift, props.class)}>
       <div
         style={pictureStyle(props.token)}
-        class={cn(cardFace, "flex h-31.5 flex-col gap-1.5 border-border picture-glow")}
+        class={cn(cardFace, "flex h-31.5 flex-col gap-1.5 picture-edge picture-glow")}
       >
         <div class="flex gap-3.5">
           <TokenPicture token={props.token} />

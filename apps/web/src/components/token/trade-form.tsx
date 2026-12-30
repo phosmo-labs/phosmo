@@ -15,6 +15,7 @@ import { getWalletBalances } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
 import { amountText, BoxRow, maxAmount } from "./box-row";
+import { PairUnit } from "./pair-logo";
 import { sectionTitle, smallPrint } from "./section-card";
 
 // Buying and selling, in the page's right column and in the phone's sheet.
@@ -103,7 +104,7 @@ export function TradeForm(props: TradeFormProps) {
               value={text()}
               onValueChange={setText}
               decimals={units().in.decimals}
-              symbol={units().in.symbol}
+              symbol={side() === "buy" ? <PairUnit pair={props.token.pair} /> : units().in.symbol}
               max={maxAmount(balance(), units().in.decimals)}
             />
             <Show when={short()}>

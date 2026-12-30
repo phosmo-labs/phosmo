@@ -83,6 +83,26 @@ export function ScoreBar(props: ScoreBarProps) {
   );
 }
 
+/**
+ * One factor's points as a small bar, in the colour its share of them would
+ * have as a score, so the weak one stands out. Decorative: the points stand
+ * beside it. `class` sets its width.
+ */
+export function ScorePartBar(props: { points: number; max: number; class?: string }) {
+  const percent = () => (props.points / props.max) * 100;
+  return (
+    <span
+      aria-hidden="true"
+      class={cn("h-1 overflow-hidden rounded-full bg-score-track", props.class)}
+    >
+      <span
+        class={cn("block h-full rounded-full", scoreFills[scoreLevel(percent())])}
+        style={{ width: `${percent()}%` }}
+      />
+    </span>
+  );
+}
+
 export type ScoreDotProps = {
   value: number;
   class?: string;

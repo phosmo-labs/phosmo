@@ -143,11 +143,11 @@ export function SharedLock(props: LockProps) {
   );
 }
 
-/** What a missing or short lock means for the token. */
+/** What a missing or short lock means for the token. Amber: it is allowed, but costs the score. */
 function LockNote(props: ParentProps<{ class?: string }>) {
   return (
     <p class={cn("flex gap-2 rounded-lg bg-surface-2 px-3.5 py-2.5", props.class)}>
-      <LockOpen aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-text-muted" />
+      <LockOpen aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-score-fair" />
       <span>{props.children}</span>
     </p>
   );

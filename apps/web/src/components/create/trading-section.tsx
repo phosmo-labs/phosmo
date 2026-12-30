@@ -2,6 +2,7 @@ import Plus from "@lucide/solid/icons/plus";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 
+import { PairLogo } from "~/components/token/pair-logo";
 import { SectionCard } from "~/components/token/section-card";
 import { founderTone, SplitBar, SplitSwatch, type SplitTone } from "~/components/token/split-bar";
 import { AmountInput } from "~/components/ui/amount-input";
@@ -25,7 +26,6 @@ import {
 } from "~/lib/launch-draft";
 import { MAX_FEE_WALLETS } from "~/lib/launch-rules";
 import { type Pair, TRADING_FEE } from "~/lib/token";
-import { NetworkMonad, TokenUsdc } from "~/lib/web3-icons";
 
 import { AddWallet } from "./add-wallet";
 import { useLaunchForm } from "./create-state";
@@ -97,11 +97,11 @@ export function TradingSection() {
           onValueChange={(pair) => pair && form.setPair(pair as Pair)}
         >
           <SegmentedControlItem value="MON">
-            <NetworkMonad />
+            <PairLogo pair="MON" />
             MON
           </SegmentedControlItem>
           <SegmentedControlItem value="USDC">
-            <TokenUsdc />
+            <PairLogo pair="USDC" />
             USDC
           </SegmentedControlItem>
         </SegmentedControl>

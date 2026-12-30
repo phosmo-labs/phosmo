@@ -269,12 +269,13 @@
   --color-split-founder-alt: light-dark(oklch(50% 0.1 68), oklch(57% 0.1 72));
   --color-split-wallet: light-dark(oklch(56% 0.13 320), oklch(63% 0.12 318));
   --color-split-rest: light-dark(oklch(77% 0.011 252), oklch(46% 0.015 252));
-  /* Token cards. A hovered card's border goes stronger: in light a third of
-     the way from border-button to border-strong; in dark border-strong,
-     since its shadow barely shows on a dark page. */
+  /* Token cards. A hovered card's border is neutral and stronger, so it
+     stands out among cards whose borders have a hint of their picture's
+     colour: in light just short of border-strong; in dark past it, since the
+     shadow barely shows on a dark page. */
   --color-card-hover-border: light-dark(
-    color-mix(in oklab, var(--neutral-7) 67%, var(--neutral-8)),
-    var(--neutral-8)
+    color-mix(in oklab, var(--neutral-8) 85%, var(--neutral-7)),
+    color-mix(in oklab, var(--neutral-8) 72%, var(--neutral-12))
   );
   /* A hovered card's face. In dark it also lightens half a step, as a raised
      surface does there, so the lift reads without the shadow; in light the

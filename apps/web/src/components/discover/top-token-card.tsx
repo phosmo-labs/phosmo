@@ -21,7 +21,7 @@ export function TopTokenCard(props: { token: Token; class?: string }) {
         style={pictureStyle(props.token)}
         class={cn(
           cardFace,
-          "flex h-18 items-center gap-3 border-border picture-glow [--glow-at:35px_35px]",
+          "flex h-18 items-center gap-3 picture-edge picture-glow [--glow-at:35px_35px]",
         )}
       >
         <TokenPicture token={props.token} size="md" />

@@ -1,14 +1,24 @@
 import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
+import { Fact, Facts } from "~/components/app/info-page";
+import type { SignKey } from "~/components/app/sign";
 import { scoreFills, scoreLevels, scoreWords } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
-import { LOCKED_FROM } from "~/lib/token";
+import { LOCKED_FROM, type ScoreFactorKey } from "~/lib/token";
 
 // How the score works: what a card's score links to. The four things it looks
 // at and an auction's bonus, without their weights, which aren't settled yet
 // (docs/open-tasks.md), the three levels, and what it doesn't say. Plain
 // words, no formula.
+
+/** The factors, and the sign of those that have one on a token's card. */
+const factors: { key: ScoreFactorKey; sign?: SignKey }[] = [
+  { key: "locks", sign: "locks" },
+  { key: "share" },
+  { key: "support", sign: "support" },
+  { key: "declared" },
+];
 
 export default function ScorePage() {
   return (
@@ -28,16 +38,15 @@ export default function ScorePage() {
 
       <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold">What it looks at</h2>
-        <dl class="flex flex-col divide-y divide-border border-y border-border">
-          <For each={Object.values(scoreFactors)}>
-            {(factor) => (
-              <div class="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                <dt class="font-medium sm:w-40 sm:shrink-0">{factor.name}</dt>
-                <dd class="text-text-muted">{factor.text}</dd>
-              </div>
+        <Facts>
+          <For each={factors}>
+            {({ key, sign }) => (
+              <Fact name={scoreFactors[key].name} sign={sign}>
+                {scoreFactors[key].text}
+              </Fact>
             )}
           </For>
-        </dl>
+        </Facts>
         <p class="text-text-muted">
           If a founder's tokens aren't locked for at least {LOCKED_FROM} days, the score stays Weak,
           however good the rest is.
