@@ -97,15 +97,14 @@ export type LockChartProps = {
   lock: DraftLock;
   /** How many tokens it locks, for all founders together. */
   tokens: number;
-  /** What they are called: the ticker, once there is one. */
-  unit: string;
 };
 
 /** One lock, for all of the founders' tokens. */
 export function LockChart(props: LockChartProps) {
   const chart = createReading(() => [props.lock]);
+  // Not the ticker: in a label this short it doesn't read as one.
   const amount = (tokens: number) =>
-    `${formatAmount(String(Math.floor(tokens)), { compact: true })} ${props.unit}`;
+    `${formatAmount(String(Math.floor(tokens)), { compact: true })} tokens`;
   /** What there is to say about a day, and when that is. */
   const reading = (day: number) => {
     const { lock, tokens } = props;

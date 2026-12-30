@@ -37,7 +37,7 @@ const step = (index: number) => {
 
 describe("<LockChart />", () => {
   const chart = (days: number, release: number) =>
-    render(() => <LockChart lock={{ days, release }} tokens={20_000_000} unit="FOX" />);
+    render(() => <LockChart lock={{ days, release }} tokens={20_000_000} />);
 
   test("while nothing moves it reads today or the end of the lock, whichever is nearer", () => {
     const pointer = pointerOn(chart(90, 60).container);
@@ -46,21 +46,21 @@ describe("<LockChart />", () => {
     pointer.to(0.35);
     expect(screen.queryByText("All locked")).toBeNull();
     expect(screen.getByText("Release starts")).toBeInTheDocument();
-    expect(screen.getByText(`${dayIn(90)}, 333.3K FOX a day`)).toBeInTheDocument();
+    expect(screen.getByText(`${dayIn(90)}, 333.3K tokens a day`)).toBeInTheDocument();
   });
 
   test("through the release it reads every day, and leaves the caption alone after", () => {
     const pointer = pointerOn(chart(90, 60).container);
     pointer.to(0.8);
     expect(screen.getByText("50% locked")).toBeInTheDocument();
-    expect(screen.getByText(`${dayIn(120)}, 10M FOX free`)).toBeInTheDocument();
+    expect(screen.getByText(`${dayIn(120)}, 10M tokens free`)).toBeInTheDocument();
     pointer.to(121.2 / 150);
     expect(screen.getByText("48% locked")).toBeInTheDocument();
     pointer.to(1);
-    expect(screen.getByText("All 20M FOX free")).toBeInTheDocument();
+    expect(screen.getByText("All 20M tokens free")).toBeInTheDocument();
     expect(screen.getByText("Still locked, if you launch today")).toHaveClass("invisible");
     pointer.leave();
-    expect(screen.queryByText("All 20M FOX free")).toBeNull();
+    expect(screen.queryByText("All 20M tokens free")).toBeNull();
     expect(screen.getByText("Still locked, if you launch today")).not.toHaveClass("invisible");
   });
 
@@ -72,17 +72,20 @@ describe("<LockChart />", () => {
     step(1);
     expect(slider()).toHaveAttribute(
       "aria-valuetext",
-      `Release starts, ${dayIn(90)}, 333.3K FOX a day`,
+      `Release starts, ${dayIn(90)}, 333.3K tokens a day`,
     );
     step(31);
-    expect(slider()).toHaveAttribute("aria-valuetext", `50% locked, ${dayIn(120)}, 10M FOX free`);
+    expect(slider()).toHaveAttribute(
+      "aria-valuetext",
+      `50% locked, ${dayIn(120)}, 10M tokens free`,
+    );
   });
 
   test("a lock without a release has two days to read", () => {
     chart(30, 0);
     expect(slider()).toHaveAttribute("max", "1");
     step(1);
-    expect(screen.getByText("All 20M FOX free")).toBeInTheDocument();
+    expect(screen.getByText("All 20M tokens free")).toBeInTheDocument();
   });
 
   test("dates too close to stand side by side share a line or give way", () => {

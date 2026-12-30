@@ -158,11 +158,21 @@
   --color-surface-2: var(--neutral-3);
   --color-surface-hover: var(--neutral-4);
   --color-surface-active: var(--neutral-5);
-  /* A secondary button. It stands on cards and dialogs, where surface-2 hardly
-     showed: a step or two further off, more in dark, where steps look closer. */
-  --color-secondary: light-dark(var(--neutral-4), var(--neutral-5));
-  --color-secondary-hover: light-dark(var(--neutral-5), var(--neutral-6));
-  --color-secondary-pressed: light-dark(var(--neutral-6), var(--neutral-7));
+  /* A secondary button, and a ghost one under the pointer. They stand on cards
+     and dialogs, where surface-2 hardly showed. In dark a whole step more was
+     still faint and two were too bright on wide buttons, so it is between. */
+  --color-secondary: light-dark(
+    var(--neutral-4),
+    color-mix(in oklab, var(--neutral-4), var(--neutral-5))
+  );
+  --color-secondary-hover: light-dark(
+    var(--neutral-5),
+    color-mix(in oklab, var(--neutral-5), var(--neutral-6))
+  );
+  --color-secondary-pressed: light-dark(
+    var(--neutral-6),
+    color-mix(in oklab, var(--neutral-6), var(--neutral-7))
+  );
   /* Cut into the surface around it, with its edge: a track that has to show on
      any colour, such as Create's launch type on its lit card. */
   --color-well: light-dark(rgb(16 24 40 / 0.05), rgb(0 0 0 / 0.5));
@@ -322,9 +332,13 @@
     rgb(0 0 0 / 0.12)
   );
   --color-edge-tinted-danger-line: light-dark(var(--danger-2), rgb(255 255 255 / 0.06));
-  /* Launch in the header (`barKeyAccent` in components/app/bar-key.ts). In
-     light it has its variant's usual fill. In dark the bar is the page's own
-     near black, which that fill barely left, so it is a step lighter. */
+  /* Launch and Connect in the header (`barKey`, `barKeyAccent` in
+     components/app/bar-key.ts). In light they have their variant's usual
+     fills. In dark the bar is the page's own near black, which those fills
+     barely left, so both are lighter. */
+  --color-bar-key: light-dark(var(--neutral-4), var(--neutral-5));
+  --color-bar-key-hover: light-dark(var(--neutral-5), var(--neutral-6));
+  --color-bar-key-pressed: light-dark(var(--neutral-6), var(--neutral-7));
   --color-bar-key-accent: light-dark(var(--accent-3), var(--accent-4));
   --color-bar-key-accent-hover: light-dark(var(--accent-4), var(--accent-5));
   --color-bar-key-accent-pressed: light-dark(var(--accent-5), var(--accent-3));

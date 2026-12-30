@@ -54,7 +54,7 @@ const variants = {
     "bg-accent-subtle text-accent-text popup-open:bg-accent-subtle-hover not-unavailable:hover:bg-accent-subtle-hover",
   outline:
     "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
-  ghost: "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+  ghost: "text-text popup-open:bg-secondary not-unavailable:hover:bg-secondary",
   // A ghost that turns red under the pointer, for taking something away that
   // can still be had back: an X in a row, with an Undo toast.
   "ghost-danger":
@@ -72,7 +72,7 @@ const edges = {
   secondary: "edge-neutral",
   tinted: "edge-tinted",
   outline: "edge-outline",
-  // A hovered ghost takes a secondary's edge, over a quieter fill.
+  // A hovered ghost looks like a secondary: same fill, same edge.
   ghost:
     "popup-open:edge-neutral not-unavailable:hover:edge-neutral not-unavailable:active:edge-neutral",
   "ghost-danger":
@@ -98,7 +98,7 @@ const presses = {
     outline:
       "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     ghost:
-      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+      "motion-safe:not-unavailable:active:bg-secondary motion-reduce:not-unavailable:active:bg-secondary-hover motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     "ghost-danger":
       "motion-safe:not-unavailable:active:bg-danger-subtle motion-reduce:not-unavailable:active:bg-danger-subtle-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     danger:
@@ -110,7 +110,7 @@ const presses = {
     secondary: "not-unavailable:active:bg-secondary-pressed",
     tinted: "not-unavailable:active:bg-accent-subtle-pressed",
     outline: "not-unavailable:active:bg-surface-active",
-    ghost: "not-unavailable:active:bg-surface-active",
+    ghost: "not-unavailable:active:bg-secondary-hover",
     "ghost-danger": "not-unavailable:active:bg-danger-subtle-pressed",
     danger: "not-unavailable:active:bg-danger-pressed",
     link: "",

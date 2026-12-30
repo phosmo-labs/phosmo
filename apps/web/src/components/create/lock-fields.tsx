@@ -131,11 +131,7 @@ export function SharedLock(props: LockProps) {
           </LockNote>
         }
       >
-        <LockChart
-          lock={lock()}
-          tokens={foundersTokens(form.plan())}
-          unit={form.plan().ticker || "tokens"}
-        />
+        <LockChart lock={lock()} tokens={foundersTokens(form.plan())} />
         <Show when={lock().days < LOCKED_FROM}>
           <LockNote>
             Buyers see this lock, but under {LOCKED_FROM} days the token doesn't count as locked,

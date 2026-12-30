@@ -29,7 +29,7 @@ export type ToggleProps = Omit<ComponentProps<typeof SdkToggle>, "class" | "aria
 // and inverted with the colour buttons' edge (`chip-on`, utilities.css).
 const variants = {
   ghost:
-    "text-text not-unavailable:hover:bg-surface-hover not-unavailable:hover:edge-neutral data-pressed:bg-surface-2 data-pressed:edge-neutral data-pressed:not-unavailable:hover:bg-surface-hover",
+    "text-text not-unavailable:hover:bg-secondary not-unavailable:hover:edge-neutral data-pressed:bg-surface-2 data-pressed:edge-neutral data-pressed:not-unavailable:hover:bg-surface-hover",
   outline:
     "edge-outline border border-border-button bg-surface text-text not-unavailable:hover:bg-surface-hover data-pressed:bg-surface-hover data-pressed:not-unavailable:hover:bg-surface-active",
   chip: "edge-outline rounded-full border border-border-button bg-surface px-3 text-text not-unavailable:hover:bg-surface-hover data-pressed:chip-on data-pressed:not-unavailable:hover:bg-chip-on",
