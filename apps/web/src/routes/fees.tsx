@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 
 import { Fact, Facts } from "~/components/app/info-page";
-import { SplitBar, SplitSwatch } from "~/components/token/split-bar";
+import { SplitBar, SplitSwatch, type SplitTone } from "~/components/token/split-bar";
 import { formatFee, formatPercent } from "~/lib/format";
 import { buyFeeAfter, FIRST_BUY_FEE, LAUNCH_FEE, MAX_PHOSMO_FEE } from "~/lib/launch-rules";
 import { PHOSMO_FEE, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
@@ -19,20 +19,23 @@ const SHARED_OUT = TRADING_FEE - PHOSMO_FEE;
  * The default split of the trading fee, as parts of a trade and in the order of
  * its rows: half of what Phosmo's part leaves for the founders, half for the pool.
  */
-const split = [
+const split: { fee: number; name: string; text: string; tone: SplitTone }[] = [
   {
     fee: SHARED_OUT / 2,
     name: "founders",
+    tone: "founder",
     text: "To the wallets the founders named at launch.",
   },
   {
     fee: SHARED_OUT / 2,
     name: "locked pool",
+    tone: "pool",
     text: "Added to the pool in small parts over time, and locked there for good.",
   },
   {
     fee: PHOSMO_FEE,
     name: "Phosmo",
+    tone: "rest",
     text: "To us, for building and running Phosmo.",
   },
 ];
@@ -81,13 +84,13 @@ export default function FeesPage() {
           default it's split like this:
         </p>
         <div class="flex flex-col gap-1">
-          <SplitBar shares={split.map((part) => part.fee / TRADING_FEE)} />
+          <SplitBar parts={split.map(({ fee, tone }) => ({ share: fee / TRADING_FEE, tone }))} />
           <dl class="flex flex-col divide-y divide-border border-b border-border">
             <For each={split}>
-              {(part, index) => (
+              {(part) => (
                 <div class="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
                   <dt class="flex items-center gap-2.5 self-start font-medium sm:w-40 sm:shrink-0">
-                    <SplitSwatch index={index()} />
+                    <SplitSwatch tone={part.tone} />
                     {formatFee(part.fee)} {part.name}
                   </dt>
                   <dd class="text-text-muted">{part.text}</dd>
@@ -120,9 +123,10 @@ export default function FeesPage() {
               <div class="flex items-center gap-4">
                 <dt class="w-32 shrink-0 text-text-muted">{moment.name}</dt>
                 <dd class="flex flex-1 items-center gap-4 font-medium">
+                  {/* The pool's colour: all but the usual fee goes there. */}
                   <span aria-hidden="true" class="h-2 flex-1 rounded-full bg-track">
                     <span
-                      class="block h-full rounded-full bg-split-2"
+                      class="block h-full rounded-full bg-split-pool"
                       style={{ width: `${moment.fee * 100}%` }}
                     />
                   </span>

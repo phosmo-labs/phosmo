@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 
 import { SectionCard } from "~/components/token/section-card";
-import { SplitBar, SplitSwatch } from "~/components/token/split-bar";
+import { founderTone, SplitBar, SplitSwatch, type SplitTone } from "~/components/token/split-bar";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
@@ -25,6 +25,7 @@ import {
 } from "~/lib/launch-draft";
 import { MAX_FEE_WALLETS } from "~/lib/launch-rules";
 import { type Pair, TRADING_FEE } from "~/lib/token";
+import { NetworkMonad, TokenUsdc } from "~/lib/web3-icons";
 
 import { AddWallet } from "./add-wallet";
 import { useLaunchForm } from "./create-state";
@@ -43,7 +44,7 @@ const PHOSMO = "phosmo";
 type Wallet = { id: string; address: string };
 
 /** A part of the bar: the pool's, Phosmo's, one wallet's, or that of everyone who earns. */
-type Part = { id: string; points: number; name?: string; wallet?: Wallet };
+type Part = { id: string; points: number; tone: SplitTone; name?: string; wallet?: Wallet };
 
 const sumOf = (parts: { points: number }[]) => parts.reduce((sum, part) => sum + part.points, 0);
 
@@ -57,20 +58,25 @@ export function TradingSection() {
   );
   const split = createMemo(() => splitOf(draft));
   /**
-   * Everyone with a part, in the order of the bar and its legend. The bar has
-   * four shades, so from three wallets on they are one part; the rows under
-   * "Change split" have each.
+   * Everyone with a part, in the order of the bar and its legend. From three
+   * wallets on they are one part, or the legend grows past its line; the rows
+   * under "Change split" have each.
    */
   const shown = createMemo((): Part[] => {
     const wallets = [...draft.founders, ...draft.wallets];
     const { parts } = split();
-    const each = parts.map((part, i) => ({ ...part, wallet: wallets[i] }));
-    const together = { id: "all", points: sumOf(parts) };
-    return [
-      { id: POOL, name: "Pool", points: split().pool },
+    const each = parts.map((part, i): Part => ({
+      ...part,
+      wallet: wallets[i],
+      tone: i < draft.founders.length ? founderTone(i) : "wallet",
+    }));
+    const together: Part = { id: "all", points: sumOf(parts), tone: "founder" };
+    const all: Part[] = [
+      { id: POOL, name: "Pool", points: split().pool, tone: "pool" },
       ...(each.length > 2 ? [together] : each),
-      { id: PHOSMO, name: "Phosmo", points: WHOLE_FEE - SHAREABLE },
-    ].filter((part) => part.points > 0);
+      { id: PHOSMO, name: "Phosmo", points: WHOLE_FEE - SHAREABLE, tone: "rest" },
+    ];
+    return all.filter((part) => part.points > 0);
   });
   const open = () => draft.earn && changing();
   const toggle = () => {
@@ -86,12 +92,18 @@ export function TradingSection() {
           <FieldDescription>What people pay with</FieldDescription>
         </FieldContent>
         <SegmentedControl
-          class="w-36 shrink-0 md:w-44"
+          class="w-42 shrink-0 max-md:*:data-[slot=segmented-control-item]:px-1.5 md:w-48"
           value={draft.pair}
           onValueChange={(pair) => pair && form.setPair(pair as Pair)}
         >
-          <SegmentedControlItem value="MON">MON</SegmentedControlItem>
-          <SegmentedControlItem value="USDC">USDC</SegmentedControlItem>
+          <SegmentedControlItem value="MON">
+            <NetworkMonad />
+            MON
+          </SegmentedControlItem>
+          <SegmentedControlItem value="USDC">
+            <TokenUsdc />
+            USDC
+          </SegmentedControlItem>
         </SegmentedControl>
       </Field>
 
@@ -112,13 +124,13 @@ export function TradingSection() {
             }
           />
         </Field>
-        <SplitBar shares={shown().map((part) => part.points)} />
+        <SplitBar parts={shown().map(({ points, tone }) => ({ share: points, tone }))} />
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <ul class="flex flex-wrap gap-x-4 gap-y-1">
             <For each={shown()} keyed={(part) => part.id}>
-              {(part, index) => (
+              {(part) => (
                 <li class="flex items-center gap-2">
-                  <SplitSwatch index={index()} />
+                  <SplitSwatch tone={part().tone} />
                   <span>
                     <span class="font-medium tabular-nums">{partText(part().points)}</span>{" "}
                     <span class="text-text-muted">

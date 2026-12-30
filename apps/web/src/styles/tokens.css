@@ -258,12 +258,17 @@
   --color-signal-auction-glow: var(--signal-auction-glow);
   --color-signal-instant-glow: var(--signal-instant-glow);
   --color-signal-support: var(--signal-support);
-  /* A bar split into parts that rank nothing (where a token's trading fee
-     goes): greys from the strongest to the faintest, in the parts' order. */
-  --color-split-1: var(--neutral-12);
-  --color-split-2: var(--neutral-11);
-  --color-split-3: var(--neutral-8);
-  --color-split-4: var(--neutral-7);
+  /* A bar split into parts (where a token's trading fee goes, who holds it):
+     a colour for what a part is, the same in every bar. The pool has the aqua
+     of its drops, founders the brass of their lock, both quieter than the
+     signs; other wallets are plum, and the rest grey. Checked as neighbours
+     in both themes, for colour blindness too: in light the rest is pale, or it
+     runs into the aqua. Never text. */
+  --color-split-pool: light-dark(oklch(57% 0.095 205), oklch(68% 0.1 205));
+  --color-split-founder: light-dark(oklch(65% 0.125 75), oklch(74% 0.12 80));
+  --color-split-founder-alt: light-dark(oklch(50% 0.1 68), oklch(57% 0.1 72));
+  --color-split-wallet: light-dark(oklch(56% 0.13 320), oklch(63% 0.12 318));
+  --color-split-rest: light-dark(oklch(77% 0.011 252), oklch(46% 0.015 252));
   /* Token cards. A hovered card's border goes stronger: in light a third of
      the way from border-button to border-strong; in dark border-strong,
      since its shadow barely shows on a dark page. */

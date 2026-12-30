@@ -1,7 +1,7 @@
 import ImagePlus from "@lucide/solid/icons/image-plus";
 import Pencil from "@lucide/solid/icons/pencil";
 import X from "@lucide/solid/icons/x";
-import { createSignal, Show } from "solid-js";
+import { createSignal, createUniqueId, Show } from "solid-js";
 
 import { FileInput, FileInputDropzone, FileInputTrigger } from "~/components/ui/file-input";
 import { IconButton } from "~/components/ui/icon-button";
@@ -19,10 +19,13 @@ import {
 // Choosing a token's picture: with the system's picker, by dropping it, or by
 // pasting it anywhere on the page. The browser checks and crops it
 // (lib/picture.ts); a file that won't do leaves the old picture in place, and
-// `onProblem` says why, for the page to show where it has room.
+// `onProblem` says why, for the page to show where it has room. A line under
+// it says what will do, before anyone tries.
 
 /** Stays on one line. */
 const sizeText = (width: number, height: number) => `${width}\u00a0×\u00a0${height}`;
+
+const megabytes = (bytes: number) => `${bytes / 1_000_000}\u00a0MB`;
 
 const problemText = (found: PictureProblem) =>
   found.problem === "small"
@@ -31,7 +34,7 @@ const problemText = (found: PictureProblem) =>
 
 const rejectText = (reasons: string[]) =>
   reasons.includes("file-too-large")
-    ? `That picture is over ${PICTURE_MAX_BYTES / 1_000_000} MB.`
+    ? `That picture is over ${megabytes(PICTURE_MAX_BYTES)}.`
     : "Use a PNG, JPG or WebP picture.";
 
 type PictureInputProps = {
@@ -40,12 +43,13 @@ type PictureInputProps = {
   /** What is wrong with the last file; nothing once one was fine. */
   onProblem: (text: string | undefined) => void;
   invalid?: boolean;
-  /** Its size. */
+  /** Its width; the picture is square. */
   class?: string;
 };
 
 export function PictureInput(props: PictureInputProps) {
   const [reading, setReading] = createSignal(false);
+  const hint = createUniqueId();
   let box: HTMLDivElement | undefined;
 
   const take = async (file: File) => {
@@ -59,8 +63,7 @@ export function PictureInput(props: PictureInputProps) {
 
   return (
     <FileInput
-      // Its box stands aside, so the picture sits in the page's own grid.
-      class="contents"
+      class={cn("flex flex-col gap-1.5", props.class)}
       accept={PICTURE_TYPES}
       maxSize={PICTURE_MAX_BYTES}
       // What is chosen is read at once and kept as a picture, not as a file.
@@ -74,10 +77,11 @@ export function PictureInput(props: PictureInputProps) {
       <FileInputDropzone
         ref={(el: HTMLDivElement) => (box = el)}
         pasteTarget="document"
-        class={cn("relative", props.class)}
+        class="relative aspect-square"
       >
         <FileInputTrigger
           aria-label={props.picture ? "Change the picture" : undefined}
+          aria-describedby={hint}
           aria-invalid={props.invalid ? "true" : undefined}
           aria-busy={reading() ? "true" : undefined}
           class={cn("size-full", props.picture && "border-0 bg-surface-2 p-0")}
@@ -123,6 +127,10 @@ export function PictureInput(props: PictureInputProps) {
           </IconButton>
         </Show>
       </FileInputDropzone>
+      <p id={hint} class="text-center text-xs whitespace-nowrap text-text-muted">
+        Min. {sizeText(PICTURE_MIN, PICTURE_MIN)}
+        <span class="max-md:sr-only">, max. {megabytes(PICTURE_MAX_BYTES)}</span>
+      </p>
     </FileInput>
   );
 }

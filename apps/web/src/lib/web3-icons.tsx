@@ -13,6 +13,7 @@
 import type { JSX } from "@solidjs/web";
 import monadBranded from "@web3icons/core/svgs/networks/branded/monad.svg.js";
 import monadMono from "@web3icons/core/svgs/networks/mono/monad.svg.js";
+import usdcBranded from "@web3icons/core/svgs/tokens/branded/USDC.svg.js";
 import metamaskBackground from "@web3icons/core/svgs/wallets/background/metamask.svg.js";
 import rabbyBackground from "@web3icons/core/svgs/wallets/background/rabby.svg.js";
 import metamaskBranded from "@web3icons/core/svgs/wallets/branded/metamask.svg.js";
@@ -74,6 +75,9 @@ export const NetworkMonad = /* @__PURE__ */ web3Icon("network-monad", {
   branded: monadBranded,
   mono: monadMono,
 });
+
+/** MON has Monad's own logo, `NetworkMonad`. */
+export const TokenUsdc = /* @__PURE__ */ web3Icon("token-usdc", { branded: usdcBranded });
 
 // Wallets: only those the connect dialog suggests installing. Any other
 // installed wallet brings its own icon (components/app/connect-dialog.tsx).

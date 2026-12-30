@@ -308,6 +308,15 @@ describe("a new launch", () => {
   });
 });
 
+describe("the picture", () => {
+  it("says what will do before anyone tries", async () => {
+    await openCreate();
+    expect(screen.getByRole("button", { name: /^Add picture/ })).toHaveAccessibleDescription(
+      "Min. 256\u00a0×\u00a0256, max. 10\u00a0MB",
+    );
+  });
+});
+
 describe("the trading fee", () => {
   it("shares it out, and gives all of it to the pool when nobody earns", async () => {
     await openCreate(testDraft());

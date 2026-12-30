@@ -16,7 +16,7 @@ import {
 
 import { PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
-import { SplitBar, SplitSwatch } from "./split-bar";
+import { founderTone, SplitBar, SplitSwatch, type SplitTone } from "./split-bar";
 
 // Where the trading fee goes, as one bar split in the order of the rows
 // under it.
@@ -36,15 +36,27 @@ export function FeeNote(props: { token: ScoredToken }) {
   );
 }
 
+const tones = { pool: "pool", team: "wallet", phosmo: "rest" } as const;
+
+/** Each part's colour in the bar and beside its row. */
+function feeTones(parts: FeeShare[]): SplitTone[] {
+  let founders = 0;
+  return parts.map(({ kind }) => (kind === "founder" ? founderTone(founders++) : tones[kind]));
+}
+
 export function FeeSplit(props: { token: ScoredToken; class?: string }) {
+  const parts = () => {
+    const each = feeTones(props.token.feeSplit);
+    return props.token.feeSplit.map((part, i) => ({ share: part.share, tone: each[i] }));
+  };
   return (
     <>
-      <SplitBar shares={props.token.feeSplit.map((part) => part.share)} />
+      <SplitBar parts={parts()} />
       <ul class={cn(rows, props.class)}>
         <For each={props.token.feeSplit}>
           {(part, index) => (
             <li class="flex items-center gap-2.5 py-3 last:pb-0">
-              <SplitSwatch index={index()} />
+              <SplitSwatch tone={parts()[index()].tone} />
               <FeeRecipient part={part} token={props.token} />
               <span class="flex shrink-0 gap-3 tabular-nums md:gap-5">
                 <Show when={!asAuction(props.token)}>

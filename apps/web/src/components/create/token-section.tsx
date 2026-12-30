@@ -31,7 +31,7 @@ export function TokenSection() {
           onChange={(picture) => form.setPicture(picture)}
           onProblem={setProblem}
           invalid={Boolean(problem())}
-          class="size-24 self-start md:row-span-2 md:size-39"
+          class="w-24 self-start md:row-span-2 md:w-39"
         />
         <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_10rem] md:items-start md:gap-4">
           <Field invalid={Boolean(form.errorAt("name"))} class="min-w-0">

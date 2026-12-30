@@ -199,6 +199,11 @@ describe("<TokenPage />", () => {
     expect(parts[3]).toHaveTextContent(
       "Phosmo0.1% of every trade, for building and running Phosmo520 MON20%",
     );
+    // The same colours in the bar and beside the names.
+    const tones = ["bg-split-pool", "bg-split-founder", "bg-split-wallet", "bg-split-rest"];
+    for (const [i, part] of parts.entries())
+      expect(part.querySelector("[aria-hidden]")).toHaveClass(tones[i]);
+    expect(fees.querySelectorAll(tones.map((tone) => `.${tone}`).join())).toHaveLength(8);
     expect(fees).toHaveTextContent("frozen at launch and can't change, Phosmo's part included");
     expect(fees).toHaveTextContent("In the first 50 blocks after launch");
   });
