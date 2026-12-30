@@ -102,6 +102,10 @@
   --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
   --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
+  /* The score's two factors that have no sign on a card. Only the page that
+     explains the score shows them, beside the brass and the aqua. */
+  --signal-share: light-dark(oklch(54% 0.16 345), oklch(78% 0.12 345));
+  --signal-declared: light-dark(oklch(54% 0.13 48), oklch(75% 0.13 48));
   /* The two launches as light on a surface, never as text. Thin, their own
      shades turn muddy: the light theme's are too dark for it, and on near black
      a yellow lime looks olive. So these are brighter, stronger and greener;
@@ -205,10 +209,14 @@
   /* The tinted button's fill on hover and press, a step and two above. */
   --color-accent-subtle-hover: var(--accent-4);
   --color-accent-subtle-pressed: var(--accent-5);
-  /* An accent card's border (Open auctions): as strong as the token cards'
-     borders below them, but blue. Stronger again on hover. */
-  --color-accent-border: var(--accent-7);
-  --color-accent-border-hover: light-dark(var(--accent-8), var(--accent-9));
+  /* An accent card's border (Open auctions): a little stronger than the grey
+     border of the token cards below, since a dark blue looks fainter than a
+     grey as light. On hover half a step and a step stronger. */
+  --color-accent-border: light-dark(var(--accent-7), var(--accent-6));
+  --color-accent-border-hover: light-dark(
+    color-mix(in oklab, var(--accent-8), var(--accent-9)),
+    color-mix(in oklab, var(--accent-7), var(--accent-8))
+  );
   /* A list that asks for action (the portfolio's claims): its frame, and the
      lines between its rows, always quieter than the frame so they don't cut it
      up. */
@@ -257,6 +265,8 @@
   --color-signal-auction-glow: var(--signal-auction-glow);
   --color-signal-instant-glow: var(--signal-instant-glow);
   --color-signal-support: var(--signal-support);
+  --color-signal-share: var(--signal-share);
+  --color-signal-declared: var(--signal-declared);
   /* A bar split into parts (where a token's trading fee goes, who holds it):
      a colour for what a part is, the same in every bar. The pool has the aqua
      of its drops, quieter than the sign, and the rest is grey: in light it is
@@ -278,19 +288,18 @@
   --color-split-person-8: light-dark(oklch(38% 0.12 284), oklch(49% 0.135 283));
   --color-split-person-9: light-dark(oklch(72% 0.085 320), oklch(85% 0.07 318));
   --color-split-person-10: light-dark(oklch(38% 0.06 65), oklch(46% 0.08 66));
-  /* Token cards. A hovered card's border is neutral and stronger, so it
-     stands out among cards whose borders have a hint of their picture's
-     colour: in light border-strong; in dark past it, since the shadow barely
-     shows on a dark page. */
+  /* Token cards. A hovered card's border goes stronger: in light just short
+     of border-strong; in dark past it, since the shadow barely shows on a
+     dark page. */
   --color-card-hover-border: light-dark(
-    var(--neutral-8),
+    color-mix(in oklab, var(--neutral-8) 85%, var(--neutral-7)),
     color-mix(in oklab, var(--neutral-8) 72%, var(--neutral-12))
   );
-  /* A hovered card's face. In dark it also lightens half a step, as a raised
-     surface does there, so the lift reads without the shadow; in light the
-     shadow is enough and the face stays. */
+  /* A hovered card's face: a touch lighter, as a raised surface is. In dark
+     that shows the lift, where the shadow hardly does; in light it only helps
+     the shadow. */
   --color-card-hover: light-dark(
-    var(--color-surface),
+    var(--neutral-1),
     color-mix(in oklab, var(--neutral-2) 50%, var(--neutral-3))
   );
   /* Text and icons in a card's founders band: 40 % of the way from

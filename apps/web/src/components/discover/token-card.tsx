@@ -18,7 +18,7 @@ import { pictureStyle, TokenPicture } from "./token-picture";
 // A token in Discover's grid (Figma "Token card", d + f): the picture, the
 // name over the ticker paired with the score, the market cap and its 24h
 // change paired with the holders, then the founders band, tinted with the
-// picture's colour, as the card's border is, more faintly: the founders on the left; on the right the signals, then
+// picture's colour: the founders on the left; on the right the signals, then
 // how and when it launched, one icon and the age. A faint glow of the same colour sits behind the picture. The card is
 // one link to the token page; the signals carry tips above it for pointers
 // that hover.
@@ -217,7 +217,7 @@ export function TokenCard(props: TokenCardProps) {
     <article class={cn(cardLift, props.class)}>
       <div
         style={pictureStyle(props.token)}
-        class={cn(cardFace, "flex h-31.5 flex-col gap-1.5 picture-edge picture-glow")}
+        class={cn(cardFace, "flex h-31.5 flex-col gap-1.5 border-border picture-glow")}
       >
         <div class="flex gap-3.5">
           <TokenPicture token={props.token} />

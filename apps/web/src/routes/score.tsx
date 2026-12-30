@@ -4,7 +4,7 @@ import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
 import { Fact, Facts } from "~/components/app/info-page";
-import { type SignKey, type SignLook, signs } from "~/components/app/sign";
+import type { SignKey, SignLook } from "~/components/app/sign";
 import { scoreFills, scoreLevels, scoreWords } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
 import { LOCKED_FROM, type ScoreFactorKey } from "~/lib/token";
@@ -14,12 +14,12 @@ import { LOCKED_FROM, type ScoreFactorKey } from "~/lib/token";
 // (docs/open-tasks.md), the three levels, and what it doesn't say. Plain
 // words, no formula.
 
-/** The factors, two with their sign on a token's card. The others are about the founders too, so they have the locks' brass. */
+/** The factors, two with their sign on a token's card. The others have an icon and a colour of their own, only here. */
 const factors: { key: ScoreFactorKey; sign: SignKey | SignLook }[] = [
   { key: "locks", sign: "locks" },
-  { key: "share", sign: { Icon: ChartPie, color: signs.locks.color } },
+  { key: "share", sign: { Icon: ChartPie, color: "text-signal-share" } },
   { key: "support", sign: "support" },
-  { key: "declared", sign: { Icon: Signature, color: signs.locks.color } },
+  { key: "declared", sign: { Icon: Signature, color: "text-signal-declared" } },
 ];
 
 export default function ScorePage() {
