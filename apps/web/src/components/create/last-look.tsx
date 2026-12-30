@@ -132,7 +132,7 @@ function Review() {
             <NotLiveNote />
             <div class="text-text-muted">
               By launching you accept the{" "}
-              <TextLink href={paths.terms()} class="text-xs">
+              <TextLink href={paths.terms()} newTab class="text-xs">
                 risks and terms
               </TextLink>
               .

@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/cn";
@@ -24,17 +25,27 @@ export function Fact(props: { name: JSX.Element; children: JSX.Element }) {
 }
 
 /** A link within a sentence, underlined at rest. */
-export function TextLink(props: { href: string; class?: string; children: JSX.Element }) {
+export function TextLink(props: {
+  href: string;
+  class?: string;
+  /** From inside a form or a dialog: what was open stays open beside it. */
+  newTab?: boolean;
+  children: JSX.Element;
+}) {
   return (
     <Button
       href={props.href}
       variant="link"
+      {...{ target: props.newTab ? "_blank" : undefined }}
       class={cn(
         "inline underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] not-unavailable:hover:decoration-accent-text",
         props.class,
       )}
     >
       {props.children}
+      <Show when={props.newTab}>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </Show>
     </Button>
   );
 }

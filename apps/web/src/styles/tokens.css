@@ -102,10 +102,11 @@
   --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
   --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
-  /* The two launches as light on a surface, never as text: as bright in both
-     themes, since the light theme's own shades turn muddy when they are thin. */
-  --signal-auction-glow: oklch(78% 0.13 303);
-  --signal-instant-glow: oklch(87% 0.18 118);
+  /* The two launches as light on a surface, never as text. Thin, their own
+     shades turn muddy: the light theme's are too dark for it, and on near black
+     a yellow lime looks olive. So these are brighter, stronger and greener. */
+  --signal-auction-glow: light-dark(oklch(78% 0.14 300), oklch(68% 0.2 298));
+  --signal-instant-glow: light-dark(oklch(88% 0.19 122), oklch(82% 0.22 130));
 
   /* Brushed metal: the hero plate and a token picture without an image
      (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
@@ -157,6 +158,15 @@
   --color-surface-2: var(--neutral-3);
   --color-surface-hover: var(--neutral-4);
   --color-surface-active: var(--neutral-5);
+  /* A secondary button. It stands on cards and dialogs, where surface-2 hardly
+     showed: a step or two further off, more in dark, where steps look closer. */
+  --color-secondary: light-dark(var(--neutral-4), var(--neutral-5));
+  --color-secondary-hover: light-dark(var(--neutral-5), var(--neutral-6));
+  --color-secondary-pressed: light-dark(var(--neutral-6), var(--neutral-7));
+  /* Cut into the surface around it, with its edge: a track that has to show on
+     any colour, such as Create's launch type on its lit card. */
+  --color-well: light-dark(rgb(16 24 40 / 0.05), rgb(0 0 0 / 0.5));
+  --color-well-edge: light-dark(rgb(16 24 40 / 0.1), rgb(255 255 255 / 0.1));
   /* Lifted off the surface around it: the segmented control's indicator.
      Lighter than the surface in both themes. */
   --color-surface-raised: light-dark(var(--neutral-1), var(--neutral-5));
@@ -312,13 +322,9 @@
     rgb(0 0 0 / 0.12)
   );
   --color-edge-tinted-danger-line: light-dark(var(--danger-2), rgb(255 255 255 / 0.06));
-  /* Launch and Connect in the header (`barKey`, `barKeyAccent` in
-     components/app/bar-key.ts). In light they have their variant's usual
-     fills. In dark the bar is the page's own near black, which those fills
-     barely left, so both are a step or two lighter. */
-  --color-bar-key: light-dark(var(--neutral-3), var(--neutral-5));
-  --color-bar-key-hover: light-dark(var(--neutral-4), var(--neutral-6));
-  --color-bar-key-pressed: light-dark(var(--neutral-5), var(--neutral-4));
+  /* Launch in the header (`barKeyAccent` in components/app/bar-key.ts). In
+     light it has its variant's usual fill. In dark the bar is the page's own
+     near black, which that fill barely left, so it is a step lighter. */
   --color-bar-key-accent: light-dark(var(--accent-3), var(--accent-4));
   --color-bar-key-accent-hover: light-dark(var(--accent-4), var(--accent-5));
   --color-bar-key-accent-pressed: light-dark(var(--accent-5), var(--accent-3));

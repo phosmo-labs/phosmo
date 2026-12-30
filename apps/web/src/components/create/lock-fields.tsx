@@ -1,5 +1,5 @@
 import LockOpen from "@lucide/solid/icons/lock-open";
-import { For, type ParentProps, Show } from "solid-js";
+import { createMemo, For, type ParentProps, Show } from "solid-js";
 
 import { Avatar } from "~/components/ui/avatar";
 import { Field, FieldError } from "~/components/ui/field";
@@ -11,12 +11,14 @@ import {
   LOCK_CHOICES,
   RELEASE_CHOICES,
 } from "~/lib/launch-draft";
+import { foundersTokens } from "~/lib/launch-plan";
 import { LOCKED_FROM } from "~/lib/token";
 
 import { useLaunchForm } from "./create-state";
+import { LockChart, LockLanes } from "./lock-chart";
 import { figureField, PickRow, selectAll } from "./pick-row";
 import { WalletName } from "./wallet-name";
-import { dayIn, nameFor } from "./words";
+import { nameFor } from "./words";
 
 // The founders' locks: one for all of them, or one each. A lock is a time in
 // which nothing moves, then a release over some days, or all at once.
@@ -86,6 +88,7 @@ const releasePicks = picksOf(RELEASE_CHOICES, "At once");
 
 /** One lock for everyone, and the days it comes to. */
 export function SharedLock(props: LockProps) {
+  const form = useLaunchForm();
   const control = createLockControl(() => props.founder);
   const { lock, set, error } = control;
   return (
@@ -128,7 +131,11 @@ export function SharedLock(props: LockProps) {
           </LockNote>
         }
       >
-        <LockTimeline days={lock().days} release={lock().release} />
+        <LockChart
+          lock={lock()}
+          tokens={foundersTokens(form.plan())}
+          unit={form.plan().ticker || "tokens"}
+        />
         <Show when={lock().days < LOCKED_FROM}>
           <LockNote>
             Buyers see this lock, but under {LOCKED_FROM} days the token doesn't count as locked,
@@ -136,70 +143,6 @@ export function SharedLock(props: LockProps) {
           </LockNote>
         </Show>
       </Show>
-    </div>
-  );
-}
-
-/** Solid, so that two parts of it can overlap. */
-const lockedFill = "bg-[color-mix(in_oklab,var(--color-signal-locks)_20%,var(--color-surface))]";
-
-/**
- * How much is still locked, day by day: all of it, then less and less until
- * the last day of the release. The dates stand where their days are.
- */
-function LockTimeline(props: { days: number; release: number }) {
-  const end = () => dayIn(props.days + props.release);
-  return (
-    <div class="flex flex-col gap-2">
-      <p class="sr-only">
-        Launched today: nothing moves until {dayIn(props.days)}
-        {props.release > 0
-          ? `, then a little each day until ${end()}.`
-          : ", then all of it is free."}
-      </p>
-      <p aria-hidden="true" class="text-text-muted">
-        Still locked, if you launch today
-      </p>
-      <div
-        aria-hidden="true"
-        class="grid gap-y-1.5 text-text-muted"
-        style={{
-          "grid-template-columns":
-            props.release > 0
-              ? `minmax(max-content, ${props.days}fr) minmax(max-content, ${props.release}fr)`
-              : "1fr",
-        }}
-      >
-        <span
-          class={cn(
-            "h-9 rounded-tl-xs border-t-2 border-signal-locks",
-            // All of it at once: the line falls straight down.
-            props.release === 0 && "rounded-tr-xs border-r-2",
-            lockedFill,
-          )}
-        />
-        <Show when={props.release > 0}>
-          {/* A pixel into the part before it, or a seam shows between the two. */}
-          <span class="relative -ml-px h-9">
-            <span
-              class={cn("absolute inset-0 [clip-path:polygon(0_0,100%_100%,0_100%)]", lockedFill)}
-            />
-            <span class="absolute inset-0 bg-signal-locks [clip-path:polygon(0_0,100%_calc(100%-2px),100%_100%,0_2px)]" />
-          </span>
-        </Show>
-        <span class={cn("flex justify-between gap-4", props.release > 0 && "pr-3")}>
-          Today
-          <Show when={props.release === 0}>
-            <strong class="font-medium text-text">{end()}</strong>
-          </Show>
-        </span>
-        <Show when={props.release > 0}>
-          <span class="flex justify-between gap-4 font-medium text-text">
-            <span>{dayIn(props.days)}</span>
-            <span>{end()}</span>
-          </span>
-        </Show>
-      </div>
     </div>
   );
 }
@@ -220,6 +163,16 @@ export function OwnLocks() {
   /** Without tokens there is nothing to lock. */
   const holding = () =>
     form.draft.founders.filter((_, i) => (form.plan().founders[i]?.tokens ?? 0) > 0);
+  const lanes = createMemo(() =>
+    form
+      .plan()
+      .founders.filter(({ tokens }) => tokens > 0)
+      .map(({ id, address, lockDays, releaseDays }) => ({
+        id,
+        address,
+        lock: { days: lockDays, release: releaseDays },
+      })),
+  );
   return (
     <div>
       {/* On a phone each field says it itself. */}
@@ -235,6 +188,11 @@ export function OwnLocks() {
           {(founder) => <OwnLock founder={founder()} />}
         </For>
       </ul>
+      <Show when={lanes().some(({ lock }) => lock.days > 0)}>
+        <div class="mt-4 border-t border-border pt-4">
+          <LockLanes lanes={lanes()} />
+        </div>
+      </Show>
       <Show when={holding().some((founder) => founder.lock.days < LOCKED_FROM)}>
         <LockNote class="mt-4">
           Unless every founder locks for {LOCKED_FROM} days or more, the token doesn't count as

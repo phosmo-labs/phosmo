@@ -22,7 +22,7 @@ export type ToggleProps = Omit<ComponentProps<typeof SdkToggle>, "class" | "aria
 };
 
 // Pressed reads from the fill, never from the border: ghost takes
-// secondary's fill and edge, outline keeps its border and only tints. A
+// a quiet fill and secondary's edge, outline keeps its border and only tints. A
 // hovered toggle, pressed or not, steps one shade further. chip is a pill
 // for one choice from a row of filters (Discover's status), raised like a
 // button: unpressed it has the outline button's edge; pressed it turns solid

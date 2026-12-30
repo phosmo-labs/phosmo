@@ -240,10 +240,10 @@ describe("a new launch", () => {
     const names = within(dialog).getAllByRole("heading", { level: 3 });
     expect(names.map((name) => name.textContent)).toEqual(["Instant launch", "Auction launch"]);
     expect(within(dialog).getAllByText("Coming later")).toHaveLength(1);
-    expect(within(dialog).getByRole("link", { name: "How it works" })).toHaveAttribute(
-      "href",
-      "/how-it-works",
-    );
+    // The draft stays open beside it.
+    const more = within(dialog).getByRole("link", { name: /^How it works.*opens in a new tab/ });
+    expect(more).toHaveAttribute("href", "/how-it-works");
+    expect(more).toHaveAttribute("target", "_blank");
   });
 
   it("picks no launch type for the founder once there are two, and asks for one", async () => {
@@ -474,6 +474,19 @@ describe("a launch with co-founders", () => {
     expect(screen.getByText(/^Together 6.5%/)).toBeInTheDocument();
     type(screen.getByRole("textbox", { name: "Your share" }), "19");
     expect(screen.getByText("Together 21%, 1% over the limit")).toBeInTheDocument();
+  });
+
+  it("draws a lock for each founder once they aren't the same", async () => {
+    await openCreate(teamDraft());
+    expect(screen.getByText("Still locked, if you launch today")).toBeInTheDocument();
+    press(screen.getByRole("switch", { name: "Same lock for every founder" }));
+    expect(screen.queryByText("Still locked, if you launch today")).toBeNull();
+    type(screen.getByRole("textbox", { name: /^Lock 0x6813.* for, in days$/ }), "0");
+    expect(screen.getByText(/^You: locked until/)).toBeInTheDocument();
+    expect(screen.getByText(/^0x6813.*: no lock$/)).toBeInTheDocument();
+    // Without any lock there is nothing to draw.
+    type(screen.getByRole("textbox", { name: "Lock your tokens for, in days" }), "0");
+    expect(screen.queryByText(/^You: /)).toBeNull();
   });
 
   it("gives a removed co-founder back, until the draft goes", async () => {

@@ -1,4 +1,10 @@
+import BotOff from "@lucide/solid/icons/bot-off";
+import CircleDollarSign from "@lucide/solid/icons/circle-dollar-sign";
+import Target from "@lucide/solid/icons/target";
 import Timer from "@lucide/solid/icons/timer";
+import TrendingUp from "@lucide/solid/icons/trending-up";
+import Undo2 from "@lucide/solid/icons/undo-2";
+import Users from "@lucide/solid/icons/users";
 import Zap from "@lucide/solid/icons/zap";
 import { dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
@@ -38,11 +44,14 @@ type TypeFacts = {
   Icon: typeof Zap;
   /** The colour it has everywhere: on Discover's cards and the token page. */
   color: string;
-  /** Its light on the row, from where its button is: at the bottom on a phone, else at the end. */
+  /** Where its button is on the row, for the light: at the bottom on a phone, else at the end. */
   light: string;
-  /** What it means, in the row once it is picked. */
+  /** Its colour as light (`signal-lit`). */
+  glow: string;
+  /** What it means, in the row once it is picked and on its card. */
   line: string;
-  points: string[];
+  /** What a founder gets with it: a few words each, for its card. */
+  points: { Icon: typeof Zap; text: string }[];
 };
 
 const facts: Record<LaunchType, TypeFacts> = {
@@ -51,13 +60,16 @@ const facts: Record<LaunchType, TypeFacts> = {
     name: "Instant launch",
     Icon: Zap,
     color: "text-signal-instant",
-    light:
-      "[--glow-at:27%_calc(100%-2.25rem)] [--signal:var(--color-signal-instant-glow)] md:[--glow-at:calc(100%-11rem)_50%]",
+    glow: "[--signal:var(--color-signal-instant-glow)]",
+    light: "[--glow-at:27%_calc(100%-2.25rem)] md:[--glow-at:calc(100%-11rem)_50%]",
     line: "Trades from its first block.",
     points: [
-      `Anyone can trade it from its first block, starting at a market cap of about $${formatCount(START_MARKET_CAP)}.`,
-      "You and your co-founders can buy first, as part of the launch.",
-      "For about 15 seconds buying costs extra, to make it a bad deal for bots.",
+      {
+        Icon: CircleDollarSign,
+        text: `Starts at about $${formatCount(START_MARKET_CAP)} market cap`,
+      },
+      { Icon: Users, text: "Founders can buy before anyone else" },
+      { Icon: BotOff, text: "Early buys cost extra, against bots" },
     ],
   },
   auction: {
@@ -65,13 +77,13 @@ const facts: Record<LaunchType, TypeFacts> = {
     name: "Auction launch",
     Icon: Timer,
     color: "text-signal-auction",
-    light:
-      "[--glow-at:73%_calc(100%-2.25rem)] [--signal:var(--color-signal-auction-glow)] md:[--glow-at:calc(100%-5rem)_50%]",
+    glow: "[--signal:var(--color-signal-auction-glow)]",
+    light: "[--glow-at:73%_calc(100%-2.25rem)] md:[--glow-at:calc(100%-5rem)_50%]",
     line: "Sold over one hour, then it trades.",
     points: [
-      "Tokens are sold bit by bit over one hour. The price follows demand and can't fall.",
-      "You set the least it has to raise. If it misses that, every bid can be claimed back.",
-      "Then the money raised opens the pool at the final price, and anyone can trade.",
+      { Icon: TrendingUp, text: "In that hour the price never falls" },
+      { Icon: Target, text: "You set the least it has to raise" },
+      { Icon: Undo2, text: "Below that, bids can be claimed back" },
     ],
   },
 };
@@ -96,7 +108,12 @@ export function LaunchTypeSection() {
       class={cn(
         sectionCard,
         "md:py-5",
-        picked() && ["signal-lit", picked()?.color, picked()?.light],
+        picked() && [
+          "border-transparent signal-lit",
+          picked()?.color,
+          picked()?.glow,
+          picked()?.light,
+        ],
       )}
     >
       <Field
@@ -125,7 +142,7 @@ export function LaunchTypeSection() {
           data-field="type"
           value={form.type() ?? null}
           onValueChange={(type) => type && form.setType(type as LaunchType)}
-          class="max-md:w-full"
+          class="bg-well inset-ring inset-ring-well-edge aria-invalid:inset-ring-transparent max-md:w-full"
         >
           <For each={allTypes}>
             {(type) => {
@@ -163,7 +180,7 @@ function LaunchTypesDialog() {
           </Button>
         )}
       />
-      <DialogContent>
+      <DialogContent class="w-[min(42rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>Launch types</DialogTitle>
           <DialogDescription>
@@ -172,14 +189,14 @@ function LaunchTypesDialog() {
               : "Two ways for a token to start trading."}
           </DialogDescription>
         </DialogHeader>
-        <div class="flex flex-col gap-3">
+        <div class="grid gap-3 sm:grid-cols-2">
           <For each={allTypes}>
             {(type) => <TypeCard facts={facts[type]} later={later(type)} />}
           </For>
         </div>
         <p class="text-sm text-text-muted">
           Both cost the same and lock the pool for good.{" "}
-          <TextLink href={paths["how-it-works"]()} class="text-sm">
+          <TextLink href={paths["how-it-works"]()} newTab class="text-sm">
             How it works
           </TextLink>
         </p>
@@ -188,27 +205,41 @@ function LaunchTypesDialog() {
   );
 }
 
-/** One type as a card: its icon in its colour, its name and what it means. */
+/** One type as a card in its light: what it is in a line, and what comes with it. */
 function TypeCard(props: { facts: TypeFacts; later: boolean }) {
   const Icon = dynamic(() => props.facts.Icon);
   return (
-    <section class="flex flex-col gap-3 rounded-xl border border-border bg-surface-2 p-4">
-      <div class="flex items-center gap-2.5">
-        <span
-          class={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-full signal-disc [--color-bg:var(--color-surface-2)]",
-            props.facts.color,
-          )}
-        >
-          <Icon aria-hidden="true" class="size-4" />
+    <section
+      class={cn(
+        "flex flex-col gap-4 rounded-xl border border-transparent signal-lit p-4 [--glow-at:2rem_2rem] [--lit-surface:light-dark(var(--color-surface),var(--color-surface-2))]",
+        props.facts.color,
+        props.facts.glow,
+      )}
+    >
+      <div class="flex items-start justify-between gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-current/15 inset-ring inset-ring-current/30">
+          <Icon aria-hidden="true" class="size-5 fill-current/30" />
         </span>
-        <h3 class="min-w-0 flex-1 text-base font-semibold">{props.facts.name}</h3>
         <Show when={props.later}>
           <Badge>Coming later</Badge>
         </Show>
       </div>
-      <ul class="flex list-disc flex-col gap-1.5 pl-4 text-sm text-text-muted marker:text-text-disabled">
-        <For each={props.facts.points}>{(point) => <li class="pl-1">{point}</li>}</For>
+      <div>
+        <h3 class="text-base font-semibold text-text">{props.facts.name}</h3>
+        <p class="text-sm">{props.facts.line}</p>
+      </div>
+      <ul class="flex flex-col gap-2.5 border-t border-border pt-4 text-sm text-text">
+        <For each={props.facts.points}>
+          {(point) => (
+            <li class="flex gap-2.5">
+              <point.Icon
+                aria-hidden="true"
+                class={cn("mt-0.5 size-4 shrink-0", props.facts.color)}
+              />
+              {point.text}
+            </li>
+          )}
+        </For>
       </ul>
     </section>
   );

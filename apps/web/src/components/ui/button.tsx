@@ -47,7 +47,7 @@ const variants = {
   primary:
     "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover",
   secondary:
-    "bg-surface-2 text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+    "bg-secondary text-text popup-open:bg-secondary-hover not-unavailable:hover:bg-secondary-hover",
   // The accent, softly: for an action that stays in view, like the header's
   // Launch, where a primary would compete with the page's own.
   tinted:
@@ -72,7 +72,7 @@ const edges = {
   secondary: "edge-neutral",
   tinted: "edge-tinted",
   outline: "edge-outline",
-  // A hovered ghost looks like a secondary: same fill, same edge.
+  // A hovered ghost takes a secondary's edge, over a quieter fill.
   ghost:
     "popup-open:edge-neutral not-unavailable:hover:edge-neutral not-unavailable:active:edge-neutral",
   "ghost-danger":
@@ -92,7 +92,7 @@ const presses = {
     primary:
       "motion-safe:not-unavailable:active:bg-accent-hover motion-reduce:not-unavailable:active:bg-accent-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     secondary:
-      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+      "motion-safe:not-unavailable:active:bg-secondary-hover motion-reduce:not-unavailable:active:bg-secondary-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     tinted:
       "motion-safe:not-unavailable:active:bg-accent-subtle-hover motion-reduce:not-unavailable:active:bg-accent-subtle-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     outline:
@@ -107,7 +107,7 @@ const presses = {
   },
   fill: {
     primary: "not-unavailable:active:bg-accent-pressed",
-    secondary: "not-unavailable:active:bg-surface-active",
+    secondary: "not-unavailable:active:bg-secondary-pressed",
     tinted: "not-unavailable:active:bg-accent-subtle-pressed",
     outline: "not-unavailable:active:bg-surface-active",
     ghost: "not-unavailable:active:bg-surface-active",

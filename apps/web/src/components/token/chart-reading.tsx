@@ -3,9 +3,10 @@ import { createSignal, onSettled } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-// Reading a value off a chart, shared by the launched token's (price-chart.tsx)
-// and the auction's (auction-chart.tsx): the pointer, or the arrow keys on a
-// slider nobody sees, picks a moment, and a line, a dot and a tag show it.
+// Reading a value off a chart, shared by the launched token's (price-chart.tsx),
+// the auction's (auction-chart.tsx) and Create's locks (create/lock-chart.tsx):
+// the pointer, or the arrow keys on a slider nobody sees, picks a moment, and a
+// line, a dot and a tag show it.
 
 /**
  * For the box the pointer moves over. `pan-y`: a finger moving sideways reads
@@ -31,18 +32,25 @@ export function ChartDot(props: { x: number; y: number; class?: string }) {
   );
 }
 
-/** The moment being read: a line through the plot, and its dot. */
+/** The moment being read: a line through the plot, or through several of them. */
+export function ChartRule(props: { x: number; class?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      class={cn(
+        "pointer-events-none absolute inset-y-0 border-l border-border-strong",
+        props.class,
+      )}
+      style={{ left: `${props.x}%` }}
+    />
+  );
+}
+
+/** That line with its dot. */
 export function ChartCrosshair(props: { x: number; y: number; class?: string }) {
   return (
     <>
-      <div
-        aria-hidden="true"
-        class={cn(
-          "pointer-events-none absolute inset-y-0 border-l border-border-strong",
-          props.class,
-        )}
-        style={{ left: `${props.x}%` }}
-      />
+      <ChartRule x={props.x} class={props.class} />
       <ChartDot x={props.x} y={props.y} class="bg-accent" />
     </>
   );

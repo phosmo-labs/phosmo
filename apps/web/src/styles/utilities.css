@@ -336,27 +336,48 @@
 }
 
 /*
- * Create's launch type: the picked button (`--segment-*` of a
- * SegmentedControl) in its colour, and its light on the card around it.
- * `--signal` is the colour and `--glow-at` where the button is, both set on
- * the card. The light theme takes more of it, or it fades into the card.
+ * A card lit in the colour of a launch type: Create's row once one is picked,
+ * and the two cards that explain them. The light falls on the card and, much
+ * stronger, on its border, both from `--glow-at`; `--signal` is its colour.
+ * The card has a transparent border, which this draws under the light, and
+ * `--lit-surface` if it isn't a `surface`. `--segment-*` colour the picked
+ * button of a SegmentedControl on it. The light theme takes more of the
+ * colour, or it fades into the card.
  */
 @utility signal-lit {
-  --signal-light: light-dark(
-    color-mix(in oklab, var(--signal) 34%, transparent),
-    color-mix(in oklab, var(--signal) 15%, transparent)
+  --lit-shape: 26rem 8rem at var(--glow-at);
+  --lit: light-dark(
+    color-mix(in oklab, var(--signal) 42%, transparent),
+    color-mix(in oklab, var(--signal) 20%, transparent)
   );
+  --lit-edge: light-dark(var(--signal), color-mix(in oklab, var(--signal) 85%, transparent));
   --segment-fill: light-dark(
-    color-mix(in oklab, var(--signal) 30%, var(--color-surface-raised)),
-    color-mix(in oklab, var(--signal) 18%, var(--color-surface-raised))
+    color-mix(in oklab, var(--signal) 26%, var(--color-surface-raised)),
+    color-mix(in oklab, var(--signal) 28%, var(--color-surface))
   );
-  --segment-ring: color-mix(in oklab, currentcolor 45%, transparent);
-  background-image: radial-gradient(
-    circle 20rem at var(--glow-at),
-    var(--signal-light),
-    color-mix(in oklab, var(--signal-light) 45%, transparent) 40%,
-    transparent
-  );
+  --segment-ring: color-mix(in oklab, currentcolor 60%, transparent);
+  /* Eased: with two stops the light would end in a visible line. */
+  background-image:
+    radial-gradient(
+      var(--lit-shape),
+      var(--lit),
+      color-mix(in oklab, var(--lit) 78%, transparent) 18%,
+      color-mix(in oklab, var(--lit) 50%, transparent) 36%,
+      color-mix(in oklab, var(--lit) 26%, transparent) 54%,
+      color-mix(in oklab, var(--lit) 10%, transparent) 72%,
+      transparent
+    ),
+    linear-gradient(var(--lit-surface, var(--color-surface)) 0 0),
+    radial-gradient(
+      var(--lit-shape),
+      var(--lit-edge),
+      color-mix(in oklab, var(--lit-edge) 50%, transparent) 36%,
+      color-mix(in oklab, var(--lit-edge) 10%, transparent) 72%,
+      transparent
+    ),
+    linear-gradient(var(--color-border) 0 0);
+  background-origin: border-box;
+  background-clip: padding-box, padding-box, border-box, border-box;
 }
 
 /* The badge's tip: a trace of the same colour over its surface, so it is clear whose tip it is. */
