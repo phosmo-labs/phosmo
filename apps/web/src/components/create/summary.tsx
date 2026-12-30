@@ -2,7 +2,6 @@ import { For, Show } from "solid-js";
 
 import { TokenCard } from "~/components/discover/token-card";
 import { sideCard } from "~/components/token/section-card";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { ScoreBar } from "~/components/ui/score-bar";
@@ -185,9 +184,9 @@ export function ScoreBox() {
 }
 
 /**
- * One press does what it says, so it is a button, lifted off the card: it is
- * the quickest way to a better score. Buying is a choice of its own, so that
- * one is only a line.
+ * One press does what it says, so it is a button: a secondary one, a touch
+ * quieter in dark, where its full fill is too bright at this width. Buying is a
+ * choice of its own, so that one is only a line.
  */
 function Tip() {
   const form = useLaunchForm();
@@ -216,7 +215,7 @@ function Tip() {
     return tip && `${tip.kind === "buy" ? "up to " : ""}+${tip.gain}`;
   };
   const points = () => (
-    <span class="tabular-nums">
+    <span class="font-medium whitespace-nowrap text-success-strong tabular-nums">
       {gain()}
       <span class="sr-only"> points</span>
     </span>
@@ -229,20 +228,17 @@ function Tip() {
           fallback={
             <p class="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2">
               {text()}
-              <span class="font-medium whitespace-nowrap text-success">{points()}</span>
+              {points()}
             </p>
           }
         >
           <Button
             variant="secondary"
             onClick={() => form.applyTip()}
-            class="h-auto min-h-10 w-full gap-3 px-3 py-2 text-left text-sm whitespace-normal shadow-xs *:first:w-full *:first:justify-between max-md:min-h-11"
+            class="h-auto min-h-10 w-full gap-3 px-3 py-2 text-left text-sm whitespace-normal [--color-secondary-hover:var(--color-surface-active)] [--color-secondary:var(--color-surface-hover)] *:first:w-full *:first:justify-between max-md:min-h-11"
           >
             {text()}
-            {/* On its own fill: the green is too faint on a button's grey in light. */}
-            <Badge variant="success" class="px-2 text-sm">
-              {points()}
-            </Badge>
+            {points()}
           </Button>
         </Show>
       )}

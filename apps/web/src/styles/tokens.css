@@ -230,6 +230,11 @@
   /* Success shares the up scale with prices, under its own name. */
   --color-success: var(--up-11);
   --color-success-subtle: var(--up-3);
+  /* Green text on a button's grey, where the usual one falls under 4.5:1 in light. */
+  --color-success-strong: light-dark(
+    color-mix(in oklab, var(--up-11) 88%, var(--neutral-12)),
+    var(--up-11)
+  );
   --color-danger: var(--danger-9);
   --color-danger-hover: var(--danger-solid-hover);
   --color-danger-pressed: var(--danger-solid-pressed);
