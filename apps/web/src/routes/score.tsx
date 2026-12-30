@@ -1,8 +1,10 @@
+import ChartPie from "@lucide/solid/icons/chart-pie";
+import Signature from "@lucide/solid/icons/signature";
 import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
 import { Fact, Facts } from "~/components/app/info-page";
-import type { SignKey } from "~/components/app/sign";
+import { type SignKey, type SignLook, signs } from "~/components/app/sign";
 import { scoreFills, scoreLevels, scoreWords } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
 import { LOCKED_FROM, type ScoreFactorKey } from "~/lib/token";
@@ -12,12 +14,12 @@ import { LOCKED_FROM, type ScoreFactorKey } from "~/lib/token";
 // (docs/open-tasks.md), the three levels, and what it doesn't say. Plain
 // words, no formula.
 
-/** The factors, and the sign of those that have one on a token's card. */
-const factors: { key: ScoreFactorKey; sign?: SignKey }[] = [
+/** The factors, two with their sign on a token's card. The others are about the founders too, so they have the locks' brass. */
+const factors: { key: ScoreFactorKey; sign: SignKey | SignLook }[] = [
   { key: "locks", sign: "locks" },
-  { key: "share" },
+  { key: "share", sign: { Icon: ChartPie, color: signs.locks.color } },
   { key: "support", sign: "support" },
-  { key: "declared" },
+  { key: "declared", sign: { Icon: Signature, color: signs.locks.color } },
 ];
 
 export default function ScorePage() {

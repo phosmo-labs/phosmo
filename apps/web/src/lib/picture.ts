@@ -19,7 +19,8 @@ export type PictureProblem =
 
 /** An SVG can hold a script, and an animation would stop at its first frame. */
 export const PICTURE_TYPES = ["image/png", "image/jpeg", "image/webp"];
-export const PICTURE_MAX_BYTES = 10_000_000;
+/** Room for a phone's photo. What is kept is far smaller, whatever comes in. */
+export const PICTURE_MAX_BYTES = 5_000_000;
 /** The token page draws it 120px wide, which is 240 on a sharp screen. */
 export const PICTURE_MIN = 256;
 /** Enough for the Lightbox on a sharp screen. */

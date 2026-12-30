@@ -1,7 +1,9 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vite-plus/test";
 
-import { founderTone, SplitBar, SplitSwatch } from "./split-bar";
+import { MAX_FEE_WALLETS } from "~/lib/launch-rules";
+
+import { SplitBar, SplitSwatch } from "./split-bar";
 
 describe("SplitBar", () => {
   it("draws each part as wide as its share, in the colour of what it is", () => {
@@ -21,12 +23,19 @@ describe("SplitBar", () => {
   });
 
   it("has the same colour beside a part's name", () => {
-    const { container } = render(() => <SplitSwatch tone="wallet" />);
-    expect(container.firstElementChild).toHaveClass("bg-split-wallet");
+    const { container } = render(() => <SplitSwatch tone="founders" />);
+    expect(container.firstElementChild).toHaveClass("bg-split-person-1");
   });
 
-  it("never gives two founders side by side the same shade", () => {
-    const tones = Array.from({ length: 5 }, (_, i) => founderTone(i));
-    expect(tones.slice(1).every((tone, i) => tone !== tones[i])).toBe(true);
+  it("never shows one colour twice, however many people share", () => {
+    const people = Array.from({ length: MAX_FEE_WALLETS }, (_, tone) => ({ share: 1, tone }));
+    const { container } = render(() => (
+      <SplitBar parts={[{ share: 1, tone: "pool" }, ...people, { share: 1, tone: "rest" }]} />
+    ));
+    const colours = [...container.querySelectorAll("[aria-hidden] > span")].map(
+      (part) => /bg-split-[\w-]+/.exec(part.className)?.[0],
+    );
+    expect(colours).not.toContain(undefined);
+    expect(new Set(colours).size).toBe(MAX_FEE_WALLETS + 2);
   });
 });

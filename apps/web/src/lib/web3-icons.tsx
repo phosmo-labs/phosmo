@@ -11,6 +11,7 @@
 // currentColor through a CSS mask. None needs innerHTML.
 
 import type { JSX } from "@solidjs/web";
+import monadBackground from "@web3icons/core/svgs/networks/background/monad.svg.js";
 import monadBranded from "@web3icons/core/svgs/networks/branded/monad.svg.js";
 import monadMono from "@web3icons/core/svgs/networks/mono/monad.svg.js";
 import usdcBranded from "@web3icons/core/svgs/tokens/branded/USDC.svg.js";
@@ -74,10 +75,16 @@ function web3Icon<S extends { branded: string } & Partial<Record<Web3IconVariant
 export const NetworkMonad = /* @__PURE__ */ web3Icon("network-monad", {
   branded: monadBranded,
   mono: monadMono,
+  background: monadBackground,
 });
 
+/** A coin's logo without the empty margin web3icons draws around its disc, which leaves it a quarter smaller than its box. */
+const wholeDisc = (svg: string) => svg.replace('viewBox="0 0 24 24"', 'viewBox="3 3 18 18"');
+
 /** MON has Monad's own logo, `NetworkMonad`. */
-export const TokenUsdc = /* @__PURE__ */ web3Icon("token-usdc", { branded: usdcBranded });
+export const TokenUsdc = /* @__PURE__ */ web3Icon("token-usdc", {
+  branded: /* @__PURE__ */ wholeDisc(usdcBranded),
+});
 
 // Wallets: only those the connect dialog suggests installing. Any other
 // installed wallet brings its own icon (components/app/connect-dialog.tsx).

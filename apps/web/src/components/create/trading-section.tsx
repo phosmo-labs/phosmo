@@ -4,7 +4,7 @@ import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 
 import { PairLogo } from "~/components/token/pair-logo";
 import { SectionCard } from "~/components/token/section-card";
-import { founderTone, SplitBar, SplitSwatch, type SplitTone } from "~/components/token/split-bar";
+import { SplitBar, SplitSwatch, type SplitTone } from "~/components/token/split-bar";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
@@ -68,9 +68,9 @@ export function TradingSection() {
     const each = parts.map((part, i): Part => ({
       ...part,
       wallet: wallets[i],
-      tone: i < draft.founders.length ? founderTone(i) : "wallet",
+      tone: i,
     }));
-    const together: Part = { id: "all", points: sumOf(parts), tone: "founder" };
+    const together: Part = { id: "all", points: sumOf(parts), tone: "founders" };
     const all: Part[] = [
       { id: POOL, name: "Pool", points: split().pool, tone: "pool" },
       ...(each.length > 2 ? [together] : each),

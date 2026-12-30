@@ -200,7 +200,7 @@ describe("<TokenPage />", () => {
       "Phosmo0.1% of every trade, for building and running Phosmo520 MON20%",
     );
     // The same colours in the bar and beside the names.
-    const tones = ["bg-split-pool", "bg-split-founder", "bg-split-wallet", "bg-split-rest"];
+    const tones = ["bg-split-pool", "bg-split-person-1", "bg-split-person-2", "bg-split-rest"];
     for (const [i, part] of parts.entries())
       expect(part.querySelector("[aria-hidden]")).toHaveClass(tones[i]);
     expect(fees.querySelectorAll(tones.map((tone) => `.${tone}`).join())).toHaveLength(8);

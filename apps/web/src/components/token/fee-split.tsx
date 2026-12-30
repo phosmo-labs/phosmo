@@ -16,7 +16,7 @@ import {
 
 import { PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
-import { founderTone, SplitBar, SplitSwatch, type SplitTone } from "./split-bar";
+import { SplitBar, SplitSwatch, type SplitTone } from "./split-bar";
 
 // Where the trading fee goes, as one bar split in the order of the rows
 // under it.
@@ -36,12 +36,13 @@ export function FeeNote(props: { token: ScoredToken }) {
   );
 }
 
-const tones = { pool: "pool", team: "wallet", phosmo: "rest" } as const;
-
 /** Each part's colour in the bar and beside its row. */
 function feeTones(parts: FeeShare[]): SplitTone[] {
-  let founders = 0;
-  return parts.map(({ kind }) => (kind === "founder" ? founderTone(founders++) : tones[kind]));
+  let people = 0;
+  return parts.map(({ kind }) => {
+    if (kind === "pool") return "pool";
+    return kind === "phosmo" ? "rest" : people++;
+  });
 }
 
 export function FeeSplit(props: { token: ScoredToken; class?: string }) {

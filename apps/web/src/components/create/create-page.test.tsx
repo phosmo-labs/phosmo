@@ -312,7 +312,7 @@ describe("the picture", () => {
   it("says what will do before anyone tries", async () => {
     await openCreate();
     expect(screen.getByRole("button", { name: /^Add picture/ })).toHaveAccessibleDescription(
-      "Min. 256\u00a0×\u00a0256, max. 10\u00a0MB",
+      "Min. 256\u00a0×\u00a0256, max. 5\u00a0MB",
     );
   });
 });

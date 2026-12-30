@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { Fact, Facts } from "./info-page";
 
 describe("<Fact />", () => {
-  it("shows a token's sign after the name, and a note with it, but reads only the words", () => {
+  it("shows a sign before the name, and a note under it, but reads only the words", () => {
     render(() => (
       <Facts>
         <Fact name="Auction launch" sign="auction" note="Coming later">
@@ -18,7 +18,7 @@ describe("<Fact />", () => {
     const sign = auction.querySelector("svg");
     expect(sign).toHaveClass("text-signal-auction");
     expect(sign).toHaveAttribute("aria-hidden", "true");
-    expect(auction.firstChild?.textContent).toBe("Auction launch");
+    expect(auction.firstElementChild).toBe(sign);
     expect(share.querySelector("svg")).toBeNull();
   });
 });

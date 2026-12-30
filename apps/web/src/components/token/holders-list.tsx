@@ -144,12 +144,12 @@ function supplyParts(token: TokenDetails): (SplitPart & { name: string })[] {
     {
       name: token.founders.length === 1 ? "Founder" : "Founders",
       share: founders,
-      tone: "founder",
+      tone: "founders",
     },
     {
       name: others.length === 1 ? "Next wallet" : `Next ${others.length} wallets`,
       share: next,
-      tone: "wallet",
+      tone: "wallets",
     },
     { name: "Everyone else", share: 1 - pool - founders - next, tone: "rest" },
   ];

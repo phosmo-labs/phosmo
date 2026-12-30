@@ -23,7 +23,7 @@ const split: { fee: number; name: string; text: string; tone: SplitTone }[] = [
   {
     fee: SHARED_OUT / 2,
     name: "founders",
-    tone: "founder",
+    tone: "founders",
     text: "To the wallets the founders named at launch.",
   },
   {

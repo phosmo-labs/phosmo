@@ -53,7 +53,7 @@ describe("<TradeForm /> without a wallet", () => {
     expect(screen.getByText(/locked Uniswap pool/)).toHaveTextContent("0.15% for Phosmo");
   });
 
-  test("the field has the pair's logo while the amount is in the pair", () => {
+  test("the field has the coin of what goes in: the pair's logo, or the token's picture", () => {
     const { container } = render(() => <TradeForm token={testDetails()} />);
     const logo = () => container.querySelector("[data-slot=web3-icon]");
     expect(logo()).toHaveAttribute("data-icon", "network-monad");
@@ -62,6 +62,9 @@ describe("<TradeForm /> without a wallet", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Sell" }));
     flush();
     expect(logo()).toBeNull();
+    const unit = container.querySelector("[data-slot=input-group-text]");
+    expect(unit).toHaveTextContent("FERN");
+    expect(unit?.querySelector("[aria-hidden=true]")).toHaveClass("rounded-full");
     cleanup();
     render(() => <TradeForm token={testDetails({ pair: "USDC" })} />);
     expect(document.querySelector("[data-slot=web3-icon]")).toHaveAttribute(

@@ -317,16 +317,22 @@
 }
 
 /*
- * A token card's border at rest: the grey one with a hint of the picture's
- * colour, enough to belong to the picture without outlining the card in it.
+ * A token card's border at rest: a grey with a hint of the picture's colour,
+ * enough to belong to the picture without outlining the card in it. The grey
+ * is a step stronger than `border`, and a little more in light: it holds the
+ * edge when the colour can't, as a pale one on a white page.
  * Hover takes the neutral `card-hover-border`, so the card under the pointer
  * stands apart from the tinted ones. No picture's colour comes near that:
  * its lightness stays between 0.6 and 0.85 (lib/picture-color.ts).
  */
 @utility picture-edge {
   border-color: light-dark(
-    color-mix(in oklab, var(--picture) 30%, var(--color-border)),
-    color-mix(in oklab, var(--picture) 22%, var(--color-border))
+    color-mix(
+      in oklab,
+      var(--picture) 32%,
+      color-mix(in oklab, var(--neutral-8) 25%, var(--neutral-7))
+    ),
+    color-mix(in oklab, var(--picture) 22%, var(--neutral-7))
   );
 }
 

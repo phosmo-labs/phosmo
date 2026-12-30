@@ -14,15 +14,18 @@ import type { LaunchType } from "~/lib/token";
 
 export type SignKey = "locks" | "support" | LaunchType;
 
+export type SignLook = { Icon: typeof Lock; color: string };
+
 export const signs = {
   locks: { Icon: Lock, color: "text-signal-locks" },
   support: { Icon: Droplets, color: "text-signal-support" },
   instant: { Icon: Zap, color: "text-signal-instant" },
   auction: { Icon: Timer, color: "text-signal-auction" },
-} satisfies Record<SignKey, { Icon: typeof Lock; color: string }>;
+} satisfies Record<SignKey, SignLook>;
 
 /** Decorative: the words beside it say the same. */
-export function Sign(props: { of: SignKey; class?: string }) {
-  const Icon = dynamic(() => signs[props.of].Icon);
-  return <Icon aria-hidden="true" class={cn("shrink-0", signs[props.of].color, props.class)} />;
+export function Sign(props: { of: SignKey | SignLook; class?: string }) {
+  const look = () => (typeof props.of === "string" ? signs[props.of] : props.of);
+  const Icon = dynamic(() => look().Icon);
+  return <Icon aria-hidden="true" class={cn("shrink-0", look().color, props.class)} />;
 }

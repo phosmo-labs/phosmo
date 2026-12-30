@@ -205,14 +205,13 @@
   /* The tinted button's fill on hover and press, a step and two above. */
   --color-accent-subtle-hover: var(--accent-4);
   --color-accent-subtle-pressed: var(--accent-5);
-  /* An accent card's border (Open auctions), a step stronger on hover. In
-     light accent-subtle sits too close to the page to read as a border, so
-     it takes accent-6, about as strong as the grey border but blue. */
-  --color-accent-border: light-dark(var(--accent-6), var(--accent-3));
-  --color-accent-border-hover: light-dark(var(--accent-7), var(--accent-5));
+  /* An accent card's border (Open auctions): as strong as the token cards'
+     borders below them, but blue. Stronger again on hover. */
+  --color-accent-border: var(--accent-7);
+  --color-accent-border-hover: light-dark(var(--accent-8), var(--accent-9));
   /* A list that asks for action (the portfolio's claims): its frame, and the
      lines between its rows, always quieter than the frame so they don't cut it
-     up. Stronger than an accent card's border, which has no lines inside. */
+     up. */
   --color-accent-frame: light-dark(var(--accent-7), var(--accent-6));
   --color-accent-divider: light-dark(var(--accent-5), var(--accent-4));
   --color-accent-text: var(--accent-11);
@@ -260,21 +259,31 @@
   --color-signal-support: var(--signal-support);
   /* A bar split into parts (where a token's trading fee goes, who holds it):
      a colour for what a part is, the same in every bar. The pool has the aqua
-     of its drops, founders the brass of their lock, both quieter than the
-     signs; other wallets are plum, and the rest grey. Checked as neighbours
-     in both themes, for colour blindness too: in light the rest is pale, or it
-     runs into the aqua. Never text. */
+     of its drops, quieter than the sign, and the rest is grey: in light it is
+     pale, or it runs into the aqua. The others are people, a colour each for
+     the ten a fee can be split between, so none comes twice; the first is the
+     brass of the founders' lock. None is near the blue of a button or the
+     green and red of prices. All were checked against each other in both
+     themes, for colour blindness too; the first four are the furthest apart,
+     since few splits have more. Never text. */
   --color-split-pool: light-dark(oklch(57% 0.095 205), oklch(68% 0.1 205));
-  --color-split-founder: light-dark(oklch(65% 0.125 75), oklch(74% 0.12 80));
-  --color-split-founder-alt: light-dark(oklch(50% 0.1 68), oklch(57% 0.1 72));
-  --color-split-wallet: light-dark(oklch(56% 0.13 320), oklch(63% 0.12 318));
   --color-split-rest: light-dark(oklch(77% 0.011 252), oklch(46% 0.015 252));
+  --color-split-person-1: light-dark(oklch(65% 0.125 75), oklch(74% 0.12 80));
+  --color-split-person-2: light-dark(oklch(48% 0.11 48), oklch(59% 0.115 48));
+  --color-split-person-3: light-dark(oklch(46% 0.11 312), oklch(58% 0.12 312));
+  --color-split-person-4: light-dark(oklch(64% 0.135 284), oklch(76% 0.115 284));
+  --color-split-person-5: light-dark(oklch(59% 0.135 2), oklch(70% 0.135 2));
+  --color-split-person-6: light-dark(oklch(74% 0.09 95), oklch(87% 0.06 90));
+  --color-split-person-7: light-dark(oklch(39% 0.13 346), oklch(51% 0.135 337));
+  --color-split-person-8: light-dark(oklch(38% 0.12 284), oklch(49% 0.135 283));
+  --color-split-person-9: light-dark(oklch(72% 0.085 320), oklch(85% 0.07 318));
+  --color-split-person-10: light-dark(oklch(38% 0.06 65), oklch(46% 0.08 66));
   /* Token cards. A hovered card's border is neutral and stronger, so it
      stands out among cards whose borders have a hint of their picture's
-     colour: in light just short of border-strong; in dark past it, since the
-     shadow barely shows on a dark page. */
+     colour: in light border-strong; in dark past it, since the shadow barely
+     shows on a dark page. */
   --color-card-hover-border: light-dark(
-    color-mix(in oklab, var(--neutral-8) 85%, var(--neutral-7)),
+    var(--neutral-8),
     color-mix(in oklab, var(--neutral-8) 72%, var(--neutral-12))
   );
   /* A hovered card's face. In dark it also lightens half a step, as a raised
