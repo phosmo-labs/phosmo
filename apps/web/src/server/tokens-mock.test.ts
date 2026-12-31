@@ -165,32 +165,33 @@ describe("listTokens", () => {
 });
 
 describe("names taken before", () => {
-  const older = (name: string) =>
-    tokenDetails(list().tokens.find((token) => token.name === name)?.id ?? "", NOW)?.older;
+  const similar = (name: string) =>
+    tokenDetails(list().tokens.find((token) => token.name === name)?.id ?? "", NOW)?.similar?.name;
 
-  test("between them the tokens show every case", () => {
-    for (const first of ["Mustard", "Fernling", "Hoot", "Comet"]) {
-      expect(older(first)).toBeUndefined();
-    }
-    expect(older("FERNLING")).toMatchObject({ name: "Fernling", shares: "both" });
-    expect(older("Fern Ling")).toMatchObject({ name: "Fernling", shares: "name" });
-    expect(older("H00t")).toMatchObject({ name: "Hoot", shares: "both" });
-    expect(older("Comet Pals")).toMatchObject({ name: "Comet", shares: "ticker" });
-    expect(older("Glow Worm")).toMatchObject({ name: "Glowworm", shares: "name" });
+  test("a later, much smaller token leads to the larger one, which says nothing", () => {
+    expect(similar("FERNLING")).toBe("Fernling");
+    expect(similar("Fern Ling")).toBe("Fernling");
+    expect(similar("H00t")).toBe("Hoot");
+    for (const name of ["Fernling", "Hoot", "Mustard"]) expect(similar(name)).toBeUndefined();
+  });
+
+  test("neither a shared ticker nor a name grabbed early marks a token", () => {
+    const { tokens } = list();
+    const named = (name: string) => tokens.find((token) => token.name === name);
+    expect(named("Comet")?.ticker).toBe(named("Comet Pals")?.ticker);
+    expect(similar("Comet Pals")).toBeUndefined();
+    expect(named("Glow Worm")!.launchedAt < named("Glowworm")!.launchedAt).toBe(true);
+    expect(similar("Glowworm")).toBeUndefined();
+    expect(similar("Glow Worm")).toBeUndefined();
   });
 
   test("a search says so on its tokens; the lists without one don't", () => {
     const marked = (q: string) =>
       list({ q })
-        .tokens.filter((token) => token.older)
+        .tokens.filter((token) => token.similar)
         .map((token) => token.name);
     expect(marked("fern")).toEqual(["Fern Ling", "FERNLING"]);
     expect(marked("")).toEqual([]);
-  });
-
-  test("a token is as old as its contract: from the start of its auction", () => {
-    // Fernling's ran for 30 minutes before it launched 6d 2h ago; Fern Ling launched 5h 30m ago.
-    expect(older("Fern Ling")?.by).toBe((6 * 24 + 2 + 0.5 - 5.5) * 3_600_000);
   });
 
   test("Create counts by the same rule, and a token in its auction has its name too", () => {

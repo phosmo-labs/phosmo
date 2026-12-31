@@ -5,47 +5,40 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { testToken } from "~/components/discover/test-token";
 import { TokenCard } from "~/components/discover/token-card";
 import { TokenRows, TokenTable } from "~/components/discover/token-table";
-import type { OlderToken } from "~/lib/same-name";
+import type { SimilarToken } from "~/lib/same-name";
 
-import { OlderTokenHint } from "./older-token";
+import { SimilarTokenHint } from "./similar-token";
 
-const HOUR = 60 * 60_000;
-
-const older: OlderToken = {
+const similar: SimilarToken = {
   chain: "monad",
   address: "0x1111111111111111111111111111111111111111",
   name: "Fern Ling",
-  shares: "both",
-  by: 80 * HOUR,
 };
 
-describe("<OlderTokenHint />", () => {
-  test("says what the older token has too, and links to it", () => {
-    const { container } = render(() => <OlderTokenHint older={older} />);
-    expect(container).toHaveTextContent(
-      "An older token has this name and tickerDid you mean Fern Ling? It's 3 days older.",
-    );
+describe("<SimilarTokenHint />", () => {
+  test("says that the names are similar, and links to the other token", () => {
+    const { container } = render(() => <SimilarTokenHint similar={similar} />);
+    expect(container).toHaveTextContent("Another token has a similar nameDid you mean Fern Ling?");
     expect(screen.getByRole("link", { name: "Fern Ling" })).toHaveAttribute(
       "href",
-      `/token/monad/${older.address}`,
+      `/token/monad/${similar.address}`,
     );
     // Part of the page, not news: a screen reader isn't interrupted.
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  test("a token without an older one says nothing", () => {
-    expect(render(() => <OlderTokenHint older={undefined} />).container).toBeEmptyDOMElement();
+  test("a token without one says nothing", () => {
+    expect(render(() => <SimilarTokenHint similar={undefined} />).container).toBeEmptyDOMElement();
   });
 });
 
-describe("<OlderTokenIcon /> by the name", () => {
+describe("<SimilarTokenIcon /> by the name", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   const sort = { key: "new", dir: "desc" } as const;
-  const token = testToken({ older });
-  const icon = () =>
-    screen.queryByRole("button", { name: "An older token has this name and ticker" });
+  const token = testToken({ similar });
+  const icon = () => screen.queryByRole("button", { name: "Another token has a similar name" });
 
   test.each([
     ["a card", () => <TokenCard token={token} />, () => <TokenCard token={testToken()} />],
@@ -59,14 +52,14 @@ describe("<OlderTokenIcon /> by the name", () => {
       () => <TokenRows tokens={[token]} sort={sort} />,
       () => <TokenRows tokens={[testToken()]} sort={sort} />,
     ],
-  ])("%s has it, outside the token's link, and only with an older token", (_, later, oldest) => {
-    render(later);
+  ])("%s has it outside the token's link, and leads nowhere else", (_, marked, unmarked) => {
+    render(marked);
     flush();
     expect(icon()).toBeInTheDocument();
     expect(icon()?.closest("a")).toBeNull();
     expect(screen.queryByRole("link", { name: "Fern Ling" })).toBeNull();
     cleanup();
-    render(oldest);
+    render(unmarked);
     flush();
     expect(icon()).toBeNull();
   });
@@ -78,8 +71,6 @@ describe("<OlderTokenIcon /> by the name", () => {
     flush();
     vi.advanceTimersByTime(1_000);
     flush();
-    expect(screen.getByRole("tooltip")).toHaveTextContent(
-      "An older token has this name and ticker",
-    );
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Another token has a similar name");
   });
 });

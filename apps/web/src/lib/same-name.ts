@@ -74,37 +74,39 @@ export function sameName(a: string, b: string): boolean {
 }
 
 /** A token as it takes part in the comparison. */
-export type NamedToken = Pick<Token, "id" | "chain" | "address" | "name" | "ticker"> & {
+export type NamedToken = Pick<Token, "id" | "chain" | "address" | "name"> & {
   /** Unix ms its contract was made: at launch, or when its auction began. */
   createdAt: number;
+  /** In one currency for all of them. */
+  marketCap: number;
 };
 
-/** The older token someone may mean instead, when a token's name or ticker was taken before. */
-export type OlderToken = Pick<NamedToken, "chain" | "address" | "name"> & {
-  /** What the two share. */
-  shares: "name" | "ticker" | "both";
-  /** How much older it is, in ms. */
-  by: number;
-};
+/** The token someone may mean instead of one with the same name. */
+export type SimilarToken = Pick<NamedToken, "chain" | "address" | "name">;
 
-/** Oldest first; the id decides between two of the same moment. */
-const byAge = (a: NamedToken, b: NamedToken) =>
-  a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** How many times this one's market cap the other token needs. */
+const CLEARLY_LARGER = 2;
 
 /**
- * The oldest token out of `all` with this one's name or, when the name is
- * new, with its ticker. Nothing for the oldest itself: nobody picks who copies
- * them, so it stays unmarked and is never told of the later ones. It is always
- * the oldest of several, since any other may be a copy too.
+ * The token out of `all` that someone may mean instead of this one: it has the
+ * same name, came first and is clearly larger; the largest of several.
+ *
+ * Each condition keeps an honest token unmarked. A copy that outgrows the
+ * original never marks it, since the original came first. A name grabbed early
+ * marks nobody: every launch starts at the same market cap, so its token has
+ * to be bought up with real money before it counts.
  */
-export function olderToken(token: NamedToken, all: NamedToken[]): OlderToken | undefined {
-  const before = all.filter((other) => byAge(other, token) < 0).sort(byAge);
-  const shared = (key: "name" | "ticker") => (other: NamedToken) =>
-    sameName(other[key], token[key]);
-  const named = before.find(shared("name"));
-  const older = named ?? before.find(shared("ticker"));
-  if (!older) return undefined;
-  const { chain, address, name } = older;
-  const shares = !named ? "ticker" : shared("ticker")(named) ? "both" : "name";
-  return { chain, address, name, shares, by: token.createdAt - older.createdAt };
+export function similarToken(token: NamedToken, all: NamedToken[]): SimilarToken | undefined {
+  let similar: NamedToken | undefined;
+  for (const other of all) {
+    if (
+      other.createdAt < token.createdAt &&
+      other.marketCap >= CLEARLY_LARGER * token.marketCap &&
+      other.marketCap > (similar?.marketCap ?? 0) &&
+      sameName(other.name, token.name)
+    ) {
+      similar = other;
+    }
+  }
+  return similar && { chain: similar.chain, address: similar.address, name: similar.name };
 }

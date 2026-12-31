@@ -1,7 +1,7 @@
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
-import { OlderTokenHint } from "~/components/app/older-token";
+import { SimilarTokenHint } from "~/components/app/similar-token";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
@@ -170,7 +170,7 @@ export function TradeForm(props: TradeFormProps) {
 
           {/* Someone who sells has the token they mean. */}
           <Show when={side() === "buy"}>
-            <OlderTokenHint older={props.token.older} />
+            <SimilarTokenHint similar={props.token.similar} />
           </Show>
 
           <p class={smallPrint}>

@@ -6,7 +6,13 @@
 // says how to open each state.
 
 import "server-only";
-import { type NamedToken, nameKeys, type OlderToken, olderToken, sameName } from "~/lib/same-name";
+import {
+  type NamedToken,
+  nameKeys,
+  type SimilarToken,
+  similarToken,
+  sameName,
+} from "~/lib/same-name";
 import { auctionBonus, scoreFactors, scoreFrom, supportPoints } from "~/lib/score-factors";
 import {
   type Activity,
@@ -432,9 +438,10 @@ const tokens: MockToken[] = [
     founders: [{ lockDays: 30 }],
     page: { shares: [0.04], releaseDays: 60 },
   },
-  // Names and tickers that were taken before: Fernling's name twice more, once
-  // with its ticker; Hoot's with zeros for its o's; Comet, whose ticker Comet
-  // Pals has too; and Glow Worm, with the name of one and the ticker of another.
+  // Names that were taken before: Fernling's twice, once with its ticker, and
+  // Hoot's with zeros for its o's. The last two mark nobody: Comet
+  // has only its ticker in common with the later Comet Pals, and Glow Worm came
+  // before Glowworm but stayed small, as a name does that someone grabbed.
   {
     name: "FERNLING",
     ticker: "FERN",
@@ -493,15 +500,15 @@ const tokens: MockToken[] = [
   },
   {
     name: "Glow Worm",
-    ticker: "CMET",
+    ticker: "WORM",
     points: [0, 16, 0, 10],
     marketCap: 3_300,
-    change1h: 0.012,
-    change24h: 0.012,
-    volume24h: 500,
+    change1h: 0,
+    change24h: -0.004,
+    volume24h: 20,
     holders: 27,
-    holders24h: 6,
-    age: 25 * MINUTE,
+    holders24h: 0,
+    age: 19 * DAY,
     launch: "instant",
     founders: [{ lockDays: 0 }],
   },
@@ -815,7 +822,7 @@ function nameMatches(text: string, term: string): boolean {
 /**
  * Whether a token matches the search: "$" looks at tickers only, anything
  * else at names, tickers and founder names. It finds every token of the same
- * name, since the token page and Create link here for them.
+ * name, since Create links here for them.
  */
 export function matchesSearch(token: Token, q: string): boolean {
   const query = q.trim();
@@ -880,24 +887,27 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
     .sort(order);
   const page = matches.slice(0, limit);
   return {
-    // Only a search looks for older tokens of the same name: the list without one shows none.
-    tokens: filter.q ? page.map((token) => ({ ...token, older: olderThan(token.id, now) })) : page,
+    // Only a search looks for tokens with a similar name: the list without one shows none.
+    tokens: filter.q
+      ? page.map((token) => ({ ...token, similar: similarTo(token.id, now) }))
+      : page,
     total: matches.length,
   };
 }
 
 /**
- * The tokens a name or ticker can be shared with: launched ones and those in
+ * The tokens a name can be shared with: launched ones and those in
  * their auction. One that missed its minimum gives its name up.
  */
 function namedTokens(now: number): NamedToken[] {
-  const named = (mock: { name: string; ticker: string }, createdAt: number): NamedToken => ({
+  const named = (mock: { name: string; marketCap: number }, createdAt: number): NamedToken => ({
     id: idOf(mock),
     chain: "monad",
     address: fakeAddress(mock.name),
     name: mock.name,
-    ticker: mock.ticker,
     createdAt,
+    // As if a MON and a USDC were worth the same, like the made-up amounts.
+    marketCap: mock.marketCap,
   });
   return [
     ...tokens.map((mock) =>
@@ -907,11 +917,11 @@ function namedTokens(now: number): NamedToken[] {
   ];
 }
 
-/** The older token with this one's name or ticker, or nothing when both were free. */
-function olderThan(id: string, now: number): OlderToken | undefined {
+/** The larger token that had this one's name first, if there is one. */
+function similarTo(id: string, now: number): SimilarToken | undefined {
   const all = namedTokens(now);
   const token = all.find((named) => named.id === id);
-  return token && olderToken(token, all);
+  return token && similarToken(token, all);
 }
 
 /** Tokens a new one with this name would share it with. */
@@ -1134,7 +1144,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     trades24h: page.trades24h ?? Math.max(3, Math.round(mock.volume24h / (30 + 20 * random()))),
     liquidity: units(page.liquidity ?? Math.round(mock.marketCap * (0.35 + 0.1 * random()))),
     auction: toPastAuction(mock),
-    older: olderThan(token.id, now),
+    similar: similarTo(token.id, now),
     factors: toFactors(mock.points),
     bonus: toBonus(mock),
     feeSplit: toFeeSplit(
@@ -1216,7 +1226,7 @@ export function auctionDetails(id: string, now = Date.now()): AuctionDetails | u
     ...toAuction(mock, now),
     state: "auction",
     launch: "auction",
-    older: olderThan(idOf(mock), now),
+    similar: similarTo(idOf(mock), now),
     lpSupport: mock.points[2] > 0,
     founders,
     raised: units(mock.raised, mock.pair),

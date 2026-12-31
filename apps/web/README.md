@@ -24,15 +24,14 @@ To see those states, connect any browser wallet, on any network and with any bal
 
 Open any token from Discover's list.
 
-To see a name or ticker that an older token has, search for one of these. The later tokens have an icon after the name, and a box under the Buy button on their page; the oldest has neither.
+Some of them share a name. Search for one of these to see which get the hint at a similar name (an icon after the name, and a box under the Buy button on their page), and which don't:
 
-| Search   | Oldest   | Later tokens                                 |
-| -------- | -------- | -------------------------------------------- |
-| Fernling | Fernling | FERNLING (name and ticker), Fern Ling (name) |
-| Hoot     | Hoot     | H00t (name and ticker)                       |
-| CMET     | Comet    | Comet Pals (ticker), Glow Worm (see below)   |
-
-Glow Worm has the ticker of Comet and the name of Glowworm. The name decides, so its box names Glowworm.
+| Search   | With the hint       | Without, and why                                 |
+| -------- | ------------------- | ------------------------------------------------ |
+| Fernling | FERNLING, Fern Ling | Fernling: it came first and is the largest       |
+| Hoot     | H00t                | Hoot: the same                                   |
+| Glowworm |                     | Glowworm: Glow Worm came first, but stayed small |
+| CMET     |                     | Comet Pals: it shares only its ticker with Comet |
 
 ### In an auction
 

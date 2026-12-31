@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { nameKeys, type NamedToken, olderToken, sameName } from "./same-name";
+import { nameKeys, type NamedToken, sameName, similarToken } from "./same-name";
 
 describe("sameName", () => {
   test.each([
@@ -53,56 +53,53 @@ describe("sameName", () => {
   });
 });
 
-describe("olderToken", () => {
+describe("similarToken", () => {
   let made = 0;
   /** Each one a second younger than the one before it. */
-  const token = (name: string, ticker: string): NamedToken => {
+  const token = (name: string, marketCap: number): NamedToken => {
     made += 1_000;
-    return {
-      id: `monad-${name}-${ticker}`,
-      chain: "monad",
-      address: `${name} ${ticker}`,
-      name,
-      ticker,
-      createdAt: made,
-    };
+    const address = `${name} ${made}`;
+    return { id: address, chain: "monad", address, name, createdAt: made, marketCap };
   };
+  const linked = ({ chain, address, name }: NamedToken) => ({ chain, address, name });
 
-  test("a name and ticker of its own has none", () => {
-    const all = [token("Fernling", "FERN"), token("Hoot", "HOOT")];
-    expect(olderToken(all[1], all)).toBeUndefined();
-  });
-
-  test("the oldest is never told of the later ones; each of those leads to the oldest", () => {
-    const [first, second, third] = [
-      token("Fernling", "FERN"),
-      token("FERNLING", "LING"),
-      token("Fern Ling", "LING"),
+  test("a later, much smaller token of the same name has one; the first has none", () => {
+    const [first, later, unrelated] = [
+      token("Fernling", 200),
+      token("FERNLING", 4),
+      token("Hoot", 4),
     ];
-    const all = [third, first, second];
-    expect(olderToken(first, all)).toBeUndefined();
-    const older = { chain: "monad", address: first.address, name: "Fernling", shares: "name" };
-    expect(olderToken(second, all)).toEqual({ ...older, by: 1_000 });
-    // Not to the second, whose ticker it has too: that may be a copy itself.
-    expect(olderToken(third, all)).toEqual({ ...older, by: 2_000 });
+    const all = [later, unrelated, first];
+    expect(similarToken(later, all)).toEqual(linked(first));
+    expect(similarToken(first, all)).toBeUndefined();
+    expect(similarToken(unrelated, all)).toBeUndefined();
   });
 
-  test("says whether they share the name, the ticker or both", () => {
-    const all = [token("Comet", "CMET"), token("Comet Pals", "CMET"), token("comet", "C0MET")];
-    expect(olderToken(all[1], all)).toMatchObject({ name: "Comet", shares: "ticker" });
-    expect(olderToken(all[2], all)).toMatchObject({ name: "Comet", shares: "name" });
-    const hoots = [token("Hoot", "HOOT"), token("H00t", "HOOT")];
-    expect(olderToken(hoots[1], hoots)).toMatchObject({ name: "Hoot", shares: "both" });
+  test("a copy that outgrows the original doesn't mark it", () => {
+    const [original, copy] = [token("Fernling", 4), token("FERNLING", 200)];
+    expect(similarToken(original, [original, copy])).toBeUndefined();
   });
 
-  test("a name is never compared with a ticker", () => {
-    const all = [token("Hoot", "OWL"), token("Owl", "HOOT")];
-    expect(olderToken(all[1], all)).toBeUndefined();
+  test("a name grabbed early marks no later token, until it is twice as large", () => {
+    const grabbed = token("Fernling", 4);
+    const at = (marketCap: number) => {
+      const later = token("Fernling", marketCap);
+      return similarToken(later, [grabbed, later]);
+    };
+    expect(at(200)).toBeUndefined();
+    // Two of the same size: a coincidence, as far as anyone can tell.
+    expect(at(4)).toBeUndefined();
+    expect(at(2.1)).toBeUndefined();
+    expect(at(2)).toEqual(linked(grabbed));
   });
 
-  test("of two from the same moment, exactly one is the older", () => {
-    const [a, b] = [token("Hoot", "HOOT"), token("hoot", "OWL")];
-    const twins = [a, { ...b, createdAt: a.createdAt }];
-    expect(twins.filter((twin) => olderToken(twin, twins))).toHaveLength(1);
+  test("of several it is the largest: neither a grabbed name nor another copy", () => {
+    const [grabbed, original, copy, later] = [
+      token("Fernling", 10),
+      token("Fernling", 200),
+      token("Fern Ling", 12),
+      token("FERNLING", 4),
+    ];
+    expect(similarToken(later, [grabbed, original, copy, later])).toEqual(linked(original));
   });
 });

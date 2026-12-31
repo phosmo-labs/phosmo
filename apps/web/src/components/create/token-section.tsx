@@ -126,8 +126,8 @@ function SameName() {
           <Info aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-text-muted" />
           <span>
             {several()
-              ? `${formatCount(form.sameNames())} older tokens are called`
-              : "An older token is called"}{" "}
+              ? `${formatCount(form.sameNames())} other tokens are called`
+              : "Another token is called"}{" "}
             {form.sameNamesFor()}.{" "}
             <Button
               href={`${paths()}?q=${encodeURIComponent(form.sameNamesFor())}`}

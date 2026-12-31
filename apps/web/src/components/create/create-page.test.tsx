@@ -298,11 +298,11 @@ describe("a new launch", () => {
     expect(await screen.findByRole("dialog", { name: /^Launch Pocket Comet/ })).toBeInTheDocument();
   });
 
-  it("names older tokens of the same name, and blocks nothing", async () => {
+  it("says how many tokens have the name already, and blocks nothing", async () => {
     sameNames.mockResolvedValue(2);
     await openCreate();
     type(name(), "Fernling");
-    expect(await screen.findByText(/2 older tokens are called/)).toHaveTextContent("Fernling");
+    expect(await screen.findByText(/2 other tokens are called/)).toHaveTextContent("Fernling");
     expect(screen.getByRole("link", { name: /^See them/ })).toHaveAttribute("href", "/?q=Fernling");
     expect(name()).not.toBeInvalid();
   });
