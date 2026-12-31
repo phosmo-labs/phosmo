@@ -2,6 +2,7 @@ import Rocket from "@lucide/solid/icons/rocket";
 import { createSignal, For, onSettled } from "solid-js";
 
 import { markFin, markHalf, markViewBox } from "~/brand/marks";
+import { useOriginRef } from "~/components/app/link-origin";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/cn";
 import { launchHref } from "~/lib/token";
@@ -30,6 +31,7 @@ const networks = [{ name: "Monad", Icon: NetworkMonad }] satisfies {
 
 export function DiscoverHero(props: { class?: string }) {
   const [passed, setPassed] = createSignal(false);
+  const origin = useOriginRef();
   let section: HTMLElement | undefined;
 
   onSettled(() => {
@@ -82,6 +84,7 @@ export function DiscoverHero(props: { class?: string }) {
       {/* 40 tall like the app's md button, in the hero's smaller type. */}
       <Button
         href={launchHref}
+        ref={origin}
         data-hero-launch
         data-passed={passed() ? "" : undefined}
         class="h-10 self-start pr-4.5 pl-4 text-sm shadow-plate-key max-[30rem]:self-stretch [&_svg]:size-4.5"

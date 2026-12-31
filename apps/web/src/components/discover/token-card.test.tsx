@@ -34,6 +34,8 @@ describe("<TokenCard />", () => {
   test("the picture colour tints the card; without one it comes from the address", () => {
     const tinted = card().querySelector<HTMLElement>(".picture-glow");
     expect(tinted?.style.getPropertyValue("--picture")).toBe("#7fa23c");
+    // Its border stays grey, and goes stronger under the pointer.
+    expect(tinted).toHaveClass("border-border", "group-hover/card:border-card-hover-border");
     cleanup();
     const fromAddress = card({ color: undefined }).querySelector<HTMLElement>(".picture-glow");
     expect(fromAddress?.style.getPropertyValue("--picture")).toMatch(/^#[\da-f]{6}$/);

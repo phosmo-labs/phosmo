@@ -1,18 +1,25 @@
+import ChartPie from "@lucide/solid/icons/chart-pie";
+import Signature from "@lucide/solid/icons/signature";
 import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
-import { FAIR_FROM, STRONG_FROM } from "~/components/ui/score-bar";
+import { Fact, Facts } from "~/components/app/info-page";
+import type { SignKey, SignLook } from "~/components/app/sign";
+import { scoreFills, scoreLevels, scoreWords } from "~/components/ui/score-bar";
 import { scoreFactors } from "~/lib/score-factors";
+import { LOCKED_FROM, type ScoreFactorKey } from "~/lib/token";
 
 // How the score works: what a card's score links to. The four things it looks
 // at and an auction's bonus, without their weights, which aren't settled yet
 // (docs/open-tasks.md), the three levels, and what it doesn't say. Plain
 // words, no formula.
 
-const levels = [
-  { name: "Strong", range: `${STRONG_FROM}–100`, dot: "bg-score-strong" },
-  { name: "Fair", range: `${FAIR_FROM}–${STRONG_FROM - 1}`, dot: "bg-score-fair" },
-  { name: "Weak", range: `0–${FAIR_FROM - 1}`, dot: "bg-score-weak" },
+/** The factors, two with their sign on a token's card. The others have an icon and a colour of their own, only here. */
+const factors: { key: ScoreFactorKey; sign: SignKey | SignLook }[] = [
+  { key: "locks", sign: "locks" },
+  { key: "share", sign: { Icon: ChartPie, color: "text-signal-share" } },
+  { key: "support", sign: "support" },
+  { key: "declared", sign: { Icon: Signature, color: "text-signal-declared" } },
 ];
 
 export default function ScorePage() {
@@ -33,18 +40,18 @@ export default function ScorePage() {
 
       <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold">What it looks at</h2>
-        <dl class="flex flex-col divide-y divide-border border-y border-border">
-          <For each={Object.values(scoreFactors)}>
-            {(factor) => (
-              <div class="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
-                <dt class="font-medium sm:w-40 sm:shrink-0">{factor.name}</dt>
-                <dd class="text-text-muted">{factor.text}</dd>
-              </div>
+        <Facts>
+          <For each={factors}>
+            {({ key, sign }) => (
+              <Fact name={scoreFactors[key].name} sign={sign}>
+                {scoreFactors[key].text}
+              </Fact>
             )}
           </For>
-        </dl>
+        </Facts>
         <p class="text-text-muted">
-          If a founder's tokens aren't locked, the score stays Weak, however good the rest is.
+          If a founder's tokens aren't locked for at least {LOCKED_FROM} days, the score stays Weak,
+          however good the rest is.
         </p>
       </section>
 
@@ -61,12 +68,15 @@ export default function ScorePage() {
       <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold">Levels</h2>
         <ul class="flex flex-col gap-2">
-          <For each={levels}>
-            {(level) => (
+          <For each={scoreLevels}>
+            {({ level, range }) => (
               <li class="flex items-center gap-2">
-                <span aria-hidden="true" class={["size-2.5 shrink-0 rounded-full", level.dot]} />
-                <span class="w-16 font-medium">{level.name}</span>
-                <span class="text-text-muted">{level.range}</span>
+                <span
+                  aria-hidden="true"
+                  class={["size-2.5 shrink-0 rounded-full", scoreFills[level]]}
+                />
+                <span class="w-16 font-medium">{scoreWords[level]}</span>
+                <span class="text-text-muted">{range}</span>
               </li>
             )}
           </For>

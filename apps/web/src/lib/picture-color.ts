@@ -11,15 +11,38 @@
 
 type Oklch = { l: number; c: number; h: number };
 
-/** The light ink: lightness 0.54 and a fifth less chroma, but at least 0.15 so a pale colour still reads, then fitted into sRGB. */
-const LIGHT_INK = { l: 0.54, chroma: 0.8, minChroma: 0.15, grey: 0.02 };
+/**
+ * The colour of a token that has neither a picture nor an address yet, on
+ * Create: a slate, so its card reads as a placeholder beside real ones.
+ */
+export const PLACEHOLDER_COLOR = "#8196b5";
+
+/**
+ * The light ink: lightness 0.54 and a fifth less chroma, but at least 0.15 so
+ * a pale colour still reads, then fitted into sRGB. A grey has no hue to
+ * strengthen and stays grey; between `grey` and `pale` the least chroma grows
+ * from one to the other, so a slate stays a slate and doesn't turn blue.
+ */
+const LIGHT_INK = { l: 0.54, chroma: 0.8, minChroma: 0.15, grey: 0.02, pale: 0.1 };
+
+function lightChroma(chroma: number): number {
+  const { grey, pale, minChroma } = LIGHT_INK;
+  if (chroma < grey) return chroma;
+  const along = Math.min(1, (chroma - grey) / (pale - grey));
+  return Math.max(chroma * LIGHT_INK.chroma, grey + along * (minChroma - grey));
+}
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toGamma = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 
 function hexToOklch(hex: string): Oklch {
   const n = Number.parseInt(hex.replace("#", ""), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => toLinear(v / 255));
+  return rgbToOklch((n >> 16) & 255, (n >> 8) & 255, n & 255);
+}
+
+/** From channels of 0 to 255. */
+function rgbToOklch(red: number, green: number, blue: number): Oklch {
+  const [r, g, b] = [red, green, blue].map((v) => toLinear(v / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -85,14 +108,56 @@ export function colorFromHue(hue: number): string {
 export function pictureInk(color: string): { dark: string; light: string } {
   if (!/^#[\da-f]{6}$/i.test(color)) return { dark: color, light: color };
   const source = hexToOklch(color);
-  const light = {
-    l: LIGHT_INK.l,
-    // A grey has no hue to strengthen: it stays grey.
-    c:
-      source.c < LIGHT_INK.grey
-        ? source.c
-        : Math.max(source.c * LIGHT_INK.chroma, LIGHT_INK.minChroma),
-    h: source.h,
-  };
+  const light = { l: LIGHT_INK.l, c: lightChroma(source.c), h: source.h };
   return { dark: color.toLowerCase(), light: toHex(fitted(light)) };
+}
+
+/** Hues are counted in slices this wide, in degrees. */
+const SLICE = 15;
+/** Below this mean chroma a picture has no colour of its own: a drawing in ink, a grey photo. */
+const COLOURLESS = 0.02;
+/** A band and a glow have to show on a dark page and on a white one, so the lightness stays between these. */
+const PICTURE_LIGHTNESS = { min: 0.6, max: 0.85 };
+
+/**
+ * A picture's colour as #rrggbb, from its pixels (RGBA, as a canvas gives
+ * them): the strongest hue, not the average, which is brown for most
+ * pictures. Vivid pixels count more, so a small bright subject wins over a
+ * large dull background.
+ */
+export function colorFromPixels(pixels: ArrayLike<number>): string {
+  const slices = Array.from({ length: 360 / SLICE }, () => ({ l: 0, a: 0, b: 0, weight: 0 }));
+  let seen = 0;
+  let lightness = 0;
+  let chroma = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const alpha = pixels[i + 3] / 255;
+    if (alpha < 0.5) continue;
+    const { l, c, h } = rgbToOklch(pixels[i], pixels[i + 1], pixels[i + 2]);
+    seen += alpha;
+    lightness += l * alpha;
+    chroma += c * alpha;
+    const degrees = ((h * 180) / Math.PI + 360) % 360;
+    const slice = slices[Math.floor(degrees / SLICE) % slices.length];
+    const weight = c * c * alpha;
+    slice.l += l * weight;
+    slice.a += c * Math.cos(h) * weight;
+    slice.b += c * Math.sin(h) * weight;
+    slice.weight += weight;
+  }
+  const within = (l: number) => Math.min(PICTURE_LIGHTNESS.max, Math.max(PICTURE_LIGHTNESS.min, l));
+  if (seen === 0 || chroma / seen < COLOURLESS) {
+    return toHex({ l: within(seen === 0 ? 0 : lightness / seen), c: 0, h: 0 });
+  }
+  // Each slice with its neighbours, so a hue on a border isn't cut in two.
+  const sums = slices.map((slice, i) => {
+    const near = [slices.at(i - 1) ?? slice, slice, slices[(i + 1) % slices.length]];
+    const add = (key: keyof typeof slice) => near.reduce((sum, part) => sum + part[key], 0);
+    return { l: add("l"), a: add("a"), b: add("b"), weight: add("weight") };
+  });
+  const best = sums.reduce((a, b) => (b.weight > a.weight ? b : a));
+  const [a, b] = [best.a / best.weight, best.b / best.weight];
+  return toHex(
+    fitted({ l: within(best.l / best.weight), c: Math.hypot(a, b), h: Math.atan2(b, a) }),
+  );
 }

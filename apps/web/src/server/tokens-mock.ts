@@ -1,11 +1,12 @@
 // Mock tokens for Discover and the token page until the indexer exists: the
 // tokens of the Figma designs, launched, in their auction and after one that missed
 // its minimum. Times are offsets from the request, so ages and clocks stay
-// live however long the dev server runs. Only src/lib/tokens.ts imports this;
-// the indexer replaces it. apps/web/README.md says how to open each state.
+// live however long the dev server runs. Only src/lib/tokens.ts and
+// launch-queries.ts import this; the indexer replaces it. apps/web/README.md
+// says how to open each state.
 
 import "server-only";
-import { auctionBonus, FULL_SUPPORT, scoreFactors, scoreFrom } from "~/lib/score-factors";
+import { auctionBonus, scoreFactors, scoreFrom, supportPoints } from "~/lib/score-factors";
 import {
   type Activity,
   type AuctionDetails,
@@ -30,6 +31,7 @@ import {
   type TokenDetails,
   type TokenFilter,
   type TokenFounder,
+  type TokenLinks,
   type TokenPage,
   type TokenSortKey,
   TOKEN_DECIMALS,
@@ -98,7 +100,7 @@ type MockPage = {
   teamFee?: number;
   about?: string[];
   edits?: number;
-  links?: { x?: string; website?: string };
+  links?: TokenLinks;
 };
 
 type MockToken = {
@@ -133,7 +135,7 @@ const tokens: MockToken[] = [
     ticker: "FERN",
     art: "moss",
     color: "#7fa23c",
-    points: [32, 23, 15, 10],
+    points: [32, 23, 12, 10],
     spread: 4,
     marketCap: 231_400,
     change1h: 0.024,
@@ -166,7 +168,11 @@ const tokens: MockToken[] = [
         "Every drop is posted with photos, so you can see what the fees paid for.",
       ],
       edits: 2,
-      links: { x: "https://example.com/x/fernling", website: "https://example.com/fernling" },
+      links: {
+        x: "https://example.com/x/fernling",
+        telegram: "https://example.com/telegram/fernling",
+        website: "https://example.com/fernling",
+      },
     },
   },
   {
@@ -191,7 +197,7 @@ const tokens: MockToken[] = [
     ticker: "GLOW",
     art: "lumen",
     color: "#2f7bff",
-    points: [40, 24, 8, 10],
+    points: [40, 24, 6, 10],
     spread: 2,
     marketCap: 38_500,
     change1h: 0.011,
@@ -256,7 +262,7 @@ const tokens: MockToken[] = [
     ticker: "KNDL",
     art: "ember-club",
     color: "#e8743b",
-    points: [11, 23, 15, 10],
+    points: [11, 23, 12, 10],
     marketCap: 7_300,
     change1h: -0.031,
     change24h: -0.082,
@@ -273,7 +279,7 @@ const tokens: MockToken[] = [
     ticker: "INK",
     art: "quill",
     color: "#d8c39a",
-    points: [41, 18, 8, 10],
+    points: [41, 18, 6, 10],
     spread: 2,
     marketCap: 45_200,
     change1h: 0.002,
@@ -360,7 +366,7 @@ const tokens: MockToken[] = [
   {
     name: "Basalt",
     ticker: "BSLT",
-    points: [32, 30, 15, 10],
+    points: [32, 30, 12, 10],
     marketCap: 14_600,
     change1h: 0.017,
     change24h: 0.042,
@@ -413,7 +419,7 @@ const tokens: MockToken[] = [
   {
     name: "Juniper",
     ticker: "JNPR",
-    points: [25, 14, 8, 10],
+    points: [25, 14, 6, 10],
     marketCap: 26_000,
     change1h: 0.001,
     change24h: -0.012,
@@ -447,7 +453,7 @@ type MockAuction = {
   founders: (MockFounder & { bid: number; share: number })[];
   releaseDays: number;
   about?: string[];
-  links?: { x?: string; website?: string };
+  links?: TokenLinks;
   /** What any connected wallet has bid; none shows the bid form. */
   walletBid?: { amount: number; spent: number; tokens: number; maxCap?: number };
   /** Auction length and time left, in ms. */
@@ -463,7 +469,7 @@ const auctions: MockAuction[] = [
     name: "Tidepool",
     ticker: "TIDE",
     pair: "MON",
-    points: [18, 23, 15, 10],
+    points: [18, 23, 12, 10],
     spread: 3,
     bids: 4_820,
     bidders: 38,
@@ -503,7 +509,7 @@ const auctions: MockAuction[] = [
     name: "Larkspur",
     ticker: "LARK",
     pair: "MON",
-    points: [32, 27, 8, 10],
+    points: [32, 27, 6, 10],
     spread: 3,
     bids: 1_960,
     bidders: 21,
@@ -790,6 +796,12 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
 
+/** Launched tokens with this name, however it is written. */
+export function countNamed(name: string): number {
+  const wanted = name.trim().toLowerCase();
+  return tokens.filter((mock) => mock.name.toLowerCase() === wanted).length;
+}
+
 /** The most traded tokens of the last 24 hours, for the lane when auctions are off. */
 export function topTokens(now = Date.now(), count = 8): Token[] {
   return tokens
@@ -922,25 +934,27 @@ function toHolders(mock: MockToken, founders: TokenFounder[], pool: string): Hol
   ];
 }
 
+/** The parts of the fee the pool gets here: none, 0.1% of a trade, 0.2%, or all but Phosmo's. */
+const POOL_PARTS = [0, 0.2, 0.4, 0.8];
+
 /**
- * The fee's split: LP support's part, then the founders by their share, then a
- * team wallet, then Phosmo. LP support has all its points from `FULL_SUPPORT`
- * up; how less scores isn't settled, so here it is in tenths of that. `paid` is
- * all of it so far, in whole pair tokens.
+ * The fee's split: the pool's part, which its points say, then the founders by
+ * their share, then a team wallet, then Phosmo. `paid` is all of it so far, in
+ * whole pair tokens.
  */
 function toFeeSplit(
   mock: { name: string; points: Points; teamFee?: number },
   founders: TokenFounder[],
   paid: number,
 ): FeeShare[] {
-  const tenths = Math.round((mock.points[2] / scoreFactors.support.max) * 10);
-  const support = round((tenths / 10) * FULL_SUPPORT, 2);
+  const support =
+    POOL_PARTS.find((part) => Math.round(supportPoints(part)) === mock.points[2]) ?? 0;
   const team = mock.teamFee ?? 0;
   const phosmo = PHOSMO_FEE / TRADING_FEE;
   const forFounders = round(1 - support - team - phosmo, 2);
   const held = founders.reduce((sum, founder) => sum + founder.share, 0);
   let left = forFounders;
-  const split: Omit<FeeShare, "paid">[] = support > 0 ? [{ kind: "pool", share: support }] : [];
+  const split: Omit<FeeShare, "paid">[] = [{ kind: "pool", share: support }];
   founders.forEach((founder, index) => {
     const last = index === founders.length - 1;
     const share = last ? left : round((forFounders * founder.share) / held, 2);
@@ -951,7 +965,9 @@ function toFeeSplit(
     split.push({ kind: "team", to: { address: fakeAddress(`${mock.name} team`) }, share: team });
   }
   split.push({ kind: "phosmo", share: phosmo });
-  return split.map((part) => ({ ...part, paid: units(Math.round(paid * part.share)) }));
+  return split
+    .filter((part) => part.share > 0)
+    .map((part) => ({ ...part, paid: units(Math.round(paid * part.share)) }));
 }
 
 const factorKeys = Object.keys(scoreFactors) as ScoreFactorKey[];

@@ -4,6 +4,7 @@
 import AtSign from "@lucide/solid/icons/at-sign";
 import Bookmark from "@lucide/solid/icons/bookmark";
 import Clock from "@lucide/solid/icons/clock";
+import ImagePlus from "@lucide/solid/icons/image-plus";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import List from "@lucide/solid/icons/list";
 import Pin from "@lucide/solid/icons/pin";
@@ -25,8 +26,10 @@ import {
   FieldLegend,
   FieldSet,
 } from "~/components/ui/field";
+import { FileInput, FileInputDropzone, FileInputTrigger } from "~/components/ui/file-input";
 import { Input, InputClear, InputGroup, InputGroupText } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { NumberStepper } from "~/components/ui/number-stepper";
 import { Radio, RadioGroup } from "~/components/ui/radio-group";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
@@ -47,6 +50,11 @@ const sorts = [
   { value: "newest", label: "Newest" },
   { value: "ending", label: "Ending soon" },
   { value: "raised", label: "Most raised" },
+];
+const fileInputs: { label: string; invalid?: "true"; disabled?: boolean }[] = [
+  { label: "Add picture" },
+  { label: "Invalid", invalid: "true" },
+  { label: "Disabled", disabled: true },
 ];
 const launchTypes = [
   {
@@ -84,6 +92,7 @@ function SortSelect(props: { size?: "sm" | "md" | "lg"; disabled?: boolean; labe
 
 export function Forms() {
   const [bio, setBio] = createSignal("");
+  const [share, setShare] = createSignal<number | null>(2.5);
   const [amount, setAmount] = createSignal("");
   const [split, setSplit] = createSignal<string | null>(null);
   const [submitted, setSubmitted] = createSignal("");
@@ -194,6 +203,64 @@ export function Forms() {
             </For>
           </SegmentedControl>
           <p class="text-xs text-text-muted tabular-nums">value: "{amount()}"</p>
+        </div>
+      </Demo>
+
+      <Demo
+        title="NumberStepper"
+        hint="For a small number changed by the same step: joined and flat on a wide screen, apart and with a stronger fill on a phone. Minus and plus look the same, since neither is the better one. Empty, full (no room left for more), invalid, disabled."
+      >
+        <div class="flex flex-wrap items-center gap-4">
+          <NumberStepper
+            label="Share"
+            value={share()}
+            onValueChange={setShare}
+            step={0.5}
+            digits={4}
+            min={0}
+            max={100}
+            percent
+          />
+          <NumberStepper label="Share, full" value={20} onValueChange={() => {}} step={1} full />
+          <NumberStepper
+            label="Share, invalid"
+            value={23}
+            onValueChange={() => {}}
+            step={1}
+            invalid
+          />
+          <NumberStepper
+            label="Share, disabled"
+            value={5}
+            onValueChange={() => {}}
+            step={1}
+            disabled
+          />
+        </div>
+      </Demo>
+
+      <Demo
+        title="FileInput"
+        hint="Opens the system's picker, and takes a dropped file: it turns accent over one it can use and red over any other. Its size comes from the page."
+      >
+        <div class="flex flex-wrap gap-4">
+          <For each={fileInputs}>
+            {(state) => (
+              <FileInput
+                accept={["image/png", "image/jpeg"]}
+                value={[]}
+                disabled={state.disabled}
+                onValueChange={(_files, details) => details.cancel()}
+              >
+                <FileInputDropzone class="size-32">
+                  <FileInputTrigger class="size-full" aria-invalid={state.invalid}>
+                    <ImagePlus aria-hidden="true" />
+                    <span class="font-medium">{state.label}</span>
+                  </FileInputTrigger>
+                </FileInputDropzone>
+              </FileInput>
+            )}
+          </For>
         </div>
       </Demo>
 

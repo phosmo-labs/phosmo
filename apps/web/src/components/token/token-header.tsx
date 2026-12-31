@@ -16,7 +16,7 @@ import { ScoreDot, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { Separator } from "~/components/ui/separator";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
-import { BrandX } from "~/lib/brand-icons";
+import { BrandTelegram, BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
 import {
   asAuction,
@@ -332,7 +332,7 @@ function ScoreLink(props: { value: number; soFar?: boolean }) {
 }
 
 /**
- * On a phone the links are ghosts: three boxes beside the name crowd it. A
+ * On a phone the links are ghosts: boxes beside the name crowd it. A
  * variant can't change with the width, so this turns an outline into one: bare
  * at rest, and raised like a secondary under the pointer or a finger.
  */
@@ -357,6 +357,13 @@ function TokenLinks(props: { token: PageToken }) {
         {(href) => (
           <ExternalLink href={href()} label={`${props.token.name} on X`}>
             <BrandX />
+          </ExternalLink>
+        )}
+      </Show>
+      <Show when={props.token.links.telegram}>
+        {(href) => (
+          <ExternalLink href={href()} label={`${props.token.name} on Telegram`}>
+            <BrandTelegram />
           </ExternalLink>
         )}
       </Show>

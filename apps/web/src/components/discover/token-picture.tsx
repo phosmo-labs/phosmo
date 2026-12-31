@@ -27,10 +27,11 @@ export function pictureStyle(token: Pick<Token, "address" | "color">): JSX.CSSPr
   return { "--picture": pictureColor(token) };
 }
 
-type TokenPictureSize = "xs" | "sm" | "md" | "lg";
+type TokenPictureSize = "coin" | "xs" | "sm" | "md" | "lg";
 
 // The letter is 60 % of the picture, as Figma sets it for 80, slanted 10°.
 const sizes = {
+  coin: "size-5 rounded-full text-xs",
   xs: "size-9 text-[1.375rem]",
   sm: "size-10 text-2xl",
   md: "size-14 text-[2.125rem]",
@@ -39,7 +40,7 @@ const sizes = {
 
 type TokenPictureProps = {
   token: PictureToken;
-  /** xs 36 (the table), sm 40 (the phone list), md 56 (Top tokens), lg 80 (the grid and Open auctions). */
+  /** coin 20 and round, as the pair tokens' logos are (an amount's unit), xs 36 (the table), sm 40 (the phone list), md 56 (Top tokens), lg 80 (the grid and Open auctions). */
   size?: TokenPictureSize;
   class?: string;
 };

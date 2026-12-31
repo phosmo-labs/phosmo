@@ -12,7 +12,7 @@ type TestWalletOptions = {
   chainId?: number;
   /** The site already has permission, from an earlier visit. */
   authorized?: boolean;
-  /** What a connect request gets: approval, a refusal, no answer yet, or "already open". */
+  /** What a request to connect or to switch gets: approval, a refusal, no answer yet, or "already open". */
   answer?: "approve" | "reject" | "hold" | "busy";
   /** Takes its permission back on request, as MetaMask does; true by default. */
   revokes?: boolean;
@@ -58,7 +58,7 @@ export function createTestWallet(options: TestWalletOptions = {}) {
   }
 
   const provider = {
-    async request({ method }: { method: string }): Promise<unknown> {
+    async request({ method, params }: { method: string; params?: unknown }): Promise<unknown> {
       requests.push(method);
       switch (method) {
         case "eth_accounts":
@@ -75,6 +75,12 @@ export function createTestWallet(options: TestWalletOptions = {}) {
           if (options.revokes === false) throw rpcError(-32601, "Method not found");
           authorized = false;
           return null;
+        case "wallet_switchEthereumChain": {
+          await ask();
+          const [{ chainId: wanted }] = params as [{ chainId: string }];
+          wallet.switchChain(Number(wanted));
+          return null;
+        }
         default:
           throw rpcError(-32601, "Method not found");
       }

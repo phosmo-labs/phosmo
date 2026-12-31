@@ -3,9 +3,12 @@
 /*
  * The edge of a raised Button: a top row, a faint ring on every side and a
  * light line inside the top, as inset shadows, so the button never changes
- * size. The ring covers the top row and the line shows on the row below, so
- * the top reads as the button's edge and the line as 1px; in dark the top row
- * takes more black, or the line shows through and looks 2px tall.
+ * size. The line can only be drawn over both top rows, so the top row takes
+ * more of the ring's colour until it is as strong as the sides: without it the
+ * line shines through, and the button seems to start a pixel lower, under a
+ * loose pale rim.
+ * Under the pointer the fill darkens in light, so `edge-hover` takes the line
+ * and the top row along. Give it the same guards as the hover fill.
  * Set on --tw-inset-shadow, so a drop shadow (shadow-xs) adds to it.
  */
 @utility edge-base {
@@ -22,31 +25,55 @@
 @utility edge {
   @apply edge-base;
   --edge-top: var(--color-edge-top);
+  --edge-top-hover: var(--color-edge-top-hover);
   --edge-ring: var(--color-edge-ring);
   --edge-line: var(--color-edge-line);
+  --edge-line-hover: var(--color-edge-line-hover);
 }
 
 /* Secondary. */
 @utility edge-neutral {
   @apply edge-base;
   --edge-top: var(--color-edge-neutral-top);
+  --edge-top-hover: var(--color-edge-neutral-top-hover);
   --edge-ring: var(--color-edge-neutral-ring);
   --edge-line: var(--color-edge-neutral-line);
+  --edge-line-hover: var(--color-edge-neutral-line-hover);
 }
 
 /* Tinted: the secondary's edge in the accent's hue. */
 @utility edge-tinted {
   @apply edge-base;
   --edge-top: var(--color-edge-tinted-top);
+  --edge-top-hover: var(--color-edge-tinted-top-hover);
   --edge-ring: var(--color-edge-tinted-ring);
   --edge-line: var(--color-edge-tinted-line);
+  --edge-line-hover: var(--color-edge-tinted-line-hover);
+}
+
+/* The same in red, for a fill that only shows under the pointer. */
+@utility edge-tinted-danger {
+  @apply edge-base;
+  --edge-top: var(--color-edge-tinted-danger-top);
+  --edge-ring: var(--color-edge-tinted-danger-ring);
+  --edge-line: var(--color-edge-tinted-danger-line);
 }
 
 /* Outline: its border is its edge, so only the line, in the top row. */
 @utility edge-outline {
   @apply edge-base;
   --edge-top: var(--color-edge-outline);
-  border-top-color: var(--color-edge-outline-border-top);
+  --edge-top-hover: var(--color-edge-outline-hover);
+  --edge-border-top: var(--color-edge-outline-border-top);
+  --edge-border-top-hover: var(--color-edge-outline-border-top-hover);
+  border-top-color: var(--edge-border-top);
+}
+
+/* On hover, press and an open popup, on top of one of the edges above. */
+@utility edge-hover {
+  --edge-top: var(--edge-top-hover);
+  --edge-line: var(--edge-line-hover, transparent);
+  --edge-border-top: var(--edge-border-top-hover);
 }
 
 /*
@@ -325,6 +352,51 @@
   box-shadow:
     0 0 0 2px var(--color-bg),
     inset 0 0 0 1px color-mix(in oklab, currentcolor 34%, transparent);
+}
+
+/*
+ * A card lit in the colour of a launch type: Create's row once one is picked,
+ * and the two cards that explain them. The light falls on the card and, much
+ * stronger, on its border, both from `--glow-at`; `--signal` is its colour.
+ * The card has a transparent border, which this draws under the light, and
+ * `--lit-surface` if it isn't a `surface`. `--segment-*` colour the picked
+ * button of a SegmentedControl on it. The light theme takes more of the
+ * colour, or it fades into the card.
+ */
+@utility signal-lit {
+  --lit-shape: 26rem 8rem at var(--glow-at);
+  --lit: light-dark(
+    color-mix(in oklab, var(--signal) 28%, transparent),
+    color-mix(in oklab, var(--signal) 20%, transparent)
+  );
+  --lit-edge: color-mix(in oklab, var(--signal) 85%, transparent);
+  --segment-fill: light-dark(
+    color-mix(in oklab, var(--signal) 26%, var(--color-surface-raised)),
+    color-mix(in oklab, var(--signal) 28%, var(--color-surface))
+  );
+  --segment-ring: color-mix(in oklab, currentcolor 60%, transparent);
+  /* Eased: with two stops the light would end in a visible line. */
+  background-image:
+    radial-gradient(
+      var(--lit-shape),
+      var(--lit),
+      color-mix(in oklab, var(--lit) 78%, transparent) 18%,
+      color-mix(in oklab, var(--lit) 50%, transparent) 36%,
+      color-mix(in oklab, var(--lit) 26%, transparent) 54%,
+      color-mix(in oklab, var(--lit) 10%, transparent) 72%,
+      transparent
+    ),
+    linear-gradient(var(--lit-surface, var(--color-surface)) 0 0),
+    radial-gradient(
+      var(--lit-shape),
+      var(--lit-edge),
+      color-mix(in oklab, var(--lit-edge) 50%, transparent) 36%,
+      color-mix(in oklab, var(--lit-edge) 10%, transparent) 72%,
+      transparent
+    ),
+    linear-gradient(var(--color-border) 0 0);
+  background-origin: border-box;
+  background-clip: padding-box, padding-box, border-box, border-box;
 }
 
 /* The badge's tip: a trace of the same colour over its surface, so it is clear whose tip it is. */

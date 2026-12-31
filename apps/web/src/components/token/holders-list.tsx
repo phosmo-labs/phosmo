@@ -18,7 +18,7 @@ import { type Holder, TOKEN_DECIMALS, type TokenDetails, TOTAL_SUPPLY } from "~/
 import { lockedUntil } from "./locks";
 import { PartyWithFace } from "./party-name";
 import { rows } from "./section-card";
-import { SplitBar, SplitSwatch } from "./split-bar";
+import { SplitBar, type SplitPart, SplitSwatch } from "./split-bar";
 
 // Who holds the supply: one bar for all of it, then the locked pool and the
 // largest wallets, with the founders among them marked.
@@ -110,12 +110,12 @@ function SupplySplit(props: { token: TokenDetails }) {
   const parts = () => supplyParts(props.token);
   return (
     <div class="flex flex-col gap-2.5">
-      <SplitBar shares={parts().map((entry) => entry.share)} />
+      <SplitBar parts={parts()} />
       <ul aria-label="Who holds the supply" class="flex flex-wrap gap-x-5 gap-y-1 text-text-muted">
         <For each={parts()} keyed={(entry) => entry.name}>
-          {(entry, index) => (
+          {(entry) => (
             <li class="flex items-center gap-2">
-              <SplitSwatch index={index()} />
+              <SplitSwatch tone={entry().tone} />
               <span>
                 {entry().name}{" "}
                 <span class="font-medium text-text tabular-nums">
@@ -130,7 +130,7 @@ function SupplySplit(props: { token: TokenDetails }) {
   );
 }
 
-function supplyParts(token: TokenDetails): { name: string; share: number }[] {
+function supplyParts(token: TokenDetails): (SplitPart & { name: string })[] {
   const isFounder = (holder: Holder) =>
     token.founders.some((founder) => founder.address === holder.address);
   const sum = (holders: Holder[]) => holders.reduce((total, holder) => total + holder.share, 0);
@@ -139,12 +139,21 @@ function supplyParts(token: TokenDetails): { name: string; share: number }[] {
   const pool = sum(token.topHolders.filter((holder) => holder.kind === "pool"));
   const founders = token.founders.reduce((total, founder) => total + founder.share, 0);
   const next = sum(others);
-  return [
-    { name: "Locked pool", share: pool },
-    { name: token.founders.length === 1 ? "Founder" : "Founders", share: founders },
-    { name: others.length === 1 ? "Next wallet" : `Next ${others.length} wallets`, share: next },
-    { name: "Everyone else", share: 1 - pool - founders - next },
-  ].filter((entry) => entry.share > 0.0005);
+  const parts: (SplitPart & { name: string })[] = [
+    { name: "Locked pool", share: pool, tone: "pool" },
+    {
+      name: token.founders.length === 1 ? "Founder" : "Founders",
+      share: founders,
+      tone: "founders",
+    },
+    {
+      name: others.length === 1 ? "Next wallet" : `Next ${others.length} wallets`,
+      share: next,
+      tone: "wallets",
+    },
+    { name: "Everyone else", share: 1 - pool - founders - next, tone: "rest" },
+  ];
+  return parts.filter((entry) => entry.share > 0.0005);
 }
 
 function MoreHolders(props: {

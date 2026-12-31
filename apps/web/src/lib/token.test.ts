@@ -29,6 +29,19 @@ describe("founders", () => {
     expect(foundersLocked({ founders: [] })).toBe(false);
   });
 
+  test("a lock of less than a week is one, but doesn't make the token locked", () => {
+    expect(foundersLocked({ founders: [founder(7)] })).toBe(true);
+    expect(foundersLocked({ founders: [founder(6)] })).toBe(false);
+    expect(foundersLocked({ founders: [founder(90), founder(1)] })).toBe(false);
+  });
+
+  test("a founder without tokens has nothing to lock", () => {
+    const none = { lockDays: 0, share: 0 };
+    expect(foundersLocked({ founders: [{ lockDays: 30, share: 0.02 }, none] })).toBe(true);
+    expect(shortestLock({ founders: [{ lockDays: 30, share: 0.02 }, none] })).toBe(30);
+    expect(foundersLocked({ founders: [none] })).toBe(false);
+  });
+
   test("the shortest lock is what the lock signal names", () => {
     expect(shortestLock({ founders: [founder(90), founder(30), founder(45)] })).toBe(30);
   });

@@ -11,6 +11,7 @@ import { queryFor, searchText } from "~/lib/tokens";
 import { paths } from "~/router";
 
 import { barKeyAccent } from "./bar-key";
+import { useOriginRef } from "./link-origin";
 import { Logo } from "./logo";
 import { SearchField } from "./search-field";
 import { WalletButton } from "./wallet-button";
@@ -53,6 +54,7 @@ import { WalletButton } from "./wallet-button";
 export function AppHeader() {
   const location = useLocation();
   const [, setParams] = useSearchParams();
+  const origin = useOriginRef();
   const searchActive = () => location.pathname === paths() && Boolean(searchText(location.search));
   // Open while a search is in the URL, so a phone shows what it is filtered by.
   const [searching, setSearching] = createSignal(() => searchActive());
@@ -107,6 +109,7 @@ export function AppHeader() {
             </IconButton>
             <Button
               href={launchHref}
+              ref={origin}
               variant="tinted"
               size="sm"
               aria-label="Launch a token"

@@ -12,6 +12,7 @@ export type ButtonVariant =
   | "tinted"
   | "outline"
   | "ghost"
+  | "ghost-danger"
   | "danger"
   | "link";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -46,14 +47,18 @@ const variants = {
   primary:
     "bg-accent text-accent-fg popup-open:bg-accent-hover not-unavailable:hover:bg-accent-hover",
   secondary:
-    "bg-surface-2 text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+    "bg-secondary text-text popup-open:bg-secondary-hover not-unavailable:hover:bg-secondary-hover",
   // The accent, softly: for an action that stays in view, like the header's
   // Launch, where a primary would compete with the page's own.
   tinted:
     "bg-accent-subtle text-accent-text popup-open:bg-accent-subtle-hover not-unavailable:hover:bg-accent-subtle-hover",
   outline:
     "border border-border-button bg-surface text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
-  ghost: "text-text popup-open:bg-surface-hover not-unavailable:hover:bg-surface-hover",
+  ghost: "text-text popup-open:bg-secondary not-unavailable:hover:bg-secondary",
+  // A ghost that turns red under the pointer, for taking something away that
+  // can still be had back: an X in a row, with an Undo toast.
+  "ghost-danger":
+    "text-text popup-open:bg-danger-subtle popup-open:text-danger-text not-unavailable:hover:bg-danger-subtle not-unavailable:hover:text-danger-text not-unavailable:active:text-danger-text focus-visible:outline-danger",
   // The focus ring turns danger too, like an invalid field's.
   danger:
     "bg-danger text-danger-fg popup-open:bg-danger-hover not-unavailable:hover:bg-danger-hover focus-visible:outline-danger",
@@ -61,16 +66,23 @@ const variants = {
   link: "h-auto px-0 text-accent-text underline-offset-4 not-unavailable:hover:underline",
 } satisfies Record<ButtonVariant, string>;
 
-// The edge and its highlight (utilities.css).
+// The edge and its highlight (utilities.css). Both go along with the hover fill.
 const edges = {
-  primary: "edge",
-  secondary: "edge-neutral",
-  tinted: "edge-tinted",
-  outline: "edge-outline",
+  primary:
+    "edge popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
+  secondary:
+    "edge-neutral popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
+  tinted:
+    "edge-tinted popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
+  outline:
+    "edge-outline popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
   // A hovered ghost looks like a secondary: same fill, same edge.
   ghost:
     "popup-open:edge-neutral not-unavailable:hover:edge-neutral not-unavailable:active:edge-neutral",
-  danger: "edge",
+  "ghost-danger":
+    "popup-open:edge-tinted-danger not-unavailable:hover:edge-tinted-danger not-unavailable:active:edge-tinted-danger",
+  danger:
+    "edge popup-open:edge-hover not-unavailable:hover:edge-hover not-unavailable:active:edge-hover",
   link: "",
 } satisfies Record<ButtonVariant, string>;
 
@@ -85,23 +97,26 @@ const presses = {
     primary:
       "motion-safe:not-unavailable:active:bg-accent-hover motion-reduce:not-unavailable:active:bg-accent-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     secondary:
-      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+      "motion-safe:not-unavailable:active:bg-secondary-hover motion-reduce:not-unavailable:active:bg-secondary-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     tinted:
       "motion-safe:not-unavailable:active:bg-accent-subtle-hover motion-reduce:not-unavailable:active:bg-accent-subtle-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     outline:
       "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     ghost:
-      "motion-safe:not-unavailable:active:bg-surface-hover motion-reduce:not-unavailable:active:bg-surface-active motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+      "motion-safe:not-unavailable:active:bg-secondary motion-reduce:not-unavailable:active:bg-secondary-hover motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
+    "ghost-danger":
+      "motion-safe:not-unavailable:active:bg-danger-subtle motion-reduce:not-unavailable:active:bg-danger-subtle-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     danger:
       "motion-safe:not-unavailable:active:bg-danger-hover motion-reduce:not-unavailable:active:bg-danger-pressed motion-safe:not-unavailable:not-data-pending:active:translate-y-px",
     link: "",
   },
   fill: {
     primary: "not-unavailable:active:bg-accent-pressed",
-    secondary: "not-unavailable:active:bg-surface-active",
+    secondary: "not-unavailable:active:bg-secondary-pressed",
     tinted: "not-unavailable:active:bg-accent-subtle-pressed",
     outline: "not-unavailable:active:bg-surface-active",
-    ghost: "not-unavailable:active:bg-surface-active",
+    ghost: "not-unavailable:active:bg-secondary-hover",
+    "ghost-danger": "not-unavailable:active:bg-danger-subtle-pressed",
     danger: "not-unavailable:active:bg-danger-pressed",
     link: "",
   },

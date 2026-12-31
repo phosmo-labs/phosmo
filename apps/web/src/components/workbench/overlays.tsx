@@ -7,6 +7,16 @@ import LogOut from "@lucide/solid/icons/log-out";
 import Wallet from "@lucide/solid/icons/wallet";
 import { createSignal, For } from "solid-js";
 
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import {
@@ -170,6 +180,53 @@ function DialogDemos() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </div>
+    </Demo>
+  );
+}
+
+function AlertDialogDemos() {
+  return (
+    <Demo
+      title="Alert Dialog"
+      hint="Only for a question before something is lost for good. The safe answer comes first and has the focus; Escape is a no, a press outside does nothing, and it stays a box on a phone. A Promise keeps it open, and one that fails leaves the question there."
+    >
+      <div class="flex flex-wrap gap-3">
+        <AlertDialog>
+          <AlertDialogTrigger>Start over</AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Start over?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This deletes your draft of Fernweh from this browser. You can't get it back.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose>Keep it</AlertDialogClose>
+              <AlertDialogClose value="confirm" variant="danger">
+                Delete draft
+              </AlertDialogClose>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog>
+          <AlertDialogTrigger>Change terms</AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Change the signed terms?</AlertDialogTitle>
+              <AlertDialogDescription>
+                All 3 signatures stop counting, and your co-founders have to sign the new terms.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose>Keep them</AlertDialogClose>
+              <AlertDialogClose value="confirm" variant="danger" action={() => wait(1500)}>
+                Change terms
+              </AlertDialogClose>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </Demo>
   );
@@ -548,6 +605,7 @@ export function Overlays() {
   return (
     <div class="flex flex-col gap-8">
       <DialogDemos />
+      <AlertDialogDemos />
       <LightboxDemo />
       <DrawerDemos />
       <PopoverDemos />

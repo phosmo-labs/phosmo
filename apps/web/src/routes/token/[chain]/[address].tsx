@@ -2,8 +2,8 @@ import { type RouteDefinition, useParams } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
 import { createMemo, Loading, Match, Show, Switch } from "solid-js";
 
+import { BackLink } from "~/components/app/back-link";
 import { AuctionPage } from "~/components/token/auction-page";
-import { BackLink } from "~/components/token/back-link";
 import { RefundPage } from "~/components/token/refund-page";
 import { TokenNotFound } from "~/components/token/token-not-found";
 import { TokenPage } from "~/components/token/token-page";

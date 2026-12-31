@@ -2,9 +2,11 @@ import { createRouter } from "@solidjs/router";
 import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { TokenLink, TokenLinkOrigin, type TokenLinkState } from "~/components/discover/token-link";
+import { TokenLink } from "~/components/discover/token-link";
+import { Button } from "~/components/ui/button";
 
 import { BackLink } from "./back-link";
+import { LinkOrigin, type OriginState, useOriginRef } from "./link-origin";
 
 const token = "/token/monad/0x0b9c5f502a39b0bbd1ede30d12a26eae1f03ac56";
 
@@ -15,7 +17,7 @@ afterEach(() => {
 
 /** A token's page in its own history entry, as opened from another page. */
 function open(from?: string) {
-  history.pushState(from ? ({ from } satisfies TokenLinkState) : null, "", token);
+  history.pushState(from ? ({ from } satisfies OriginState) : null, "", token);
   const Router = createRouter({
     routes: [{ path: "/token/:chain/:address", component: BackLink }],
   });
@@ -72,6 +74,24 @@ describe("<BackLink />", () => {
   });
 });
 
+describe("useOriginRef", () => {
+  test("a button that leads to Create carries the page it is on", async () => {
+    history.replaceState(null, "", "/portfolio");
+    const Launch = () => {
+      const origin = useOriginRef();
+      return (
+        <Button href="/create" ref={origin}>
+          Launch
+        </Button>
+      );
+    };
+    const Router = createRouter({ routes: [{ path: "/portfolio", component: Launch }] });
+    render(() => <Router>{(props) => <LinkOrigin>{props.children}</LinkOrigin>}</Router>);
+    const launch = await screen.findByRole("link", { name: "Launch" });
+    expect(JSON.parse(launch.getAttribute("state") ?? "")).toEqual({ from: "/portfolio" });
+  });
+});
+
 describe("<TokenLink />", () => {
   const link = () => <TokenLink token={{ chain: "monad", address: "0xa" }}>Fernling</TokenLink>;
 
@@ -80,7 +100,7 @@ describe("<TokenLink />", () => {
     const Router = createRouter({
       routes: ["/", "/portfolio"].map((path) => ({ path, component: link })),
     });
-    render(() => <Router>{(props) => <TokenLinkOrigin>{props.children}</TokenLinkOrigin>}</Router>);
+    render(() => <Router>{(props) => <LinkOrigin>{props.children}</LinkOrigin>}</Router>);
     const fernling = await screen.findByRole("link", { name: "Fernling" });
     expect(fernling).toHaveAttribute("href", "/token/monad/0xa");
     expect(JSON.parse(fernling.getAttribute("state") ?? "")).toEqual({ from: page });

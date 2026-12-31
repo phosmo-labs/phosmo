@@ -28,6 +28,7 @@ import { getWalletBalances, getWalletBid } from "~/lib/tokens";
 import { isWalletConnected } from "~/lib/wallet";
 
 import { amountText, BoxRow, maxAmount } from "./box-row";
+import { PairUnit } from "./pair-logo";
 import { sectionTitle, sideCard, smallPrint } from "./section-card";
 
 // Bidding in an auction, in the page's right column and in the phone's
@@ -147,7 +148,7 @@ function BidForm(props: BidBoxProps & { onConnect: () => void }) {
           value={text()}
           onValueChange={setText}
           decimals={unit().decimals}
-          symbol={unit().symbol}
+          symbol={<PairUnit pair={props.token.pair} />}
           max={maxAmount(balance(), unit().decimals)}
         />
         <Show when={short()}>

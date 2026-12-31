@@ -2,7 +2,7 @@ import { FAIR_MIN, levelOf, SCORE_MAX, STRONG_MIN } from "@phosmo/score";
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vite-plus/test";
 
-import { FAIR_FROM, ScoreDot, scoreLevel, STRONG_FROM } from "./score-bar";
+import { FAIR_FROM, ScoreDot, scoreLevel, ScorePartBar, STRONG_FROM } from "./score-bar";
 
 // ScoreBar keeps its own copy of the level bands (components/ui imports no
 // workspace package). This is the tie to the formula's thresholds.
@@ -25,5 +25,18 @@ describe("<ScoreDot />", () => {
     expect(dot).toHaveAttribute("data-level", "fair");
     expect(dot).toHaveTextContent("Score 64 of 100, Fair");
     expect(dot?.querySelector("[aria-hidden=true]")).toHaveClass("bg-score-fair");
+  });
+});
+
+describe("<ScorePartBar />", () => {
+  it.each([
+    { points: 34, max: 45, fill: "bg-score-strong", width: "75.5" },
+    { points: 15, max: 30, fill: "bg-score-fair", width: "50" },
+    { points: 12, max: 30, fill: "bg-score-weak", width: "40" },
+  ])("$points of $max is $fill, by its share of the points", ({ points, max, fill, width }) => {
+    const { container } = render(() => <ScorePartBar points={points} max={max} />);
+    const bar = container.querySelector<HTMLElement>("[aria-hidden] > span");
+    expect(bar).toHaveClass(fill);
+    expect(bar?.style.width.startsWith(width)).toBe(true);
   });
 });

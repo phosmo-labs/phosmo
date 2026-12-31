@@ -33,6 +33,13 @@ export const scoreWords = { weak: "Weak", fair: "Fair", strong: "Strong" } satis
   string
 >;
 
+/** The levels with the scores they span, the best first. */
+export const scoreLevels = [
+  { level: "strong", range: `${STRONG_FROM}–100` },
+  { level: "fair", range: `${FAIR_FROM}–${STRONG_FROM - 1}` },
+  { level: "weak", range: `0–${FAIR_FROM - 1}` },
+] satisfies { level: ScoreLevel; range: string }[];
+
 /** Each level's colour, for a bar or a dot. */
 export const scoreFills = {
   weak: "bg-score-weak",
@@ -73,6 +80,26 @@ export function ScoreBar(props: ScoreBarProps) {
         </span>
       </Show>
     </SdkMeter>
+  );
+}
+
+/**
+ * One factor's points as a small bar, in the colour its share of them would
+ * have as a score, so the weak one stands out. Decorative: the points stand
+ * beside it. `class` sets its width.
+ */
+export function ScorePartBar(props: { points: number; max: number; class?: string }) {
+  const percent = () => (props.points / props.max) * 100;
+  return (
+    <span
+      aria-hidden="true"
+      class={cn("h-1 overflow-hidden rounded-full bg-score-track", props.class)}
+    >
+      <span
+        class={cn("block h-full rounded-full", scoreFills[scoreLevel(percent())])}
+        style={{ width: `${percent()}%` }}
+      />
+    </span>
   );
 }
 

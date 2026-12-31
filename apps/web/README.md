@@ -14,7 +14,7 @@ Every variable the app reads is declared in `env.ts` and listed in `.env.example
 
 ## Mock tokens
 
-Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`, and the portfolio a made-up wallet from `src/server/portfolio-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
+Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
 
 **Every page but the portfolio works without a wallet,** and shows a visitor the same as anyone else. On a token's page, a wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid. The portfolio (`/portfolio`, also in the wallet's menu) asks to connect one.
 
@@ -46,6 +46,21 @@ Discover doesn't list these. The portfolio links to Rockrose, under "To claim"; 
 | Mudlark   | `/token/monad/0x9087107b8ade68d91e40980e55aaac12953a9b61` | Asks to connect  | No bid, so nothing to claim |
 
 To watch an auction turn into its refund page, leave Tidepool open until its clock runs out, after about 13 minutes: it is below its minimum raise.
+
+### Launching a token
+
+`/create` works without a wallet until its last step, and never sends anything. The mock wallet has 41,250 MON and 360 USDC, so 10% of the supply is more than it can pay. A co-founder's link opens only in the browser that made it: switch the wallet to the co-founder's account to sign there.
+
+What comes after the wallet can only be played. Add one of these to the address, then launch:
+
+| Address                        | What happens                                   |
+| ------------------------------ | ---------------------------------------------- |
+| `/create?launch=live`          | The launch goes through                        |
+| `/create?launch=failed`        | The transaction lands, but no token came of it |
+| `/create?launch=rejected`      | Declined in the wallet                         |
+| `/create?launch=terms-changed` | The starting price moved in the meantime       |
+
+To see the launch type with a choice to make, open `/create?types=both`: neither type is picked, and an auction can be picked but not launched.
 
 ## Scripts
 

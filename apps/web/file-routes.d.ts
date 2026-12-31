@@ -41,6 +41,18 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
+      path: "/create/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/create/[id]"), Extract<"default", keyof typeof import("./src/routes/create/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/create/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/create/index"), Extract<"default", keyof typeof import("./src/routes/create/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/create/index"), Extract<"route", keyof typeof import("./src/routes/create/index")>>>;
+    },
+    {
       path: "/dev/ui";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/dev/ui"), Extract<"default", keyof typeof import("./src/routes/dev/ui")>>>;
@@ -142,11 +154,27 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
+      path: "/create/";
+      id: "/create/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/create/index"), Extract<"default", keyof typeof import("./src/routes/create/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/create/index"), Extract<"route", keyof typeof import("./src/routes/create/index")>>>;
+      children?: undefined;
+    },
+    {
       path: "/portfolio";
       id: "/portfolio";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/portfolio"), Extract<"default", keyof typeof import("./src/routes/portfolio")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/portfolio"), Extract<"route", keyof typeof import("./src/routes/portfolio")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/create/:id";
+      id: "/create/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/create/[id]"), Extract<"default", keyof typeof import("./src/routes/create/[id]")>>>;
+      $$route?: undefined;
       children?: undefined;
     },
     {

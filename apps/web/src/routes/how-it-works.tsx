@@ -4,7 +4,7 @@ import { For } from "solid-js";
 import { Fact, Facts, TextLink } from "~/components/app/info-page";
 import { formatCount, formatPercent, formatPrice } from "~/lib/format";
 import { FIRST_BUY_FEE, LOCK_DAYS, START_MARKET_CAP, START_PRICE } from "~/lib/launch-rules";
-import { FOUNDERS_CAP, scoreHref, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
+import { FOUNDERS_CAP, LOCKED_FROM, scoreHref, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
 import { paths } from "~/router";
 
 // How a launch works, in plain words: the two kinds, the locked pool, founder
@@ -48,19 +48,12 @@ export default function HowItWorksPage() {
         <h2 class="text-xl font-semibold">Two kinds of launch</h2>
         <p class="text-text-muted">Phosmo opens with instant launches only.</p>
         <Facts>
-          <Fact name="Instant launch">
+          <Fact name="Instant launch" sign="instant">
             The token trades from its first block, starting at about ${formatPrice(START_PRICE)}{" "}
             each. With 1 billion tokens, that makes a market cap of about $
             {formatCount(START_MARKET_CAP)}.
           </Fact>
-          <Fact
-            name={
-              <>
-                Auction launch{" "}
-                <span class="text-sm font-normal text-text-muted sm:block">Coming later</span>
-              </>
-            }
-          >
+          <Fact name="Auction launch" sign="auction" note="Coming later">
             Tokens are sold in an auction first. Trading starts after it has ended.
           </Fact>
         </Facts>
@@ -133,7 +126,8 @@ export default function HowItWorksPage() {
           </Fact>
           <Fact name="Changed later">A founder can make a lock longer, never shorter.</Fact>
           <Fact name="No lock">
-            Allowed, but the <TextLink href={scoreHref}>token's score</TextLink> then stays Weak.
+            Allowed, and so is one under {LOCKED_FROM} days, but the{" "}
+            <TextLink href={scoreHref}>token's score</TextLink> then stays Weak.
           </Fact>
         </Facts>
         <p class="text-text-muted">

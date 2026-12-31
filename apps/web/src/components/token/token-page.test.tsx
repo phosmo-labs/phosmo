@@ -128,8 +128,8 @@ describe("<TokenPage />", () => {
       .map((item) => spoken(item));
     expect(factors).toHaveLength(5);
     expect(factors[0]).toContain("Every founder: a 90-day cliff, then 60 days of release30 of 45");
-    expect(factors[1]).toContain("The founders hold 6.5% of the supply together20 of 30");
-    expect(factors[2]).toContain("40% of the trading fee goes back into the pool15 of 15");
+    expect(factors[1]).toContain("The founders hold 6.5% of the supply together23 of 30");
+    expect(factors[2]).toContain("40% of the trading fee goes back into the pool12 of 15");
     expect(factors[4]).toContain("Auction bonus");
     expect(factors[4]).toContain("212 bidders; the largest put in 4% of the total+9");
     expect(score).not.toHaveTextContent("The points add up to");
@@ -147,7 +147,7 @@ describe("<TokenPage />", () => {
     const [first, second] = testDetails().founders;
     page({ score: 49, founders: [first, { ...second, lockDays: 0 }] });
     expect(section("Score")).toHaveTextContent(
-      "The points add up to 84, but a score stops at 49 unless every founder's tokens are locked.",
+      "The points add up to 84, but a score stops at 49 unless every founder's tokens are locked for 7 days or more.",
     );
   });
 
@@ -199,6 +199,11 @@ describe("<TokenPage />", () => {
     expect(parts[3]).toHaveTextContent(
       "Phosmo0.1% of every trade, for building and running Phosmo520 MON20%",
     );
+    // The same colours in the bar and beside the names.
+    const tones = ["bg-split-pool", "bg-split-person-1", "bg-split-person-2", "bg-split-rest"];
+    for (const [i, part] of parts.entries())
+      expect(part.querySelector("[aria-hidden]")).toHaveClass(tones[i]);
+    expect(fees.querySelectorAll(tones.map((tone) => `.${tone}`).join())).toHaveLength(8);
     expect(fees).toHaveTextContent("frozen at launch and can't change, Phosmo's part included");
     expect(fees).toHaveTextContent("In the first 50 blocks after launch");
   });

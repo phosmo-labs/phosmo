@@ -76,7 +76,9 @@
   --down-3: light-dark(oklch(95.5% 0.023 8), oklch(26% 0.079 8));
   --down-9: light-dark(oklch(66.4% 0.225 8), oklch(66.4% 0.225 8));
   --down-11: light-dark(oklch(56% 0.224 8), oklch(70% 0.199 8));
+  --danger-2: light-dark(oklch(98% 0.01 27), oklch(20.5% 0.035 27));
   --danger-3: light-dark(oklch(95.5% 0.022 27), oklch(26% 0.07 27));
+  --danger-4: light-dark(oklch(91.8% 0.042 27), oklch(31.5% 0.097 27));
   --danger-9: light-dark(oklch(58% 0.2 27), oklch(58% 0.2 27));
   --danger-11: light-dark(oklch(53% 0.2 27), oklch(72% 0.174 27));
   /* Solid danger fills go darker on hover and press, like the accent fills,
@@ -100,6 +102,16 @@
   --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
   --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
   --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
+  /* The score's two factors that have no sign on a card. Only the page that
+     explains the score shows them, beside the brass and the aqua. */
+  --signal-share: light-dark(oklch(54% 0.16 345), oklch(78% 0.12 345));
+  --signal-declared: light-dark(oklch(54% 0.13 48), oklch(75% 0.13 48));
+  /* The two launches as light on a surface, never as text. Thin, their own
+     shades turn muddy: the light theme's are too dark for it, and on near black
+     a yellow lime looks olive. So these are brighter, stronger and greener;
+     the light theme's lime less so, or it glares like a marker pen. */
+  --signal-auction-glow: light-dark(oklch(78% 0.14 300), oklch(68% 0.2 298));
+  --signal-instant-glow: light-dark(oklch(85% 0.16 125), oklch(82% 0.22 130));
 
   /* Brushed metal: the hero plate and a token picture without an image
      (Figma "Plate / Chrome soft", "Plate / Dark chrome soft", "Fallback
@@ -151,6 +163,25 @@
   --color-surface-2: var(--neutral-3);
   --color-surface-hover: var(--neutral-4);
   --color-surface-active: var(--neutral-5);
+  /* A secondary button, and a ghost one under the pointer. They stand on cards
+     and dialogs, where surface-2 hardly showed. In dark a whole step more was
+     still faint and two were too bright on wide buttons, so it is between. */
+  --color-secondary: light-dark(
+    var(--neutral-4),
+    color-mix(in oklab, var(--neutral-4), var(--neutral-5))
+  );
+  --color-secondary-hover: light-dark(
+    var(--neutral-5),
+    color-mix(in oklab, var(--neutral-5), var(--neutral-6))
+  );
+  --color-secondary-pressed: light-dark(
+    var(--neutral-6),
+    color-mix(in oklab, var(--neutral-6), var(--neutral-7))
+  );
+  /* Cut into the surface around it, with its edge: a track that has to show on
+     any colour, such as Create's launch type on its lit card. */
+  --color-well: light-dark(rgb(16 24 40 / 0.05), rgb(0 0 0 / 0.5));
+  --color-well-edge: light-dark(rgb(16 24 40 / 0.1), rgb(255 255 255 / 0.1));
   /* Lifted off the surface around it: the segmented control's indicator.
      Lighter than the surface in both themes. */
   --color-surface-raised: light-dark(var(--neutral-1), var(--neutral-5));
@@ -178,14 +209,17 @@
   /* The tinted button's fill on hover and press, a step and two above. */
   --color-accent-subtle-hover: var(--accent-4);
   --color-accent-subtle-pressed: var(--accent-5);
-  /* An accent card's border (Open auctions), a step stronger on hover. In
-     light accent-subtle sits too close to the page to read as a border, so
-     it takes accent-6, about as strong as the grey border but blue. */
-  --color-accent-border: light-dark(var(--accent-6), var(--accent-3));
-  --color-accent-border-hover: light-dark(var(--accent-7), var(--accent-5));
+  /* An accent card's border (Open auctions): a little stronger than the grey
+     border of the token cards below, since a dark blue looks fainter than a
+     grey as light. On hover half a step and a step stronger. */
+  --color-accent-border: light-dark(var(--accent-7), var(--accent-6));
+  --color-accent-border-hover: light-dark(
+    color-mix(in oklab, var(--accent-8), var(--accent-9)),
+    color-mix(in oklab, var(--accent-7), var(--accent-8))
+  );
   /* A list that asks for action (the portfolio's claims): its frame, and the
      lines between its rows, always quieter than the frame so they don't cut it
-     up. Stronger than an accent card's border, which has no lines inside. */
+     up. */
   --color-accent-frame: light-dark(var(--accent-7), var(--accent-6));
   --color-accent-divider: light-dark(var(--accent-5), var(--accent-4));
   --color-accent-text: var(--accent-11);
@@ -203,11 +237,18 @@
   /* Success shares the up scale with prices, under its own name. */
   --color-success: var(--up-11);
   --color-success-subtle: var(--up-3);
+  /* Green text on a button's grey, where the usual one falls under 4.5:1 in light. */
+  --color-success-strong: light-dark(
+    color-mix(in oklab, var(--up-11) 88%, var(--neutral-12)),
+    var(--up-11)
+  );
   --color-danger: var(--danger-9);
   --color-danger-hover: var(--danger-solid-hover);
   --color-danger-pressed: var(--danger-solid-pressed);
   --color-danger-fg: oklch(100% 0 0);
   --color-danger-subtle: var(--danger-3);
+  /* A pressed ghost-danger button. */
+  --color-danger-subtle-pressed: var(--danger-4);
   --color-danger-text: var(--danger-11);
   --color-danger-halo: color-mix(in oklab, var(--color-danger) 40%, transparent);
 
@@ -221,25 +262,44 @@
   --color-signal-locks: var(--signal-locks);
   --color-signal-auction: var(--signal-auction);
   --color-signal-instant: var(--signal-instant);
+  --color-signal-auction-glow: var(--signal-auction-glow);
+  --color-signal-instant-glow: var(--signal-instant-glow);
   --color-signal-support: var(--signal-support);
-  /* A bar split into parts that rank nothing (where a token's trading fee
-     goes): greys from the strongest to the faintest, in the parts' order. */
-  --color-split-1: var(--neutral-12);
-  --color-split-2: var(--neutral-11);
-  --color-split-3: var(--neutral-8);
-  --color-split-4: var(--neutral-7);
-  /* Token cards. A hovered card's border goes stronger: in light a third of
-     the way from border-button to border-strong; in dark border-strong,
-     since its shadow barely shows on a dark page. */
+  --color-signal-share: var(--signal-share);
+  --color-signal-declared: var(--signal-declared);
+  /* A bar split into parts (where a token's trading fee goes, who holds it):
+     a colour for what a part is, the same in every bar. The pool has the aqua
+     of its drops, quieter than the sign, and the rest is grey: in light it is
+     pale, or it runs into the aqua. The others are people, a colour each for
+     the ten a fee can be split between, so none comes twice; the first is the
+     brass of the founders' lock. None is near the blue of a button or the
+     green and red of prices. All were checked against each other in both
+     themes, for colour blindness too; the first four are the furthest apart,
+     since few splits have more. Never text. */
+  --color-split-pool: light-dark(oklch(57% 0.095 205), oklch(68% 0.1 205));
+  --color-split-rest: light-dark(oklch(77% 0.011 252), oklch(46% 0.015 252));
+  --color-split-person-1: light-dark(oklch(65% 0.125 75), oklch(74% 0.12 80));
+  --color-split-person-2: light-dark(oklch(48% 0.11 48), oklch(59% 0.115 48));
+  --color-split-person-3: light-dark(oklch(46% 0.11 312), oklch(58% 0.12 312));
+  --color-split-person-4: light-dark(oklch(64% 0.135 284), oklch(76% 0.115 284));
+  --color-split-person-5: light-dark(oklch(59% 0.135 2), oklch(70% 0.135 2));
+  --color-split-person-6: light-dark(oklch(74% 0.09 95), oklch(87% 0.06 90));
+  --color-split-person-7: light-dark(oklch(39% 0.13 346), oklch(51% 0.135 337));
+  --color-split-person-8: light-dark(oklch(38% 0.12 284), oklch(49% 0.135 283));
+  --color-split-person-9: light-dark(oklch(72% 0.085 320), oklch(85% 0.07 318));
+  --color-split-person-10: light-dark(oklch(38% 0.06 65), oklch(46% 0.08 66));
+  /* Token cards. A hovered card's border goes stronger: in light just short
+     of border-strong; in dark past it, since the shadow barely shows on a
+     dark page. */
   --color-card-hover-border: light-dark(
-    color-mix(in oklab, var(--neutral-7) 67%, var(--neutral-8)),
-    var(--neutral-8)
+    color-mix(in oklab, var(--neutral-8) 85%, var(--neutral-7)),
+    color-mix(in oklab, var(--neutral-8) 72%, var(--neutral-12))
   );
-  /* A hovered card's face. In dark it also lightens half a step, as a raised
-     surface does there, so the lift reads without the shadow; in light the
-     shadow is enough and the face stays. */
+  /* A hovered card's face: a touch lighter, as a raised surface is. In dark
+     that shows the lift, where the shadow hardly does; in light it only helps
+     the shadow. */
   --color-card-hover: light-dark(
-    var(--color-surface),
+    var(--neutral-1),
     color-mix(in oklab, var(--neutral-2) 50%, var(--neutral-3))
   );
   /* Text and icons in a card's founders band: 40 % of the way from
@@ -276,41 +336,78 @@
   /* Button edges (the edge-* utilities in utilities.css): a top row, a ring
      and a light line. "edge" for the colour fills, "edge-neutral" for the
      secondary, "edge-tinted" for the tinted accent, "edge-outline" for the
-     outline's line. In dark the outline's
-     line sits right under its lighter border, so it stays faint, hover or
-     not: any brighter and the two read as a 2px border, and an edge that
-     changes on hover makes the button seem to shrink. */
-  --color-edge-top: light-dark(transparent, rgb(0 0 0 / 0.25));
+     outline's line. The "-hover" ones are for a fill under the pointer. In
+     light it gets darker, so the line steps down with it, or it would stand
+     out more and more; the top row then matches the sides, softer than them
+     only at rest. In dark the fill gets lighter and the edge stays as it is.
+     In dark the outline's line sits right under its lighter border, so it
+     stays faint: any brighter and the two read as a 2px border. */
+  --color-edge-top: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.25));
+  --color-edge-top-hover: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.25));
   --color-edge-ring: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.15));
   --color-edge-line: rgb(255 255 255 / 0.2);
-  --color-edge-neutral-top: light-dark(transparent, rgb(0 0 0 / 0.35));
+  --color-edge-line-hover: light-dark(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.2));
+  --color-edge-neutral-top: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35));
+  --color-edge-neutral-top-hover: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35));
   --color-edge-neutral-ring: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.12));
   --color-edge-neutral-line: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  --color-edge-neutral-line-hover: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.06));
   /* In light the ring and the line are blue: the secondary's black and white
      read as a grey rim across the top of a pale blue button. In dark they
      sit on a deep blue and take its hue. */
-  --color-edge-tinted-top: var(--color-edge-neutral-top);
+  --color-edge-tinted-top: light-dark(
+    color-mix(in oklab, var(--accent-9) 5%, transparent),
+    rgb(0 0 0 / 0.35)
+  );
+  --color-edge-tinted-top-hover: light-dark(
+    color-mix(in oklab, var(--accent-9) 9%, transparent),
+    rgb(0 0 0 / 0.35)
+  );
   --color-edge-tinted-ring: light-dark(
     color-mix(in oklab, var(--accent-9) 16%, transparent),
     rgb(0 0 0 / 0.12)
   );
   --color-edge-tinted-line: light-dark(var(--accent-2), rgb(255 255 255 / 0.06));
+  --color-edge-tinted-line-hover: light-dark(var(--accent-3), rgb(255 255 255 / 0.06));
+  /* The same in red, for a ghost-danger button under the pointer. */
+  --color-edge-tinted-danger-top: light-dark(
+    color-mix(in oklab, var(--danger-9) 5%, transparent),
+    rgb(0 0 0 / 0.35)
+  );
+  --color-edge-tinted-danger-ring: light-dark(
+    color-mix(in oklab, var(--danger-9) 16%, transparent),
+    rgb(0 0 0 / 0.12)
+  );
+  --color-edge-tinted-danger-line: light-dark(var(--danger-2), rgb(255 255 255 / 0.06));
   /* Launch and Connect in the header (`barKey`, `barKeyAccent` in
      components/app/bar-key.ts). In light they have their variant's usual
      fills. In dark the bar is the page's own near black, which those fills
-     barely left, so both are a step or two lighter. */
-  --color-bar-key: light-dark(var(--neutral-3), var(--neutral-5));
-  --color-bar-key-hover: light-dark(var(--neutral-4), var(--neutral-6));
-  --color-bar-key-pressed: light-dark(var(--neutral-5), var(--neutral-4));
+     barely left, so both are lighter. */
+  --color-bar-key: light-dark(var(--neutral-4), var(--neutral-5));
+  --color-bar-key-hover: light-dark(var(--neutral-5), var(--neutral-6));
+  --color-bar-key-pressed: light-dark(var(--neutral-6), var(--neutral-7));
   --color-bar-key-accent: light-dark(var(--accent-3), var(--accent-4));
   --color-bar-key-accent-hover: light-dark(var(--accent-4), var(--accent-5));
   --color-bar-key-accent-pressed: light-dark(var(--accent-5), var(--accent-3));
+  /* Minus and plus on a phone, where they stand alone on a card
+     (number-stepper.tsx): two steps off a secondary button's fill, which is
+     hard to make out there. */
+  --color-step-key: var(--neutral-5);
+  --color-step-key-hover: var(--neutral-6);
+  --color-step-key-pressed: var(--neutral-7);
   --color-edge-outline: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+  --color-edge-outline-hover: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04));
   /* The outline's top border is a touch lighter than its sides: lit from
      above. In light that softens the top, so the bottom reads grounded; the
-     steps sit closer there, so it mixes halfway to be seen at all. */
+     steps sit closer there, so it mixes halfway to be seen at all. Under the
+     pointer the darker face would make that soft top look loose, so it takes
+     the sides' colour. */
   --color-edge-outline-border-top: light-dark(
     color-mix(in oklab, var(--neutral-7) 50%, var(--neutral-6)),
+    color-mix(in oklab, var(--neutral-7) 75%, var(--neutral-8))
+  );
+  --color-edge-outline-border-top-hover: light-dark(
+    var(--neutral-7),
     color-mix(in oklab, var(--neutral-7) 75%, var(--neutral-8))
   );
 }

@@ -20,7 +20,7 @@ import { PositionCard } from "./position-card";
 import { PriceChart } from "./price-chart";
 import { ReportButton } from "./report-button";
 import { ScoreSection } from "./score-section";
-import { FoldedSection, SectionCard, sideCard } from "./section-card";
+import { FoldedSection, SectionCard, sideCard, stickyColumn } from "./section-card";
 import { TermsCards, TermsRows } from "./terms-sections";
 import { TokenHeader } from "./token-header";
 import { TradeBar } from "./trade-bar";
@@ -41,9 +41,7 @@ import { TradeForm } from "./trade-form";
 export const columns =
   "flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_25.5rem] xl:gap-8";
 export const column = "flex min-w-0 flex-col gap-4 lg:gap-6";
-/** Under the header, and as tall as the screen allows: a short window scrolls it. */
-export const tradeColumn =
-  "sticky top-20 -m-1 flex max-h-[calc(100dvh-5rem)] flex-col gap-4 overflow-y-auto p-1 max-lg:hidden";
+export const tradeColumn = `${stickyColumn} max-lg:hidden`;
 
 export function TokenPage(props: { token: TokenDetails }) {
   return (

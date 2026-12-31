@@ -8,12 +8,11 @@ import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import List from "@lucide/solid/icons/list";
 import Lock from "@lucide/solid/icons/lock";
 import Sparkles from "@lucide/solid/icons/sparkles";
-import Timer from "@lucide/solid/icons/timer";
 import Trophy from "@lucide/solid/icons/trophy";
-import Zap from "@lucide/solid/icons/zap";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
+import { signs } from "~/components/app/sign";
 import {
   Menu,
   MenuContent,
@@ -128,15 +127,15 @@ export function ChipCaption(props: { filter: TokenFilter; class?: string }) {
 
 /** The bolt and the timer, in the colours they have on every card and token page. */
 const launchIcons = {
-  all: { icon: Layers, color: "text-text-muted" },
-  instant: { icon: Zap, color: "text-signal-instant" },
-  auction: { icon: Timer, color: "text-signal-auction" },
-} satisfies Record<LaunchFilter, { icon: typeof Zap; color: string }>;
+  all: { Icon: Layers, color: "text-text-muted" },
+  instant: signs.instant,
+  auction: signs.auction,
+} satisfies Record<LaunchFilter, { Icon: typeof Layers; color: string }>;
 
 function LaunchIcon(props: { launch: LaunchFilter }) {
   return (
     <Dynamic
-      component={launchIcons[props.launch].icon}
+      component={launchIcons[props.launch].Icon}
       aria-hidden="true"
       class={cn("size-3.5", launchIcons[props.launch].color)}
     />

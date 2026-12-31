@@ -59,11 +59,11 @@ A failed seed's cover washes out, photo or placeholder alike: cover at 45%, satu
 
 The card should feel like one rigid, real card, cheaply.
 
-- **Hover:** the card rises 2px (a translate, like the buttons' linear press, never a scale), gains a soft shadow that isn't overdone, and its border goes one step stronger: a token `card-hover-border` (light: the button border; dark: between the button border and the strong border). The border goes further in dark because the shadow barely shows there.
+- **Hover:** the card rises 2px (a translate, like the buttons' linear press, never a scale), gains a soft shadow that isn't overdone, and its border goes stronger: a token `card-hover-border` (light: just short of the strong border; dark: past it). It goes further in dark because the shadow barely shows there. The face turns a touch lighter too, as a raised surface is: half a step in dark, to the page's white in light. The border is neutral, at rest and on hover, whatever the token's colour. An open auction's is blue, a little stronger than the grey ones below it, and goes stronger on hover as well.
 - **Pressed:** nothing more with a mouse, since the click leads on at once and dropping back first read as a bounce (2026-12-27). On touch, which has no hover, a small contact shadow shows that the tap landed.
 - **Motion:** the whole card moves and nothing inside it moves or scales (no cover zoom); ease-out without overshoot, whole pixels, the shadow faded through opacity.
 - **No rest shadow,** so the hover lift reads as the only shadow.
-- **Rejected:** a fill change on hover (the cover can't tint, so only the body would change and the card would read as two parts); a lit edge, a light line on top and a shade at the bottom (barely visible at 1x, and it sits on the cover photo); 3D parallax (overkill).
+- **Rejected:** a tinted border on token cards. A hint of the picture's colour looked good on one card, but across the grid each edge had a strength of its own and the cards were harder to separate, over a stronger grey too; in the full colour the grid became rows of coloured outlines, and an orange or red one looked like a warning. On the seed card, a fill change on hover (the cover can't tint, so only the body would change and the card would read as two parts); a lit edge, a light line on top and a shade at the bottom (barely visible at 1x, and it sits on the cover photo); 3D parallax (overkill).
 
 ## Toolbar
 

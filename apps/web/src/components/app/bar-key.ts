@@ -7,7 +7,7 @@
 
 /** On a `secondary` button in the header: Connect, or the account. */
 export const barKey =
-  "shadow-xs [--color-surface-2:var(--color-bar-key)] [--color-surface-active:var(--color-bar-key-pressed)] [--color-surface-hover:var(--color-bar-key-hover)]";
+  "shadow-xs [--color-secondary-hover:var(--color-bar-key-hover)] [--color-secondary-pressed:var(--color-bar-key-pressed)] [--color-secondary:var(--color-bar-key)]";
 
 /** On a `tinted` button in the header: Launch. */
 export const barKeyAccent =

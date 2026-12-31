@@ -5,6 +5,7 @@ import {
   formatChange,
   formatClock,
   formatDay,
+  formatDollars,
   formatDuration,
   formatFee,
   formatPercent,
@@ -50,6 +51,16 @@ describe("formatAmount", () => {
     expect(formatAmount("7290", { compact: true })).toBe("7.2K");
     expect(formatAmount("231480", { compact: true, significantDigits: 3 })).toBe("231K");
     expect(formatAmount("38590", { compact: true, significantDigits: 3 })).toBe("38.5K");
+  });
+});
+
+describe("formatDollars", () => {
+  test("has cents only for small amounts that need them", () => {
+    expect(formatDollars(1.0005)).toBe("$1");
+    expect(formatDollars(4.351)).toBe("$4.35");
+    expect(formatDollars(9.999)).toBe("$10");
+    expect(formatDollars(212.4)).toBe("$212");
+    expect(formatDollars(40_107)).toBe("$40,107");
   });
 });
 

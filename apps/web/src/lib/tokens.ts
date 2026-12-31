@@ -7,6 +7,7 @@ import { query } from "@solidjs/router";
 
 import type { Portfolio } from "~/lib/portfolio";
 import {
+  LOCKED_FROM,
   type AuctionToken,
   type ChartRange,
   chipSort,
@@ -63,7 +64,11 @@ export const chips: (Option<TokenChip> & { tip: string })[] = [
     label: "Strong score",
     tip: `A score of ${STRONG_SCORE} or more, highest first.`,
   },
-  { value: "locked", label: "Founders locked", tip: "Every founder's share is locked." },
+  {
+    value: "locked",
+    label: "Founders locked",
+    tip: `Every founder's share is locked for ${LOCKED_FROM} days or more.`,
+  },
 ];
 
 /** How a token launched, for the menu beside the view switch. */

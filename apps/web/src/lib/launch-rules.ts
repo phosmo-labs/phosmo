@@ -22,7 +22,19 @@ export const START_MARKET_CAP = 4_000;
 export const START_PRICE = START_MARKET_CAP / Number(TOTAL_SUPPLY);
 
 /** How long a founder's lock can hold everything back, then release it over, in days. */
-export const LOCK_DAYS = { min: 7, max: 180, maxRelease: 90 };
+export const LOCK_DAYS = { min: 1, max: 180, maxRelease: 90 };
+
+/** The most founders a launch can have, the issuer included. */
+export const MAX_FOUNDERS = 25;
+
+/** The most wallets that can get a part of the trading fee, besides the pool and Phosmo. */
+export const MAX_FEE_WALLETS = 10;
+
+/** How long a co-founder's signature counts, in days. */
+export const SIGNED_FOR = 7;
+
+/** How long a token's texts can be. The contract only refuses an empty name or ticker; these are the app's. */
+export const TEXT_LIMITS = { name: 32, ticker: { min: 2, max: 10 }, about: 1_000 };
 
 /**
  * What a buy pays in all, that many blocks after the launch block, as a

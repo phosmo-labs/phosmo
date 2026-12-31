@@ -116,6 +116,17 @@ export function formatFee(fraction: number): string {
   return formatter({ style: "percent", maximumFractionDigits: 2 }).format(fraction);
 }
 
+/** Dollars, for what an amount is worth: "$1", "$4.35", "$212". Cents only show below ten dollars. */
+export function formatDollars(value: number): string {
+  const cents = value < 10 && Math.round(value * 100) % 100 !== 0;
+  return formatter({
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: cents ? 2 : 0,
+    maximumFractionDigits: cents ? 2 : 0,
+  }).format(value);
+}
+
 const units = [
   { short: "d", long: "day", ms: 86_400_000 },
   { short: "h", long: "hour", ms: 3_600_000 },

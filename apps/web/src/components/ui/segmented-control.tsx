@@ -27,7 +27,9 @@ const sizes = {
 
 /**
  * One choice from a short row of options, like the MON split steps or status
- * chips. Name it with a FieldLabel or `aria-label`.
+ * chips. Name it with a FieldLabel or `aria-label`. `--segment-fill` and
+ * `--segment-ring` colour the checked item's shape, for options that have a
+ * colour of their own.
  */
 export function SegmentedControl(props: SegmentedControlProps) {
   const rest = omit(props, "class", "size", "children");
@@ -38,14 +40,14 @@ export function SegmentedControl(props: SegmentedControlProps) {
       class={cn(
         // Until the indicator is placed (server render, first frame), the
         // checked item draws its own background.
-        "relative inline-flex w-fit items-center bg-surface-2 data-disabled:opacity-50 [&:not(:has(>[data-visible]))>[data-checked]]:bg-surface-raised [&:not(:has(>[data-visible]))>[data-checked]]:shadow-xs",
+        "relative inline-flex w-fit items-center bg-surface-2 aria-invalid:ring-1 aria-invalid:ring-danger data-disabled:opacity-50 [&:not(:has(>[data-visible]))>[data-checked]]:bg-(--segment-fill,var(--color-surface-raised)) [&:not(:has(>[data-visible]))>[data-checked]]:shadow-xs",
         sizes[props.size ?? "md"],
         props.class,
       )}
     >
       {/* Moved with translate, which the compositor animates; left would
           lay the page out again on every frame. */}
-      <SdkSegmentedControlIndicator class="absolute top-0 left-0 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) translate-x-(--segmented-control-indicator-left) translate-y-(--segmented-control-indicator-top) rounded-md bg-surface-raised shadow-xs transition-[translate,width] duration-normal ease-out not-data-visible:hidden" />
+      <SdkSegmentedControlIndicator class="absolute top-0 left-0 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) translate-x-(--segmented-control-indicator-left) translate-y-(--segmented-control-indicator-top) rounded-md bg-(--segment-fill,var(--color-surface-raised)) shadow-xs inset-ring inset-ring-[color:var(--segment-ring,transparent)] transition-[translate,width] duration-normal ease-out not-data-visible:hidden" />
       {props.children}
     </SdkSegmentedControl>
   );
