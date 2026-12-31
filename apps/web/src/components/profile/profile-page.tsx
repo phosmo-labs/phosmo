@@ -1,8 +1,10 @@
+import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
+import ChevronDown from "@lucide/solid/icons/chevron-down";
 import ExternalLink from "@lucide/solid/icons/external-link";
 import Rocket from "@lucide/solid/icons/rocket";
 import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
+import { For, Show } from "solid-js";
 
 import { TokenTableSkeleton } from "~/components/discover/token-table";
 import { PortfolioSection } from "~/components/portfolio/section";
@@ -10,21 +12,22 @@ import { Address, shortenAddress } from "~/components/ui/address";
 import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Skeleton } from "~/components/ui/skeleton";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { InfoTip } from "~/components/ui/tooltip";
-import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import { countStates, firstLaunch, type Profile } from "~/lib/profile";
+import { countStates, firstLaunch, type Profile, walletViewers } from "~/lib/profile";
 import { paths } from "~/router";
 
 import { FoundedList } from "./founded-list";
 
 // A wallet's public page: whose it is, then what it launched and how that
 // went, in facts anyone can check on the chain. There is no score for a person,
-// and nothing here says whether to trust one. The line under the name has room
-// for a linked account later.
+// and nothing here says whether to trust one. What the wallet holds is left to
+// sites that show it for every network (`walletViewers`). The line under the
+// name has room for a linked account later.
 
 export function ProfilePage(props: { profile: Profile }) {
   const name = () => props.profile.name ?? shortenAddress(props.profile.address);
@@ -55,7 +58,6 @@ const face = "size-14 md:row-span-2 md:size-20";
 const headerAddress = "max-md:col-span-3 md:self-start";
 
 function ProfileHeader(props: { profile: Profile }) {
-  const explorer = () => addressOnExplorer("monad", props.profile.address);
   return (
     <header class={headerBox}>
       <Avatar
@@ -74,18 +76,7 @@ function ProfileHeader(props: { profile: Profile }) {
           {(name) => <>{name()}</>}
         </Show>
       </h1>
-      <Button
-        href={explorer().href}
-        variant="outline"
-        size="sm"
-        aria-label={`${explorer().name} (opens in a new tab)`}
-        {...{ target: "_blank", rel: "noreferrer" }}
-        // On a phone the icon alone, so a short address beside it fits.
-        class="max-md:w-8 max-md:px-0 md:self-end"
-      >
-        <span class="max-md:sr-only">{explorer().name}</span>
-        <ExternalLink aria-hidden="true" class="size-3.5" />
-      </Button>
+      <Viewers address={props.profile.address} />
       <Address
         value={props.profile.address}
         full
@@ -93,6 +84,42 @@ function ProfileHeader(props: { profile: Profile }) {
         class={cn(headerAddress, "justify-self-start text-text-muted max-md:text-xs")}
       />
     </header>
+  );
+}
+
+/** What the wallet holds and does elsewhere is a click away, on sites that show it for every network. */
+function Viewers(props: { address: string }) {
+  return (
+    <Menu>
+      <MenuTrigger
+        variant="outline"
+        size="sm"
+        // On a phone the icon alone, so a short address beside it fits.
+        class="max-md:w-8 max-md:px-0 md:self-end"
+      >
+        <span class="max-md:sr-only">View on</span>
+        <ExternalLink aria-hidden="true" class="size-3.5 md:hidden" />
+        <ChevronDown aria-hidden="true" class="size-3.5 max-md:hidden" />
+      </MenuTrigger>
+      <MenuContent align="end" class="min-w-60">
+        <For each={walletViewers(props.address)}>
+          {(viewer) => (
+            <MenuItem
+              value={viewer.name}
+              class="h-auto py-2 in-sheet:h-auto"
+              render={(part) => <a {...part} href={viewer.href} target="_blank" rel="noreferrer" />}
+            >
+              <span class="flex flex-1 flex-col">
+                <span class="font-medium">{viewer.name}</span>{" "}
+                <span class="text-xs text-text-muted">{viewer.shows}</span>
+              </span>
+              <span class="sr-only"> (opens in a new tab)</span>
+              <ArrowUpRight aria-hidden="true" class="size-3.5 self-start text-text-muted" />
+            </MenuItem>
+          )}
+        </For>
+      </MenuContent>
+    </Menu>
   );
 }
 

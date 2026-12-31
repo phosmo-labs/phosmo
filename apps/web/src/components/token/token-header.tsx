@@ -4,11 +4,11 @@ import Timer from "@lucide/solid/icons/timer";
 import X from "@lucide/solid/icons/x";
 import Zap from "@lucide/solid/icons/zap";
 import type { JSX } from "@solidjs/web";
-import { Match, Show, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 
-import { FounderFaces, FounderName } from "~/components/discover/founder-faces";
+import { FounderFaces } from "~/components/discover/founder-faces";
 import { TokenPicture } from "~/components/discover/token-picture";
-import { Address, copyToClipboard } from "~/components/ui/address";
+import { Address, copyToClipboard, shortenAddress } from "~/components/ui/address";
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { Lightbox } from "~/components/ui/lightbox";
@@ -18,15 +18,18 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { BrandTelegram, BrandX } from "~/lib/brand-icons";
 import { cn } from "~/lib/cn";
+import { formatCount } from "~/lib/format";
 import {
   asAuction,
   asLaunched,
   asMissed,
   auctionMinutes,
+  foundersForCard,
   type PageToken,
   type ScoredToken,
 } from "~/lib/token";
 
+import { PartyName, WalletLink } from "./party-name";
 import { ReportButton } from "./report-button";
 import { scoreLink } from "./score-section";
 import { SignalBadges } from "./signal-badges";
@@ -185,11 +188,41 @@ function Rule(props: { class?: string }) {
   );
 }
 
+/** Each face leads to its founder's page, and the name to the lead's; the Founders section has them all by name. */
 function Founders(props: { token: PageToken; class?: string }) {
+  const founders = () => foundersForCard(props.token.founders);
   return (
     <p class={cn("flex min-w-0 items-center gap-2", props.class)}>
-      <FounderFaces founders={props.token.founders} class="[--band:var(--color-bg)]" />
-      <FounderName founders={props.token.founders} class="text-sm font-medium md:text-base" />
+      <span class="relative flex shrink-0">
+        <FounderFaces founders={props.token.founders} class="[--band:var(--color-bg)]" />
+        {/* Over the faces, which let the pointer through: each link is as wide as what shows of its face. */}
+        <span class="absolute -inset-y-1.5 left-0 flex">
+          <For each={founders().slice(0, 3)} keyed={(founder) => founder.address}>
+            {(founder) => (
+              <WalletLink
+                address={founder().address}
+                decorative
+                title={founder().name ?? shortenAddress(founder().address)}
+                class="w-3.25 first:w-4.5"
+              />
+            )}
+          </For>
+        </span>
+      </span>
+      <Show when={founders()[0]}>
+        {(lead) => (
+          <>
+            <span class="sr-only">Founders: </span>
+            <PartyName party={lead()} linked class="font-medium" />
+          </>
+        )}
+      </Show>
+      <Show when={founders().length > 1}>
+        <span class="-ml-1 shrink-0 font-medium tabular-nums">
+          <span aria-hidden="true">+{formatCount(founders().length - 1)}</span>
+          <span class="sr-only"> and {formatCount(founders().length - 1)} more</span>
+        </span>
+      </Show>
     </p>
   );
 }

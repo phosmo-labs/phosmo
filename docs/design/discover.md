@@ -74,7 +74,7 @@ The card should feel like one rigid, real card, cheaply.
 - **Idle:** the outline button's edge (surface fill, a lighter top border, a faint line at the top).
 - One weight, Medium, selected or not.
 - On a phone the chip row fades at the screen edge.
-- **No "Near graduation" chip:** a token launches straight into its pool, with no bonding curve to leave. A chip for linked accounts is an open question (`open-tasks.md`, "Linked socials").
+- **No "Near graduation" chip:** a token launches straight into its pool, with no bonding curve to leave. A chip for linked accounts is an open question (`open-tasks.md`, "Linked X accounts").
 
 ### Past minimum
 

@@ -1,8 +1,6 @@
 import { For, Match, Show, Switch } from "solid-js";
 
 import { PairAmount } from "~/components/discover/token-card";
-import { Address } from "~/components/ui/address";
-import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
 import { formatFee, formatPercent } from "~/lib/format";
 import {
@@ -104,7 +102,7 @@ function FeeRecipient(props: { part: FeeShare; token: ScoredToken }) {
           {(to) => (
             <>
               <p class="flex font-medium text-text">
-                <PartyName party={to()} chain={props.token.chain} />
+                <PartyName party={to()} linked />
               </p>
               <p class="text-text-muted">Fee recipient, {role() ?? "founder"}</p>
             </>
@@ -114,13 +112,8 @@ function FeeRecipient(props: { part: FeeShare; token: ScoredToken }) {
           {(to) => (
             <>
               <p class="font-medium text-text">{to().name ?? "Team wallet"}</p>
-              <p class="text-text-muted">
-                Fee recipient,{" "}
-                <Address
-                  value={to().address}
-                  copyable={false}
-                  explorer={addressOnExplorer(props.token.chain, to().address)}
-                />
+              <p class="flex gap-1 text-text-muted">
+                Fee recipient, <PartyName party={{ address: to().address }} linked />
               </p>
             </>
           )}

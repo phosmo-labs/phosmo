@@ -6,12 +6,13 @@ import Zap from "@lucide/solid/icons/zap";
 import { For, Match, Show, Switch } from "solid-js";
 
 import { CardScore } from "~/components/discover/card-score";
-import { FounderFaces, FounderName } from "~/components/discover/founder-faces";
+import { FounderFaces } from "~/components/discover/founder-faces";
 import { PairAmount } from "~/components/discover/token-card";
 import { TokenPicture } from "~/components/discover/token-picture";
 import { frame, row } from "~/components/discover/token-table";
 import { RowTitle, TokenCell } from "~/components/portfolio/section";
 import { founderLock } from "~/components/token/locks";
+import { PartyName } from "~/components/token/party-name";
 import { shortMinutes } from "~/components/token/token-header";
 import {
   Table,
@@ -23,8 +24,9 @@ import {
 } from "~/components/ui/table";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
-import { formatPercent } from "~/lib/format";
+import { formatCount, formatPercent } from "~/lib/format";
 import type { FoundedToken } from "~/lib/profile";
+import { foundersForCard } from "~/lib/token";
 
 // The tokens a wallet founded, the latest first: how each launched or that it
 // didn't, its score and market cap, the wallet's own part of the supply with
@@ -218,11 +220,30 @@ function OtherFaces(props: FoundedProps) {
   return (
     <Show when={props.founded.others.length > 0}>
       <span class="flex shrink-0 items-center">
-        <span class="sr-only">With </span>
         <FounderFaces founders={props.founded.others} />
-        <FounderName founders={props.founded.others} class="sr-only" />
+        <span class="sr-only">
+          With <OtherNames founded={props.founded} />
+        </span>
       </span>
     </Show>
+  );
+}
+
+/** The one Discover would name first, then how many more: "mossy.eth +1". */
+function OtherNames(props: FoundedProps) {
+  const more = () => props.founded.others.length - 1;
+  return (
+    <>
+      <For each={foundersForCard(props.founded.others).slice(0, 1)}>
+        {(lead) => <PartyName party={lead} />}
+      </For>
+      <Show when={more() > 0}>
+        <span class="shrink-0 whitespace-pre tabular-nums">
+          <span aria-hidden="true"> +{formatCount(more())}</span>
+          <span class="sr-only"> and {formatCount(more())} more</span>
+        </span>
+      </Show>
+    </>
   );
 }
 
@@ -234,7 +255,9 @@ function Others(props: FoundedProps) {
     >
       <span class="flex max-w-40 items-center gap-1.5">
         <FounderFaces founders={props.founded.others} />
-        <FounderName founders={props.founded.others} class="text-[0.8125rem]" />
+        <span class="flex min-w-0 items-center text-[0.8125rem] text-text-muted">
+          <OtherNames founded={props.founded} />
+        </span>
       </span>
     </Show>
   );

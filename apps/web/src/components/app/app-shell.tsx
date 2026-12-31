@@ -8,7 +8,7 @@ import { ThemeProvider } from "./theme";
 
 // The frame around every page: the header, the page and the footer. There is
 // no bottom nav on a phone: the header carries Discover (its logo), Launch
-// and the wallet, whose menu holds Portfolio, and later Profile. The dev-only
+// and the wallet, whose menu holds Portfolio and Profile. The dev-only
 // pages under /dev bring their own toolbar, so they get none.
 
 export function AppShell(props: { children: JSX.Element }) {
