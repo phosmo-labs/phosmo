@@ -293,7 +293,7 @@ function LaunchKind(props: { token: ScoredToken }) {
 }
 
 /** An auction's length, which is four hours at most: "30m", "1h", "1h 30m". */
-function shortMinutes(minutes: number) {
+export function shortMinutes(minutes: number) {
   const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
   return [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(" ");
 }

@@ -2,6 +2,7 @@
 // ends), then a release over some days, or all at once.
 
 import { formatCount, formatDay } from "~/lib/format";
+import type { FoundedToken } from "~/lib/profile";
 import { shortestLock, type Token, type TokenFounder } from "~/lib/token";
 
 const DAY = 86_400_000;
@@ -40,6 +41,27 @@ export function lockText(token: Launch, lock: Lock, now = Date.now()): string {
 export function lockTerms(lock: Lock): string {
   const cliff = `${lock.lockDays}-day cliff`;
   return lock.releaseDays > 0 ? `${cliff}, then ${days(lock.releaseDays)} of release` : cliff;
+}
+
+/**
+ * One founder's lock in a few words, for a list of tokens: whether it holds
+ * anything back now, and until when, or that it did once.
+ */
+export function founderLock(
+  founded: Pick<FoundedToken, "state" | "since" | "lock">,
+  now = Date.now(),
+): { locked: boolean; text: string } {
+  const { state, since, lock } = founded;
+  if (lock.lockDays <= 0) return { locked: false, text: "Not locked" };
+  if (state !== "launched") {
+    return { locked: true, text: `Locks for ${days(lock.lockDays)} at launch` };
+  }
+  const from = cliffEnd({ launchedAt: since }, lock);
+  const to = from + lock.releaseDays * DAY;
+  const day = (at: number) => formatDay(new Date(at), now);
+  if (from > now) return { locked: true, text: `Locked until ${day(from)}` };
+  if (to > now) return { locked: true, text: `Unlocking until ${day(to)}` };
+  return { locked: false, text: `Was locked until ${day(to)}` };
 }
 
 /** All founders' locks, as the score reads them. */

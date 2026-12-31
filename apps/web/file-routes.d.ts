@@ -99,6 +99,12 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/token/[chain]/[address]"), Extract<"default", keyof typeof import("./src/routes/token/[chain]/[address]")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/token/[chain]/[address]"), Extract<"route", keyof typeof import("./src/routes/token/[chain]/[address]")>>>;
+    },
+    {
+      path: "/wallet/:address";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/wallet/[address]"), Extract<"default", keyof typeof import("./src/routes/wallet/[address]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/wallet/[address]"), Extract<"route", keyof typeof import("./src/routes/wallet/[address]")>>>;
     }
   ];
   export default routes;
@@ -183,6 +189,14 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/how-it-works"), Extract<"default", keyof typeof import("./src/routes/how-it-works")>>>;
       $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/wallet/:address";
+      id: "/wallet/:address";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/wallet/[address]"), Extract<"default", keyof typeof import("./src/routes/wallet/[address]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/wallet/[address]"), Extract<"route", keyof typeof import("./src/routes/wallet/[address]")>>>;
       children?: undefined;
     },
     {

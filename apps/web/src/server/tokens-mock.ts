@@ -26,6 +26,7 @@ import {
   type Holder,
   type LaunchType,
   type MissedDetails,
+  type PageToken,
   type Pair,
   pairDecimals,
   type Party,
@@ -49,6 +50,8 @@ import {
   type WalletBalances,
   type WalletBid,
 } from "~/lib/token";
+
+import { founderSeed } from "./wallets-mock";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -100,8 +103,6 @@ type MockPage = {
   /** Each founder's part of the supply. */
   shares?: number[];
   releaseDays?: number;
-  /** The issuer's launches before this one. */
-  past?: { launches: number; trading: number };
   auction?: { minutes: number; bidders: number; largest: number };
   poolShare?: number;
   /** A team wallet's part of the trading fee. */
@@ -167,7 +168,6 @@ const tokens: MockToken[] = [
       trades24h: 1_204,
       shares: [0.04, 0.025],
       releaseDays: 60,
-      past: { launches: 2, trading: 2 },
       auction: { minutes: 30, bidders: 212, largest: 0.04 },
       poolShare: 0.584,
       teamFee: 0.18,
@@ -794,7 +794,7 @@ const missed: MockMissed[] = [
 
 function toFounder(founder: MockFounder, token: string, index: number): Founder {
   return {
-    address: founder.address ?? fakeAddress(`${token} founder ${index}`),
+    address: founder.address ?? fakeAddress(founder.name ?? founderSeed(token, index)),
     name: founder.name,
     picture: founder.picture,
     lockDays: founder.lockDays,
@@ -1180,6 +1180,18 @@ const placeholderAbout = (name: string) => [
   `${name} is a mock token for building this page. Here its founders say what it is and what the trading fees pay for.`,
 ];
 
+/** What a wallet launched before this token, or up to now. A launched token trades for good. */
+function pastOf(address: string, before?: MockToken): TokenFounder["past"] {
+  const launches = tokens.filter(
+    (mock) =>
+      mock.age > (before?.age ?? 0) &&
+      mock.founders.some(
+        (founder, index) => toFounder(founder, mock.name, index).address === address,
+      ),
+  ).length;
+  return { launches, trading: launches };
+}
+
 /** A launched token's page, or nothing when no token has this id. */
 export function tokenDetails(id: string, now = Date.now()): TokenDetails | undefined {
   const mock = tokens.find((token) => idOf(token) === id.toLowerCase());
@@ -1193,7 +1205,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     role: index === 0 ? "issuer" : "co-founder",
     share: page.shares?.[index] ?? round(0.01 + 0.035 * random(), 3),
     releaseDays: founder.lockDays > 0 ? releaseDays : 0,
-    past: (index === 0 && page.past) || { launches: 0, trading: 0 },
+    past: pastOf(founder.address, mock),
   }));
   // A pool's id in the exchange is a 32-byte hash, not an address.
   const pool = fakeAddress(`${mock.name} pool`, 64);
@@ -1281,7 +1293,7 @@ export function auctionDetails(id: string, now = Date.now()): AuctionDetails | u
     share: founder.share,
     bid: units(founder.bid, mock.pair),
     releaseDays: founder.lockDays > 0 ? mock.releaseDays : 0,
-    past: { launches: 0, trading: 0 },
+    past: pastOf(toFounder(founder, mock.name, index).address),
   }));
   return {
     ...toAuction(mock, now),
@@ -1354,7 +1366,7 @@ export function missedDetails(id: string, now = Date.now()): MissedDetails | und
     refundedAt:
       founder.refunded === undefined ? undefined : new Date(now - founder.refunded).toISOString(),
     releaseDays: 0,
-    past: { launches: 0, trading: 0 },
+    past: pastOf(toFounder(founder, mock.name, index).address),
   }));
   return {
     id: idOf(mock),
@@ -1380,6 +1392,18 @@ export function missedDetails(id: string, now = Date.now()): MissedDetails | und
     contracts: { auction: fakeAddress(`${mock.name} auction`) },
   };
 }
+
+/** Every token there is, launched or not, for the pages of the wallets that founded them. */
+export function everyToken(now = Date.now()): PageToken[] {
+  return [...tokens, ...auctions, ...missed].flatMap((mock) => {
+    const id = idOf(mock);
+    return tokenDetails(id, now) ?? auctionDetails(id, now) ?? missedDetails(id, now) ?? [];
+  });
+}
+
+/** The name of someone who only trades. */
+export const traderName = (address: string) =>
+  people.find((name) => fakeAddress(name) === address.toLowerCase());
 
 const ranges = { "1h": HOUR, "24h": DAY, "7d": 7 * DAY } satisfies Record<
   Exclude<ChartRange, "all">,
