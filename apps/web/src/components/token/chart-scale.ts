@@ -1,6 +1,6 @@
 // The chart's axes: round steps for the market cap, and the times under it.
 
-export type Scale = {
+type Scale = {
   min: number;
   max: number;
   /** The lines across, lowest first. */

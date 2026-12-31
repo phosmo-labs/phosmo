@@ -29,7 +29,7 @@ import type {
   WalletOption,
 } from "./wallet-client";
 
-export type { ConnectResult, SwitchResult, WalletConnection, WalletOption };
+export type { ConnectResult, WalletConnection, WalletOption };
 
 type WalletState =
   | { status: "disconnected" }

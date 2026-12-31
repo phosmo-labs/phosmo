@@ -51,6 +51,30 @@
     // Python build scripts there read them.
     "@fontsource/commit-mono",
     "@fontsource-variable/zalando-sans",
+    // The Solid plugin loads it for `diagnostics: true` in apps/web/vite.config.ts.
+    "@solidjs/diagnostics",
+  ],
+
+  "ignoreExports": [
+    // Parts of the UI wrappers that no page needs yet, kept so that a wrapper
+    // offers what its component can do.
+    {
+      "file": "apps/web/src/components/ui/{accordion,collapsible,dialog,drawer,popover,tabs}.tsx",
+      "exports": [
+        "createAccordionController",
+        "createCollapsibleController",
+        "createDialogController",
+        "createDrawerController",
+        "createPopoverController",
+        "createTabsController",
+      ],
+    },
+    {
+      "file": "apps/web/src/components/ui/table.tsx",
+      "exports": ["TableCaption", "TableFooter"],
+    },
+    // Two test helpers that share a name: a faked click in jsdom, a real one in Chromium.
+    { "file": "apps/web/src/components/create/test-launch.tsx", "exports": ["press"] },
   ],
 
   "ignoreBinaries": [

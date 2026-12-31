@@ -37,6 +37,7 @@ The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baselin
 - `src/Document.tsx` is the HTML shell, `src/App.tsx` the root layout.
 - Server work goes in `"use server"` functions, wrapped in `query()` for reads and `formAction()` for form writes (both `@solidjs/router`); other mutations use `action()` from `solid-js` (see the `solid-2.0` skill). A module that must never reach the browser starts with `import "server-only"`, so the build fails if client code imports it.
 - A server function that changes data checks who is signed in itself, from the session: anyone can call it directly, so hiding the form or the button is only cosmetic.
+- A page loads only what `src/server/security-headers.ts` allows, today our own origin and `data:` pictures, and no other site can frame it. Code that needs another origin (an RPC endpoint, the pictures' host) adds it there; the browser console names what was blocked.
 - Declare every environment variable in `env.ts`: `server` keys are validated when the server boots, `VITE_` `client` keys are baked into the bundle at build time and are public.
 - `file-routes.d.ts` and `solid-env.d.ts` are generated on every dev run and build: commit them, edit neither.
 - UI: read the `phosmo-ui` skill before building or styling a component or page, and the `ui-sdk` skill for component behaviour. Wrappers live in `src/components/ui/`, tokens and theme in `src/styles/`, the dev-only workbench at `/dev/ui`.

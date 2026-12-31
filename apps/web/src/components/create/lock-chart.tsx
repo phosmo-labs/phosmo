@@ -93,7 +93,7 @@ function LockLine(props: { lock: DraftLock; x: (day: number) => number }) {
 /** Where the line stands on a day, in percent from the top. */
 const heightAt = (lock: DraftLock, day: number) => pct((1 - lockedAt(lock, day)) * 100);
 
-export type LockChartProps = {
+type LockChartProps = {
   lock: DraftLock;
   /** How many tokens it locks, for all founders together. */
   tokens: number;
@@ -206,7 +206,7 @@ function LockDates(props: { lock: DraftLock; at: number }) {
   );
 }
 
-export type LockLane = {
+type LockLane = {
   id: string;
   /** Its name and its face, which also gives the line its colour. */
   address: string;

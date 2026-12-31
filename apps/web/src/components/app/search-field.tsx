@@ -14,7 +14,7 @@ import { paths } from "~/router";
 
 const TYPING_PAUSE = 250;
 
-export type SearchFieldProps = {
+type SearchFieldProps = {
   /** Focus it when it appears: the phone's search opens on a tap. */
   autofocus?: boolean;
   /** Escape in an empty field, like closing the phone's search; without it

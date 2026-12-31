@@ -7,7 +7,7 @@ import { pairDecimals, type Pair, TOKEN_DECIMALS, TOTAL_SUPPLY, TRADING_FEE } fr
 
 export type Side = "buy" | "sell";
 
-export type Quote = {
+type Quote = {
   /** What comes out, in base units: tokens for a buy, the pair token for a sell. */
   out: bigint;
   /** The trading fee, in the pair token's base units. */
