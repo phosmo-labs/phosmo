@@ -84,6 +84,28 @@ describe("<TradeForm /> without a wallet", () => {
     expect(row("You get")).toMatch(/^about 23\.0\d* MON$/);
   });
 
+  test("an older token with its name shows at the button, only for someone who buys", () => {
+    const older = {
+      chain: "monad",
+      address: "0x1111111111111111111111111111111111111111",
+      name: "Fern Ling",
+      shares: "name",
+      by: 3 * 24 * 60 * 60_000,
+    } as const;
+    render(() => <TradeForm token={testDetails({ older })} />);
+    expect(screen.getByText("An older token has this name")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Fern Ling" })).toHaveAttribute(
+      "href",
+      `/token/monad/${older.address}`,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Sell" }));
+    flush();
+    expect(screen.queryByText(/older token/)).not.toBeInTheDocument();
+    cleanup();
+    render(() => <TradeForm token={testDetails()} />);
+    expect(screen.queryByText(/older token/)).not.toBeInTheDocument();
+  });
+
   test("opens on the side it is given", () => {
     render(() => <TradeForm token={testDetails()} side="sell" />);
     expect(screen.getByRole("radio", { name: "Sell" })).toBeChecked();

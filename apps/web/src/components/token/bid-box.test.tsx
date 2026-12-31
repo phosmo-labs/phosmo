@@ -61,6 +61,25 @@ describe("the bid form without a wallet", () => {
     expect(container).toHaveTextContent("A bid can't be withdrawn.");
   });
 
+  test("an older token with its ticker shows at the button", () => {
+    const older = {
+      chain: "monad",
+      address: "0x1111111111111111111111111111111111111111",
+      name: "Low Tide",
+      shares: "ticker",
+      by: 5 * 60 * 60_000,
+    } as const;
+    const { container } = render(() => <BidBox token={testAuctionDetails({ older })} />);
+    flush();
+    expect(container).toHaveTextContent(
+      "An older token has this tickerDid you mean Low Tide? It's 5 hours older.",
+    );
+    cleanup();
+    expect(render(() => <BidBox token={testAuctionDetails()} />).container).not.toHaveTextContent(
+      "older token",
+    );
+  });
+
   test("a highest price is optional, and has to be above the price now", async () => {
     render(() => <BidBox token={testAuctionDetails()} />);
     type(amountField(), "25");

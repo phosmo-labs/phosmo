@@ -165,22 +165,32 @@ describe("listTokens", () => {
 });
 
 describe("names taken before", () => {
-  const shared = (name: string) => {
-    const id = list().tokens.find((token) => token.name === name)?.id ?? "";
-    return tokenDetails(id, NOW)?.sharedNames;
-  };
+  const older = (name: string) =>
+    tokenDetails(list().tokens.find((token) => token.name === name)?.id ?? "", NOW)?.older;
 
   test("between them the tokens show every case", () => {
-    expect(shared("Mustard")).toEqual([]);
-    expect(shared("Fernling")).toMatchObject([{ by: "name", older: 0, total: 3 }]);
-    expect(shared("FERNLING")).toMatchObject([{ by: "both", older: 1 }]);
-    expect(shared("Fern Ling")).toMatchObject([{ by: "name", older: 2 }]);
-    expect(shared("Hoot")).toMatchObject([{ by: "both", older: 0, total: 2 }]);
-    expect(shared("Comet Pals")).toMatchObject([{ by: "ticker", older: 1 }]);
-    expect(shared("Glow Worm")).toMatchObject([
-      { by: "name", older: 1 },
-      { by: "ticker", older: 2 },
-    ]);
+    for (const first of ["Mustard", "Fernling", "Hoot", "Comet"]) {
+      expect(older(first)).toBeUndefined();
+    }
+    expect(older("FERNLING")).toMatchObject({ name: "Fernling", shares: "both" });
+    expect(older("Fern Ling")).toMatchObject({ name: "Fernling", shares: "name" });
+    expect(older("H00t")).toMatchObject({ name: "Hoot", shares: "both" });
+    expect(older("Comet Pals")).toMatchObject({ name: "Comet", shares: "ticker" });
+    expect(older("Glow Worm")).toMatchObject({ name: "Glowworm", shares: "name" });
+  });
+
+  test("a search says so on its tokens; the lists without one don't", () => {
+    const marked = (q: string) =>
+      list({ q })
+        .tokens.filter((token) => token.older)
+        .map((token) => token.name);
+    expect(marked("fern")).toEqual(["Fern Ling", "FERNLING"]);
+    expect(marked("")).toEqual([]);
+  });
+
+  test("a token is as old as its contract: from the start of its auction", () => {
+    // Fernling's ran for 30 minutes before it launched 6d 2h ago; Fern Ling launched 5h 30m ago.
+    expect(older("Fern Ling")?.by).toBe((6 * 24 + 2 + 0.5 - 5.5) * 3_600_000);
   });
 
   test("Create counts by the same rule, and a token in its auction has its name too", () => {

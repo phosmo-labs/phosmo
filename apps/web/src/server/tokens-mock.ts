@@ -6,7 +6,7 @@
 // says how to open each state.
 
 import "server-only";
-import { type NamedToken, nameKeys, sameName, type SharedName, sharedNames } from "~/lib/same-name";
+import { type NamedToken, nameKeys, type OlderToken, olderToken, sameName } from "~/lib/same-name";
 import { auctionBonus, scoreFactors, scoreFrom, supportPoints } from "~/lib/score-factors";
 import {
   type Activity,
@@ -432,10 +432,9 @@ const tokens: MockToken[] = [
     founders: [{ lockDays: 30 }],
     page: { shares: [0.04], releaseDays: 60 },
   },
-  // Names and tickers taken before, in every way the token page tells apart:
-  // Fernling's name twice more, once with its ticker; Hoot's with zeros for
-  // its o's; a ticker that is older than Comet Pals; and Glow Worm, whose name
-  // one older token has and whose ticker two others have.
+  // Names and tickers that were taken before: Fernling's name twice more, once
+  // with its ticker; Hoot's with zeros for its o's; Comet, whose ticker Comet
+  // Pals has too; and Glow Worm, with the name of one and the ticker of another.
   {
     name: "FERNLING",
     ticker: "FERN",
@@ -879,7 +878,12 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
         matchesSearch(token, filter.q),
     )
     .sort(order);
-  return { tokens: matches.slice(0, limit), total: matches.length };
+  const page = matches.slice(0, limit);
+  return {
+    // Only a search looks for older tokens of the same name: the list without one shows none.
+    tokens: filter.q ? page.map((token) => ({ ...token, older: olderThan(token.id, now) })) : page,
+    total: matches.length,
+  };
 }
 
 /**
@@ -903,11 +907,11 @@ function namedTokens(now: number): NamedToken[] {
   ];
 }
 
-/** What a token's name and ticker share with others, for its page; nothing when both are its own. */
-function sharedOf(id: string, now: number): SharedName[] {
+/** The older token with this one's name or ticker, or nothing when both were free. */
+function olderThan(id: string, now: number): OlderToken | undefined {
   const all = namedTokens(now);
   const token = all.find((named) => named.id === id);
-  return token ? sharedNames(token, all) : [];
+  return token && olderToken(token, all);
 }
 
 /** Tokens a new one with this name would share it with. */
@@ -1130,7 +1134,7 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     trades24h: page.trades24h ?? Math.max(3, Math.round(mock.volume24h / (30 + 20 * random()))),
     liquidity: units(page.liquidity ?? Math.round(mock.marketCap * (0.35 + 0.1 * random()))),
     auction: toPastAuction(mock),
-    sharedNames: sharedOf(token.id, now),
+    older: olderThan(token.id, now),
     factors: toFactors(mock.points),
     bonus: toBonus(mock),
     feeSplit: toFeeSplit(
@@ -1212,7 +1216,7 @@ export function auctionDetails(id: string, now = Date.now()): AuctionDetails | u
     ...toAuction(mock, now),
     state: "auction",
     launch: "auction",
-    sharedNames: sharedOf(idOf(mock), now),
+    older: olderThan(idOf(mock), now),
     lpSupport: mock.points[2] > 0,
     founders,
     raised: units(mock.raised, mock.pair),

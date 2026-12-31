@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { nameKeys, type NamedToken, sameName, sharedNames } from "./same-name";
+import { nameKeys, type NamedToken, olderToken, sameName } from "./same-name";
 
 describe("sameName", () => {
   test.each([
@@ -53,11 +53,11 @@ describe("sameName", () => {
   });
 });
 
-describe("sharedNames", () => {
+describe("olderToken", () => {
   let made = 0;
-  /** Each one younger than the one before it. */
+  /** Each one a second younger than the one before it. */
   const token = (name: string, ticker: string): NamedToken => {
-    made += 1;
+    made += 1_000;
     return {
       id: `monad-${name}-${ticker}`,
       chain: "monad",
@@ -67,71 +67,42 @@ describe("sharedNames", () => {
       createdAt: made,
     };
   };
-  const at = ({ chain, address }: NamedToken) => expect.objectContaining({ chain, address });
 
-  test("a name and ticker of its own says nothing", () => {
+  test("a name and ticker of its own has none", () => {
     const all = [token("Fernling", "FERN"), token("Hoot", "HOOT")];
-    expect(sharedNames(all[0], all)).toEqual([]);
+    expect(olderToken(all[1], all)).toBeUndefined();
   });
 
-  test("the oldest, one in the middle and the latest, in whatever order they come", () => {
+  test("the oldest is never told of the later ones; each of those leads to the oldest", () => {
     const [first, second, third] = [
       token("Fernling", "FERN"),
       token("FERNLING", "LING"),
-      token("Fern Ling", "MOSS"),
+      token("Fern Ling", "LING"),
     ];
     const all = [third, first, second];
-    const fact = { by: "name", total: 3, oldest: at(first) };
-    expect(sharedNames(first, all)).toEqual([{ ...fact, older: 0 }]);
-    expect(sharedNames(second, all)).toEqual([{ ...fact, older: 1 }]);
-    expect(sharedNames(third, all)).toEqual([{ ...fact, older: 2 }]);
+    expect(olderToken(first, all)).toBeUndefined();
+    const older = { chain: "monad", address: first.address, name: "Fernling", shares: "name" };
+    expect(olderToken(second, all)).toEqual({ ...older, by: 1_000 });
+    // Not to the second, whose ticker it has too: that may be a copy itself.
+    expect(olderToken(third, all)).toEqual({ ...older, by: 2_000 });
   });
 
-  test("a ticker counts apart from the name", () => {
-    const all = [token("Comet", "CMET"), token("Comet Pals", "CMET")];
-    expect(sharedNames(all[0], all)).toMatchObject([{ by: "ticker", older: 0, total: 2 }]);
-    expect(sharedNames(all[1], all)).toMatchObject([{ by: "ticker", older: 1, total: 2 }]);
+  test("says whether they share the name, the ticker or both", () => {
+    const all = [token("Comet", "CMET"), token("Comet Pals", "CMET"), token("comet", "C0MET")];
+    expect(olderToken(all[1], all)).toMatchObject({ name: "Comet", shares: "ticker" });
+    expect(olderToken(all[2], all)).toMatchObject({ name: "Comet", shares: "name" });
+    const hoots = [token("Hoot", "HOOT"), token("H00t", "HOOT")];
+    expect(olderToken(hoots[1], hoots)).toMatchObject({ name: "Hoot", shares: "both" });
   });
 
   test("a name is never compared with a ticker", () => {
     const all = [token("Hoot", "OWL"), token("Owl", "HOOT")];
-    expect(sharedNames(all[1], all)).toEqual([]);
+    expect(olderToken(all[1], all)).toBeUndefined();
   });
 
-  test("the same tokens share both: one fact", () => {
-    const all = [token("Hoot", "HOOT"), token("H00t", "HOOT")];
-    expect(sharedNames(all[0], all)).toMatchObject([{ by: "both", older: 0, total: 2 }]);
-    expect(sharedNames(all[1], all)).toMatchObject([{ by: "both", older: 1, total: 2 }]);
-  });
-
-  test("the ticker adds nothing when the name already speaks of its tokens", () => {
-    const all = [token("Fernling", "FERN"), token("Fern Ling", "LING"), token("FERNLING", "FERN")];
-    expect(sharedNames(all[0], all)).toMatchObject([{ by: "name", older: 0, total: 3 }]);
-    expect(sharedNames(all[2], all)).toMatchObject([{ by: "name", older: 2, total: 3 }]);
-  });
-
-  test("other tokens have the ticker: two facts, the one about older tokens first", () => {
-    const [comet, glow, copy, late] = [
-      token("Comet", "CMET"),
-      token("Glowworm", "GLOW"),
-      token("Glow Worm", "CMET"),
-      token("Glowworm", "WORM"),
-    ];
-    expect(sharedNames(copy, [comet, glow, copy, late])).toMatchObject([
-      { by: "name", older: 1, oldest: at(glow) },
-      { by: "ticker", older: 1, oldest: at(comet) },
-    ]);
-    // The oldest of its name, with an older token on its ticker.
-    expect(sharedNames(copy, [comet, copy, late])).toMatchObject([
-      { by: "ticker", older: 1 },
-      { by: "name", older: 0, total: 2 },
-    ]);
-  });
-
-  test("two from the same moment have an order, the same for both", () => {
-    const [a, b] = [token("Hoot", "HOOT"), { ...token("hoot", "OWL"), createdAt: made }];
-    const twin = { ...a, id: "monad-0", createdAt: b.createdAt };
-    const older = [twin, b].map((one) => sharedNames(one, [b, twin])[0].older);
-    expect(new Set(older)).toEqual(new Set([0, 1]));
+  test("of two from the same moment, exactly one is the older", () => {
+    const [a, b] = [token("Hoot", "HOOT"), token("hoot", "OWL")];
+    const twins = [a, { ...b, createdAt: a.createdAt }];
+    expect(twins.filter((twin) => olderToken(twin, twins))).toHaveLength(1);
   });
 });

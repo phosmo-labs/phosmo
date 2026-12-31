@@ -1,6 +1,7 @@
 import Users from "@lucide/solid/icons/users";
 import { For, Show } from "solid-js";
 
+import { OlderTokenIcon } from "~/components/app/older-token";
 import { Sign, type SignKey, signs } from "~/components/app/sign";
 import { PriceChange } from "~/components/ui/price";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -223,16 +224,19 @@ export function TokenCard(props: TokenCardProps) {
           <TokenPicture token={props.token} />
           <div class="flex min-w-0 flex-1 flex-col justify-between pt-px pb-0.5">
             <div class="flex items-start justify-between gap-3 pr-2">
-              <h3 class="min-w-0">
-                <TokenLink token={props.token} class={cn(cardLink, "flex flex-col gap-px")}>
-                  <span class="truncate text-lg leading-5.25 font-semibold">
-                    {props.token.name}
-                  </span>
-                  <span class="truncate text-sm leading-4 text-text-muted">
-                    ${props.token.ticker}
-                  </span>
-                </TokenLink>
-              </h3>
+              <div class="flex min-w-0 gap-1.5">
+                <h3 class="min-w-0">
+                  <TokenLink token={props.token} class={cn(cardLink, "flex flex-col gap-px")}>
+                    <span class="truncate text-lg leading-5.25 font-semibold">
+                      {props.token.name}
+                    </span>
+                    <span class="truncate text-sm leading-4 text-text-muted">
+                      ${props.token.ticker}
+                    </span>
+                  </TokenLink>
+                </h3>
+                <OlderTokenIcon older={props.token.older} class="h-5.25 items-center self-start" />
+              </div>
               <CardScore
                 score={props.token.score}
                 class="gap-1.5 pt-0.75 text-[0.875rem] leading-4.5 font-semibold"

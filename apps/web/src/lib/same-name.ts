@@ -8,7 +8,7 @@
 import type { Token } from "~/lib/token";
 
 /** What a name or ticker is compared by. Two are the same when either key is. */
-export type NameKeys = {
+type NameKeys = {
   /** Its letters and digits alone, in one case and one alphabet: "Fern-Ling" is "fernling". */
   spelled: string;
   /**
@@ -79,49 +79,32 @@ export type NamedToken = Pick<Token, "id" | "chain" | "address" | "name" | "tick
   createdAt: number;
 };
 
-/** That a token isn't the only one with its name or ticker. */
-export type SharedName = {
-  /** What they share; "both" when the same tokens share the name and the ticker. */
-  by: "name" | "ticker" | "both";
-  /** How many older tokens have it too; 0 makes this one the oldest. */
-  older: number;
-  /** Every token that has it, this one included. */
-  total: number;
-  /** The oldest of them. */
-  oldest: Pick<NamedToken, "chain" | "address">;
+/** The older token someone may mean instead, when a token's name or ticker was taken before. */
+export type OlderToken = Pick<NamedToken, "chain" | "address" | "name"> & {
+  /** What the two share. */
+  shares: "name" | "ticker" | "both";
+  /** How much older it is, in ms. */
+  by: number;
 };
 
 /** Oldest first; the id decides between two of the same moment. */
-export const byAge = (a: NamedToken, b: NamedToken) =>
+const byAge = (a: NamedToken, b: NamedToken) =>
   a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** What a token's name or ticker says, with the tokens it speaks of. */
-function sharedBy(by: "name" | "ticker", token: NamedToken, all: NamedToken[]) {
-  const sharing = all
-    .filter((other) => other.id === token.id || sameName(other[by], token[by]))
-    .sort(byAge);
-  if (sharing.length < 2) return undefined;
-  const older = sharing.findIndex((other) => other.id === token.id);
-  const fact: SharedName = { by, older, total: sharing.length, oldest: sharing[0] };
-  // An older one matters more than a newer one, so those are left out if there is any.
-  const others = older > 0 ? sharing.slice(0, older) : sharing.slice(1);
-  return { fact, others: new Set(others.map((other) => other.id)) };
-}
-
 /**
- * What a token shares with others out of `all`, itself among them: nothing
- * for one whose name and ticker are its own, and two facts at most. The
- * ticker has one of its own only for tokens the name doesn't already speak
- * of. A fact about older tokens comes first.
+ * The oldest token out of `all` with this one's name or, when the name is
+ * new, with its ticker. Nothing for the oldest itself: nobody picks who copies
+ * them, so it stays unmarked and is never told of the later ones. It is always
+ * the oldest of several, since any other may be a copy too.
  */
-export function sharedNames(token: NamedToken, all: NamedToken[]): SharedName[] {
-  const name = sharedBy("name", token, all);
-  const ticker = sharedBy("ticker", token, all);
-  if (!name || !ticker) return [name, ticker].flatMap((shared) => shared?.fact ?? []);
-  const alike = name.fact.older > 0 === ticker.fact.older > 0;
-  if (alike && [...ticker.others].every((id) => name.others.has(id))) {
-    const same = ticker.others.size === name.others.size;
-    return [same ? { ...name.fact, by: "both" } : name.fact];
-  }
-  return [name.fact, ticker.fact].sort((a, b) => Number(b.older > 0) - Number(a.older > 0));
+export function olderToken(token: NamedToken, all: NamedToken[]): OlderToken | undefined {
+  const before = all.filter((other) => byAge(other, token) < 0).sort(byAge);
+  const shared = (key: "name" | "ticker") => (other: NamedToken) =>
+    sameName(other[key], token[key]);
+  const named = before.find(shared("name"));
+  const older = named ?? before.find(shared("ticker"));
+  if (!older) return undefined;
+  const { chain, address, name } = older;
+  const shares = !named ? "ticker" : shared("ticker")(named) ? "both" : "name";
+  return { chain, address, name, shares, by: token.createdAt - older.createdAt };
 }

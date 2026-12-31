@@ -1,12 +1,28 @@
 # Tokens with the same name
 
-**Status:** the rules are built on mock data, 31 December 2026; the texts on the token page and in search follow. The indexer takes the rules over.
+**Status:** built on mock data, 31 December 2026. The indexer takes the rules over.
 
-Anyone can launch a token with a name that is taken. That is allowed, and the app says so as a plain fact: which tokens share a name or a ticker, and which is the oldest. It judges nothing. Whether a token poses as another one is a separate question ("Warning on copies" in [open-tasks.md](../open-tasks.md)), and neither changes the score.
+Anyone can launch a token with a name that is taken. That is allowed, and the app says so on the later token, as a plain fact: an older one has this name or ticker. It judges nothing. Whether a token poses as another one is a separate question ("Warning on copies" in [open-tasks.md](../open-tasks.md)), and neither changes the score.
+
+## Where it shows
+
+Only on a later token, in the two places where someone picks the wrong one:
+
+- **In a search**, a grey triangle after the name, with a tip: "An older token has this name", "this ticker" or "this name and ticker". Not while browsing, where nobody looked for a name and the cards are full.
+- **At the button that buys or bids**, a grey box with the same words and "Did you mean Fernling? It's 3 days older.", with a link. Not on the Sell side: someone who sells has the token they mean.
+
+What it leaves out, and why:
+
+- **The oldest token has no mark, no count and no link.** A link from there would send people from the likely original to its copies, and "the oldest of 3" would read as an approval, although anyone can grab a known name early.
+- **The link goes to the oldest token**, never to one in between, which may be a copy itself. If one token is the oldest with this name and another with this ticker, the name decides.
+- **Nothing in the header.** A line under the name was tried: it took room on every such page, and said it far from where it matters.
+- **Grey, not amber or red.** A later token can be an honest one, so this must not look like a warning. "Warning on copies" can take the same two places with a stronger look.
+
+Create says it before the launch: how many tokens have the name already.
 
 ## When two names are the same
 
-`nameKeys` in `apps/web/src/lib/same-name.ts` is the one place for the rule. The token page, search and Create all use it. It turns a name into two keys, and two names are the same when either key is equal. Tickers go through the same function, but a name is only ever compared with names and a ticker with tickers.
+`nameKeys` in `apps/web/src/lib/same-name.ts` is the one place for the rule. The hint, search and Create all use it, and a search finds every spelling of a name. It turns a name into two keys, and two names are the same when either key is equal. Tickers go through the same function, but a name is only ever compared with names and a ticker with tickers.
 
 **`spelled`**, what the name says:
 
@@ -37,10 +53,10 @@ These are for "Warning on copies", which may be less than certain. The table of 
 
 ## Which tokens count, and which is older
 
-- Launched tokens and tokens in their auction. One that missed its minimum raise never launched, so its name is free again, and its page says nothing.
+- Launched tokens and tokens in their auction. One that missed its minimum raise never launched, so its name is free again.
 - A token is as old as its contract: made at an instant launch, or when the auction begins. Going by the launch would let someone copy a name during its auction, launch at once and be the older one. The indexer breaks ties by the order in the block.
 - Every chain counts by itself once there is a second one.
 
 ## For the indexer
 
-Store both keys for the name and for the ticker, each with an index, and the time the contract was made. A token's sharers are the ones where either key is equal. Being the same doesn't carry over from one pair to the next (FernIing, Fernling, FERNLING), so count for each token rather than giving tokens a group. The keys change with the rule: after a change to `nameKeys`, compute them again for every token.
+Store both keys for the name and for the ticker, each with an index, and the time the contract was made. A token's older one is the oldest where either key of the name is equal, else of the ticker (`olderToken` in the same file). It never changes once a token exists, unless the older one misses its minimum raise. Being the same doesn't carry over from one pair to the next (FernIing, Fernling, FERNLING), so look it up for each token rather than giving tokens a group. The keys change with the rule: after a change to `nameKeys`, compute them again for every token.
