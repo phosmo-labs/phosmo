@@ -54,6 +54,7 @@ const fallowPolicy = `## Phosmo policy
 - Findings are notes, not a gate. Don't fix them unless the user asks, or the finding is in code this change wrote and the fix is small and clearly in scope. Never run \`fallow fix\` without the user's go-ahead.
 - Before a PR, run \`vp run fallow:report\` and add its summary to the PR description (see "Fallow" in \`AGENTS.md\`).
 - Setup is done: don't offer or run \`fallow init\`, \`fallow setup\`, hooks, Impact, telemetry or Fallow Cloud.
+- Type-aware analysis isn't set up: skip \`--type-aware\` and the commands that need it, and don't install \`fallow-type-aware\`. For who uses a symbol, run \`fallow dead-code --trace <file>:<export>\`.
 - A false positive gets a config entry with a reason in \`.fallowrc.jsonc\`, or an inline \`// fallow-ignore-next-line <type> -- <reason>\`. Suggest it; don't silence findings to make the report shorter.
 
 `;
