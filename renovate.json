@@ -134,6 +134,11 @@
       "automerge": false
     },
     {
+      "description": "Only the font build scripts in apps/web/src/styles/fonts read these, and version 6 breaks them: Zalando Sans loses its glyph names, so phosmo-sans.py crashes; Commit Mono loses its OpenType features, so commit-mono.py writes a font without the alternates and letter fitting, with no error",
+      "matchPackageNames": ["@fontsource-variable/zalando-sans", "@fontsource/commit-mono"],
+      "allowedVersions": "<6"
+    },
+    {
       "description": "The Node range a consumer needs is a decision, not an update",
       "matchDepTypes": ["engines"],
       "enabled": false

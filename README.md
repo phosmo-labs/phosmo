@@ -92,8 +92,8 @@ Agents look up HTML, CSS and browser-API patterns with Google's [Modern Web Guid
 
 - **When:** `vp run fallow:report` before opening a PR. It prints the findings this branch introduced, for the PR description, and writes the full report, including the whole repo's backlog, to `.fallow/report.md` (git-ignored). It exits 0 whatever it finds, and `vp run ready` doesn't run it.
 - **Findings are notes.** Fix one when it belongs to the change; the rest stay listed in the PR, for whoever picks them up.
-- **Config:** `.fallowrc.jsonc`. It declares the entry points fallow can't see (the Solid plugin's generated entries and the file routes) and the exclusions, each with its reason. In the branch section, fallow flags every new exclusion as `weakened-tests`, so reviewers see them.
-- **Running it by hand:** `vp exec fallow` (everything), `vp exec fallow dead-code`, `vp exec fallow dupes`, `vp exec fallow health`. Agents use the synced `fallow` skill.
+- **Config:** `.fallowrc.jsonc`. It declares the entry points fallow can't see (the Solid plugin's generated entries and the file routes) and the exclusions, each with its reason. In the branch section, fallow flags every new exclusion as `weakened-test`, so reviewers see them.
+- **Running it by hand:** `vp exec fallow` (everything), `vp exec fallow dead-code`, `vp exec fallow architecture`, `vp exec fallow duplication`, `vp exec fallow health`. Agents use the synced `fallow` skill.
 - **Upgrading:** Renovate opens the update weekly, though fallow releases several times a week. After merging it, run `vp run skills:sync` and commit the result.
 - **Telemetry** is off unless you turn it on. The CLI's daily release check is turned off in the report script; for manual runs, set `FALLOW_UPDATE_CHECK=off` in your shell profile if you want it off too.
 

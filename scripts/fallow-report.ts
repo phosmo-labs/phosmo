@@ -19,30 +19,23 @@ const git = (...args: string[]) => {
   return result.stdout.toString().trim();
 };
 
-// Exit 0 means no findings and 1 means findings: both are a finished analysis.
-// Anything higher is a config, setup or runtime error, and null means a signal
-// killed fallow before it finished.
+// --report-only turns fallow's own gates off, so findings exit 0. Anything else is
+// a config, setup or runtime error, and null means a signal killed fallow before
+// it finished.
 const run = (...args: string[]) => {
-  const result = Bun.spawnSync([fallow, ...args, "--format", "markdown", "--quiet"], {
-    cwd: root,
-    env,
-    stderr: "inherit",
-  });
+  const result = Bun.spawnSync(
+    [fallow, ...args, "--report-only", "--format", "markdown", "--quiet"],
+    { cwd: root, env, stderr: "inherit" },
+  );
   if (result.exitCode === null) {
     console.error(`fallow ${args.join(" ")} was killed by signal ${result.signalCode}.`);
     process.exit(1);
   }
-  if (result.exitCode > 1) {
+  if (result.exitCode !== 0) {
     console.error(`fallow ${args.join(" ")} failed with exit code ${result.exitCode}.`);
     process.exit(result.exitCode);
   }
-  return (
-    result.stdout
-      .toString()
-      // fallow's note on which gate set exit 1; this report gates nothing.
-      .replace(/^\[X\] Exit code 1:.*$/m, "")
-      .trim()
-  );
+  return result.stdout.toString().trim();
 };
 
 const flag = process.argv.indexOf("--base");
@@ -57,7 +50,7 @@ const version = Bun.spawnSync([fallow, "--version"], { env })
   .split("\n")[0]!
   .trim();
 
-const branchSection = run("review", "--brief", "--base", base) || "Nothing to report.";
+const branchSection = run("audit", "--brief", "--base", base) || "Nothing to report.";
 const repoSection = run() || "Nothing to report.";
 
 const report = `# Fallow report

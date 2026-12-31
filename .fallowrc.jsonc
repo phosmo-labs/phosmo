@@ -1,7 +1,7 @@
 // Fallow: dead code, duplication, complexity and import cycles across the repo.
 // Findings are notes for the PR, not a gate: see "Fallow" in AGENTS.md.
 // Paths are relative to the repo root. After changing this file, check what
-// fallow sees with `vp exec fallow list --entry-points`.
+// fallow sees with `vp exec fallow project info --entry-points`.
 {
   "$schema": "./node_modules/fallow/schema.json",
 
@@ -66,7 +66,7 @@
       // The UI wrappers export their prop and variant types as public API,
       // whether or not a page imports them yet.
       "files": ["apps/web/src/components/ui/**"],
-      "rules": { "unused-types": "off" },
+      "rules": { "unused-type": "off" },
     },
     {
       // Fallow misses keyframes named in an @utility's `animation` (the
@@ -78,7 +78,7 @@
   ],
 
   // Repeated arrange/act/assert blocks keep tests readable; don't report them.
-  "duplicates": {
+  "duplication": {
     "ignore": ["**/*.test.{ts,tsx}"],
   },
 }
