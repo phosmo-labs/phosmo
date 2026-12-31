@@ -36,6 +36,10 @@ export default function TermsPage() {
           </Button>{" "}
           describes how its launch is set up, not whether the token will hold any value.
         </p>
+        <p class="text-text-muted">
+          One kind of token is left out of these lists: one with the name or ticker of a well-known
+          coin, such as Bitcoin or USDC, which it can't be. A search still finds it, with a warning.
+        </p>
       </section>
 
       <section class="flex flex-col gap-3">

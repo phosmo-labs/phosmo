@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
-import { SimilarTokenHint } from "~/components/app/similar-token";
+import { NameHint } from "~/components/app/name-hint";
 import { AmountInput } from "~/components/ui/amount-input";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -235,7 +235,7 @@ function BidForm(props: BidBoxProps & { onConnect: () => void }) {
         </Button>
       </Show>
 
-      <SimilarTokenHint similar={props.token.similar} />
+      <NameHint token={props.token} />
 
       <p class={smallPrint}>
         A bid can't be withdrawn. It buys bit by bit until launch, so you may get less if the price

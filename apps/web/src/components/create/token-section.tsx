@@ -1,7 +1,9 @@
 import Info from "@lucide/solid/icons/info";
+import TriangleAlert from "@lucide/solid/icons/triangle-exclamation-point";
 import { createSignal, Show } from "solid-js";
 
 import { SectionCard } from "~/components/token/section-card";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
@@ -100,7 +102,7 @@ export function TokenSection() {
           </p>
         )}
       </Show>
-      <SameName />
+      <NameCheck />
       <LinkFields
         links={draft.links}
         onChange={(kind, text) =>
@@ -115,34 +117,58 @@ export function TokenSection() {
   );
 }
 
-/** Other tokens already have the name. That is allowed, so it is said as a fact and blocks nothing. */
-function SameName() {
+/**
+ * What the token's page and Discover will make of the name, said before the
+ * launch (docs/design/name-checks.md). Every name is allowed, so it blocks nothing.
+ */
+function NameCheck() {
+  const form = useLaunchForm();
+  return (
+    <div role="status" class="contents">
+      <Show when={form.known()} fallback={<SameNames />}>
+        {(known) => (
+          <Alert variant="warning">
+            <TriangleAlert aria-hidden="true" />
+            <AlertTitle>
+              {known().label} has this {known().shares}
+            </AlertTitle>
+            <AlertDescription>
+              You can still launch. Your token will say that it isn't {known().label}, and Discover
+              shows it only in a search.
+            </AlertDescription>
+          </Alert>
+        )}
+      </Show>
+    </div>
+  );
+}
+
+/** Other tokens already have the name: a fact, with a way to look at them. */
+function SameNames() {
   const form = useLaunchForm();
   const several = () => form.sameNames() !== 1;
   return (
-    <div role="status" class="contents">
-      <Show when={form.sameNames() > 0}>
-        <p class="flex gap-2 rounded-lg bg-surface-2 px-3.5 py-2.5">
-          <Info aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-text-muted" />
-          <span>
-            {several()
-              ? `${formatCount(form.sameNames())} other tokens are called`
-              : "Another token is called"}{" "}
-            {form.sameNamesFor()}.{" "}
-            <Button
-              href={`${paths()}?q=${encodeURIComponent(form.sameNamesFor())}`}
-              variant="link"
-              class="inline text-[length:inherit] underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] not-unavailable:hover:decoration-accent-text"
-              // The form stays open beside it.
-              {...{ target: "_blank" }}
-            >
-              See {several() ? "them" : "it"}
-              <span class="sr-only"> (opens in a new tab)</span>
-            </Button>
-            . You can still use the name.
-          </span>
-        </p>
-      </Show>
-    </div>
+    <Show when={form.sameNames() > 0}>
+      <p class="flex gap-2 rounded-lg bg-surface-2 px-3.5 py-2.5">
+        <Info aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-text-muted" />
+        <span>
+          {several()
+            ? `${formatCount(form.sameNames())} other tokens are called`
+            : "Another token is called"}{" "}
+          {form.sameNamesFor()}.{" "}
+          <Button
+            href={`${paths()}?q=${encodeURIComponent(form.sameNamesFor())}`}
+            variant="link"
+            class="inline text-[length:inherit] underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] not-unavailable:hover:decoration-accent-text"
+            // The form stays open beside it.
+            {...{ target: "_blank" }}
+          >
+            See {several() ? "them" : "it"}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </Button>
+          . You can still use the name.
+        </span>
+      </p>
+    </Show>
   );
 }

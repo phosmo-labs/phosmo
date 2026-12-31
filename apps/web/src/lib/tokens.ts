@@ -30,7 +30,7 @@ import {
 import { walletPortfolio } from "~/server/portfolio-mock";
 import {
   auctionDetails,
-  openAuctions,
+  listedAuctions,
   listTokens,
   missedDetails,
   tokenChart,
@@ -257,7 +257,7 @@ export const getTokens = query(async (filter: TokenFilter): Promise<TokenPage> =
 /** Tokens in their auction, launching soonest first. */
 export const getOpenAuctions = query(async (): Promise<AuctionToken[]> => {
   "use server";
-  return openAuctions();
+  return listedAuctions();
 }, "open-auctions");
 
 /** The most traded tokens of the last 24 hours. */

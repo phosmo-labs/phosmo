@@ -6,6 +6,7 @@
 // says how to open each state.
 
 import "server-only";
+import { knownMatch } from "~/lib/known-tokens";
 import {
   type NamedToken,
   nameKeys,
@@ -512,6 +513,50 @@ const tokens: MockToken[] = [
     launch: "instant",
     founders: [{ lockDays: 0 }],
   },
+  // Well-known names, which Discover leaves out: one by both, one by its ticker
+  // alone. Cake Cat's ticker is a word as well as a well-known one, so it stays.
+  {
+    name: "USD Coin",
+    ticker: "USDC",
+    points: [0, 9, 0, 10],
+    marketCap: 24_800,
+    change1h: 0.031,
+    change24h: 0.264,
+    volume24h: 19_400,
+    holders: 402,
+    holders24h: 118,
+    age: 4 * HOUR + 10 * MINUTE,
+    launch: "instant",
+    founders: [{ lockDays: 0 }],
+  },
+  {
+    name: "Orange Cat",
+    ticker: "BTC",
+    points: [18, 15, 0, 10],
+    marketCap: 5_900,
+    change1h: 0.002,
+    change24h: -0.031,
+    volume24h: 900,
+    holders: 84,
+    holders24h: 5,
+    age: DAY + 19 * HOUR,
+    launch: "instant",
+    founders: [{ name: "tabby.eth", lockDays: 30 }],
+  },
+  {
+    name: "Cake Cat",
+    ticker: "CAKE",
+    points: [24, 21, 6, 10],
+    marketCap: 8_100,
+    change1h: 0.006,
+    change24h: 0.043,
+    volume24h: 1_400,
+    holders: 131,
+    holders24h: 9,
+    age: 2 * DAY + 14 * HOUR,
+    launch: "instant",
+    founders: [{ name: "biscuit.eth", lockDays: 60 }],
+  },
 ];
 
 type MockAuction = {
@@ -781,6 +826,7 @@ function toToken(mock: MockToken, now: number): Token {
     launch: mock.launch,
     lpSupport: mock.points[2] > 0,
     founders: mock.founders.map((founder, index) => toFounder(founder, mock.name, index)),
+    known: knownMatch({ ...mock, chain: "monad" }),
   };
 }
 
@@ -819,6 +865,9 @@ function nameMatches(text: string, term: string): boolean {
   );
 }
 
+/** What a search looks for, without the "$" or "@" that narrows it. Empty when nothing is searched. */
+const searched = (q: string) => q.trim().replace(/^[$@]/, "");
+
 /**
  * Whether a token matches the search: "$" looks at tickers only, anything
  * else at names, tickers and founder names. It finds every token of the same
@@ -826,7 +875,7 @@ function nameMatches(text: string, term: string): boolean {
  */
 export function matchesSearch(token: Token, q: string): boolean {
   const query = q.trim();
-  const written = query.replace(/^[$@]/, "");
+  const written = searched(q);
   const term = written.toLowerCase();
   if (!term) return true;
   const ticker = nameMatches(token.ticker, written);
@@ -872,14 +921,20 @@ const launched = {
   auction: (token) => token.launch === "auction",
 } satisfies Record<TokenFilter["launch"], (token: Token) => boolean>;
 
+/**
+ * A chip's list, or what a search finds in it. A token with a well-known one's
+ * name is only found by a search (docs/design/name-checks.md).
+ */
 export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
   const sort = sortOf(filter);
   const sign = sort.dir === "desc" ? 1 : -1;
   const order: Order = (a, b) => sign * columns[sort.key](a, b) || trending(a, b);
+  const searching = searched(filter.q) !== "";
   const matches = tokens
     .map((mock) => toToken(mock, now))
     .filter(
       (token) =>
+        (searching || !token.known) &&
         keep[filter.chip](token) &&
         launched[filter.launch](token) &&
         matchesSearch(token, filter.q),
@@ -888,7 +943,7 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
   const page = matches.slice(0, limit);
   return {
     // Only a search looks for tokens with a similar name: the list without one shows none.
-    tokens: filter.q
+    tokens: searching
       ? page.map((token) => ({ ...token, similar: similarTo(token.id, now) }))
       : page,
     total: matches.length,
@@ -933,15 +988,21 @@ export function countNamed(name: string, now = Date.now()): number {
 export function topTokens(now = Date.now(), count = 8): Token[] {
   return tokens
     .map((mock) => toToken(mock, now))
+    .filter((token) => !token.known)
     .sort((a, b) => byBigint(a.volume24h, b.volume24h))
     .slice(0, count);
 }
 
-/** Tokens in their auction, launching soonest first. */
+/** Every token in its auction, launching soonest first. */
 export function openAuctions(now = Date.now()): AuctionToken[] {
   return auctions
     .map((mock) => toAuction(mock, now))
     .sort((a, b) => a.launchesAt.localeCompare(b.launchesAt));
+}
+
+/** Those Discover shows: none with a well-known token's name. A bidder still sees theirs in the portfolio. */
+export function listedAuctions(now = Date.now()): AuctionToken[] {
+  return openAuctions(now).filter((token) => !knownMatch(token));
 }
 
 // ---------------------------------------------------------------------------
@@ -1226,6 +1287,7 @@ export function auctionDetails(id: string, now = Date.now()): AuctionDetails | u
     ...toAuction(mock, now),
     state: "auction",
     launch: "auction",
+    known: knownMatch({ ...mock, chain: "monad" }),
     similar: similarTo(idOf(mock), now),
     lpSupport: mock.points[2] > 0,
     founders,

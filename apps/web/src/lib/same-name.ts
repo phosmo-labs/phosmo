@@ -1,6 +1,6 @@
 // When two tokens have the same name or the same ticker: the one rule for it,
 // which the token page, search and Create share and the indexer takes over.
-// It is written out in docs/design/same-names.md; a change goes there too.
+// It is written out in docs/design/name-checks.md; a change goes there too.
 //
 // This only says that the names are the same. Whether one poses as the other
 // is a judgement and not made here.
@@ -41,7 +41,13 @@ const twins = new Map([
   // Greek has a second small sigma, for the end of a word.
   ["ς", "σ"],
   ["0", "o"],
+  // Signs that stand for a letter in a coin's name: USD₮, ₿itcoin.
+  ["₮", "t"],
+  ["₿", "b"],
 ]);
+
+/** A dollar sign between two letters is an s, as in "U$DC". Before a name it is only a sign. */
+const DOLLAR_S = /(?<=\p{L})\$(?=\p{L})/gu;
 
 /** I, l, 1 and |, with the capital I of Greek and Cyrillic. */
 const STROKES = /[Il1|\u0399\u0406\u04c0\u04cf]/g;
@@ -56,7 +62,8 @@ const UNSEEN = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2120\u2122]/gu;
 const plain = (text: string) => text.replace(UNSEEN, "").normalize("NFKD").replace(ACCENTS, "");
 
 function fold(text: string): string {
-  const folded = Array.from(text.toLowerCase(), (letter) => twins.get(letter) ?? letter).join("");
+  const letters = text.toLowerCase().replace(DOLLAR_S, "s");
+  const folded = Array.from(letters, (letter) => twins.get(letter) ?? letter).join("");
   // A name of signs or emoji alone has nothing else to go by.
   return folded.replace(/[^\p{L}\p{M}\p{N}]/gu, "") || folded.replace(/\s/g, "");
 }

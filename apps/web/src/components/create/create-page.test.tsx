@@ -306,6 +306,24 @@ describe("a new launch", () => {
     expect(screen.getByRole("link", { name: /^See them/ })).toHaveAttribute("href", "/?q=Fernling");
     expect(name()).not.toBeInvalid();
   });
+
+  it("says what a well-known name comes to, instead of who else has it", async () => {
+    sameNames.mockResolvedValue(2);
+    await openCreate();
+    type(name(), "Orange Cat");
+    type(ticker(), "btc");
+    const title = await screen.findByText("Bitcoin has this ticker");
+    expect(title.closest("[role=status]")).toHaveTextContent(
+      "Your token will say that it isn't Bitcoin, and Discover shows it only in a search.",
+    );
+    expect(screen.queryByText(/other tokens are called/)).toBeNull();
+    expect(ticker()).not.toBeInvalid();
+
+    // A word that is also a well-known ticker is anyone's.
+    type(ticker(), "cake");
+    expect(await screen.findByText(/2 other tokens are called/)).toHaveTextContent("Orange Cat");
+    expect(screen.queryByText(/has this ticker/)).toBeNull();
+  });
 });
 
 describe("the picture", () => {

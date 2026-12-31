@@ -1,8 +1,8 @@
 import Users from "@lucide/solid/icons/users";
 import { For, Show } from "solid-js";
 
+import { NameHintIcon } from "~/components/app/name-hint";
 import { Sign, type SignKey, signs } from "~/components/app/sign";
-import { SimilarTokenIcon } from "~/components/app/similar-token";
 import { PriceChange } from "~/components/ui/price";
 import { Skeleton } from "~/components/ui/skeleton";
 import { TimeAgo } from "~/components/ui/time-ago";
@@ -235,10 +235,7 @@ export function TokenCard(props: TokenCardProps) {
                     </span>
                   </TokenLink>
                 </h3>
-                <SimilarTokenIcon
-                  similar={props.token.similar}
-                  class="h-5.25 items-center self-start"
-                />
+                <NameHintIcon token={props.token} class="h-5.25 items-center self-start" />
               </div>
               <CardScore
                 score={props.token.score}

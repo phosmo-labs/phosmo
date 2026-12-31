@@ -19,6 +19,7 @@ import {
 import {
   auctionDetails,
   countNamed,
+  listedAuctions,
   openAuctions,
   listTokens,
   matchesSearch,
@@ -33,7 +34,8 @@ import {
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
 /** Every launched one. */
-const TOKENS = 21;
+/** Those Discover lists: two more have a well-known name or ticker. */
+const TOKENS = 22;
 
 /** A page's points added up, before any cap. */
 const pointsOf = (token: ScoredToken) =>
@@ -161,6 +163,35 @@ describe("listTokens", () => {
   test("a blank search, or a bare $ or @, matches everything", () => {
     const [token] = list().tokens;
     for (const q of ["", "  ", "$", "@"]) expect(matchesSearch(token, q)).toBe(true);
+  });
+});
+
+describe("well-known names", () => {
+  test("no list on Discover has them, whatever the chip", () => {
+    for (const chip of ["trending", "new", "top", "strong", "locked"] as const) {
+      expect(list({ chip }).tokens.filter((token) => token.known)).toEqual([]);
+    }
+    expect(topTokens(NOW, 99).filter((token) => token.known)).toEqual([]);
+    expect(listedAuctions(NOW).every((token) => !auctionDetails(token.id, NOW)?.known)).toBe(true);
+    // Neither does an empty search.
+    expect(names({ q: " $ " })).not.toContain("USD Coin");
+  });
+
+  test("a search finds them, and says what they aren't", () => {
+    const [coin] = list({ q: "usdc" }).tokens;
+    expect(coin).toMatchObject({
+      name: "USD Coin",
+      known: { label: "Circle's USDC", shares: "name and ticker" },
+    });
+    expect(tokenDetails(coin.id, NOW)?.known).toEqual(coin.known);
+    expect(list({ q: "$BTC" }).tokens).toMatchObject([
+      { name: "Orange Cat", known: { label: "Bitcoin", shares: "ticker" } },
+    ]);
+  });
+
+  test("a ticker that is a word is listed like any other", () => {
+    expect(names()).toContain("Cake Cat");
+    expect(list({ q: "cake" }).tokens[0].known).toBeUndefined();
   });
 });
 

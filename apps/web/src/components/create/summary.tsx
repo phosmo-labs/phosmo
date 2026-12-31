@@ -54,6 +54,7 @@ export function Preview(props: { class?: string }) {
       lockDays: founder.lockDays,
       share: founder.tokens / Number(TOTAL_SUPPLY),
     })),
+    known: form.known(),
   });
   return (
     <div

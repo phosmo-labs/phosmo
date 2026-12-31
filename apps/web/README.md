@@ -24,14 +24,19 @@ To see those states, connect any browser wallet, on any network and with any bal
 
 Open any token from Discover's list.
 
-Some of them share a name. Search for one of these to see which get the hint at a similar name (an icon after the name, and a box under the Buy button on their page), and which don't:
+Some of them share a name, with each other or with a well-known token. Search for one of these to see which get a hint (an icon after the name, and a box under the Buy button on their page), and which don't (`docs/design/name-checks.md`):
 
-| Search   | With the hint       | Without, and why                                 |
-| -------- | ------------------- | ------------------------------------------------ |
-| Fernling | FERNLING, Fern Ling | Fernling: it came first and is the largest       |
-| Hoot     | H00t                | Hoot: the same                                   |
-| Glowworm |                     | Glowworm: Glow Worm came first, but stayed small |
-| CMET     |                     | Comet Pals: it shares only its ticker with Comet |
+| Search   | With the hint        | Without, and why                                 |
+| -------- | -------------------- | ------------------------------------------------ |
+| usdc     | USD Coin, in amber   |                                                  |
+| $btc     | Orange Cat, in amber |                                                  |
+| cake     |                      | Cake Cat: its ticker is a word anyone can use    |
+| Fernling | FERNLING, Fern Ling  | Fernling: it came first and is the largest       |
+| Hoot     | H00t                 | Hoot: the same                                   |
+| Glowworm |                      | Glowworm: Glow Worm came first, but stayed small |
+| CMET     |                      | Comet Pals: it shares only its ticker with Comet |
+
+USD Coin and Orange Cat are only found by a search: Discover's lists leave them out.
 
 ### In an auction
 

@@ -24,6 +24,9 @@ describe("sameName", () => {
     ["a 1 for an l", "Fernling", "Fern1ing"],
     ["a 1 for a capital I", "PIPE", "P1PE"],
     ["a word that starts with a capital I", "ShibaInu", "Shiba inu"],
+    ["a dollar sign for an s", "Moss Cash", "Mo$s Cash"],
+    ["a dollar sign before it", "Fernling", "$Fernling"],
+    ["a coin's own sign", "Tidbit", "Tid₿i₮"],
     ["other scripts", "きのこ", "き の こ"],
     ["emoji alone", "🐸", "🐸 "],
   ])("the same but for %s", (_what, a, b) => {

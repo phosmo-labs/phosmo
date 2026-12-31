@@ -2,7 +2,7 @@ import Clock from "@lucide/solid/icons/clock";
 import Users from "@lucide/solid/icons/users";
 import { For, Match, Repeat, Switch } from "solid-js";
 
-import { SimilarTokenIcon } from "~/components/app/similar-token";
+import { NameHintIcon } from "~/components/app/name-hint";
 import { PriceChange } from "~/components/ui/price";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
@@ -108,7 +108,7 @@ export function TokenTable(props: TokenTableProps) {
                         <TokenLink token={token()} class={cn(rowLink, "flex min-w-0")}>
                           <span class="truncate leading-4.5 font-semibold">{token().name}</span>
                         </TokenLink>
-                        <SimilarTokenIcon similar={token().similar} />
+                        <NameHintIcon token={token()} />
                       </span>
                       <span class="flex min-w-0 items-center gap-2 text-xs leading-4 text-text-muted">
                         <span class="truncate">${token().ticker}</span>
@@ -248,7 +248,7 @@ export function TokenRows(props: { tokens: Token[]; sort: TokenSort; class?: str
                       <span class="text-[0.8125rem] text-text-muted">${token().ticker}</span>
                     </TokenLink>
                   </h3>
-                  <SimilarTokenIcon similar={token().similar} />
+                  <NameHintIcon token={token()} />
                 </div>
                 <PairAmount
                   value={token().marketCap}

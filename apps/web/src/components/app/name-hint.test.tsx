@@ -5,20 +5,30 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { testToken } from "~/components/discover/test-token";
 import { TokenCard } from "~/components/discover/token-card";
 import { TokenRows, TokenTable } from "~/components/discover/token-table";
+import type { KnownMatch } from "~/lib/known-tokens";
 import type { SimilarToken } from "~/lib/same-name";
 
-import { SimilarTokenHint } from "./similar-token";
+import { NameHint } from "./name-hint";
 
 const similar: SimilarToken = {
   chain: "monad",
   address: "0x1111111111111111111111111111111111111111",
   name: "Fern Ling",
 };
+const known: KnownMatch = {
+  label: "Circle's USDC",
+  shares: "name and ticker",
+  address: "0x2222222222222222222222222222222222222222",
+};
 
-describe("<SimilarTokenHint />", () => {
+describe("<NameHint />", () => {
+  const box = (token: Parameters<typeof testToken>[0]) =>
+    render(() => <NameHint token={testToken(token)} />).container;
+
   test("says that the names are similar, and links to the other token", () => {
-    const { container } = render(() => <SimilarTokenHint similar={similar} />);
-    expect(container).toHaveTextContent("Another token has a similar nameDid you mean Fern Ling?");
+    expect(box({ similar })).toHaveTextContent(
+      "Another token has a similar nameDid you mean Fern Ling?",
+    );
     expect(screen.getByRole("link", { name: "Fern Ling" })).toHaveAttribute(
       "href",
       `/token/monad/${similar.address}`,
@@ -27,12 +37,30 @@ describe("<SimilarTokenHint />", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  test("a token without one says nothing", () => {
-    expect(render(() => <SimilarTokenHint similar={undefined} />).container).toBeEmptyDOMElement();
+  test("says which well-known token it isn't, and where the real one is", () => {
+    expect(box({ known })).toHaveTextContent(
+      "This isn't Circle's USDCIt only shares the name and ticker. The real one is",
+    );
+    expect(screen.getByRole("link").getAttribute("href")).toContain(`/address/${known.address}`);
+  });
+
+  test("a well-known one that isn't on this network has no address to show", () => {
+    const container = box({ known: { label: "Bitcoin", shares: "ticker" } });
+    expect(container).toHaveTextContent("This isn't BitcoinIt only shares the ticker.");
+    expect(container).not.toHaveTextContent("The real one");
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  test("the well-known one is said alone", () => {
+    expect(box({ known, similar })).not.toHaveTextContent("similar");
+  });
+
+  test("a token with a name of its own says nothing", () => {
+    expect(box({})).toBeEmptyDOMElement();
   });
 });
 
-describe("<SimilarTokenIcon /> by the name", () => {
+describe("<NameHintIcon /> by the name", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
@@ -72,5 +100,13 @@ describe("<SimilarTokenIcon /> by the name", () => {
     vi.advanceTimersByTime(1_000);
     flush();
     expect(screen.getByRole("tooltip")).toHaveTextContent("Another token has a similar name");
+  });
+
+  test("a well-known name is named, and in the warning's colour", () => {
+    render(() => <TokenCard token={testToken({ known, similar })} />);
+    expect(icon()).toBeNull();
+    expect(screen.getByRole("button", { name: "This isn't Circle's USDC" })).toHaveClass(
+      "text-warning-text",
+    );
   });
 });
