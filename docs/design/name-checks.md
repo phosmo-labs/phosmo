@@ -38,6 +38,8 @@ All paths are under `apps/web/src/`.
 5. `components/app/name-hint.tsx` shows them: `NameHintIcon` after the name on a card, in the table and in a phone's rows, `NameHint` in the trade box and the bid box.
 6. Create asks before there is a token: `NameCheck` in `components/create/token-section.tsx` runs `knownMatch` on what is typed, and `getSameNames` counts the tokens with that name.
 
+For users, "Names and warnings" on How it works (`routes/how-it-works.tsx`, `#names`) explains both marks. The boxes, Create's warning and the terms page link to it (`namesHref`). It says the rules openly, the "twice as large" included: a hidden one would look like a hand on the scale. It also says that a token without a mark can still be a copy, so nobody takes a missing mark for approval.
+
 The portfolio leaves nothing out: whoever holds such a token has to see it.
 
 `apps/web/README.md` lists mock tokens for every case.
@@ -153,6 +155,7 @@ The next check, which may be less than certain, can take these on ("Later" below
 - **How much larger is clearly larger:** `CLEARLY_LARGER` in `lib/same-name.ts`.
 - **When names are the same:** `nameKeys`, with a test for every new case, and the steps above. After such a change the indexer computes the keys again for every token.
 - **What Discover leaves out:** the filters named in step 4. The terms page (`routes/terms.tsx`, "Lists and scores") says it too, so it changes along.
+- **What users read about it:** "Names and warnings" on How it works. It names the rules and `CLEARLY_LARGER` in words, so every change above goes there too. Once there are reports, a scanner or a way to contest a warning, it can become a page of its own.
 - **The amber:** `warning-*` in `styles/tokens.css`, and `Alert variant="warning"`.
 - **Another check:** give the token one more field beside `known` and `similar`, and decide in `name-hint.tsx` which one shows first. There is room for one icon and one box.
 

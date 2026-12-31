@@ -1,7 +1,8 @@
 import { Meta, Title } from "@solidjs/meta";
 
+import { TextLink } from "~/components/app/info-page";
 import { Button } from "~/components/ui/button";
-import { scoreHref } from "~/lib/token";
+import { namesHref, scoreHref } from "~/lib/token";
 
 // Risk and terms: the one place for Phosmo's disclaimers, linked from the
 // footer. A draft: the text still needs legal review before launch
@@ -38,7 +39,8 @@ export default function TermsPage() {
         </p>
         <p class="text-text-muted">
           One kind of token is left out of these lists: one with the name or ticker of a well-known
-          coin, such as Bitcoin or USDC, which it can't be. A search still finds it, with a warning.
+          coin, such as Bitcoin or USDC, which it can't be. A search still finds it,{" "}
+          <TextLink href={namesHref}>with a warning</TextLink>.
         </p>
       </section>
 

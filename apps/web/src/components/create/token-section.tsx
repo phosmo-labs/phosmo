@@ -2,6 +2,7 @@ import Info from "@lucide/solid/icons/info";
 import TriangleAlert from "@lucide/solid/icons/triangle-exclamation-point";
 import { createSignal, Show } from "solid-js";
 
+import { LearnMore } from "~/components/app/name-hint";
 import { SectionCard } from "~/components/token/section-card";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -134,7 +135,7 @@ function NameCheck() {
             </AlertTitle>
             <AlertDescription>
               You can still launch. Your token will say that it isn't {known().label}, and Discover
-              shows it only in a search.
+              shows it only in a search. <LearnMore />
             </AlertDescription>
           </Alert>
         )}

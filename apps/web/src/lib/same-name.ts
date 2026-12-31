@@ -91,7 +91,7 @@ export type NamedToken = Pick<Token, "id" | "chain" | "address" | "name"> & {
 /** The token someone may mean instead of one with the same name. */
 export type SimilarToken = Pick<NamedToken, "chain" | "address" | "name">;
 
-/** How many times this one's market cap the other token needs. */
+/** How many times this one's market cap the other token needs. How it works says it in words. */
 const CLEARLY_LARGER = 2;
 
 /**

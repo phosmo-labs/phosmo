@@ -171,6 +171,9 @@ export const launchHref = "/create";
 /** The page that explains the score, which a card's score links to. */
 export const scoreHref = "/score";
 
+/** The section that explains the marks on names, which their boxes link to. */
+export const namesHref = "/how-it-works#names";
+
 // ---------------------------------------------------------------------------
 // The token page
 

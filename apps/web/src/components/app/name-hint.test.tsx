@@ -27,7 +27,7 @@ describe("<NameHint />", () => {
 
   test("says that the names are similar, and links to the other token", () => {
     expect(box({ similar })).toHaveTextContent(
-      "Another token has a similar nameDid you mean Fern Ling?",
+      "Another token has a similar nameDid you mean Fern Ling? Learn more",
     );
     expect(screen.getByRole("link", { name: "Fern Ling" })).toHaveAttribute(
       "href",
@@ -41,14 +41,26 @@ describe("<NameHint />", () => {
     expect(box({ known })).toHaveTextContent(
       "This isn't Circle's USDCIt only shares the name and ticker. The real one is",
     );
-    expect(screen.getByRole("link").getAttribute("href")).toContain(`/address/${known.address}`);
+    expect(screen.getByRole("link", { name: /Monadscan/ }).getAttribute("href")).toContain(
+      `/address/${known.address}`,
+    );
   });
 
   test("a well-known one that isn't on this network has no address to show", () => {
     const container = box({ known: { label: "Bitcoin", shares: "ticker" } });
     expect(container).toHaveTextContent("This isn't BitcoinIt only shares the ticker.");
     expect(container).not.toHaveTextContent("The real one");
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Monadscan/ })).toBeNull();
+  });
+
+  test("both lead to what they mean, beside the form they stand in", () => {
+    for (const token of [{ known }, { similar }]) {
+      box(token);
+      const link = screen.getByRole("link", { name: /^Learn more\s*\(opens in a new tab\)/ });
+      expect(link).toHaveAttribute("href", "/how-it-works#names");
+      expect(link).toHaveAttribute("target", "_blank");
+      cleanup();
+    }
   });
 
   test("the well-known one is said alone", () => {

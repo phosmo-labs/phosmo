@@ -7,7 +7,9 @@ import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { addressOnExplorer } from "~/lib/chains";
 import { cn } from "~/lib/cn";
-import type { Token } from "~/lib/token";
+import { namesHref, type Token } from "~/lib/token";
+
+import { TextLink } from "./info-page";
 
 // What a token's name may make someone believe (docs/design/name-checks.md):
 // an icon by the name in a search, and a box at the button that buys. Two
@@ -60,6 +62,22 @@ export function NameHintIcon(props: { token: Named; class?: string }) {
   );
 }
 
+/**
+ * To what the marks mean. In a new tab: it stands in forms, and what was typed
+ * there stays. In the text's own colour, so the token that was meant stands out.
+ */
+export function LearnMore() {
+  return (
+    <TextLink
+      href={namesHref}
+      newTab
+      class="text-[length:inherit] font-normal whitespace-nowrap text-inherit decoration-current/40 not-unavailable:hover:text-text not-unavailable:hover:decoration-current"
+    >
+      Learn more
+    </TextLink>
+  );
+}
+
 /** The box, with a way to the token that was meant. */
 export function NameHint(props: { token: Named }) {
   return (
@@ -85,7 +103,8 @@ export function NameHint(props: { token: Named }) {
                     .
                   </>
                 )}
-              </Show>
+              </Show>{" "}
+              <LearnMore />
             </AlertDescription>
           </Alert>
         )}
@@ -103,7 +122,7 @@ export function NameHint(props: { token: Named }) {
               >
                 {similar().name}
               </TokenLink>
-              ?
+              ? <LearnMore />
             </AlertDescription>
           </Alert>
         )}
