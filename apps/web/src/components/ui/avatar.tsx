@@ -13,6 +13,13 @@ import { cn } from "~/lib/cn";
 // the address on a disc of its hue instead, which still reads at 16 or 18px
 // and when dimmed; `look="gradient"` a gradient, calmer, with initials on top
 // when there is a name.
+//
+// Every face has a faint edge inside it (`avatar-edge`), translucent black in
+// light and white in dark: it shows where a picture comes close to what is
+// behind it (a white one on a pale card) and fades into one that already
+// stands apart, as a token picture's edge does. It is drawn on `after:`, over
+// the picture; a class may give that layer a background, as the dimmed faces
+// on the cards do, and the edge stays on top of it.
 
 export type AvatarSize = "sm" | "md" | "lg";
 
@@ -193,7 +200,7 @@ export function Avatar(props: AvatarProps) {
     <SdkAvatar
       aria-hidden={props.decorative ? "true" : undefined}
       class={cn(
-        "relative inline-flex shrink-0 overflow-hidden rounded-full bg-surface-2 select-none",
+        "relative inline-flex shrink-0 overflow-hidden rounded-full bg-surface-2 select-none after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-avatar-edge)]",
         sizes[props.size ?? "md"],
         props.class,
       )}

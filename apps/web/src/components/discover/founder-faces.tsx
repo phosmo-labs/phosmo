@@ -12,11 +12,8 @@ import { type Founder, foundersForCard } from "~/lib/token";
 // where it is needed:
 // - a gap in the paint behind it, cut into the face it covers: it parts
 //   two faces that differ from that paint (two black faces on a pale band);
-// - an edge drawn on the picture itself (`avatar-edge`), translucent black
-//   in light and white in dark: it shows where the picture comes close to
-//   the band (a white face on a pale band, two white faces overlapping) and
-//   fades into a picture that already stands apart, as a token picture's
-//   edge does.
+// - the edge Avatar draws on every picture: it shows where one comes close
+//   to the band (a white face on a pale band, two white faces overlapping).
 // Without an upload a founder shows the address's shape: one bold silhouette
 // still tells faces apart at this size and dimmed, where gradients look alike
 // and squares fall between whole pixels on a 1x screen and look lopsided.
@@ -29,7 +26,8 @@ type FounderFacesSize = "sm" | "md";
 // `picture-band`) or the card's surface. It sits on a wrapper, not on the
 // face: Safari clips a filtered face to its circle, gap and all. A
 // co-founder's face loses half its colour and takes a veil of the same
-// paint, so it recedes into it; its edge stays.
+// paint, so it recedes into it. The veil is the background of the `after:`
+// layer that Avatar draws its edge on, so the edge stays on top.
 const sizes = {
   sm: {
     list: "-space-x-1.25",
@@ -83,11 +81,7 @@ export function FounderFaces(props: FounderFacesProps) {
               look="shapes"
               size="sm"
               decorative
-              class={cn(
-                "after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-avatar-edge)]",
-                size().face,
-                i() > 0 && size().dim,
-              )}
+              class={cn(size().face, i() > 0 && size().dim)}
             />
           </span>
         )}
