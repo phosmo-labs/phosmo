@@ -97,11 +97,13 @@
      drops for what a token did at launch, a violet timer or a lime bolt for
      how it launched. None is the green, red or blue of prices, scores and
      actions; lime is as yellow as keeps it off that green. The two launches
-     are words in the token's header too, so they keep 4.5:1 there. */
-  --signal-locks: light-dark(oklch(55% 0.115 75), oklch(82% 0.14 82));
+     are words in the token's header too, so they keep 4.5:1 there. In light
+     all four keep about 4.5:1 on a card's founders band too, where they are
+     thin 12px icons on a tint. */
+  --signal-locks: light-dark(oklch(50% 0.115 75), oklch(82% 0.14 82));
   --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
-  --signal-instant: light-dark(oklch(52% 0.13 118), oklch(87% 0.18 118));
-  --signal-support: light-dark(oklch(52% 0.09 205), oklch(83% 0.115 200));
+  --signal-instant: light-dark(oklch(49% 0.13 118), oklch(87% 0.18 118));
+  --signal-support: light-dark(oklch(48% 0.09 205), oklch(83% 0.115 200));
   /* The score's two factors that have no sign on a card. Only the page that
      explains the score shows them, beside the brass and the aqua. */
   --signal-share: light-dark(oklch(54% 0.16 345), oklch(78% 0.12 345));
@@ -309,10 +311,10 @@
   /* The edge inside a token's picture: translucent, so it shows only where
      the picture is close to what's behind it (Figma "icon-edge"). */
   --color-icon-edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
-  /* The edge drawn on a founder's picture on a card: translucent, so it
-     shows where the picture comes close to the band behind it (a white face
-     on a pale band) and fades into one that already stands apart. A touch
-     stronger than a token picture's edge: the face is small. */
+  /* The edge Avatar draws inside a person's picture: translucent, so it
+     shows where the picture comes close to what's behind it (a white face on
+     a pale band) and fades into one that already stands apart. A touch
+     stronger than a token picture's edge: a face is small. */
   --color-avatar-edge: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
 
   /* A selected filter chip: solid and inverted (near white in dark, near
