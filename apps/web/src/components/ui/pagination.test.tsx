@@ -29,7 +29,7 @@ describe("the numbers", () => {
 });
 
 describe("<Pagination />", () => {
-  test("every page is a link, and the ones beside this one are Previous and Next", () => {
+  test("every page is a link, and the ones beside this one are at its ends", () => {
     render(() => <Pagination page={2} pages={5} href={href} />);
     expect(screen.getByRole("navigation", { name: "Pages" })).toBeInTheDocument();
     for (const page of [1, 2, 3, 4, 5]) {
@@ -38,8 +38,8 @@ describe("<Pagination />", () => {
         href(page),
       );
     }
-    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("href", href(1));
-    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", href(3));
+    expect(screen.getByRole("link", { name: "Previous page" })).toHaveAttribute("href", href(1));
+    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute("href", href(3));
     expect(screen.getByText("Page 2 of 5")).toBeInTheDocument();
     expect(screen.getByRole("link", { current: "page" })).toHaveAccessibleName("Page 2");
   });
@@ -47,20 +47,20 @@ describe("<Pagination />", () => {
   test("a step that leads nowhere stays, turned off, and comes back", () => {
     const [page, setPage] = createSignal(1);
     render(() => <Pagination page={page()} pages={3} href={href} />);
-    const previous = screen.getByRole("link", { name: "Previous" });
+    const previous = screen.getByRole("link", { name: "Previous page" });
     expect(previous).toHaveAttribute("aria-disabled", "true");
     expect(previous).not.toHaveAttribute("href");
     setPage(3);
     flush();
     expect(previous).toHaveAttribute("href", href(2));
-    expect(screen.getByRole("link", { name: "Next" })).not.toHaveAttribute("href");
+    expect(screen.getByRole("link", { name: "Next page" })).not.toHaveAttribute("href");
   });
 
   test("a click is passed on, for the focus", () => {
     const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
     render(() => <Pagination page={1} pages={3} href={href} onClick={onClick} />);
     fireEvent.click(screen.getByRole("link", { name: "Page 2" }));
-    fireEvent.click(screen.getByRole("link", { name: "Next" }));
+    fireEvent.click(screen.getByRole("link", { name: "Next page" }));
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 });

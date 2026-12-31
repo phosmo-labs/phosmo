@@ -17,11 +17,13 @@ import { buttonLook } from "./button";
 
 // The pages of a long list, as links: they work before the page's script runs
 // and without it, open in a new tab, and Back goes to the page before. The
-// address says which page it is; `page` only follows it. From 768px Previous
-// and Next stand around the numbers, seven places at most, so the row keeps
+// address says which page it is; `page` only follows it. From 768px a chevron
+// stands on either side of the numbers, seven places at most, so the row keeps
 // its width; a phone has the two as wide buttons with "Page 2 of 5" between
-// them. At either end the one that leads nowhere stays in its place, turned
-// off, so the others don't move.
+// them. Chevrons, since an arrow to the left leads back to the last page
+// (BackArrow), and no words, since the numbers say what the row is for and two
+// words of different widths push them off the middle. At either end the one
+// that leads nowhere stays in its place, turned off, so the others don't move.
 
 export type PaginationProps = {
   page: number;
@@ -47,12 +49,11 @@ export function Pagination(props: PaginationProps) {
         {({ items }) => (
           <>
             <PaginationItem class={stepItem}>
-              <PaginationPrevious onClick={onClick} class={step}>
-                <ChevronLeft aria-hidden="true" class="-ml-1 size-4 rtl:-scale-x-100" />
-                Previous
+              <PaginationPrevious aria-label="Previous page" onClick={onClick} class={step}>
+                <ChevronLeft aria-hidden="true" class={chevron} />
               </PaginationPrevious>
             </PaginationItem>
-            <li class="shrink-0 px-1 text-sm text-text-muted tabular-nums md:hidden">
+            <li class="shrink-0 px-1 text-base text-text-muted tabular-nums md:hidden">
               Page {props.page} of {props.pages}
             </li>
             <For each={items}>
@@ -72,9 +73,8 @@ export function Pagination(props: PaginationProps) {
               )}
             </For>
             <PaginationItem class={stepItem}>
-              <PaginationNext onClick={onClick} class={step}>
-                Next
-                <ChevronRight aria-hidden="true" class="-mr-1 size-4 rtl:-scale-x-100" />
+              <PaginationNext aria-label="Next page" onClick={onClick} class={step}>
+                <ChevronRight aria-hidden="true" class={chevron} />
               </PaginationNext>
             </PaginationItem>
           </>
@@ -85,10 +85,11 @@ export function Pagination(props: PaginationProps) {
 }
 
 const stepItem = "max-md:flex-1 md:first:mr-2 md:last:ml-2";
-const step = cn(buttonLook("outline"), "h-9 gap-1.5 text-sm max-md:h-11 max-md:w-full");
+const step = cn(buttonLook("outline"), "size-9 px-0 max-md:h-11 max-md:w-full");
+const chevron = "size-4.5 max-md:size-5 rtl:-scale-x-100";
 // The page you are on has a button's edge, and a fill past the hover's, so it
 // stays the clearest one while the pointer is on another.
 const number = cn(
   buttonLook("ghost"),
-  "h-9 min-w-9 px-2 text-sm text-text-muted tabular-nums data-current:bg-surface-active data-current:text-text data-current:edge-neutral data-current:not-unavailable:hover:bg-surface-active",
+  "h-9 min-w-9 px-2 text-text-muted tabular-nums data-current:bg-surface-active data-current:text-text data-current:edge-neutral data-current:not-unavailable:hover:bg-surface-active",
 );

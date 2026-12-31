@@ -86,7 +86,7 @@ export function Navigation() {
 
       <Demo
         title="Pagination"
-        hint="The pages of a long list, as links. Seven places at most, so the row keeps its width; a phone shows only where you are, between two wide buttons. At either end the button stays, turned off. The router marks the current page's link, so none is marked here."
+        hint="The pages of a long list, as links. Seven places at most, so the row keeps its width; a phone shows only where you are, between two wide buttons. At either end the button stays, turned off."
       >
         <div class="flex flex-col gap-4">
           <For each={[1, 6, 12]}>
