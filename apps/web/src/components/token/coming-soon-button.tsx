@@ -3,7 +3,7 @@ import { omit } from "solid-js";
 import { Button, type ButtonProps } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 
-export type ComingSoonButtonProps = ButtonProps & {
+type ComingSoonButtonProps = ButtonProps & {
   /** Why it does nothing yet, shown on hover, focus or a press. */
   tip: string;
 };

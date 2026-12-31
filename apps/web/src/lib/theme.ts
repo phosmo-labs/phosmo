@@ -6,7 +6,7 @@ import { parseCookieHeader, serializeCookie } from "@solidjs/web";
 export type Theme = "dark" | "light";
 export type ThemePreference = Theme | "system";
 
-export const THEME_COOKIE = "theme";
+const THEME_COOKIE = "theme";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /** The stored theme from a `Cookie` header, or undefined for "follow the system". */

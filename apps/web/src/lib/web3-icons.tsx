@@ -22,9 +22,9 @@ import rabbyBranded from "@web3icons/core/svgs/wallets/branded/rabby.svg.js";
 
 import { cn } from "./cn";
 
-export type Web3IconVariant = "branded" | "mono" | "background";
+type Web3IconVariant = "branded" | "mono" | "background";
 
-export type Web3IconProps<V extends Web3IconVariant = "branded"> = {
+type Web3IconProps<V extends Web3IconVariant = "branded"> = {
   /** Brand colours (default), one colour from `currentColor`, or on a tile. */
   variant?: V;
   /** What screen readers hear; without it the logo is decorative. */
