@@ -5,6 +5,7 @@ import { TokenPicture } from "~/components/discover/token-picture";
 import { formatCount, formatFee, formatPercent } from "~/lib/format";
 import { foundersTokens, type LaunchPlan } from "~/lib/launch-plan";
 import type { Picture } from "~/lib/picture";
+import { PLACEHOLDER_COLOR } from "~/lib/picture-color";
 import { PHOSMO_FEE, TRADING_FEE } from "~/lib/token";
 
 import { TermRow } from "./term-row";
@@ -29,7 +30,7 @@ export function PlanPicture(props: {
         address: "",
         ticker: props.plan.ticker,
         picture: props.picture?.src,
-        color: props.picture?.color ?? "#8a94a3",
+        color: props.picture?.color ?? PLACEHOLDER_COLOR,
       }}
       size={props.size}
       class={props.class}

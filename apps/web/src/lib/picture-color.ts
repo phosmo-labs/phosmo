@@ -11,8 +11,26 @@
 
 type Oklch = { l: number; c: number; h: number };
 
-/** The light ink: lightness 0.54 and a fifth less chroma, but at least 0.15 so a pale colour still reads, then fitted into sRGB. */
-const LIGHT_INK = { l: 0.54, chroma: 0.8, minChroma: 0.15, grey: 0.02 };
+/**
+ * The colour of a token that has neither a picture nor an address yet, on
+ * Create: a slate, so its card reads as a placeholder beside real ones.
+ */
+export const PLACEHOLDER_COLOR = "#8196b5";
+
+/**
+ * The light ink: lightness 0.54 and a fifth less chroma, but at least 0.15 so
+ * a pale colour still reads, then fitted into sRGB. A grey has no hue to
+ * strengthen and stays grey; between `grey` and `pale` the least chroma grows
+ * from one to the other, so a slate stays a slate and doesn't turn blue.
+ */
+const LIGHT_INK = { l: 0.54, chroma: 0.8, minChroma: 0.15, grey: 0.02, pale: 0.1 };
+
+function lightChroma(chroma: number): number {
+  const { grey, pale, minChroma } = LIGHT_INK;
+  if (chroma < grey) return chroma;
+  const along = Math.min(1, (chroma - grey) / (pale - grey));
+  return Math.max(chroma * LIGHT_INK.chroma, grey + along * (minChroma - grey));
+}
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toGamma = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
@@ -90,15 +108,7 @@ export function colorFromHue(hue: number): string {
 export function pictureInk(color: string): { dark: string; light: string } {
   if (!/^#[\da-f]{6}$/i.test(color)) return { dark: color, light: color };
   const source = hexToOklch(color);
-  const light = {
-    l: LIGHT_INK.l,
-    // A grey has no hue to strengthen: it stays grey.
-    c:
-      source.c < LIGHT_INK.grey
-        ? source.c
-        : Math.max(source.c * LIGHT_INK.chroma, LIGHT_INK.minChroma),
-    h: source.h,
-  };
+  const light = { l: LIGHT_INK.l, c: lightChroma(source.c), h: source.h };
   return { dark: color.toLowerCase(), light: toHex(fitted(light)) };
 }
 

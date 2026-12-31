@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { colorFromHue, colorFromPixels, pictureInk } from "./picture-color";
+import { colorFromHue, colorFromPixels, pictureInk, PLACEHOLDER_COLOR } from "./picture-color";
 
 describe("pictureInk", () => {
   test("dark keeps the picture colour; light darkens it and keeps its hue", () => {
@@ -16,6 +16,21 @@ describe("pictureInk", () => {
   test("a grey stays grey", () => {
     expect(pictureInk("#888888").light).toBe("#6f6f6f");
     expect(pictureInk("#ffffff").light).toBe("#6f6f6f");
+  });
+
+  test("a slate stays a slate: how vivid a near-grey gets grows with its own colour", () => {
+    /** From 0 for a grey: how far apart its strongest and weakest channel are. */
+    const vivid = (hex: string) => {
+      const channels = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+      return Math.max(...channels) - Math.min(...channels);
+    };
+    const inks = ["#8a94a3", PLACEHOLDER_COLOR, "#6f9be0"].map((hex) =>
+      vivid(pictureInk(hex).light),
+    );
+    expect(inks[0]).toBeLessThan(40);
+    expect(inks[1]).toBeGreaterThan(inks[0]);
+    expect(inks[1]).toBeLessThan(90);
+    expect(inks[2]).toBeGreaterThan(inks[1]);
   });
 });
 

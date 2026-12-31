@@ -19,10 +19,27 @@ export type FileInputProps = Omit<ComponentProps<typeof SdkFileInput>, "class"> 
   class?: string;
 };
 
-/** `accept`, `maxSize`, `onValueChange` and `onReject`. */
+/**
+ * `accept`, `maxSize`, `onValueChange` and `onReject`. It holds only the
+ * box; a hint goes outside it, since an iPhone opens its menu (photos,
+ * camera, files) under this element.
+ */
 export function FileInput(props: FileInputProps) {
   const rest = omit(props, "class");
-  return <SdkFileInput {...rest} class={props.class} />;
+  return (
+    <SdkFileInput
+      {...rest}
+      class={cn(
+        // WebKit opens that menu under the real input while that is on the
+        // screen, and at the tap otherwise. ui-sdk's hidden input is 1px in
+        // the corner of whatever is positioned around it, which was the page,
+        // so the menu opened at the very top until the page had scrolled.
+        // Still hidden, it now lies over the box; it takes no taps.
+        "relative [&>input]:size-full!",
+        props.class,
+      )}
+    />
+  );
 }
 
 export type FileInputDropzoneProps = Omit<

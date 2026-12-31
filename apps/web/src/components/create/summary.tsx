@@ -9,6 +9,7 @@ import { cn } from "~/lib/cn";
 import { MAX_TOKENS } from "~/lib/launch-draft";
 import { capAfter, dollars, foundersTokens, type ScoreTip } from "~/lib/launch-plan";
 import { launchesAreLive } from "~/lib/launch-service";
+import { PLACEHOLDER_COLOR } from "~/lib/picture-color";
 import { scoreFactors } from "~/lib/score-factors";
 import { TOTAL_SUPPLY, type Token } from "~/lib/token";
 
@@ -20,9 +21,6 @@ import { aboutDollars, moneyText, nameFor, shareText } from "./words";
 // What the launch comes to while it is filled in: how it will look on
 // Discover, what it costs, and its score. Beside the form on a wide screen,
 // in the bar's sheet on a narrow one.
-
-/** Between a card's metal and its band, for a token without a picture yet: its address will give it a colour. */
-const NO_COLOR = "#8a94a3";
 
 /** The token's card as Discover will show it. A picture of it: nothing in it can be pressed. */
 export function Preview(props: { class?: string }) {
@@ -36,7 +34,7 @@ export function Preview(props: { class?: string }) {
     name: plan().name || "Name",
     ticker: plan().ticker || "TICKER",
     picture: form.picture()?.src,
-    color: form.picture()?.color ?? NO_COLOR,
+    color: form.picture()?.color ?? PLACEHOLDER_COLOR,
     pair: plan().pair,
     // Over the limit there is no such launch: it stops at the most one can sell the founders.
     marketCap: capAfter(Math.min(tokens(), MAX_TOKENS), form.terms().startCap[plan().pair]),

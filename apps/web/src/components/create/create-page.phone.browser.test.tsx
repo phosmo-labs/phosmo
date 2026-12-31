@@ -44,6 +44,19 @@ test("the button and the score stay in view all the way down", async () => {
   expect(screen.getAllByRole("button", { name: "Connect wallet" })).toHaveLength(1);
 });
 
+test("an iPhone's photo menu has the picture box to open under", async () => {
+  await open(testDraft());
+  // Safari puts the menu under the real file input, hidden or not: in the
+  // page's corner it would open there.
+  const box = screen.getByRole("button", { name: /^Add picture/ });
+  const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  const place = ({ x, y, width, height }: DOMRect) => [x, y, width, height].map(Math.round);
+  expect(place(input.getBoundingClientRect())).toEqual(place(box.getBoundingClientRect()));
+  // It only marks the place: a tap lands on the box.
+  const { x, y } = centre(box);
+  expect(box.contains(document.elementFromPoint(x, y))).toBe(true);
+});
+
 test("nothing is wider than the screen, with several founders neither", async () => {
   await open(teamDraft());
   expect(document.documentElement.scrollWidth).toBe(innerWidth);

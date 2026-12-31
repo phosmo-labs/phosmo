@@ -62,75 +62,76 @@ export function PictureInput(props: PictureInputProps) {
   };
 
   return (
-    <FileInput
-      class={cn("flex flex-col gap-1.5", props.class)}
-      accept={PICTURE_TYPES}
-      maxSize={PICTURE_MAX_BYTES}
-      // What is chosen is read at once and kept as a picture, not as a file.
-      value={[]}
-      onValueChange={([file], details) => {
-        details.cancel();
-        if (file) void take(file);
-      }}
-      onReject={([rejected]) => props.onProblem(rejectText(rejected.reasons))}
-    >
-      <FileInputDropzone
-        ref={(el: HTMLDivElement) => (box = el)}
-        pasteTarget="document"
-        class="relative aspect-square"
+    <div class={cn("flex flex-col gap-1.5", props.class)}>
+      <FileInput
+        accept={PICTURE_TYPES}
+        maxSize={PICTURE_MAX_BYTES}
+        // What is chosen is read at once and kept as a picture, not as a file.
+        value={[]}
+        onValueChange={([file], details) => {
+          details.cancel();
+          if (file) void take(file);
+        }}
+        onReject={([rejected]) => props.onProblem(rejectText(rejected.reasons))}
       >
-        <FileInputTrigger
-          aria-label={props.picture ? "Change the picture" : undefined}
-          aria-describedby={hint}
-          aria-invalid={props.invalid ? "true" : undefined}
-          aria-busy={reading() ? "true" : undefined}
-          class={cn("size-full", props.picture && "border-0 bg-surface-2 p-0")}
+        <FileInputDropzone
+          ref={(el: HTMLDivElement) => (box = el)}
+          pasteTarget="document"
+          class="relative aspect-square"
         >
-          <Show
-            when={props.picture}
-            fallback={
-              <>
-                <Show when={!reading()} fallback={<Spinner aria-hidden="true" />}>
-                  <ImagePlus aria-hidden="true" />
-                </Show>
-                <span class="font-medium">Add picture</span>
-                <span class="hidden md:block">Drop, paste or choose</span>
-              </>
-            }
+          <FileInputTrigger
+            aria-label={props.picture ? "Change the picture" : undefined}
+            aria-describedby={hint}
+            aria-invalid={props.invalid ? "true" : undefined}
+            aria-busy={reading() ? "true" : undefined}
+            class={cn("size-full", props.picture && "border-0 bg-surface-2 p-0")}
           >
-            {(picture) => (
-              <span class="relative size-full overflow-hidden rounded-[inherit] after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_var(--color-icon-edge)]">
-                <img src={picture().src} alt="" class="size-full object-cover" />
-                <span class="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-md bg-surface/90 text-text">
+            <Show
+              when={props.picture}
+              fallback={
+                <>
                   <Show when={!reading()} fallback={<Spinner aria-hidden="true" />}>
-                    <Pencil aria-hidden="true" class="size-3.5" />
+                    <ImagePlus aria-hidden="true" />
                   </Show>
+                  <span class="font-medium">Add picture</span>
+                  <span class="hidden md:block">Drop, paste or choose</span>
+                </>
+              }
+            >
+              {(picture) => (
+                <span class="relative size-full overflow-hidden rounded-[inherit] after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_var(--color-icon-edge)]">
+                  <img src={picture().src} alt="" class="size-full object-cover" />
+                  <span class="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-md bg-surface/90 text-text">
+                    <Show when={!reading()} fallback={<Spinner aria-hidden="true" />}>
+                      <Pencil aria-hidden="true" class="size-3.5" />
+                    </Show>
+                  </span>
                 </span>
-              </span>
-            )}
+              )}
+            </Show>
+          </FileInputTrigger>
+          <Show when={props.picture}>
+            <IconButton
+              label="Remove the picture"
+              variant="ghost-danger"
+              size="sm"
+              class="absolute top-1.5 right-1.5 size-7 rounded-md bg-surface/90 [&_svg]:size-3.5"
+              onClick={() => {
+                props.onChange(undefined);
+                props.onProblem(undefined);
+                // The button is gone with the picture.
+                queueMicrotask(() => box?.querySelector("button")?.focus());
+              }}
+            >
+              <X aria-hidden="true" />
+            </IconButton>
           </Show>
-        </FileInputTrigger>
-        <Show when={props.picture}>
-          <IconButton
-            label="Remove the picture"
-            variant="ghost-danger"
-            size="sm"
-            class="absolute top-1.5 right-1.5 size-7 rounded-md bg-surface/90 [&_svg]:size-3.5"
-            onClick={() => {
-              props.onChange(undefined);
-              props.onProblem(undefined);
-              // The button is gone with the picture.
-              queueMicrotask(() => box?.querySelector("button")?.focus());
-            }}
-          >
-            <X aria-hidden="true" />
-          </IconButton>
-        </Show>
-      </FileInputDropzone>
+        </FileInputDropzone>
+      </FileInput>
       <p id={hint} class="text-center text-xs whitespace-nowrap text-text-muted">
         Min. {sizeText(PICTURE_MIN, PICTURE_MIN)}
         <span class="max-md:sr-only">, max. {megabytes(PICTURE_MAX_BYTES)}</span>
       </p>
-    </FileInput>
+    </div>
   );
 }
