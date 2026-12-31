@@ -178,7 +178,7 @@ describe("<TokenPage />", () => {
         .getAllByRole("row")
         .map((row) => [...(row as HTMLTableRowElement).cells].map((cell) => cell.textContent)),
     ).toEqual([
-      ["Wallet", "Share", "FERN", "Value"],
+      ["Wallet", "Share", "Tokens", "Value"],
       ["Locked pool", "58.4%", "584M", "135K MON"],
       ["mossy.ethFounder, locked until Mar 8", "4.0%", "40M", "9.25K MON"],
       ["0x2222…2222Founder, locked until Mar 8", "2.5%", "25M", "5.78K MON"],

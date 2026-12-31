@@ -60,7 +60,7 @@ describe("<ActivityTable />", () => {
     const [head, ...body] = screen
       .getAllByRole("row")
       .map((row) => [...(row as HTMLTableRowElement).cells].map((cell) => spoken(cell)));
-    expect(head).toEqual(["Wallet", "Action", "FERN", "MON", "Time"]);
+    expect(head).toEqual(["Wallet", "Action", "Tokens", "MON", "Time"]);
     expect(body).toEqual([
       ["sol.eth", "Bought", "41,200", "9.50", "2 minutes ago"],
       ["0xbbbb…bbbb", "Sold", "120,000", "27.80", "5 minutes ago"],

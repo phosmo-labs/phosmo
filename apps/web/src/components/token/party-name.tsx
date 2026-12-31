@@ -41,8 +41,11 @@ export function WalletLink(props: {
 // A finger needs more than the line's height: the press reaches past it.
 const nameLink =
   "group/wallet relative flex min-w-0 items-center gap-2 rounded-xs after:absolute after:-inset-x-1 after:-inset-y-1.5";
+// No underline: a page has dozens of these, and a line under each made the
+// lists tiring to read. The name turns blue, the colour of what can be
+// pressed, under the pointer and on a press.
 const linkText =
-  "underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out group-hover/wallet:decoration-current";
+  "transition-colors duration-fast ease-out group-hover/wallet:text-accent-text group-active/wallet:text-accent-text";
 
 type PartyNameProps = {
   party: Party;

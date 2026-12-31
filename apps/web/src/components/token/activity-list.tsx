@@ -102,7 +102,7 @@ export function ActivityTable(props: ActivityProps) {
               <TableHead>Wallet</TableHead>
               <TableHead>Action</TableHead>
               <Show when={asLaunched(props.token)}>
-                <TableHead numeric>{props.token.ticker}</TableHead>
+                <TableHead numeric>Tokens</TableHead>
               </Show>
               <TableHead numeric>{props.token.pair}</TableHead>
               <TableHead numeric>Time</TableHead>

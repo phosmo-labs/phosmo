@@ -37,7 +37,7 @@ export function HoldersTable(props: { token: TokenDetails }) {
           <TableRow>
             <TableHead>Wallet</TableHead>
             <TableHead numeric>Share</TableHead>
-            <TableHead numeric>{props.token.ticker}</TableHead>
+            <TableHead numeric>Tokens</TableHead>
             <TableHead numeric>Value</TableHead>
           </TableRow>
         </TableHeader>
