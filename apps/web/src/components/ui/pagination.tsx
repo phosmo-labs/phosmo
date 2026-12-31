@@ -86,7 +86,9 @@ export function Pagination(props: PaginationProps) {
 
 const stepItem = "max-md:flex-1 md:first:mr-2 md:last:ml-2";
 const step = cn(buttonLook("outline"), "h-9 gap-1.5 text-sm max-md:h-11 max-md:w-full");
+// The page you are on has a button's edge, and a fill past the hover's, so it
+// stays the clearest one while the pointer is on another.
 const number = cn(
   buttonLook("ghost"),
-  "h-9 min-w-9 px-2 text-sm text-text-muted tabular-nums data-current:bg-surface-active data-current:text-text",
+  "h-9 min-w-9 px-2 text-sm text-text-muted tabular-nums data-current:bg-surface-active data-current:text-text data-current:edge-neutral data-current:not-unavailable:hover:bg-surface-active",
 );

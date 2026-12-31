@@ -110,16 +110,16 @@ test("another list starts at its first page", async () => {
   );
 });
 
-test("says how many tokens are hidden for their name, and shows them on request", async () => {
+test("says how many tokens are hidden for their name, and shows them on request, on the same page", async () => {
   open("/tokens?page=2");
   const show = await link("Show");
   expect(show.parentElement).toHaveTextContent("2 hidden for a well-known name · Show");
   fireEvent.click(show);
-  await waitFor(() => expect(at()).toBe("/tokens?known=show"));
+  await waitFor(() => expect(at()).toBe("/tokens?page=2&known=show"));
   expect((await link("Hide")).parentElement).toHaveTextContent(
     "2 shown with a well-known name · Hide",
   );
-  expect(asked()).toMatchObject({ showKnown: true, page: 1 });
+  expect(asked()).toMatchObject({ showKnown: true, page: 2 });
 });
 
 test("a search from another page opens here on Enter, not while typing", async () => {

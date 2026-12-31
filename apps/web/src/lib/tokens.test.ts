@@ -233,11 +233,11 @@ describe("the page of every token", () => {
     expect(allTokensUrl("?page=3", firstPage)).toBe("/tokens");
   });
 
-  test("showing or hiding well-known names starts at the first page", () => {
+  test("showing or hiding well-known names stays on the page", () => {
     expect(allTokensUrl("?show=new&page=3", queryForKnown(true))).toBe(
-      "/tokens?show=new&known=show",
+      "/tokens?show=new&page=3&known=show",
     );
-    expect(allTokensUrl("?known=show&page=3", queryForKnown(false))).toBe("/tokens");
+    expect(allTokensUrl("?known=show&page=3", queryForKnown(false))).toBe("/tokens?page=3");
   });
 
   test("a search leads here with nothing else set", () => {

@@ -306,12 +306,15 @@ export function discoverFilterFromQuery(query: Query): DiscoverFilter {
 const PAGE_KEY = "page";
 const KNOWN_KEY = "known";
 
-/** Back to the first page: goes with every change to what the list holds or its order. */
+/** Back to the first page: goes with a change to the filter or the order. */
 export const firstPage = { [PAGE_KEY]: undefined };
 
-/** The query change that lists tokens with a well-known name too, or hides them again. */
+/**
+ * The query change that lists tokens with a well-known name too, or hides them
+ * again. The page stays: they are few, so it holds nearly the same tokens.
+ */
 export function queryForKnown(shown: boolean): QueryChange {
-  return { [KNOWN_KEY]: shown ? "show" : undefined, ...firstPage };
+  return { [KNOWN_KEY]: shown ? "show" : undefined };
 }
 
 export function queryForPage(page: number): QueryChange {
