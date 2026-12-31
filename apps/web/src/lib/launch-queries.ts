@@ -24,7 +24,7 @@ export const getLaunchFunds = query(async (): Promise<LaunchFunds> => {
   return launchFunds();
 }, "launch-funds");
 
-/** How many tokens already have this name, in any case. */
+/** How many tokens already have this name, however it is written (./same-name.ts). */
 export const getSameNames = query(async (name: string): Promise<number> => {
   "use server";
   return countNamed(name);

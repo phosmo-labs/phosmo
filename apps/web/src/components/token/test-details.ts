@@ -91,6 +91,7 @@ export function testDetails(change: Partial<TokenDetails> = {}): TokenDetails {
       { key: "declared", points: 10, max: 10 },
     ],
     bonus: 9,
+    sharedNames: [],
     feeSplit: [
       { kind: "pool", share: 0.4, paid: whole(1_040) },
       { kind: "founder", to: founders[0], share: 0.25, paid: whole(650) },
@@ -175,6 +176,7 @@ export function testAuctionDetails(change: Partial<AuctionDetails> = {}): Auctio
       { key: "declared", points: 10, max: 10 },
     ],
     bonus: 8,
+    sharedNames: [],
     feeSplit: [
       { kind: "pool", share: 0.4, paid: 0n },
       { kind: "founder", to: founders[0], share: 0.4, paid: 0n },

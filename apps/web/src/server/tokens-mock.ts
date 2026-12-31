@@ -6,6 +6,7 @@
 // says how to open each state.
 
 import "server-only";
+import { type NamedToken, nameKeys, sameName, type SharedName, sharedNames } from "~/lib/same-name";
 import { auctionBonus, scoreFactors, scoreFrom, supportPoints } from "~/lib/score-factors";
 import {
   type Activity,
@@ -431,6 +432,80 @@ const tokens: MockToken[] = [
     founders: [{ lockDays: 30 }],
     page: { shares: [0.04], releaseDays: 60 },
   },
+  // Names and tickers taken before, in every way the token page tells apart:
+  // Fernling's name twice more, once with its ticker; Hoot's with zeros for
+  // its o's; a ticker that is older than Comet Pals; and Glow Worm, whose name
+  // one older token has and whose ticker two others have.
+  {
+    name: "FERNLING",
+    ticker: "FERN",
+    points: [0, 14, 0, 10],
+    marketCap: 3_800,
+    change1h: -0.014,
+    change24h: -0.066,
+    volume24h: 700,
+    holders: 58,
+    holders24h: 3,
+    age: 2 * DAY + 9 * HOUR,
+    launch: "instant",
+    founders: [{ lockDays: 0 }],
+  },
+  {
+    name: "Fern Ling",
+    ticker: "LING",
+    points: [12, 20, 0, 10],
+    marketCap: 4_600,
+    change1h: 0.008,
+    change24h: 0.051,
+    volume24h: 800,
+    holders: 73,
+    holders24h: 8,
+    age: 5 * HOUR + 30 * MINUTE,
+    launch: "instant",
+    founders: [{ name: "ling.eth", lockDays: 14 }],
+  },
+  {
+    name: "H00t",
+    ticker: "HOOT",
+    points: [0, 11, 0, 10],
+    marketCap: 3_100,
+    change1h: -0.022,
+    change24h: -0.118,
+    volume24h: 600,
+    holders: 39,
+    holders24h: 1,
+    age: DAY + 2 * HOUR,
+    launch: "instant",
+    founders: [{ lockDays: 0 }],
+  },
+  {
+    name: "Comet",
+    ticker: "CMET",
+    points: [21, 19, 6, 10],
+    marketCap: 12_700,
+    change1h: 0.004,
+    change24h: 0.019,
+    volume24h: 1_000,
+    holders: 214,
+    holders24h: 7,
+    age: 3 * DAY + 20 * HOUR,
+    launch: "instant",
+    founders: [{ name: "halley.eth", lockDays: 30 }],
+  },
+  {
+    name: "Glow Worm",
+    ticker: "CMET",
+    points: [0, 16, 0, 10],
+    marketCap: 3_300,
+    change1h: 0.012,
+    change24h: 0.012,
+    volume24h: 500,
+    holders: 27,
+    holders24h: 6,
+    age: 25 * MINUTE,
+    launch: "instant",
+    founders: [{ lockDays: 0 }],
+  },
 ];
 
 type MockAuction = {
@@ -728,20 +803,31 @@ function toAuction(mock: MockAuction, now: number): AuctionToken {
   };
 }
 
+/** Whether a name or ticker has the searched text in it, or is the same however either is written. */
+function nameMatches(text: string, term: string): boolean {
+  const { spelled } = nameKeys(term);
+  return (
+    text.toLowerCase().includes(term.toLowerCase()) ||
+    sameName(text, term) ||
+    (spelled !== "" && nameKeys(text).spelled.includes(spelled))
+  );
+}
+
 /**
  * Whether a token matches the search: "$" looks at tickers only, anything
- * else at names, tickers and founder names.
+ * else at names, tickers and founder names. It finds every token of the same
+ * name, since the token page and Create link here for them.
  */
 export function matchesSearch(token: Token, q: string): boolean {
-  const query = q.trim().toLowerCase();
-  if (!query) return true;
-  const term = query.replace(/^[$@]/, "");
+  const query = q.trim();
+  const written = query.replace(/^[$@]/, "");
+  const term = written.toLowerCase();
   if (!term) return true;
-  const ticker = token.ticker.toLowerCase().includes(term);
+  const ticker = nameMatches(token.ticker, written);
   if (query.startsWith("$")) return ticker;
   const founder = token.founders.some((f) => f.name?.toLowerCase().startsWith(term));
   if (query.startsWith("@")) return founder;
-  return token.name.toLowerCase().includes(term) || ticker || founder;
+  return nameMatches(token.name, written) || ticker || founder;
 }
 
 type Order = (a: Token, b: Token) => number;
@@ -796,10 +882,37 @@ export function listTokens(filter: TokenFilter, limit: number, now = Date.now())
   return { tokens: matches.slice(0, limit), total: matches.length };
 }
 
-/** Launched tokens with this name, however it is written. */
-export function countNamed(name: string): number {
-  const wanted = name.trim().toLowerCase();
-  return tokens.filter((mock) => mock.name.toLowerCase() === wanted).length;
+/**
+ * The tokens a name or ticker can be shared with: launched ones and those in
+ * their auction. One that missed its minimum gives its name up.
+ */
+function namedTokens(now: number): NamedToken[] {
+  const named = (mock: { name: string; ticker: string }, createdAt: number): NamedToken => ({
+    id: idOf(mock),
+    chain: "monad",
+    address: fakeAddress(mock.name),
+    name: mock.name,
+    ticker: mock.ticker,
+    createdAt,
+  });
+  return [
+    ...tokens.map((mock) =>
+      named(mock, now - mock.age - (toPastAuction(mock)?.minutes ?? 0) * MINUTE),
+    ),
+    ...auctions.map((mock) => named(mock, now + mock.left - mock.window)),
+  ];
+}
+
+/** What a token's name and ticker share with others, for its page; nothing when both are its own. */
+function sharedOf(id: string, now: number): SharedName[] {
+  const all = namedTokens(now);
+  const token = all.find((named) => named.id === id);
+  return token ? sharedNames(token, all) : [];
+}
+
+/** Tokens a new one with this name would share it with. */
+export function countNamed(name: string, now = Date.now()): number {
+  return namedTokens(now).filter((token) => sameName(token.name, name)).length;
 }
 
 /** The most traded tokens of the last 24 hours, for the lane when auctions are off. */
@@ -975,6 +1088,19 @@ const factorKeys = Object.keys(scoreFactors) as ScoreFactorKey[];
 const toFactors = (points: Points): ScoreFactor[] =>
   factorKeys.map((key, index) => ({ key, points: points[index], max: scoreFactors[key].max }));
 
+/** The auction before a launch, or nothing for an instant one. */
+function toPastAuction(mock: MockToken): TokenDetails["auction"] {
+  if (mock.launch !== "auction") return undefined;
+  const random = seeded(`${mock.name} auction`);
+  return (
+    mock.page?.auction ?? {
+      minutes: [15, 60, 240][Math.floor(random() * 3)],
+      bidders: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
+      largest: round(0.03 + 0.12 * random(), 2),
+    }
+  );
+}
+
 const placeholderAbout = (name: string) => [
   `${name} is a mock token for building this page. Here its founders say what it is and what the trading fees pay for.`,
 ];
@@ -1003,14 +1129,8 @@ export function tokenDetails(id: string, now = Date.now()): TokenDetails | undef
     launchCap: units(Math.round(launchCap(mock))),
     trades24h: page.trades24h ?? Math.max(3, Math.round(mock.volume24h / (30 + 20 * random()))),
     liquidity: units(page.liquidity ?? Math.round(mock.marketCap * (0.35 + 0.1 * random()))),
-    auction:
-      mock.launch === "auction"
-        ? (page.auction ?? {
-            minutes: [15, 60, 240][Math.floor(random() * 3)],
-            bidders: Math.max(6, Math.round(mock.holders * (0.05 + 0.1 * random()))),
-            largest: round(0.03 + 0.12 * random(), 2),
-          })
-        : undefined,
+    auction: toPastAuction(mock),
+    sharedNames: sharedOf(token.id, now),
     factors: toFactors(mock.points),
     bonus: toBonus(mock),
     feeSplit: toFeeSplit(
@@ -1092,6 +1212,7 @@ export function auctionDetails(id: string, now = Date.now()): AuctionDetails | u
     ...toAuction(mock, now),
     state: "auction",
     launch: "auction",
+    sharedNames: sharedOf(idOf(mock), now),
     lpSupport: mock.points[2] > 0,
     founders,
     raised: units(mock.raised, mock.pair),

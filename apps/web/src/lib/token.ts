@@ -4,6 +4,7 @@
 
 import type { Chain } from "~/components/ui/chain-badge";
 import { toDecimal } from "~/lib/format";
+import type { SharedName } from "~/lib/same-name";
 
 /** The token a pool pairs with: prices, commits and the score's amounts show in its unit. */
 export type Pair = "MON" | "USDC";
@@ -261,6 +262,8 @@ export type TokenDetails = Omit<Token, "founders"> & {
   factors: ScoreFactor[];
   /** The points an auction adds on top; an instant launch has none to miss. */
   bonus?: number;
+  /** Other tokens with its name or ticker, two facts at most; none when both are its own. */
+  sharedNames: SharedName[];
   /** The pool first, then each recipient, largest first, and Phosmo last. */
   feeSplit: FeeShare[];
   /** The latest first; not all of it. */
@@ -288,6 +291,7 @@ export type AuctionDetails = AuctionToken &
     | "founders"
     | "factors"
     | "bonus"
+    | "sharedNames"
     | "feeSplit"
     | "activity"
     | "about"

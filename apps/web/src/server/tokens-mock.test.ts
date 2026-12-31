@@ -18,6 +18,7 @@ import {
 
 import {
   auctionDetails,
+  countNamed,
   openAuctions,
   listTokens,
   matchesSearch,
@@ -30,6 +31,9 @@ import {
 } from "./tokens-mock";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
+
+/** Every launched one. */
+const TOKENS = 21;
 
 /** A page's points added up, before any cap. */
 const pointsOf = (token: ScoredToken) =>
@@ -44,7 +48,7 @@ const names = (change: Partial<TokenFilter> = {}) => list(change).tokens.map((to
 describe("listTokens", () => {
   test("Trending: a page out of every token, most new holders first", () => {
     const page = list({}, 5);
-    expect(page.total).toBe(16);
+    expect(page.total).toBe(TOKENS);
     expect(page.tokens).toHaveLength(5);
     const holders = list().tokens.map((token) => token.holders24h);
     expect(holders).toEqual(holders.toSorted((a, b) => b - a));
@@ -52,13 +56,13 @@ describe("listTokens", () => {
 
   test("New lists every token, latest launch first", () => {
     const launched = list({ chip: "new" }).tokens.map((token) => token.launchedAt);
-    expect(launched).toHaveLength(16);
+    expect(launched).toHaveLength(TOKENS);
     expect(launched).toEqual(launched.toSorted().toReversed());
   });
 
   test("Top lists every token, largest market cap first", () => {
     const caps = list({ chip: "top" }).tokens.map((token) => token.marketCap);
-    expect(caps).toHaveLength(16);
+    expect(caps).toHaveLength(TOKENS);
     expect(caps).toEqual(caps.toSorted((a, b) => (b > a ? 1 : b < a ? -1 : 0)));
   });
 
@@ -79,7 +83,7 @@ describe("listTokens", () => {
     expect(scores).toEqual(scores.toSorted((a, b) => b - a));
     const locked = list({ chip: "locked" }).tokens;
     expect(locked.length).toBeGreaterThan(0);
-    expect(locked.length).toBeLessThan(16);
+    expect(locked.length).toBeLessThan(TOKENS);
     for (const token of locked) expect(foundersLocked(token)).toBe(true);
   });
 
@@ -89,17 +93,29 @@ describe("listTokens", () => {
     const auction = names({ chip: "strong", launch: "auction" });
     expect(instant).toEqual(["Mustard", "Basalt"]);
     expect(auction).toEqual(strong.filter((name) => !instant.includes(name)));
-    expect(list({ launch: "instant" }).total + list({ launch: "auction" }).total).toBe(16);
-    expect(names({ launch: "instant", q: "fern" })).toEqual([]);
+    expect(list({ launch: "instant" }).total + list({ launch: "auction" }).total).toBe(TOKENS);
+    expect(names({ launch: "instant", q: "mossy" })).toEqual([]);
   });
 
   test("search reads names, tickers and founder names; $ and @ narrow it", () => {
-    expect(names({ q: "fern" })).toEqual(["Fernling"]);
+    expect(names({ q: "seag" })).toEqual(["Seagrass"]);
     expect(names({ q: "mossy" })).toEqual(["Fernling"]);
     expect(names({ q: "$ink" })).toEqual(["Inkwell"]);
     expect(names({ q: "@barn" })).toEqual(["Hoot"]);
     expect(names({ q: "@hoot" })).toEqual([]);
     expect(names({ q: "nothing like it" })).toEqual([]);
+  });
+
+  test.each(["Fernling", "fern ling", "Fërn-Ling"])(
+    "a search for %s finds every token of that name, however it is written",
+    (q) => {
+      expect(names({ q })).toEqual(["Fernling", "Fern Ling", "FERNLING"]);
+    },
+  );
+
+  test("a search finds a name that only looks like the typed one", () => {
+    expect(names({ q: "FernIing" })).toEqual(["Fernling"]);
+    expect(names({ q: "$H0OT" })).toEqual(["Hoot", "H00t"]);
   });
 
   // Each column as a number, larger meaning more (for Age, older).
@@ -119,7 +135,7 @@ describe("listTokens", () => {
     (key) => {
       const figure = figures[key];
       const desc = list({ sort: { key, dir: "desc" } }).tokens.map(figure);
-      expect(desc).toHaveLength(16);
+      expect(desc).toHaveLength(TOKENS);
       expect(desc).toEqual(desc.toSorted((a, b) => b - a));
       const asc = list({ sort: { key, dir: "asc" } }).tokens.map(figure);
       expect(asc).toEqual(asc.toSorted((a, b) => a - b));
@@ -138,13 +154,41 @@ describe("listTokens", () => {
     ]);
     // The page is cut after sorting, so a sort can bring in tokens Trending's page left out.
     const smallest = listTokens({ ...filter, sort: { key: "mcap", dir: "asc" } }, 3, NOW);
-    expect(smallest.tokens.map((token) => token.name)).toEqual(["Soot", "Chalk", "Comet Pals"]);
-    expect(smallest.total).toBe(16);
+    expect(smallest.tokens.map((token) => token.name)).toEqual(["Soot", "H00t", "Glow Worm"]);
+    expect(smallest.total).toBe(TOKENS);
   });
 
   test("a blank search, or a bare $ or @, matches everything", () => {
     const [token] = list().tokens;
     for (const q of ["", "  ", "$", "@"]) expect(matchesSearch(token, q)).toBe(true);
+  });
+});
+
+describe("names taken before", () => {
+  const shared = (name: string) => {
+    const id = list().tokens.find((token) => token.name === name)?.id ?? "";
+    return tokenDetails(id, NOW)?.sharedNames;
+  };
+
+  test("between them the tokens show every case", () => {
+    expect(shared("Mustard")).toEqual([]);
+    expect(shared("Fernling")).toMatchObject([{ by: "name", older: 0, total: 3 }]);
+    expect(shared("FERNLING")).toMatchObject([{ by: "both", older: 1 }]);
+    expect(shared("Fern Ling")).toMatchObject([{ by: "name", older: 2 }]);
+    expect(shared("Hoot")).toMatchObject([{ by: "both", older: 0, total: 2 }]);
+    expect(shared("Comet Pals")).toMatchObject([{ by: "ticker", older: 1 }]);
+    expect(shared("Glow Worm")).toMatchObject([
+      { by: "name", older: 1 },
+      { by: "ticker", older: 2 },
+    ]);
+  });
+
+  test("Create counts by the same rule, and a token in its auction has its name too", () => {
+    expect(countNamed("fern-ling", NOW)).toBe(3);
+    expect(countNamed("Tide Pool", NOW)).toBe(1);
+    // Rockrose missed its minimum, so its name is free again.
+    expect(countNamed("Rockrose", NOW)).toBe(0);
+    expect(countNamed("Pocket Comet", NOW)).toBe(0);
   });
 });
 
