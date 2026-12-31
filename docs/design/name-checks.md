@@ -6,17 +6,18 @@ Anyone can launch a token under any name, so a buyer can take one token for anot
 
 ## At a glance
 
-|                           | A well-known name                                    | A similar name                                                      |
-| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
-| When                      | It has the name or ticker of a token on our list     | A token on Phosmo had the name first and is at least twice as large |
-| How sure                  | A fact: nothing launched on Phosmo can be that token | An observation: two honest tokens can share a name                  |
-| It says                   | "This isn't Circle's USDC", with the real address    | "Another token has a similar name. Did you mean Fernling?"          |
-| Colour                    | Amber                                                | Grey                                                                |
-| In a search               | Icon after the name                                  | Icon after the name                                                 |
-| Under Buy or Bid          | Box                                                  | Box                                                                 |
-| Discover without a search | **Left out**                                         | Listed, without an icon                                             |
-| Create, before launch     | Amber box: what the name will come to                | How many tokens have the name                                       |
-| Code                      | `known-tokens.ts`                                    | `similarToken` in `same-name.ts`                                    |
+|                        | A well-known name                                    | A similar name                                                      |
+| ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| When                   | It has the name or ticker of a token on our list     | A token on Phosmo had the name first and is at least twice as large |
+| How sure               | A fact: nothing launched on Phosmo can be that token | An observation: two honest tokens can share a name                  |
+| It says                | "This isn't Circle's USDC", with the real address    | "Another token has a similar name. Did you mean Fernling?"          |
+| Colour                 | Amber                                                | Grey                                                                |
+| In a search            | Icon after the name                                  | Icon after the name                                                 |
+| Under Buy or Bid       | Box                                                  | Box                                                                 |
+| Discover               | **Left out**                                         | Listed, without an icon                                             |
+| The list of all tokens | **Hidden at first**, then with its icon              | Listed, without an icon                                             |
+| Create, before launch  | Amber box: what the name will come to                | How many tokens have the name                                       |
+| Code                   | `known-tokens.ts`                                    | `similarToken` in `same-name.ts`                                    |
 
 If both fit, only the well-known one shows.
 
@@ -24,7 +25,7 @@ Four things hold for every check, today's and later ones:
 
 - **The mark is on the token someone may take for another, never on the other one.** No mark, count or link there: a link from the likely original would send people to its copies.
 - **It says only what is certain.** "Isn't" for a fact, "similar" for an observation. Never "fake" or "scam": a name alone doesn't show what someone intends.
-- **It blocks nothing.** The token can be launched, found, bought and sold. Leaving it out of Discover's lists is the most that happens, and Create and the terms page say so.
+- **It blocks nothing.** The token can be launched, found, bought and sold. Leaving it out of Discover, and hiding it in the list of all tokens until someone asks, is the most that happens. Create and the terms page say so.
 - **It never changes the score,** which describes how a launch is set up.
 
 ## How it works in the code
@@ -34,8 +35,8 @@ All paths are under `apps/web/src/`.
 1. `nameKeys` in `lib/same-name.ts` turns a name or ticker into what it is compared by. Everything below uses it.
 2. `knownMatch` in `lib/known-tokens.ts` looks both up in the list. What it finds is the token's `known` field.
 3. `similarToken` in `lib/same-name.ts` looks through the other tokens. What it finds is the token's `similar` field.
-4. The server sets the two fields (`server/tokens-mock.ts`, later the indexer). `known` is on every token, `similar` only on a token's page and on a search's results. The server also leaves the well-known names out of the lists: `listTokens`, `topTokens` and `listedAuctions`.
-5. `components/app/name-hint.tsx` shows them: `NameHintIcon` after the name on a card, in the table and in a phone's rows, `NameHint` in the trade box and the bid box.
+4. The server sets the two fields (`server/tokens-mock.ts`, later the indexer). `known` is on every token, `similar` only on a token's page and on a search's results. The server also leaves the well-known names out of Discover: `listTokens`, `topTokens` and `listedAuctions`. For the list of all tokens, `listAllTokens` leaves them out until the filter's `showKnown` asks for them, and counts them either way.
+5. `components/app/name-hint.tsx` shows them: `NameHintIcon` after the name on a card (an open auction's too), in the table and in a phone's rows, `NameHint` in the trade box and the bid box.
 6. Create asks before there is a token: `NameCheck` in `components/create/token-section.tsx` runs `knownMatch` on what is typed, and `getSameNames` counts the tokens with that name.
 
 For users, "Names and warnings" on How it works (`routes/how-it-works.tsx`, `#names`) explains both marks. The boxes, Create's warning and the terms page link to it (`namesHref`). It says the rules openly, the "twice as large" included: a hidden one would look like a hand on the scale. It also says that a token without a mark can still be a copy, so nobody takes a missing mark for approval.
@@ -80,7 +81,11 @@ That list isn't used as a whole either. Many of its tickers are ordinary words, 
 
 - **Names that only contain a known one**, such as "USDC Official" or "Bitcoin 2", pass. Nearly every honest joke about Bitcoin does the same.
 - **Projects that aren't on the list.** It is short and kept by hand.
-- **An auction** with a well-known name can only be opened by its link. Discover leaves it out, and a search doesn't cover open auctions yet.
+- **An auction** with a well-known name is found by a search or its link only. Discover leaves it out, and the list of all tokens has no open auctions.
+
+### In the list of all tokens
+
+`/tokens` lists what Discover leaves out, or the page wouldn't keep its promise. It hides those tokens at first, and a line under the title says how many and turns that off: "2 hidden for a well-known name · Show", then "2 shown with a well-known name · Hide". The count is that of the list on screen, so a chip or a launch type changes it, and the line goes when it is 0. The choice is in the URL (`known=show`), like the rest of the filter. A search finds them without asking, so it has no such line. Tokens with only a similar name are never hidden.
 
 ## Similar names
 
@@ -154,7 +159,7 @@ The next check, which may be less than certain, can take these on ("Later" below
 - **The wording:** `name-hint.tsx` for the icon and the boxes, `NameCheck` for Create. A `label` has to finish "This isn't …" and start "… has this ticker".
 - **How much larger is clearly larger:** `CLEARLY_LARGER` in `lib/same-name.ts`.
 - **When names are the same:** `nameKeys`, with a test for every new case, and the steps above. After such a change the indexer computes the keys again for every token.
-- **What Discover leaves out:** the filters named in step 4. The terms page (`routes/terms.tsx`, "Lists and scores") says it too, so it changes along.
+- **What the lists leave out:** the filters named in step 4. The terms page (`routes/terms.tsx`, "Lists and scores") says it too, so it changes along.
 - **What users read about it:** "Names and warnings" on How it works. It names the rules and `CLEARLY_LARGER` in words, so every change above goes there too. Once there are reports, a scanner or a way to contest a warning, it can become a page of its own.
 - **The amber:** `warning-*` in `styles/tokens.css`, and `Alert variant="warning"`.
 - **Another check:** give the token one more field beside `known` and `similar`, and decide in `name-hint.tsx` which one shows first. There is room for one icon and one box.
@@ -171,7 +176,6 @@ The list of well-known tokens stays in the app's code, where a change to it is r
 
 Each has its line in [open-tasks.md](../open-tasks.md), by the name in quotes.
 
-- **The page of all tokens** ("Tokens URL") lists well-known names too, behind a filter that hides them at first and that anyone can turn off, with a line such as "3 hidden · Show". Tokens with only a similar name are never hidden.
 - **Copies the name doesn't give away** ("Warning on copies"): the same picture, "Fernling Official", and tokens that a scanning service flags. This is where a warning can be less than certain, so it needs wording for that and a way to contest it.
 - **A website that names the token** ("Website confirmed"): the best answer for a real project whose name was taken first. Phosmo checks by itself that the project's own site names this token's address, and the page then says "Website confirmed: fernling.com". It doesn't say "verified": a copy can confirm its own site just as well, so the address is what the reader should look at.
 - **Reports** ("Report a token"): people notice what no rule does.

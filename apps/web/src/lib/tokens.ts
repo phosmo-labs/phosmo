@@ -1,16 +1,21 @@
-// The seam between Discover, the token page and their data: the filter Discover
-// keeps in the URL and the queries both read. Today they answer from mock data
-// (src/server/tokens-mock.ts), later from the indexer. When it lands, only
-// the query bodies change: the types in ./token.ts are the contract.
+// The seam between the pages and their data: the filter that Discover and the
+// page of every token keep in the URL, and the queries the pages read. Today
+// they answer from mock data (src/server/tokens-mock.ts), later from the
+// indexer. When it lands, only the query bodies change: the types in
+// ./token.ts are the contract.
 
 import { query } from "@solidjs/router";
 
 import type { Portfolio } from "~/lib/portfolio";
 import {
+  allTokensHref,
+  type AllTokensFilter,
+  type AllTokensPage,
   LOCKED_FROM,
   type AuctionToken,
   type ChartRange,
   chipSort,
+  type DiscoverFilter,
   firstDirection,
   type LaunchFilter,
   type PageToken,
@@ -30,6 +35,7 @@ import {
 import { walletPortfolio } from "~/server/portfolio-mock";
 import {
   auctionDetails,
+  listAllTokens,
   listedAuctions,
   listTokens,
   missedDetails,
@@ -41,10 +47,15 @@ import {
 } from "~/server/tokens-mock";
 
 // ---------------------------------------------------------------------------
-// Discover's filter, kept in the URL so a link or Back restores the list.
+// The filter, kept in the URL so a link or Back restores the list. Discover
+// and the page of every token share its keys, so a list keeps its filter from
+// one to the other.
 
-/** Four rows of three; the list then ends in a link to every token. */
+/** Discover: four rows of three. */
 const PAGE_SIZE = 12;
+
+/** A page of every token, eight rows of three, and Discover after "Show more". */
+const ALL_PAGE_SIZE = 24;
 
 export const defaultFilter = {
   chip: "trending",
@@ -89,6 +100,7 @@ const keys = {
 } as const satisfies Record<FilterKey, string>;
 
 type Query = Record<string, string | string[] | undefined>;
+type QueryChange = Record<string, string | undefined>;
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
@@ -109,6 +121,15 @@ export function searchText(search: string): string {
   return new URLSearchParams(search).get(keys.q) ?? "";
 }
 
+function withQuery(path: string, search: string, change: QueryChange): string {
+  const query = new URLSearchParams(search);
+  for (const [key, value] of Object.entries(change)) {
+    if (value === undefined) query.delete(key);
+    else query.set(key, value);
+  }
+  return query.size > 0 ? `${path}?${query}` : path;
+}
+
 // The view isn't part of the filter: switching it keeps the chip and the
 // search. The sort belongs to the table, so the cards drop it.
 const VIEW_KEY = "view";
@@ -116,17 +137,26 @@ const SORT_KEY = "sort";
 const DIR_KEY = "dir";
 const noSort = { [SORT_KEY]: undefined, [DIR_KEY]: undefined };
 
-/** Cards unless the URL asks for the table. */
-export function viewFromQuery(query: Query): TokenView {
-  return first(query[VIEW_KEY]) === "table" ? "table" : "cards";
+/**
+ * How each page opens; the switch offers both on either. Discover shows a few
+ * tokens to look at, the page of every token many to compare.
+ */
+export const discoverView: TokenView = "cards";
+export const allTokensView: TokenView = "table";
+
+/** The view the URL asks for, or the page's own. */
+export function viewFromQuery(query: Query, own: TokenView = discoverView): TokenView {
+  const view = first(query[VIEW_KEY]);
+  return view === "cards" || view === "table" ? view : own;
 }
 
 /**
- * The query change for a view, for `setSearchParams`: cards, the default,
- * drops the key, and the table's sort with it.
+ * The query change for a view, for `setSearchParams`: the page's own drops
+ * the key, and the cards drop the table's sort.
  */
-export function queryForView(view: TokenView): Record<string, string | undefined> {
-  return view === "table" ? { [VIEW_KEY]: "table" } : { [VIEW_KEY]: undefined, ...noSort };
+export function queryForView(view: TokenView, own: TokenView = discoverView): QueryChange {
+  const change = { [VIEW_KEY]: view === own ? undefined : view };
+  return view === "table" ? change : { ...change, ...noSort };
 }
 
 // ---------------------------------------------------------------------------
@@ -223,14 +253,14 @@ function pick<T extends string>(value: string, options: Option<T>[], fallback: T
  * The filter in a URL's query. Unknown values fall back to the default, and
  * the sort counts only in the table: the cards keep the chip's order.
  */
-export function filterFromQuery(query: Query): TokenFilter {
+export function filterFromQuery(query: Query, own: TokenView = discoverView): TokenFilter {
   const chip = pick(first(query[keys.chip]), chips, defaultFilter.chip);
   const filter: TokenFilter = {
     chip,
     launch: pick(first(query[keys.launch]), launches, defaultFilter.launch),
     q: first(query[keys.q]).trim().slice(0, 64),
   };
-  const sort = viewFromQuery(query) === "table" ? sortFromQuery(query, chip) : undefined;
+  const sort = viewFromQuery(query, own) === "table" ? sortFromQuery(query, chip) : undefined;
   return sort ? { ...filter, sort } : filter;
 }
 
@@ -247,12 +277,85 @@ export function queryFor<K extends FilterKey>(
 }
 
 // ---------------------------------------------------------------------------
+// Discover: the filter, without a search, and whether "Show more" was pressed.
+
+const MORE_KEY = "more";
+
+/** The query change that shows more of Discover's list, or its first tokens again. */
+export function queryForMore(more: boolean): QueryChange {
+  return { [MORE_KEY]: more ? "1" : undefined };
+}
+
+/** A link to Discover that keeps its query, with a change to it. */
+export function discoverUrl(search: string, change: QueryChange): string {
+  return withQuery("/", search, change);
+}
+
+/** Discover's filter in a URL's query. A search opens the page of every token instead. */
+export function discoverFilterFromQuery(query: Query): DiscoverFilter {
+  return {
+    ...filterFromQuery(query),
+    q: defaultFilter.q,
+    more: first(query[MORE_KEY]) === "1",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The page of every token: the filter and two keys more.
+
+const PAGE_KEY = "page";
+const KNOWN_KEY = "known";
+
+/** Back to the first page: goes with every change to what the list holds or its order. */
+export const firstPage = { [PAGE_KEY]: undefined };
+
+/** The query change that lists tokens with a well-known name too, or hides them again. */
+export function queryForKnown(shown: boolean): QueryChange {
+  return { [KNOWN_KEY]: shown ? "show" : undefined, ...firstPage };
+}
+
+export function queryForPage(page: number): QueryChange {
+  return { [PAGE_KEY]: page > 1 ? String(page) : undefined };
+}
+
+/** The filter and the page in a URL's query; anything but a whole number is the first page. */
+export function allTokensFilterFromQuery(query: Query): AllTokensFilter {
+  const page = first(query[PAGE_KEY]);
+  return {
+    ...filterFromQuery(query, allTokensView),
+    page: /^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1,
+    showKnown: first(query[KNOWN_KEY]) === "show",
+  };
+}
+
+/** A link to every token that keeps the query a page is on, with a change to it. */
+export function allTokensUrl(search: string, change: QueryChange = {}): string {
+  return withQuery(allTokensHref, search, change);
+}
+
+/** A link from Discover to all of the list it shows, in that page's own view. */
+export function allOfListUrl(search: string): string {
+  return allTokensUrl(search, { ...queryForMore(false), [VIEW_KEY]: undefined });
+}
+
+/** Where a search leads. */
+export function searchHref(q: string): string {
+  return allTokensUrl("", queryFor("q", q));
+}
+
+// ---------------------------------------------------------------------------
 // Queries
 
-export const getTokens = query(async (filter: TokenFilter): Promise<TokenPage> => {
+export const getTokens = query(async (filter: DiscoverFilter): Promise<TokenPage> => {
   "use server";
-  return listTokens(filter, PAGE_SIZE);
+  return listTokens(filter, filter.more ? ALL_PAGE_SIZE : PAGE_SIZE);
 }, "tokens");
+
+/** A page of every token, or of what a search finds. */
+export const getAllTokens = query(async (filter: AllTokensFilter): Promise<AllTokensPage> => {
+  "use server";
+  return listAllTokens(filter, ALL_PAGE_SIZE);
+}, "all-tokens");
 
 /** Tokens in their auction, launching soonest first. */
 export const getOpenAuctions = query(async (): Promise<AuctionToken[]> => {

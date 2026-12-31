@@ -21,6 +21,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     title: "Explore",
     links: [
       { href: paths(), label: "Discover" },
+      { href: paths.tokens(), label: "All tokens" },
       { href: "/create", label: "Launch a token" },
       { href: paths.portfolio(), label: "Portfolio" },
     ],

@@ -303,7 +303,10 @@ describe("a new launch", () => {
     await openCreate();
     type(name(), "Fernling");
     expect(await screen.findByText(/2 other tokens are called/)).toHaveTextContent("Fernling");
-    expect(screen.getByRole("link", { name: /^See them/ })).toHaveAttribute("href", "/?q=Fernling");
+    expect(screen.getByRole("link", { name: /^See them/ })).toHaveAttribute(
+      "href",
+      "/tokens?q=Fernling",
+    );
     expect(name()).not.toBeInvalid();
   });
 
@@ -314,7 +317,7 @@ describe("a new launch", () => {
     type(ticker(), "btc");
     const title = await screen.findByText("Bitcoin has this ticker");
     expect(title.closest("[role=status]")).toHaveTextContent(
-      "Your token will say that it isn't Bitcoin, and Discover shows it only in a search.",
+      "Your token will say that it isn't Bitcoin, and Discover leaves it out. A search still finds it.",
     );
     expect(screen.queryByText(/other tokens are called/)).toBeNull();
     expect(ticker()).not.toBeInvalid();

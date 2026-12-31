@@ -17,6 +17,8 @@ import {
 import { auctionBonus, scoreFactors, scoreFrom, supportPoints } from "~/lib/score-factors";
 import {
   type Activity,
+  type AllTokensFilter,
+  type AllTokensPage,
   type AuctionDetails,
   type AuctionToken,
   type ChartRange,
@@ -51,6 +53,7 @@ import {
   type WalletBid,
 } from "~/lib/token";
 
+import { generateTokens } from "./generated-tokens";
 import { founderSeed } from "./wallets-mock";
 
 const MINUTE = 60_000;
@@ -112,7 +115,7 @@ type MockPage = {
   links?: TokenLinks;
 };
 
-type MockToken = {
+export type MockToken = {
   name: string;
   ticker: string;
   /** A picture from public/mock-tokens/ (the Figma designs' art); none draws the letter. */
@@ -138,7 +141,7 @@ type MockToken = {
   page?: MockPage;
 };
 
-const tokens: MockToken[] = [
+const writtenTokens: MockToken[] = [
   {
     name: "Fernling",
     ticker: "FERN",
@@ -559,6 +562,8 @@ const tokens: MockToken[] = [
   },
 ];
 
+const tokens = [...writtenTokens, ...generateTokens(seeded)];
+
 type MockAuction = {
   name: string;
   ticker: string;
@@ -868,12 +873,15 @@ function nameMatches(text: string, term: string): boolean {
 /** What a search looks for, without the "$" or "@" that narrows it. Empty when nothing is searched. */
 const searched = (q: string) => q.trim().replace(/^[$@]/, "");
 
+/** What a search reads. */
+type Searchable = Pick<Token, "name" | "ticker"> & { founders: Pick<Founder, "name">[] };
+
 /**
  * Whether a token matches the search: "$" looks at tickers only, anything
  * else at names, tickers and founder names. It finds every token of the same
  * name, since Create links here for them.
  */
-export function matchesSearch(token: Token, q: string): boolean {
+export function matchesSearch(token: Searchable, q: string): boolean {
   const query = q.trim();
   const written = searched(q);
   const term = written.toLowerCase();
@@ -888,7 +896,10 @@ export function matchesSearch(token: Token, q: string): boolean {
 type Order = (a: Token, b: Token) => number;
 
 const newest: Order = (a, b) => b.launchedAt.localeCompare(a.launchedAt);
-const trending: Order = (a, b) => b.holders24h - a.holders24h || newest(a, b);
+// The id settles what is still equal: without a last word of its own, a token
+// could stand on two pages of a list, or on none.
+const trending: Order = (a, b) =>
+  b.holders24h - a.holders24h || newest(a, b) || a.id.localeCompare(b.id);
 const byBigint = (a: bigint, b: bigint) => (b > a ? 1 : b < a ? -1 : 0);
 
 // Each column's order, most first (for Age, the oldest). A tie goes to
@@ -921,33 +932,73 @@ const launched = {
   auction: (token) => token.launch === "auction",
 } satisfies Record<TokenFilter["launch"], (token: Token) => boolean>;
 
-/**
- * A chip's list, or what a search finds in it. A token with a well-known one's
- * name is only found by a search (docs/design/name-checks.md).
- */
-export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
+/** A chip's whole list, or what a search finds in it, in its order: well-known names too. */
+function matching(filter: TokenFilter, now: number): Token[] {
   const sort = sortOf(filter);
   const sign = sort.dir === "desc" ? 1 : -1;
   const order: Order = (a, b) => sign * columns[sort.key](a, b) || trending(a, b);
-  const searching = searched(filter.q) !== "";
-  const matches = tokens
+  return tokens
     .map((mock) => toToken(mock, now))
     .filter(
       (token) =>
-        (searching || !token.known) &&
         keep[filter.chip](token) &&
         launched[filter.launch](token) &&
         matchesSearch(token, filter.q),
     )
     .sort(order);
-  const page = matches.slice(0, limit);
+}
+
+/**
+ * The first tokens of a chip's list. A token with a well-known one's name is
+ * left out (docs/design/name-checks.md).
+ */
+export function listTokens(filter: TokenFilter, limit: number, now = Date.now()): TokenPage {
+  const listed = matching(filter, now).filter((token) => !token.known);
+  return { tokens: listed.slice(0, limit), total: listed.length };
+}
+
+/**
+ * One page of every token, or of what a search finds. Tokens with a well-known
+ * one's name are left out until they are asked for, but a search always finds
+ * them. Past the last page it is the last one.
+ */
+export function listAllTokens(
+  filter: AllTokensFilter,
+  size: number,
+  now = Date.now(),
+): AllTokensPage {
+  const searching = searched(filter.q) !== "";
+  const matches = matching(filter, now);
+  const listed = searching || filter.showKnown ? matches : matches.filter((token) => !token.known);
+  const pages = Math.max(1, Math.ceil(listed.length / size));
+  const page = Math.min(pages, Math.max(1, Math.trunc(filter.page) || 1));
+  const tokensOnPage = listed.slice((page - 1) * size, page * size);
+  const named = searching ? namedTokens(now) : [];
   return {
     // Only a search looks for tokens with a similar name: the list without one shows none.
     tokens: searching
-      ? page.map((token) => ({ ...token, similar: similarTo(token.id, now) }))
-      : page,
-    total: matches.length,
+      ? tokensOnPage.map((token) => ({ ...token, similar: similarAmong(named, token.id) }))
+      : tokensOnPage,
+    total: listed.length,
+    page,
+    pages,
+    known: searching ? 0 : matches.filter((token) => token.known).length,
+    auctions: searching && filter.launch !== "instant" ? findAuctions(filter.q, named, now) : [],
   };
+}
+
+/** The open auctions a search finds, launching soonest first. */
+function findAuctions(q: string, named: NamedToken[], now: number): AuctionToken[] {
+  return openAuctions(now)
+    .filter((token) => {
+      const founders = findAuction(token.id)?.founders ?? [];
+      return matchesSearch({ ...token, founders }, q);
+    })
+    .map((token) => ({
+      ...token,
+      known: knownMatch(token),
+      similar: similarAmong(named, token.id),
+    }));
 }
 
 /**
@@ -974,7 +1025,10 @@ function namedTokens(now: number): NamedToken[] {
 
 /** The larger token that had this one's name first, if there is one. */
 function similarTo(id: string, now: number): SimilarToken | undefined {
-  const all = namedTokens(now);
+  return similarAmong(namedTokens(now), id);
+}
+
+function similarAmong(all: NamedToken[], id: string): SimilarToken | undefined {
   const token = all.find((named) => named.id === id);
   return token && similarToken(token, all);
 }

@@ -160,8 +160,8 @@ export default function HowItWorksPage() {
         <Facts>
           <Fact name="Well-known name" sign={{ Icon: TriangleAlert, color: "text-warning-text" }}>
             The token has the name or ticker of a well-known coin, such as Bitcoin or USDC. It can't
-            be that coin, since every token here was launched on Phosmo. Discover shows it only in a
-            search.
+            be that coin, since every token here was launched on Phosmo. Discover leaves it out, and
+            the list of all tokens hides it until you ask for it. A search finds it.
           </Fact>
           <Fact name="Similar name" sign={{ Icon: TriangleAlert, color: "text-text-muted" }}>
             Another token had the same name first and has at least twice the market cap. Both can be

@@ -16,13 +16,16 @@ import { useOriginRef } from "~/components/app/link-origin";
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
 import { formatCount } from "~/lib/format";
+import { isPlainClick } from "~/lib/plain-click";
 import {
-  allTokensHref,
   launchHref,
   sortOf,
   STRONG_SCORE,
+  type Token,
+  type DiscoverFilter,
   type TokenChip,
   type TokenFilter,
+  tokenHref,
   type TokenSort,
   type TokenView,
 } from "~/lib/token";
@@ -37,20 +40,20 @@ import { TokenRows, TokenTable, TokenTableSkeleton } from "./token-table";
 // moves them when the new order lands, so focus stays on the header. The
 // list ends in a link to every token. Each chip has its own empty state.
 
-const grid = "grid gap-3 md:grid-cols-2 md:gap-6 min-[72rem]:grid-cols-3";
+export const cardGrid = "grid gap-3 md:grid-cols-2 md:gap-6 min-[72rem]:grid-cols-3";
 
 /** Two rows of a wide screen's cards. */
 const CARD_SKELETONS = 6;
 
 /**
- * The list on screen last, in this tab, and its length. Coming back to it
- * from a token draws as many skeletons: the router restores the scroll while
- * they show, and cuts it off where the page ends.
+ * How many tokens each list had when it was last on screen, in this tab. Coming
+ * back to one from a token, or from its next page, draws as many skeletons: the
+ * router restores the scroll while they show, and cuts it off where the page ends.
  */
-let lastShown = { list: "", tokens: 0 };
+const lastShown = new Map<string, number>();
 
 type TokenListProps = {
-  filter: TokenFilter;
+  filter: DiscoverFilter;
   view: TokenView;
   /** An empty state's way out: another chip. */
   onChip: (chip: TokenChip) => void;
@@ -58,9 +61,53 @@ type TokenListProps = {
   onAllLaunches: () => void;
   /** Clears the chip, the launch type and the search. */
   onClear: () => void;
+  /** This page with more of the list. */
+  moreHref: string;
+  /** The page of every token: with this list when it goes on there, or without its filter. */
+  allHref: (goesOn: boolean) => string;
   /** A table header or the sort menu asks for another order. */
   onSort: (sort: TokenSort) => void;
 };
+
+/** Tokens as cards or as the table, in the order they come. */
+export function TokenResults(props: {
+  tokens: Token[];
+  view: TokenView;
+  sort: TokenSort;
+  onSort: (sort: TokenSort) => void;
+  /** Another order is on its way for the rows on screen. */
+  busy?: boolean;
+}) {
+  return (
+    <Switch>
+      <Match when={props.view === "table"}>
+        <div
+          aria-busy={props.busy ? "true" : undefined}
+          class="transition-opacity aria-busy:opacity-70 aria-busy:delay-150"
+        >
+          <TokenTable
+            tokens={props.tokens}
+            sort={props.sort}
+            onSort={props.onSort}
+            class="max-lg:hidden"
+          />
+          <TokenRows tokens={props.tokens} sort={props.sort} class="lg:hidden" />
+        </div>
+      </Match>
+      <Match when>
+        <ul class={cardGrid}>
+          <For each={props.tokens} keyed={(token) => token.id}>
+            {(token) => (
+              <li class="flex min-w-0">
+                <TokenCard token={token()} class="min-w-0 flex-1" />
+              </li>
+            )}
+          </For>
+        </ul>
+      </Match>
+    </Switch>
+  );
+}
 
 export function TokenList(props: TokenListProps) {
   const page = createMemo(() => getTokens(props.filter));
@@ -70,16 +117,32 @@ export function TokenList(props: TokenListProps) {
     JSON.stringify([props.filter.chip, props.filter.launch, props.filter.q]),
   );
   const sort = () => sortOf(props.filter);
+  const shownKey = () => `${listKey()}${props.filter.more ? " more" : ""}`;
+  // What the list ends in: more of it, once; then all of it, on the page of
+  // every token; or, when nothing is left, that page without this filter.
+  const end = (): { href: string; label: string; expands?: boolean } => {
+    const rest = page().total > page().tokens.length;
+    if (!rest) return { href: props.allHref(false), label: "View all tokens" };
+    if (!props.filter.more) return { href: props.moreHref, label: "Show more", expands: true };
+    return { href: props.allHref(true), label: `View all ${formatCount(page().total)} tokens` };
+  };
+  // "Show more" is gone once it has done its work: the focus goes on to the
+  // first token it added, which stands where the button was.
+  let results: HTMLDivElement | undefined;
+  let addedFrom: number | undefined;
+  const focusAdded = (tokens: Token[]) => {
+    if (addedFrom === undefined || tokens.length <= addedFrom) return;
+    const href = tokenHref(tokens[addedFrom]);
+    addedFrom = undefined;
+    // The table is in the page twice, for a wide screen and for a phone.
+    const links = results?.querySelectorAll<HTMLAnchorElement>(`a[href="${href}"]`) ?? [];
+    for (const link of links) if (link.checkVisibility()) link.focus({ preventScroll: true });
+  };
   const count = () => (page().total === 1 ? "1 token" : `${formatCount(page().total)} tokens`);
   return (
     <Loading
       on={listKey()}
-      fallback={
-        <TokenListSkeleton
-          table={props.view === "table"}
-          tokens={lastShown.list === listKey() ? lastShown.tokens : undefined}
-        />
-      }
+      fallback={<TokenListSkeleton table={props.view === "table"} list={shownKey()} />}
     >
       <Show
         when={page().total > 0}
@@ -92,43 +155,36 @@ export function TokenList(props: TokenListProps) {
           />
         }
       >
-        <Switch>
-          <Match when={props.view === "table"}>
-            <div
-              aria-busy={isPending(() => page()) ? "true" : undefined}
-              class="transition-opacity aria-busy:opacity-70 aria-busy:delay-150"
-            >
-              <TokenTable
-                tokens={page().tokens}
-                sort={sort()}
-                onSort={props.onSort}
-                class="max-lg:hidden"
-              />
-              <TokenRows tokens={page().tokens} sort={sort()} class="lg:hidden" />
-            </div>
-          </Match>
-          <Match when>
-            <ul class={grid}>
-              <For each={page().tokens} keyed={(token) => token.id}>
-                {(token) => (
-                  <li class="flex min-w-0">
-                    <TokenCard token={token()} class="min-w-0 flex-1" />
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Match>
-        </Switch>
-        <div class="mt-6 flex justify-center max-md:mt-4">
-          <Button
-            href={allTokensHref}
-            variant="outline"
-            class="h-9 text-sm max-md:h-11 max-md:w-full"
-          >
-            View all tokens
-          </Button>
+        <div ref={(el) => (results = el)}>
+          <TokenResults
+            tokens={page().tokens}
+            view={props.view}
+            sort={sort()}
+            onSort={props.onSort}
+            busy={isPending(() => page())}
+          />
         </div>
-        <RememberShown list={listKey()} tokens={page().tokens.length} />
+        <div class="mt-6 flex justify-center max-md:mt-4">
+          {/* Built anew when it leads elsewhere, as a page's link is (ui/pagination.tsx). */}
+          <Show keyed when={end().href}>
+            {(href) => (
+              <Button
+                href={href}
+                variant="outline"
+                class="h-9 text-sm max-md:h-11 max-md:w-full"
+                onClick={(event) => {
+                  if (end().expands && isPlainClick(event)) addedFrom = page().tokens.length;
+                }}
+                // "Show more" stays on this page, and Back leaves it as after any other change.
+                {...(end().expands ? { replace: true, noscroll: true } : {})}
+              >
+                {end().label}
+              </Button>
+            )}
+          </Show>
+        </div>
+        <RememberShown list={shownKey()} tokens={page().tokens.length} />
+        <OnTokens tokens={page().tokens} run={focusAdded} />
       </Show>
       {/* Says what a filter, search or sort found, without moving focus. */}
       <p role="status" class="sr-only">
@@ -241,25 +297,35 @@ export function NoTokens(props: {
 }
 
 /** An effect, so it never runs on the server, whose requests share this module. */
-function RememberShown(props: { list: string; tokens: number }) {
+export function RememberShown(props: { list: string; tokens: number }) {
   createEffect(
     () => ({ list: props.list, tokens: props.tokens }),
     (shown) => {
-      lastShown = shown;
+      lastShown.set(shown.list, shown.tokens);
     },
   );
   return null;
 }
 
-/** `tokens`: how many the list will have, when that is known. */
-function TokenListSkeleton(props: { table?: boolean; tokens?: number }) {
+/** Runs in the browser for the tokens on screen, once they are there. */
+function OnTokens(props: { tokens: Token[]; run: (tokens: Token[]) => void }) {
+  createEffect(
+    () => props.tokens,
+    (tokens) => props.run(tokens),
+  );
+  return null;
+}
+
+/** At the length the list had when it was last on screen, if it was. */
+export function TokenListSkeleton(props: { table?: boolean; list: string }) {
+  const tokens = () => lastShown.get(props.list);
   return (
     <>
-      <Show when={!props.table} fallback={<TokenTableSkeleton rows={props.tokens} />}>
-        <CardSkeletons count={props.tokens} />
+      <Show when={!props.table} fallback={<TokenTableSkeleton rows={tokens()} />}>
+        <CardSkeletons count={tokens()} />
       </Show>
-      {/* The room "View all tokens" takes. */}
-      <Show when={props.tokens}>
+      {/* The room "View all tokens" or the page links take. */}
+      <Show when={tokens()}>
         <div class="mt-6 h-9 max-md:mt-4 max-md:h-11" />
       </Show>
     </>
@@ -268,7 +334,7 @@ function TokenListSkeleton(props: { table?: boolean; tokens?: number }) {
 
 function CardSkeletons(props: { count?: number }) {
   return (
-    <div aria-busy="true" class={grid}>
+    <div aria-busy="true" class={cardGrid}>
       <Repeat count={props.count ?? CARD_SKELETONS}>
         {(index) => (
           // A phone shows three; the rest would only push the footer away.

@@ -33,7 +33,7 @@ test("the footer leads to the risk and terms page, which holds every disclaimer"
   const text = screen.getByRole("main").textContent.replace(/\s+/g, " ");
   for (const disclaimer of [
     "It doesn't issue, own or vouch for any token listed here.",
-    "Discover's lists are sorted automatically by their numbers and recommend no token",
+    "Phosmo's lists are sorted automatically by their numbers and recommend no token",
     "a token's score describes how its launch is set up, not whether the token will hold any value.",
     "Prices are highly volatile and can fall to zero. Only commit what you can afford to lose.",
   ]) {

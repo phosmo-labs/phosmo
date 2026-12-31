@@ -27,7 +27,7 @@ export default function TermsPage() {
       <section class="flex flex-col gap-3">
         <h2 class="text-xl font-semibold">Lists and scores</h2>
         <p class="text-text-muted">
-          Discover's lists are sorted automatically by their numbers and recommend no token, and a{" "}
+          Phosmo's lists are sorted automatically by their numbers and recommend no token, and a{" "}
           <Button
             href={scoreHref}
             variant="link"
@@ -38,9 +38,9 @@ export default function TermsPage() {
           describes how its launch is set up, not whether the token will hold any value.
         </p>
         <p class="text-text-muted">
-          One kind of token is left out of these lists: one with the name or ticker of a well-known
-          coin, such as Bitcoin or USDC, which it can't be. A search still finds it,{" "}
-          <TextLink href={namesHref}>with a warning</TextLink>.
+          Discover leaves out one kind of token: one with the name or ticker of a well-known coin,
+          such as Bitcoin or USDC, which it can't be. The list of all tokens hides it until you ask
+          for it. A search still finds it, <TextLink href={namesHref}>with a warning</TextLink>.
         </p>
       </section>
 

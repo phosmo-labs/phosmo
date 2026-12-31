@@ -11,6 +11,7 @@ import { BottomTabBar, BottomTabBarItem } from "~/components/ui/bottom-tab-bar";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { NavLink } from "~/components/ui/nav-link";
+import { Pagination } from "~/components/ui/pagination";
 import { Switch } from "~/components/ui/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "~/components/ui/tabs";
 import { toast } from "~/components/ui/toast";
@@ -80,6 +81,19 @@ export function Navigation() {
               )}
             </For>
           </Tabs>
+        </div>
+      </Demo>
+
+      <Demo
+        title="Pagination"
+        hint="The pages of a long list, as links. Seven places at most, so the row keeps its width; a phone shows only where you are, between two wide buttons. At either end the button stays, turned off. The router marks the current page's link, so none is marked here."
+      >
+        <div class="flex flex-col gap-4">
+          <For each={[1, 6, 12]}>
+            {(page) => (
+              <Pagination page={page} pages={12} href={(number) => `/tokens?page=${number}`} />
+            )}
+          </For>
         </div>
       </Demo>
 

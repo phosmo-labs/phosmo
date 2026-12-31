@@ -6,9 +6,8 @@ import { createSignal, onSettled, Show } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { cn } from "~/lib/cn";
-import { launchHref } from "~/lib/token";
-import { queryFor, searchText } from "~/lib/tokens";
-import { paths } from "~/router";
+import { allTokensHref, launchHref } from "~/lib/token";
+import { firstPage, queryFor, searchText } from "~/lib/tokens";
 
 import { barKeyAccent } from "./bar-key";
 import { useOriginRef } from "./link-origin";
@@ -55,11 +54,13 @@ export function AppHeader() {
   const location = useLocation();
   const [, setParams] = useSearchParams();
   const origin = useOriginRef();
-  const searchActive = () => location.pathname === paths() && Boolean(searchText(location.search));
+  const searchActive = () =>
+    location.pathname === allTokensHref && Boolean(searchText(location.search));
   // Open while a search is in the URL, so a phone shows what it is filtered by.
   const [searching, setSearching] = createSignal(() => searchActive());
   const closeSearch = () => {
-    if (searchActive()) setParams(queryFor("q", ""), { replace: true, scroll: false });
+    if (searchActive())
+      setParams({ ...queryFor("q", ""), ...firstPage }, { replace: true, scroll: false });
     setSearching(false);
   };
   let bar: HTMLElement | undefined;

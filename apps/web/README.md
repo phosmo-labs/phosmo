@@ -14,7 +14,7 @@ Every variable the app reads is declared in `env.ts` and listed in `.env.example
 
 ## Mock tokens
 
-Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`, the wallet pages what those tokens' founders launched, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
+Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts` (22 written by hand, and 90 generated ones that fill the pages of `/tokens`), the wallet pages what those tokens' founders launched, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
 
 **Every page but the portfolio works without a wallet,** and shows a visitor the same as anyone else. On a token's page, a wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid. The portfolio (`/portfolio`, also in the wallet's menu) asks to connect one.
 
@@ -36,7 +36,7 @@ Some of them share a name, with each other or with a well-known token. Search fo
 | Glowworm |                      | Glowworm: Glow Worm came first, but stayed small |
 | CMET     |                      | Comet Pals: it shares only its ticker with Comet |
 
-USD Coin and Orange Cat are only found by a search: Discover's lists leave them out.
+USD Coin and Orange Cat aren't on Discover. A search finds them, and the list of all tokens (`/tokens`) has them once you press "Show" under its title.
 
 ### In an auction
 

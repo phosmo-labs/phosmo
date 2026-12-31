@@ -23,6 +23,20 @@ describe("<AuctionCard />", () => {
     expect(container).toHaveTextContent("Bidders: 38");
   });
 
+  test("a name that isn't its own says so, as on a launched token in a search", () => {
+    const similar = { name: "Tide Pool", chain: "monad", address: `0x${"4".repeat(40)}` } as const;
+    render(() => (
+      <>
+        <AuctionCard token={testAuction({ similar })} />
+        <AuctionCard token={testAuction({ known: { label: "Bitcoin", shares: "ticker" } })} />
+        <AuctionCard token={testAuction()} />
+      </>
+    ));
+    flush();
+    expect(screen.getAllByRole("button", { name: /similar name|This isn't/ })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "This isn't Bitcoin" })).toBeVisible();
+  });
+
   test("the bar fills with the time gone, left to right", () => {
     const { container } = render(() => <AuctionCard token={testAuction()} />);
     flush();

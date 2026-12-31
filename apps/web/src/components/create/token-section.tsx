@@ -11,7 +11,7 @@ import { Input } from "~/components/ui/input";
 import { formatCount } from "~/lib/format";
 import { textLength } from "~/lib/launch-draft";
 import { TEXT_LIMITS } from "~/lib/launch-rules";
-import { paths } from "~/router";
+import { searchHref } from "~/lib/tokens";
 
 import { useLaunchForm } from "./create-state";
 import { PictureInput } from "./picture-input";
@@ -135,7 +135,7 @@ function NameCheck() {
             </AlertTitle>
             <AlertDescription>
               You can still launch. Your token will say that it isn't {known().label}, and Discover
-              shows it only in a search. <LearnMore />
+              leaves it out. A search still finds it. <LearnMore />
             </AlertDescription>
           </Alert>
         )}
@@ -158,7 +158,7 @@ function SameNames() {
             : "Another token is called"}{" "}
           {form.sameNamesFor()}.{" "}
           <Button
-            href={`${paths()}?q=${encodeURIComponent(form.sameNamesFor())}`}
+            href={searchHref(form.sameNamesFor())}
             variant="link"
             class="inline text-[length:inherit] underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] not-unavailable:hover:decoration-accent-text"
             // The form stays open beside it.

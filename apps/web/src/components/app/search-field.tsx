@@ -4,13 +4,14 @@ import { createSignal, onSettled } from "solid-js";
 
 import { Input, InputClear, InputGroup, InputGroupText } from "~/components/ui/input";
 import { Kbd } from "~/components/ui/kbd";
-import { queryFor, searchText } from "~/lib/tokens";
-import { paths } from "~/router";
+import { allTokensHref } from "~/lib/token";
+import { firstPage, queryFor, searchHref, searchText } from "~/lib/tokens";
 
-// Search tokens by name, ticker or founder name. On Discover it filters the
-// list as you type (?q= in the URL, replacing the entry, so Back leaves the
-// page rather than undoing letters); anywhere else Enter takes you to
-// Discover with the search.
+// Search tokens by name, ticker or founder name. What it finds opens on the
+// page of every token (/tokens): there it filters the list as you type (?q= in
+// the URL, replacing the entry, so Back leaves the page rather than undoing
+// letters); anywhere else Enter takes you there. It is a plain form, so Enter
+// works before the page's script runs too.
 
 const TYPING_PAUSE = 250;
 
@@ -27,8 +28,8 @@ export function SearchField(props: SearchFieldProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [, setParams] = useSearchParams();
-  const onDiscover = () => location.pathname === paths();
-  const query = () => (onDiscover() ? searchText(location.search) : "");
+  const onResults = () => location.pathname === allTokensHref;
+  const query = () => (onResults() ? searchText(location.search) : "");
   // Follows the URL (Back, "Clear filters") until typed into.
   const [draft, setDraft] = createSignal(() => query());
   let input: HTMLInputElement | undefined;
@@ -42,13 +43,14 @@ export function SearchField(props: SearchFieldProps) {
   const commit = (value: string, replace: boolean) => {
     clearTimeout(timer);
     const q = value.trim();
-    if (onDiscover()) setParams(queryFor("q", q), { replace, scroll: false });
-    else if (q) navigate(`${paths()}?q=${encodeURIComponent(q)}`);
+    if (onResults()) setParams({ ...queryFor("q", q), ...firstPage }, { replace, scroll: false });
+    else if (q) navigate(searchHref(q));
   };
 
   return (
     <form
       role="search"
+      action={allTokensHref}
       class={props.class}
       onSubmit={(event) => {
         event.preventDefault();
@@ -85,7 +87,7 @@ export function SearchField(props: SearchFieldProps) {
           value={draft()}
           onValueChange={(value, details) => {
             setDraft(value);
-            if (!onDiscover()) return;
+            if (!onResults()) return;
             clearTimeout(timer);
             if (details.reason === "input-change") {
               timer = setTimeout(() => commit(value, true), TYPING_PAUSE);
