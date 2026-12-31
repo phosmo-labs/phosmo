@@ -18,7 +18,7 @@ export type Founder = {
   address: string;
   /** A name or handle (ENS, X), like "mossy.eth"; none shows the short address. */
   name?: string;
-  /** An uploaded picture; none shows the address's avatar squares. */
+  /** The picture that comes with the name (ENS, X); none shows the address's shape. */
   picture?: string;
   /** Days the founder's share stays locked after launch; 0 is no lock. */
   lockDays: number;
