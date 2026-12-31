@@ -26,6 +26,7 @@ import { toast } from "~/components/ui/toast";
 import { chains } from "~/lib/chains";
 import { createPassed } from "~/lib/clock";
 import { deleteDraft, loadDraft, saveDraft, saveDraftPicture } from "~/lib/draft-store";
+import { knownMatch } from "~/lib/known-tokens";
 import {
   addFounder,
   changeLock,
@@ -100,7 +101,7 @@ export type Launched = Extract<LaunchResult, { result: "live" }> & {
   picture?: Picture;
 };
 
-/** How long someone has to stop typing before we look for tokens of that name. */
+/** How long someone has to stop typing before the name and the ticker are looked up. */
 const NAME_PAUSE = 400;
 /** How long a removed wallet can be had back, in milliseconds. */
 const UNDO_TIME = 8_000;
@@ -162,15 +163,17 @@ export function createLaunchForm(types: () => LaunchType[]) {
     return have && !over() ? shortOf(cost(), have) : undefined;
   });
 
-  const [askedName, setAskedName] = createSignal("");
-  const sameNames = createMemo(() => (askedName() ? getSameNames(askedName()) : 0));
+  const [asked, setAsked] = createSignal({ name: "", ticker: "" });
   createEffect(
-    () => plan().name,
-    (name) => {
-      const timer = setTimeout(() => setAskedName(name), NAME_PAUSE);
+    () => ({ name: plan().name, ticker: plan().ticker }),
+    (typed) => {
+      const timer = setTimeout(() => setAsked(typed), NAME_PAUSE);
       return () => clearTimeout(timer);
     },
   );
+  const askedName = createMemo(() => asked().name);
+  const sameNames = createMemo(() => (askedName() ? getSameNames(askedName()) : 0));
+  const known = createMemo(() => knownMatch({ chain: "monad", ...asked() }));
 
   // -------------------------------------------------------------------------
   // Errors: after a press on the button, or once someone has left a field
@@ -399,6 +402,8 @@ export function createLaunchForm(types: () => LaunchType[]) {
     /** How many tokens have the name `sameNamesFor`, which follows the typed one once someone pauses. */
     sameNames,
     sameNamesFor: askedName,
+    /** The well-known token that has the name or the ticker already. */
+    known,
     errorAt,
     goTo: focusField,
     /** Marks a field as left, so what is wrong with it shows. An empty one is just not filled in yet. */

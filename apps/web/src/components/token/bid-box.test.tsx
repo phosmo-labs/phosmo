@@ -61,6 +61,21 @@ describe("the bid form without a wallet", () => {
     expect(container).toHaveTextContent("A bid can't be withdrawn.");
   });
 
+  test("a token with a similar name shows at the button", () => {
+    const similar = {
+      chain: "monad",
+      address: "0x1111111111111111111111111111111111111111",
+      name: "Tide Pool",
+    } as const;
+    const { container } = render(() => <BidBox token={testAuctionDetails({ similar })} />);
+    flush();
+    expect(container).toHaveTextContent("Another token has a similar nameDid you mean Tide Pool?");
+    cleanup();
+    expect(render(() => <BidBox token={testAuctionDetails()} />).container).not.toHaveTextContent(
+      "similar name",
+    );
+  });
+
   test("a highest price is optional, and has to be above the price now", async () => {
     render(() => <BidBox token={testAuctionDetails()} />);
     type(amountField(), "25");

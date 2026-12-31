@@ -3,7 +3,7 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
-export type AlertVariant = "neutral" | "accent" | "danger";
+export type AlertVariant = "neutral" | "accent" | "warning" | "danger";
 
 export type AlertProps = Omit<ComponentProps<"div">, "role"> & {
   variant?: AlertVariant;
@@ -19,6 +19,7 @@ export type AlertProps = Omit<ComponentProps<"div">, "role"> & {
 const variants = {
   neutral: "border-border bg-surface text-text [&>svg]:text-text-muted",
   accent: "border-accent-subtle bg-accent-subtle text-text [&>svg]:text-accent-text",
+  warning: "border-warning-border bg-warning-subtle text-text [&>svg]:text-warning-text",
   danger:
     "border-danger-subtle bg-danger-subtle text-danger-text *:data-[slot=alert-description]:text-danger-text",
 } satisfies Record<AlertVariant, string>;

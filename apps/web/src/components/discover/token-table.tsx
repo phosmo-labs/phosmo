@@ -2,6 +2,7 @@ import Clock from "@lucide/solid/icons/clock";
 import Users from "@lucide/solid/icons/users";
 import { For, Match, Repeat, Switch } from "solid-js";
 
+import { NameHintIcon } from "~/components/app/name-hint";
 import { PriceChange } from "~/components/ui/price";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
@@ -103,9 +104,12 @@ export function TokenTable(props: TokenTableProps) {
                   <span class="flex items-center gap-3">
                     <TokenPicture token={token()} size="xs" />
                     <span class="flex min-w-0 flex-col">
-                      <TokenLink token={token()} class={cn(rowLink, "flex min-w-0")}>
-                        <span class="truncate leading-4.5 font-semibold">{token().name}</span>
-                      </TokenLink>
+                      <span class="flex min-w-0 items-center gap-1.5">
+                        <TokenLink token={token()} class={cn(rowLink, "flex min-w-0")}>
+                          <span class="truncate leading-4.5 font-semibold">{token().name}</span>
+                        </TokenLink>
+                        <NameHintIcon token={token()} />
+                      </span>
                       <span class="flex min-w-0 items-center gap-2 text-xs leading-4 text-text-muted">
                         <span class="truncate">${token().ticker}</span>
                         <Signals token={token()} class="shrink-0 gap-1.5 [&_svg]:size-3" />
@@ -232,17 +236,20 @@ export function TokenRows(props: { tokens: Token[]; sort: TokenSort; class?: str
             <TokenPicture token={token()} size="sm" />
             <div class="flex min-w-0 flex-1 flex-col gap-1.25">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="min-w-0">
-                  <TokenLink
-                    token={token()}
-                    class={cn(rowLink, "flex min-w-0 items-baseline gap-1.5")}
-                  >
-                    <span class="truncate text-[0.9375rem] leading-4.75 font-semibold">
-                      {token().name}
-                    </span>
-                    <span class="text-[0.8125rem] text-text-muted">${token().ticker}</span>
-                  </TokenLink>
-                </h3>
+                <div class="flex min-w-0 items-center gap-1.5">
+                  <h3 class="min-w-0">
+                    <TokenLink
+                      token={token()}
+                      class={cn(rowLink, "flex min-w-0 items-baseline gap-1.5")}
+                    >
+                      <span class="truncate text-[0.9375rem] leading-4.75 font-semibold">
+                        {token().name}
+                      </span>
+                      <span class="text-[0.8125rem] text-text-muted">${token().ticker}</span>
+                    </TokenLink>
+                  </h3>
+                  <NameHintIcon token={token()} />
+                </div>
                 <PairAmount
                   value={token().marketCap}
                   pair={token().pair}

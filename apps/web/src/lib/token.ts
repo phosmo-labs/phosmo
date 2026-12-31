@@ -4,6 +4,8 @@
 
 import type { Chain } from "~/components/ui/chain-badge";
 import { toDecimal } from "~/lib/format";
+import type { KnownMatch } from "~/lib/known-tokens";
+import type { SimilarToken } from "~/lib/same-name";
 
 /** The token a pool pairs with: prices, commits and the score's amounts show in its unit. */
 export type Pair = "MON" | "USDC";
@@ -67,6 +69,10 @@ export type Token = {
   lpSupport: boolean;
   /** The founders as declared at launch, the issuer first. */
   founders: Founder[];
+  /** It has the name or ticker of a well-known token, which it isn't: Discover leaves it out. */
+  known?: KnownMatch;
+  /** A larger token had its name first: said on its page, and in a search. */
+  similar?: SimilarToken;
 };
 
 /** A token in its auction, whose bids wait in a contract until launch. */
@@ -164,6 +170,9 @@ export const launchHref = "/create";
 
 /** The page that explains the score, which a card's score links to. */
 export const scoreHref = "/score";
+
+/** The section that explains the marks on names, which their boxes link to. */
+export const namesHref = "/how-it-works#names";
 
 // ---------------------------------------------------------------------------
 // The token page
@@ -297,6 +306,10 @@ export type AuctionDetails = AuctionToken &
     state: "auction";
     /** Always; a launched token has it too. */
     launch: "auction";
+    /** It has the name or ticker of a well-known token, which it isn't. */
+    known?: KnownMatch;
+    /** A larger token had its name first. */
+    similar?: SimilarToken;
     /** What the bids have spent on tokens so far. */
     raised: bigint;
     /** The least the auction must raise to launch, when the founders set one. */

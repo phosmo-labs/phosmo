@@ -292,6 +292,11 @@ export function Basics() {
               This seed is on Monad. Switch your wallet to commit.
             </AlertDescription>
           </Alert>
+          <Alert variant="warning">
+            <TriangleAlert />
+            <AlertTitle>This isn't Bitcoin</AlertTitle>
+            <AlertDescription>It only shares the ticker.</AlertDescription>
+          </Alert>
           <Alert variant="danger">
             <CircleAlert />
             <AlertTitle>This seed failed</AlertTitle>

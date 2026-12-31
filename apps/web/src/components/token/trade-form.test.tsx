@@ -84,6 +84,26 @@ describe("<TradeForm /> without a wallet", () => {
     expect(row("You get")).toMatch(/^about 23\.0\d* MON$/);
   });
 
+  test("a token with a similar name shows at the button, only for someone who buys", () => {
+    const similar = {
+      chain: "monad",
+      address: "0x1111111111111111111111111111111111111111",
+      name: "Fern Ling",
+    } as const;
+    render(() => <TradeForm token={testDetails({ similar })} />);
+    expect(screen.getByText("Another token has a similar name")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Fern Ling" })).toHaveAttribute(
+      "href",
+      `/token/monad/${similar.address}`,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Sell" }));
+    flush();
+    expect(screen.queryByText(/similar name/)).not.toBeInTheDocument();
+    cleanup();
+    render(() => <TradeForm token={testDetails()} />);
+    expect(screen.queryByText(/similar name/)).not.toBeInTheDocument();
+  });
+
   test("opens on the side it is given", () => {
     render(() => <TradeForm token={testDetails()} side="sell" />);
     expect(screen.getByRole("radio", { name: "Sell" })).toBeChecked();
