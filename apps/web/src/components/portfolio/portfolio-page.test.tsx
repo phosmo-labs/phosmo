@@ -1,11 +1,21 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vite-plus/test";
 
 import { NOW, spoken } from "~/components/discover/test-token";
 import * as toasts from "~/components/ui/toast";
 import type { Holding, Portfolio } from "~/lib/portfolio";
 import { createTestWallet, type TestWallet } from "~/lib/test-wallet";
+import { resetWallet } from "~/lib/test-wallet-reset";
 import * as tokens from "~/lib/tokens";
 import * as wallet from "~/lib/wallet";
 
@@ -14,7 +24,6 @@ import { noPortfolio, testPortfolio } from "./test-portfolio";
 
 let installed: TestWallet;
 const getPortfolio = vi.spyOn(tokens, "getPortfolio");
-let stopWallet: (() => void) | undefined;
 
 // Loaded up front: on a busy machine the first load can outlast a `findBy`.
 beforeAll(async () => {
@@ -30,22 +39,20 @@ beforeEach(() => {
   installed.install();
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
-  // The wallet's state is the module's, which the next test shares.
-  wallet.disconnectWallet();
-  stopWallet?.();
-  stopWallet = undefined;
   installed.uninstall();
-  localStorage.clear();
+  await resetWallet();
   vi.useRealTimers();
 });
+
+afterAll(() => getPortfolio.mockRestore());
 
 /** The page for someone who comes back with their wallet connected. */
 function comeBack(portfolio: Portfolio | Promise<Portfolio> = testPortfolio) {
   getPortfolio.mockImplementation(() => Promise.resolve(portfolio));
   localStorage.setItem("phosmo.last-wallet", installed.info.rdns);
-  stopWallet = wallet.startWallet();
+  wallet.startWallet();
   return render(() => <PortfolioPage />);
 }
 
@@ -54,7 +61,7 @@ const sections = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h
 
 describe("without a wallet", () => {
   test("asks to connect one, and for nothing else", () => {
-    stopWallet = wallet.startWallet();
+    wallet.startWallet();
     render(() => <PortfolioPage />);
     flush();
     expect(screen.getByRole("heading", { level: 1, name: "Portfolio" })).toBeInTheDocument();
@@ -63,7 +70,7 @@ describe("without a wallet", () => {
   });
 
   test("connecting fills the page and moves focus to its title", async () => {
-    stopWallet = wallet.startWallet();
+    wallet.startWallet();
     render(() => <PortfolioPage />);
     fireEvent.click(screen.getByRole("button", { name: "Connect wallet" }));
     flush();

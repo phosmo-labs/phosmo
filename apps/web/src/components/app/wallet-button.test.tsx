@@ -3,6 +3,7 @@ import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { createTestWallet, testAddress, type TestWallet } from "~/lib/test-wallet";
+import { resetWallet } from "~/lib/test-wallet-reset";
 import { isWalletConnected, walletFromCookieHeader } from "~/lib/wallet";
 
 import { WalletButton } from "./wallet-button";
@@ -50,10 +51,10 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   for (const wallet of installed.splice(0)) wallet.uninstall();
-  localStorage.clear();
+  await resetWallet();
   // oxlint-disable-next-line unicorn/no-document-cookie -- removes the test's cookie
   document.cookie = "wallet=; Max-Age=0";
   delete document.documentElement.dataset.wallet;

@@ -631,6 +631,10 @@ describe("a launch with co-founders", () => {
       name: "Change the signed terms?",
     });
     expect(within(dialog).getByRole("button", { name: "Keep them" })).toHaveFocus();
+    // The page takes the dialog away before it has closed, and a second later
+    // ui-sdk would throw about that, in whichever file is running by then. On a
+    // fake clock that check goes with the test.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     press(within(dialog).getByRole("button", { name: "Change terms" }));
     await screen.findByRole("heading", { name: "Launch a token" });
     expect(name()).toHaveValue("Pocket Comet");

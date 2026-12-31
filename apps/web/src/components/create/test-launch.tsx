@@ -13,6 +13,7 @@ import { type Draft, emptyDraft } from "~/lib/launch-draft";
 import type { LaunchFunds, LaunchTerms } from "~/lib/launch-plan";
 import * as queries from "~/lib/launch-queries";
 import { createTestWallet, testAddress, type TestWallet } from "~/lib/test-wallet";
+import { resetWallet } from "~/lib/test-wallet-reset";
 import * as wallet from "~/lib/wallet";
 
 import { CreatePage } from "./create-page";
@@ -30,8 +31,10 @@ export const terms: LaunchTerms = {
 };
 const plenty: LaunchFunds = { MON: 500_000n * E18, USDC: 100_000_000_000n };
 
-export const launchFunds = vi.spyOn(queries, "getLaunchFunds");
-export const sameNames = vi.spyOn(queries, "getSameNames");
+// Mocks of their own, put in place before each test: a spy made here, once per
+// worker, would be gone for good after another file's `vi.restoreAllMocks()`.
+export const launchFunds = vi.fn<() => Promise<LaunchFunds>>();
+export const sameNames = vi.fn<(name: string) => Promise<number>>();
 
 let installed: TestWallet | undefined;
 let stopWallet: (() => void) | undefined;
@@ -45,20 +48,20 @@ export function setUpCreate() {
   beforeEach(() => {
     localStorage.clear();
     vi.spyOn(queries, "getLaunchTerms").mockResolvedValue(terms);
+    vi.spyOn(queries, "getLaunchFunds").mockImplementation(launchFunds);
+    vi.spyOn(queries, "getSameNames").mockImplementation(sameNames);
     launchFunds.mockReset().mockResolvedValue(plenty);
     sameNames.mockReset().mockResolvedValue(0);
     // As the app does on every page. Without it, a connect dialog leaves its client behind.
     stopWallet = wallet.startWallet();
   });
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
-    // The wallet's state is the module's, which the next test shares.
-    wallet.disconnectWallet();
-    stopWallet?.();
-    stopWallet = undefined;
     installed?.uninstall();
     installed = undefined;
-    localStorage.clear();
+    stopWallet = undefined;
+    await resetWallet();
+    vi.restoreAllMocks();
   });
 }
 
