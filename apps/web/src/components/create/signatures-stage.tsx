@@ -1,7 +1,7 @@
 import Check from "@lucide/solid/icons/check";
 import Clock from "@lucide/solid/icons/clock";
 import type { JSX } from "@solidjs/web";
-import { createSignal, flush, For, Show } from "solid-js";
+import { createMemo, createSignal, flush, For, Show } from "solid-js";
 
 import { rows, SectionCard, sideCard, stickyColumn } from "~/components/token/section-card";
 import { Address } from "~/components/ui/address";
@@ -38,7 +38,7 @@ import type { Picture } from "~/lib/picture";
 import { type LinkKind, linkErrors, toLink } from "~/lib/social-links";
 
 import { ActionButton, ActionPlace } from "./action-button";
-import { useLaunchForm } from "./create-state";
+import { pageTitle, useLaunchForm } from "./create-state";
 import { SignaturesBar } from "./phone-bar";
 import { PictureInput } from "./picture-input";
 import { FeeTerms, FixedTerms, FounderTerms, PlanPicture } from "./plan-terms";
@@ -215,45 +215,54 @@ function Part(props: { title: string; children: JSX.Element }) {
 /** Back to the form. Red, and asked first, when it costs a signature. */
 function ChangeTerms(props: { invite: Invite }) {
   const form = useLaunchForm();
-  const [asking, setAsking] = createSignal(false);
   const signed = () => props.invite.signed.length;
+  return (
+    <Button
+      data-change-terms
+      variant="outline"
+      size="sm"
+      class="max-md:h-10"
+      aria-haspopup={signed() > 0 ? "dialog" : undefined}
+      onClick={() => {
+        if (signed() > 0) form.setReopening(true);
+        else return form.changeTerms().then(() => pageTitle()?.focus());
+      }}
+    >
+      Change terms
+    </Button>
+  );
+}
+
+/** Its question. Outside the stage, which goes with the answer: in there it would go too, before it could fade out. */
+export function ChangeTermsDialog() {
+  const form = useLaunchForm();
+  /** Still what was asked while it fades out: by then the signatures no longer count. */
+  const signed = createMemo<number>((before) => form.signing()?.signed.length ?? before ?? 0);
   /** Rejects when it couldn't be saved, so the question stays open. */
   const change = async () => {
     if (!(await form.changeTerms())) throw new Error("The invite wasn't saved");
   };
   return (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        class="max-md:h-10"
-        aria-haspopup={signed() > 0 ? "dialog" : undefined}
-        onClick={() => {
-          if (signed() > 0) setAsking(true);
-          else return form.changeTerms().then(() => {});
-        }}
+    <AlertDialog open={form.reopening()} onOpenChange={form.setReopening}>
+      <AlertDialogContent
+        finalFocus={() => document.querySelector<HTMLElement>("[data-change-terms]") ?? pageTitle()}
       >
-        Change terms
-      </Button>
-      <AlertDialog open={asking()} onOpenChange={setAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Change the signed terms?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {signed() === 1 ? "The signature stops" : `All ${signed()} signatures stop`} counting,
-              and your {form.coFounders() === 1 ? "co-founder has" : "co-founders have"} to sign the
-              new terms.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose>Keep them</AlertDialogClose>
-            <AlertDialogClose value="confirm" variant="danger" action={change}>
-              Change terms
-            </AlertDialogClose>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Change the signed terms?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {signed() === 1 ? "The signature stops" : `All ${signed()} signatures stop`} counting,
+            and your {form.coFounders() === 1 ? "co-founder has" : "co-founders have"} to sign the
+            new terms.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose>Keep them</AlertDialogClose>
+          <AlertDialogClose value="confirm" variant="danger" action={change}>
+            Change terms
+          </AlertDialogClose>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

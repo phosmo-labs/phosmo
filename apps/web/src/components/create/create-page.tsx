@@ -1,7 +1,7 @@
 import { Meta, Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { createSignal, Loading, Match, Show, Switch } from "solid-js";
+import { createMemo, createSignal, Loading, Match, Show, Switch } from "solid-js";
 
 import { BackArrow, BackLink } from "~/components/app/back-link";
 import { sideCard, stickyColumn } from "~/components/token/section-card";
@@ -22,13 +22,13 @@ import { launchTypes } from "~/lib/features";
 import { formatTimeAgo } from "~/lib/format";
 
 import { ActionPlace, CreateConnectDialog } from "./action-button";
-import { createLaunchForm, LaunchFormContext, useLaunchForm } from "./create-state";
+import { createLaunchForm, LaunchFormContext, pageTitle, useLaunchForm } from "./create-state";
 import { FoundersSection } from "./founders-section";
 import { LastLook } from "./last-look";
 import { LaunchTypeSection } from "./launch-type-section";
 import { Launched } from "./launched";
 import { FormBar } from "./phone-bar";
-import { SignaturesStage } from "./signatures-stage";
+import { ChangeTermsDialog, SignaturesStage } from "./signatures-stage";
 import { CostRows, NotLiveNote, Preview, ScoreCard } from "./summary";
 import { TokenSection } from "./token-section";
 import { TradingSection } from "./trading-section";
@@ -68,7 +68,9 @@ function PageTitle(props: { children: JSX.Element; note?: JSX.Element }) {
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <div class="flex min-w-0 gap-2 text-2xl font-semibold md:text-3xl">
         <BackArrow />
-        <h1 class="min-w-0 self-baseline break-words">{props.children}</h1>
+        <h1 tabindex="-1" class="min-w-0 self-baseline break-words outline-none">
+          {props.children}
+        </h1>
       </div>
       {props.note}
     </div>
@@ -118,6 +120,7 @@ function Create() {
         </Match>
       </Switch>
       <LastLook />
+      <ChangeTermsDialog />
       <CreateConnectDialog />
     </LaunchFormContext>
   );
@@ -168,6 +171,8 @@ function FormStage() {
 function DraftNote() {
   const form = useLaunchForm();
   const [asking, setAsking] = createSignal(false);
+  /** Still the draft that was asked about while the question fades out. */
+  const name = createMemo<string>((before) => (form.blank() ? before : form.plan().name) ?? "");
   const text = () => {
     const kept = form.kept();
     switch (kept?.how) {
@@ -180,37 +185,43 @@ function DraftNote() {
     }
   };
   return (
-    <Show when={!form.blank()}>
-      <div class="flex items-baseline gap-2 text-sm text-text-muted">
-        <span role="status">{text()}</span>
-        <Button
-          variant="link"
-          size="sm"
-          aria-haspopup="dialog"
-          class="text-text underline decoration-border-strong underline-offset-4 not-unavailable:hover:decoration-current"
-          onClick={() => setAsking(true)}
+    <>
+      <Show when={!form.blank()}>
+        <div class="flex items-baseline gap-2 text-sm text-text-muted">
+          <span role="status">{text()}</span>
+          <Button
+            data-start-over
+            variant="link"
+            size="sm"
+            aria-haspopup="dialog"
+            class="text-text underline decoration-border-strong underline-offset-4 not-unavailable:hover:decoration-current"
+            onClick={() => setAsking(true)}
+          >
+            Start over
+          </Button>
+        </div>
+      </Show>
+      {/* Outside, since the note goes with the draft: in there it would go too, before it could fade out. */}
+      <AlertDialog open={asking()} onOpenChange={setAsking}>
+        <AlertDialogContent
+          finalFocus={() => document.querySelector<HTMLElement>("[data-start-over]") ?? pageTitle()}
         >
-          Start over
-        </Button>
-        <AlertDialog open={asking()} onOpenChange={setAsking}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Start over?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This deletes your draft {form.plan().name ? `of ${form.plan().name} ` : ""}from this
-                browser, picture and text included. You can't get it back.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogClose>Keep it</AlertDialogClose>
-              <AlertDialogClose value="confirm" variant="danger" onClick={() => form.startOver()}>
-                Delete draft
-              </AlertDialogClose>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
-    </Show>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start over?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This deletes your draft {name() ? `of ${name()} ` : ""}from this browser, picture and
+              text included. You can't get it back.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose>Keep it</AlertDialogClose>
+            <AlertDialogClose value="confirm" variant="danger" onClick={() => form.startOver()}>
+              Delete draft
+            </AlertDialogClose>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 

@@ -123,6 +123,9 @@ function focusField(field: string) {
   control.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
 }
 
+/** The page's title: where the focus goes when what had it is gone. */
+export const pageTitle = () => document.querySelector<HTMLElement>("main h1");
+
 /** `types` are the launch types the founder can pick from. */
 export function createLaunchForm(types: () => LaunchType[]) {
   const [draft, setDraft] = createStore<Draft>(emptyDraft());
@@ -320,6 +323,15 @@ export function createLaunchForm(types: () => LaunchType[]) {
 
   const [connecting, setConnecting] = createConnectOpen();
   const [reviewing, setReviewing] = createSignal(false);
+  const out = createMemo(() => Boolean(signing()));
+  /**
+   * Asks whether terms that someone signed may change. It closes once they are
+   * back in the form, also when that happened in another tab.
+   */
+  const [reopening, setReopening] = createSignal(() => {
+    out();
+    return false;
+  });
   /** What stands above the last look when a try didn't work out. */
   const [setback, setSetback] = createSignal<"failed" | "terms-changed" | undefined>(undefined);
   /** The launch is in the wallet's hands (no `tx` yet), or on its way. */
@@ -536,7 +548,9 @@ export function createLaunchForm(types: () => LaunchType[]) {
     /** Back to the form with the terms that were out for signatures, which then no longer count. */
     async changeTerms(): Promise<boolean> {
       const sent = invite();
-      return sent ? keepInvite(reopenInvite(sent)) : false;
+      if (!sent || !(await keepInvite(reopenInvite(sent)))) return false;
+      scrollTo({ top: 0 });
+      return true;
     },
     /** Picture, text and links aren't signed, so a change reaches the invite and voids nothing. */
     async updateInvite(): Promise<boolean> {
@@ -554,6 +568,8 @@ export function createLaunchForm(types: () => LaunchType[]) {
     review,
     reviewing,
     setReviewing,
+    reopening,
+    setReopening,
     setback,
     sending,
     launch,
