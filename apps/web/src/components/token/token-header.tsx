@@ -1,10 +1,12 @@
+import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
+import Ellipsis from "@lucide/solid/icons/ellipsis";
 import Globe from "@lucide/solid/icons/globe";
 import Share2 from "@lucide/solid/icons/share-2";
 import Timer from "@lucide/solid/icons/timer";
 import X from "@lucide/solid/icons/x";
 import Zap from "@lucide/solid/icons/zap";
 import type { JSX } from "@solidjs/web";
-import { For, Match, Show, Switch } from "solid-js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
 
 import { TextLink } from "~/components/app/info-page";
 import { launchTypes, signCard, SignCardBody } from "~/components/app/sign-card";
@@ -14,6 +16,7 @@ import { Address, copyToClipboard, shortenAddress } from "~/components/ui/addres
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { Lightbox } from "~/components/ui/lightbox";
+import { Menu, MenuContent, MenuItem, MenuItemIcon, MenuTrigger } from "~/components/ui/menu";
 import {
   Popover,
   PopoverContent,
@@ -55,6 +58,7 @@ import { AuctionStats, RefundStats, TokenStats } from "./token-stats";
 // no line parts them, and the ticker and the founder are a step heavier: they
 // are names. The figures take the right from 1280px, so the header is one band,
 // and a row of their own below that. A phone has the links at the name's right,
+// in a menu if there are several, so that the name keeps its size and its line. It
 // says how it was launched in short, with the age at the end of that line, and
 // puts who made it, and the badges, on a line of their own under the picture.
 // The network has no chip while Monad is the only one, and trading no state: the
@@ -67,7 +71,7 @@ import { AuctionStats, RefundStats, TokenStats } from "./token-stats";
  * The header's boxes, for the loading state too. Places are lines, not spans:
  * a `md:*-span` would undo the start set for every width. On a phone the links
  * reach into the gap after the name, as far as their bare icons stand off their
- * buttons' edges: with more space between them, "Fernling" would break at 375px.
+ * buttons' edges, which leaves a long name that much more room.
  */
 export const headerGrid =
   "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 max-md:mb-1 md:mb-2 md:gap-x-5 md:gap-y-2";
@@ -393,7 +397,43 @@ function ScoreLink(props: { value: number; soFar?: boolean }) {
 const phoneIcon =
   "max-md:border-0 max-md:bg-transparent max-md:text-text-muted max-md:[--edge-top:transparent] max-md:not-unavailable:hover:text-text max-md:not-unavailable:hover:edge-neutral max-md:not-unavailable:active:edge-neutral";
 
+/** The links a token can have, in the order they stand in. */
+const linkKinds = [
+  { kind: "x", word: "X", label: (name) => `${name} on X`, icon: () => <BrandX /> },
+  {
+    kind: "telegram",
+    word: "Telegram",
+    label: (name) => `${name} on Telegram`,
+    icon: () => <BrandTelegram />,
+  },
+  {
+    kind: "website",
+    word: "Website",
+    label: (name) => `${name}'s website`,
+    icon: () => <Globe aria-hidden="true" />,
+  },
+] satisfies {
+  kind: keyof PageToken["links"];
+  word: string;
+  label: (name: string) => string;
+  icon: () => JSX.Element;
+}[];
+
+const newTab = { target: "_blank", rel: "noreferrer nofollow" };
+
+/**
+ * The founders' links and Share. Below 464px there are two buttons at most:
+ * three links took so much of the line that a name of eight letters broke in
+ * the middle, so two or more go into a menu there.
+ */
 function TokenLinks(props: { token: PageToken }) {
+  const links = createMemo(() =>
+    linkKinds.flatMap((link) => {
+      const href = props.token.links[link.kind];
+      return href ? [{ ...link, href }] : [];
+    }),
+  );
+  const several = () => links().length > 1;
   // A phone has its own share sheet; elsewhere the link goes to the clipboard.
   const share = () => {
     const url = location.origin + location.pathname;
@@ -407,27 +447,50 @@ function TokenLinks(props: { token: PageToken }) {
   };
   return (
     <div class={headerLinks}>
-      <Show when={props.token.links.x}>
-        {(href) => (
-          <ExternalLink href={href()} label={`${props.token.name} on X`}>
-            <BrandX />
+      <Show when={several()}>
+        <Menu>
+          <MenuTrigger
+            render={(part) => (
+              <IconButton
+                {...part}
+                variant="outline"
+                size="sm"
+                press="still"
+                class={cn(phoneIcon, "min-[29rem]:hidden")}
+                label={`${props.token.name}'s links`}
+              >
+                <Ellipsis aria-hidden="true" />
+              </IconButton>
+            )}
+          />
+          <MenuContent align="end" class="min-w-40">
+            <For each={links()}>
+              {(link) => (
+                <MenuItem
+                  value={link.kind}
+                  render={(part) => <a {...part} href={link.href} {...newTab} />}
+                >
+                  <MenuItemIcon class="[&_svg]:size-4">{link.icon()}</MenuItemIcon>
+                  <span class="flex-1">{link.word}</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                  <ArrowUpRight aria-hidden="true" class="size-3.5 text-text-muted" />
+                </MenuItem>
+              )}
+            </For>
+          </MenuContent>
+        </Menu>
+      </Show>
+      <For each={links()}>
+        {(link) => (
+          <ExternalLink
+            href={link.href}
+            label={link.label(props.token.name)}
+            class={several() && "max-[29rem]:hidden"}
+          >
+            {link.icon()}
           </ExternalLink>
         )}
-      </Show>
-      <Show when={props.token.links.telegram}>
-        {(href) => (
-          <ExternalLink href={href()} label={`${props.token.name} on Telegram`}>
-            <BrandTelegram />
-          </ExternalLink>
-        )}
-      </Show>
-      <Show when={props.token.links.website}>
-        {(href) => (
-          <ExternalLink href={href()} label={`${props.token.name}'s website`}>
-            <Globe aria-hidden="true" />
-          </ExternalLink>
-        )}
-      </Show>
+      </For>
       <Button
         variant="outline"
         size="sm"
@@ -443,7 +506,12 @@ function TokenLinks(props: { token: PageToken }) {
 }
 
 /** A link the founders gave, as an icon: it opens in a new tab and passes on no referrer. */
-function ExternalLink(props: { href: string; label: string; children: JSX.Element }) {
+function ExternalLink(props: {
+  href: string;
+  label: string;
+  class?: string | false;
+  children: JSX.Element;
+}) {
   return (
     <Tooltip>
       <TooltipTrigger
@@ -453,9 +521,9 @@ function ExternalLink(props: { href: string; label: string; children: JSX.Elemen
             href={props.href}
             variant="outline"
             size="sm"
-            class={phoneIcon}
+            class={cn(phoneIcon, props.class)}
             label={`${props.label} (opens in a new tab)`}
-            {...{ target: "_blank", rel: "noreferrer nofollow" }}
+            {...newTab}
           >
             {props.children}
           </IconButton>

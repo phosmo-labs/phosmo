@@ -42,3 +42,9 @@ test("the keyboard opens it, reaches its link, and gets back with Escape", async
   await poll(card).toBeNull();
   expect(kind()).toHaveFocus();
 });
+
+test("every link is out, without a menu", () => {
+  const links = screen.getAllByRole("link", { name: /opens in a new tab/ });
+  expect(links).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "Fernling's links" })).toBeNull();
+});

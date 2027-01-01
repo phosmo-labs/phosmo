@@ -1,10 +1,11 @@
 // The header on a phone: the launch type's card is a sheet, with an X the size
-// of a Dialog's, and the links leave the name its line.
+// of a Dialog's, and the links are a menu if there are several.
 
 import { render, screen } from "@solidjs/testing-library";
 import { expect, test } from "vite-plus/test";
 
 import { centre, poll, settled, tap } from "~/components/ui/browser-testing";
+import type { TokenLinks } from "~/lib/token";
 
 import { testDetails } from "./test-details";
 import { TokenHeader } from "./token-header";
@@ -36,23 +37,38 @@ test("a tap opens it as a sheet, and its X closes it", async () => {
   await poll(card).toBeNull();
 });
 
-test("all three links stand apart and leave the name on one line at 375px", () => {
-  const links = {
-    x: "https://example.com/x/fernling",
-    telegram: "https://example.com/t/fernling",
-    website: "https://example.com/fernling",
-  };
+const x = "https://example.com/x/fernling";
+const telegram = "https://example.com/t/fernling";
+const website = "https://example.com/fernling";
+
+const withLinks = (links: TokenLinks) =>
   render(() => (
     <main class="w-[375px] p-4">
       <TokenHeader token={{ ...testDetails(), links }} />
     </main>
   ));
-  const buttons = [...screen.getAllByRole("link", { name: /opens in a new tab/ })];
-  const boxes = buttons.map((button) => button.getBoundingClientRect());
-  expect(boxes).toHaveLength(3);
-  expect(boxes[1]!.left - boxes[0]!.right).toBeCloseTo(4, 0);
+const linksButton = () => screen.queryByRole("button", { name: "Fernling's links" });
+const outside = () => screen.queryAllByRole("link", { name: /opens in a new tab/ });
 
-  const name = screen.getByRole("heading", { level: 1 });
-  expect(name.getClientRects()).toHaveLength(1);
-  expect(boxes[0]!.left).toBeGreaterThanOrEqual(name.getBoundingClientRect().right);
+test("several links are a menu, which leaves the name on one line", async () => {
+  withLinks({ x, telegram, website });
+  expect(outside()).toHaveLength(0);
+  expect(screen.getByRole("heading", { level: 1 }).getClientRects()).toHaveLength(1);
+
+  await tap(centre(linksButton()!));
+  await poll(() => screen.queryByRole("menu")).toBeVisible();
+  const items = screen.getAllByRole("menuitem");
+  expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
+    ["X (opens in a new tab)", x],
+    ["Telegram (opens in a new tab)", telegram],
+    ["Website (opens in a new tab)", website],
+  ]);
+  expect(items[0]).toHaveAttribute("target", "_blank");
+  expect(items[0]).toHaveAttribute("rel", expect.stringContaining("noreferrer"));
+});
+
+test("a single link stays an icon", () => {
+  withLinks({ website });
+  expect(linksButton()).toBeNull();
+  expect(outside().map((link) => link.getAttribute("href"))).toEqual([website]);
 });
