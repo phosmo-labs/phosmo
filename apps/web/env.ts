@@ -18,8 +18,8 @@ export default {
   },
   client: {
     VITE_APP_NAME: v.optional(v.pipe(v.string(), v.minLength(1)), "Phosmo"),
-    // "false" while auction launches aren't shipped: Discover's lane slot shows Top
-    // tokens instead of Open auctions (src/lib/features.ts).
+    // "false" while auction launches aren't shipped: nothing offers or promotes
+    // them (src/lib/features.ts).
     VITE_FEATURE_AUCTIONS: v.optional(
       v.pipe(
         v.picklist(["true", "false"]),

@@ -1,6 +1,7 @@
 import Users from "@lucide/solid/icons/users";
 import { For, Show } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { NameHintIcon } from "~/components/app/name-hint";
 import { Sign, type SignKey, signs } from "~/components/app/sign";
 import { PriceChange } from "~/components/ui/price";
@@ -137,21 +138,23 @@ export function signalsOf(token: SignalToken): Signal[] {
   return list;
 }
 
-/** How a token launched. Every token has one of the two. */
-function launchSignal(token: Pick<Token, "launch">): Signal {
-  return token.launch === "auction"
-    ? {
-        key: "auction",
-        ...signs.auction,
-        name: "auction launch",
-        tip: "Launched after an auction",
-      }
-    : {
-        key: "instant",
-        ...signs.instant,
-        name: "instant launch",
-        tip: "Launched at once, without an auction",
-      };
+/** How a token launched, one of two. While auctions are hidden, one that had an auction says nothing. */
+function launchSignal(token: Pick<Token, "launch">, auctions: boolean): Signal | undefined {
+  if (token.launch === "instant") {
+    return {
+      key: "instant",
+      ...signs.instant,
+      name: "instant launch",
+      tip: auctions ? "Launched at once, without an auction" : "Launched at once",
+    };
+  }
+  if (!auctions) return undefined;
+  return {
+    key: "auction",
+    ...signs.auction,
+    name: "auction launch",
+    tip: "Launched after an auction",
+  };
 }
 
 /**
@@ -165,46 +168,56 @@ function launchSignal(token: Pick<Token, "launch">): Signal {
  */
 export function Signals(props: { token: Token; class?: string }) {
   const signals = () => signalsOf(props.token);
-  const all = () => [...signals(), launchSignal(props.token)];
+  const auctions = useAuctions();
+  const launch = () => launchSignal(props.token, auctions());
+  const all = () => [...signals(), launch()].filter((signal) => signal !== undefined);
   return (
-    <Tooltip type="description">
-      <TooltipTrigger
-        render={(part) => (
-          <button
-            {...part}
-            type="button"
-            aria-label={`Signals: ${all()
-              .map((signal) => signal.name)
-              .join(", ")}`}
-            class={cn(
-              "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
-              props.class,
-            )}
-          >
-            <For each={signals()} keyed={(signal) => signal.key}>
-              {(signal) => <Sign of={signal().key} class="size-3" />}
-            </For>
-            <Show when={signals().length > 0}>
-              <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-current/30" />
-            </Show>
-            <Sign of={props.token.launch} class="size-3" />
-          </button>
-        )}
-      />
-      <TooltipContent class="flex max-w-72 flex-col gap-1.5">
-        <For each={all()} keyed={(signal) => signal.key}>
-          {(signal) => (
-            <div class="flex gap-2">
-              <Sign of={signal().key} class="mt-0.75 size-3.5" />
-              <span>
-                {signal().tip}
-                <span class="sr-only">.</span>
-              </span>
-            </div>
+    <Show when={all().length > 0}>
+      <Tooltip type="description">
+        <TooltipTrigger
+          render={(part) => (
+            <button
+              {...part}
+              type="button"
+              aria-label={`Signals: ${all()
+                .map((signal) => signal.name)
+                .join(", ")}`}
+              class={cn(
+                "flex items-center gap-1.5 rounded-xs pointer-fine:relative pointer-fine:z-10 pointer-fine:cursor-help",
+                props.class,
+              )}
+            >
+              <For each={signals()} keyed={(signal) => signal.key}>
+                {(signal) => <Sign of={signal().key} class="size-3" />}
+              </For>
+              <Show when={launch()}>
+                {(signal) => (
+                  <>
+                    <Show when={signals().length > 0}>
+                      <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-current/30" />
+                    </Show>
+                    <Sign of={signal().key} class="size-3" />
+                  </>
+                )}
+              </Show>
+            </button>
           )}
-        </For>
-      </TooltipContent>
-    </Tooltip>
+        />
+        <TooltipContent class="flex max-w-72 flex-col gap-1.5">
+          <For each={all()} keyed={(signal) => signal.key}>
+            {(signal) => (
+              <div class="flex gap-2">
+                <Sign of={signal().key} class="mt-0.75 size-3.5" />
+                <span>
+                  {signal().tip}
+                  <span class="sr-only">.</span>
+                </span>
+              </div>
+            )}
+          </For>
+        </TooltipContent>
+      </Tooltip>
+    </Show>
   );
 }
 

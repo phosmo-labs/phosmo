@@ -5,6 +5,7 @@ import X from "@lucide/solid/icons/x";
 import Zap from "@lucide/solid/icons/zap";
 import { For, Match, Repeat, Show, Switch } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { NameHintIcon } from "~/components/app/name-hint";
 import { CardScore } from "~/components/discover/card-score";
 import { FounderFaces } from "~/components/discover/founder-faces";
@@ -134,6 +135,7 @@ export function FoundedCardsSkeleton(props: { count: number }) {
 
 /** At once or after an auction, in its colour; that it still runs, or that it came to nothing. */
 function LaunchKind(props: FoundedProps) {
+  const auctions = useAuctions();
   return (
     <span class="whitespace-nowrap">
       <Switch>
@@ -151,10 +153,12 @@ function LaunchKind(props: FoundedProps) {
         </Match>
         <Match when={props.founded.auctionMinutes}>
           {(minutes) => (
-            <span class="flex items-center gap-1.5 text-signal-auction">
-              <Timer aria-hidden="true" class="size-3.5 -translate-y-px" />
-              {shortMinutes(minutes())} auction
-            </span>
+            <Show when={auctions()}>
+              <span class="flex items-center gap-1.5 text-signal-auction">
+                <Timer aria-hidden="true" class="size-3.5 -translate-y-px" />
+                {shortMinutes(minutes())} auction
+              </span>
+            </Show>
           )}
         </Match>
         <Match when={props.founded.state === "launched"}>

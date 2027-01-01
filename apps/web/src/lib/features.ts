@@ -1,31 +1,57 @@
 // Feature flags, decided at build time from the client env (env.ts).
 
+import { getRequestEvent, isServer, parseCookieHeader, serializeCookie } from "@solidjs/web";
 import { env } from "virtual:solid-env/client";
 
 import type { LaunchType } from "~/lib/token";
 
 /**
- * Auction launches are on: Discover's lane slot shows the open auctions.
- * Off, the slot shows Top tokens by 24h volume (docs/design/app-structure.md,
- * "Discover").
+ * Auction launches are on. Off, nothing offers or promotes them: Discover's
+ * lane shows Top tokens instead, and the launch type menu, the auction badges,
+ * the score's bonus and what the score page says of them are gone. Create and
+ * How it works still name them as coming later. Components ask `useAuctions`
+ * (components/app/auctions.tsx), not this.
  */
 export const auctions = env.VITE_FEATURE_AUCTIONS;
 
-/** The URL key that picks the lane in development. */
+/** The URL key that turns auctions on or off in development. */
 const LANE_KEY = "lane";
+/** Development only: keeps that choice for the pages whose URL doesn't name it. */
+const LANE_COOKIE = "dev-lane";
+
+const laneInUrl = (search: string) => new URLSearchParams(search).get(LANE_KEY);
+
+/** The choice an earlier page saved, from the request on the server. */
+function savedLane(): string | undefined {
+  const cookies = isServer ? getRequestEvent()?.request.headers.get("cookie") : document.cookie;
+  return parseCookieHeader(cookies)[LANE_COOKIE];
+}
 
 /**
- * Whether Discover's lane shows the open auctions, for a URL's
- * search string. In development `?lane=top` or `?lane=auctions` overrides the
- * flag, to see either lane without a rebuild; a production build ignores it.
+ * Whether the app shows auctions, for a URL's search string. In development
+ * `?lane=top` (off) or `?lane=auctions` (on) overrides the flag, to see either
+ * without a rebuild, and `saveLane` keeps it for the next pages; any other
+ * value goes back to the flag. A production build ignores both.
  */
 export function showsAuctions(search: string): boolean {
   if (import.meta.env.DEV) {
-    const lane = new URLSearchParams(search).get(LANE_KEY);
+    const lane = laneInUrl(search) ?? savedLane();
     if (lane === "top") return false;
     if (lane === "auctions") return true;
   }
   return auctions;
+}
+
+/** Development only, in the browser: saves the lane a URL names until the browser closes, or forgets it. */
+export function saveLane(search: string): void {
+  if (!import.meta.env.DEV) return;
+  const lane = laneInUrl(search);
+  if (lane === null) return;
+  // oxlint-disable-next-line unicorn/no-document-cookie -- one plain preference cookie
+  document.cookie =
+    lane === "top" || lane === "auctions"
+      ? serializeCookie(LANE_COOKIE, lane, { sameSite: "lax" })
+      : serializeCookie(LANE_COOKIE, "", { maxAge: 0, sameSite: "lax" });
 }
 
 /** The URL key that opens both launch types in development. */

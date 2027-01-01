@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -59,8 +60,10 @@ export const scoreLink = {
 export function ScoreSection(props: { token: ScoredToken }) {
   const level = () => scoreLevel(props.token.score);
   const soFar = () => Boolean(asAuction(props.token));
+  const auctions = useAuctions();
+  const bonus = () => (auctions() ? props.token.bonus : undefined);
   const points = () =>
-    props.token.factors.reduce((sum, factor) => sum + factor.points, props.token.bonus ?? 0);
+    props.token.factors.reduce((sum, factor) => sum + factor.points, bonus() ?? 0);
   return (
     <SectionCard
       title={soFar() ? "Score so far" : "Score"}
@@ -105,15 +108,15 @@ export function ScoreSection(props: { token: ScoredToken }) {
               </ScoreRow>
             )}
           </For>
-          <Show when={props.token.bonus}>
-            {(bonus) => (
+          <Show when={bonus()}>
+            {(extra) => (
               <ScoreRow
                 name={auctionBonus.name}
                 tip={`On top of the factors, which reach 100 on their own: ${auctionBonus.used} points for the auction, and up to ${auctionBonus.spread} for bids spread across many people.`}
                 text={spreadText(props.token)}
                 open={soFar()}
               >
-                <span class="shrink-0 text-right font-medium tabular-nums">+{bonus()}</span>
+                <span class="shrink-0 text-right font-medium tabular-nums">+{extra()}</span>
               </ScoreRow>
             )}
           </Show>

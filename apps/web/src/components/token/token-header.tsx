@@ -6,6 +6,7 @@ import Zap from "@lucide/solid/icons/zap";
 import type { JSX } from "@solidjs/web";
 import { For, Match, Show, Switch } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { FounderFaces } from "~/components/discover/founder-faces";
 import { TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard, shortenAddress } from "~/components/ui/address";
@@ -78,6 +79,7 @@ export const headerStats =
   "col-start-1 col-end-4 row-start-5 mt-4 md:row-start-4 md:mt-5 xl:col-start-3 xl:row-start-2 xl:row-end-4 xl:mt-0";
 
 export function TokenHeader(props: { token: PageToken }) {
+  const auctions = useAuctions();
   return (
     <header class={headerGrid}>
       <Show
@@ -134,8 +136,10 @@ export function TokenHeader(props: { token: PageToken }) {
           {(token) => (
             <>
               <ScoreLink value={token().score} soFar={Boolean(asAuction(props.token))} />
-              <Rule class={asAuction(props.token) && "max-[23rem]:hidden"} />
-              <LaunchKind token={token()} />
+              <Show when={auctions() || bidMinutes(token()) === undefined}>
+                <Rule class={asAuction(props.token) && "max-[23rem]:hidden"} />
+                <LaunchKind token={token()} />
+              </Show>
             </>
           )}
         </Show>

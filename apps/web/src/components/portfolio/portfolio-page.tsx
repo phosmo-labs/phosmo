@@ -2,6 +2,7 @@ import Wallet from "@lucide/solid/icons/wallet";
 import { Meta, Title } from "@solidjs/meta";
 import { createMemo, Loading, Match, onCleanup, Repeat, Show, Switch } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
 import { frame, TokenTableSkeleton } from "~/components/discover/token-table";
 import { Button } from "~/components/ui/button";
@@ -30,13 +31,14 @@ import { PortfolioSection } from "./section";
 
 export function PortfolioPage() {
   const [connecting, setConnecting] = createConnectOpen();
+  const auctions = useAuctions();
   let title: HTMLHeadingElement | undefined;
   return (
     <main class="mx-auto grid w-full max-w-[63rem] content-start gap-y-2 px-4 pt-7 pb-16 md:grid-cols-[1fr_auto] md:gap-x-6 md:px-6 md:pt-12">
       <Title>Portfolio - Phosmo</Title>
       <Meta
         name="description"
-        content="Your tokens and bids on Phosmo, what you can claim, and the tokens you launched."
+        content={`Your tokens${auctions() ? " and bids" : ""} on Phosmo, what you can claim, and the tokens you launched.`}
       />
       <h1
         ref={(el) => (title = el)}
@@ -50,7 +52,7 @@ export function PortfolioPage() {
           <EmptyState
             icon={<Wallet />}
             title="Connect a wallet to see your portfolio"
-            description="Your tokens and bids, what you can claim, and your launches."
+            description={`Your tokens${auctions() ? " and bids" : ""}, what you can claim, and your launches.`}
             class={cn(below, "py-16")}
           >
             <Button aria-haspopup="dialog" onClick={() => setConnecting(true)}>
@@ -122,11 +124,12 @@ function Lists(props: { portfolio: Portfolio }) {
 }
 
 function NothingYet() {
+  const auctions = useAuctions();
   return (
     <EmptyState
       icon={<Wallet />}
       title="Nothing here yet"
-      description="Tokens you buy and auctions you bid in show up here."
+      description={`Tokens you buy${auctions() ? " and auctions you bid in" : ""} show up here.`}
       class={cn(below, "py-16")}
     >
       <Button href={paths()}>Find a token</Button>

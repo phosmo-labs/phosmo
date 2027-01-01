@@ -1,8 +1,9 @@
 import ChartPie from "@lucide/solid/icons/chart-pie";
 import Signature from "@lucide/solid/icons/signature";
 import { Meta, Title } from "@solidjs/meta";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { Fact, Facts } from "~/components/app/info-page";
 import type { SignKey, SignLook } from "~/components/app/sign";
 import { scoreFills, scoreLevels, scoreWords } from "~/components/ui/score-bar";
@@ -23,6 +24,7 @@ const factors: { key: ScoreFactorKey; sign: SignKey | SignLook }[] = [
 ];
 
 export default function ScorePage() {
+  const auctions = useAuctions();
   return (
     <main class="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 pt-8 pb-16 md:px-6 md:pt-12">
       <Title>How the score works - Phosmo</Title>
@@ -55,15 +57,17 @@ export default function ScorePage() {
         </p>
       </section>
 
-      <section class="flex flex-col gap-3">
-        <h2 class="text-xl font-semibold">Instant and auction launches</h2>
-        <p class="text-text-muted">
-          A token can start trading at once, or after an auction in which anyone can bid. Both are
-          scored on the same four things, and both can reach 100. An auction adds a small bonus,
-          since anyone can join before trading starts: some of it for having one, the rest for bids
-          that are spread across many people.
-        </p>
-      </section>
+      <Show when={auctions()}>
+        <section class="flex flex-col gap-3">
+          <h2 class="text-xl font-semibold">Instant and auction launches</h2>
+          <p class="text-text-muted">
+            A token can start trading at once, or after an auction in which anyone can bid. Both are
+            scored on the same four things, and both can reach 100. An auction adds a small bonus,
+            since anyone can join before trading starts: some of it for having one, the rest for
+            bids that are spread across many people.
+          </p>
+        </section>
+      </Show>
 
       <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold">Levels</h2>
@@ -83,14 +87,26 @@ export default function ScorePage() {
         </ul>
       </section>
 
-      <section class="flex flex-col gap-3">
-        <h2 class="text-xl font-semibold">During an auction</h2>
-        <p class="text-text-muted">
-          A token still in its auction shows its score so far, since the bids decide its bonus and
-          how much the founders end up with. After launch it can only go up: a founder can lengthen
-          a lock, never shorten it.
-        </p>
-      </section>
+      <Show
+        when={auctions()}
+        fallback={
+          <section class="flex flex-col gap-3">
+            <h2 class="text-xl font-semibold">After launch</h2>
+            <p class="text-text-muted">
+              The score can only go up: a founder can lengthen a lock, never shorten it.
+            </p>
+          </section>
+        }
+      >
+        <section class="flex flex-col gap-3">
+          <h2 class="text-xl font-semibold">During an auction</h2>
+          <p class="text-text-muted">
+            A token still in its auction shows its score so far, since the bids decide its bonus and
+            how much the founders end up with. After launch it can only go up: a founder can
+            lengthen a lock, never shorten it.
+          </p>
+        </section>
+      </Show>
 
       <section class="flex flex-col gap-3">
         <h2 class="text-xl font-semibold">What it doesn't say</h2>
