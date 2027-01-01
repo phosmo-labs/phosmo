@@ -104,6 +104,7 @@ function AccountMenu(props: { connection: WalletConnection; class?: string }) {
             data-wallet-button
             variant="secondary"
             size="sm"
+            press="still"
             aria-label={`Wallet ${shortenAddress(props.connection.address)}`}
             class={cn(barKey, "px-0", accountWidth, props.class)}
           >

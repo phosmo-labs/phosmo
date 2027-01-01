@@ -44,10 +44,13 @@ export const Menu = SdkMenu;
 export type MenuTriggerProps = Omit<ComponentProps<typeof SdkMenuTrigger>, "class"> &
   TriggerStyle & { class?: string };
 
-/** A Button (outline by default); `render` puts the trigger on another element. */
+/**
+ * A Button (outline by default) that stays in place when pressed; `render` puts
+ * the trigger on another element, where a Button needs `press="still"` too.
+ */
 export function MenuTrigger(props: MenuTriggerProps) {
   const rest = omit(props, "variant", "size", "render");
-  return <SdkMenuTrigger {...rest} render={props.render ?? asButton(props)} />;
+  return <SdkMenuTrigger {...rest} render={props.render ?? asButton(props, "still")} />;
 }
 
 export type MenuContentProps = Omit<ComponentProps<typeof SdkMenuContent>, "class"> & {

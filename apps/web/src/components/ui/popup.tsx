@@ -1,7 +1,7 @@
 // What the overlays share. Every one renders in the browser's top layer, so
 // none needs a portal or a z-index: the last one opened is on top.
 
-import { Button, type ButtonSize, type ButtonVariant } from "./button";
+import { Button, type ButtonPress, type ButtonSize, type ButtonVariant } from "./button";
 
 export type TriggerStyle = { variant?: ButtonVariant; size?: ButtonSize };
 
@@ -13,9 +13,10 @@ export type TriggerStyle = { variant?: ButtonVariant; size?: ButtonSize };
 export type SheetLook = "detached" | "anchored" | "edge";
 
 /** A trigger's default element: a Phosmo Button. A `render` prop replaces it. */
-export const asButton = (style: TriggerStyle) => (part: Record<string, unknown>) => (
-  <Button {...part} variant={style.variant ?? "outline"} size={style.size} />
-);
+export const asButton =
+  (style: TriggerStyle, press?: ButtonPress) => (part: Record<string, unknown>) => (
+    <Button {...part} variant={style.variant ?? "outline"} size={style.size} press={press} />
+  );
 
 // A popup beside its trigger: Select, Menu, Popover, Tooltip. Items inside
 // are rounded-md one spacing step in, so the corners nest. Popups render in

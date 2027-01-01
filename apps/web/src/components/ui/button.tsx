@@ -30,7 +30,10 @@ export type ButtonProps = Omit<
   loading?: boolean;
   /** Renders a link that looks like a button. */
   href?: string;
-  /** How a press shows: "sink" (default) moves it down a pixel, "fill" only darkens it. */
+  /**
+   * How a press shows: "sink" (default) moves it down a pixel, "fill" only
+   * darkens it, "still" keeps the hover fill, for a menu's trigger.
+   */
   press?: ButtonPress;
   /** The plain fill, without the edge and highlight. */
   flat?: boolean;
@@ -86,12 +89,16 @@ const edges = {
   link: "",
 } satisfies Record<ButtonVariant, string>;
 
-export type ButtonPress = "sink" | "fill";
+export type ButtonPress = "sink" | "fill" | "still";
 
 // sink: the button drops a whole pixel (never blurry, unlike a scale) and
 // keeps the hover fill, which shows the press on touch, where there's no
 // hover. Under reduced motion it stays put and the fill darkens instead.
-// fill: no motion; the fill darkens. A link takes neither.
+// fill: no motion; the fill darkens.
+// still: no motion, the hover fill. A menu opens on the press itself, so its
+// trigger would sink only sometimes: Chromium ends the press as the menu
+// opens, Safari doesn't, and the press that closes it sinks in both.
+// A link takes none of them.
 const presses = {
   sink: {
     primary:
@@ -118,6 +125,16 @@ const presses = {
     ghost: "not-unavailable:active:bg-secondary-hover",
     "ghost-danger": "not-unavailable:active:bg-danger-subtle-pressed",
     danger: "not-unavailable:active:bg-danger-pressed",
+    link: "",
+  },
+  still: {
+    primary: "not-unavailable:active:bg-accent-hover",
+    secondary: "not-unavailable:active:bg-secondary-hover",
+    tinted: "not-unavailable:active:bg-accent-subtle-hover",
+    outline: "not-unavailable:active:bg-surface-hover",
+    ghost: "not-unavailable:active:bg-secondary",
+    "ghost-danger": "not-unavailable:active:bg-danger-subtle",
+    danger: "not-unavailable:active:bg-danger-hover",
     link: "",
   },
 } satisfies Record<ButtonPress, Record<ButtonVariant, string>>;
