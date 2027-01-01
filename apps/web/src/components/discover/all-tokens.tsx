@@ -90,7 +90,7 @@ function Found(props: { filter: AllTokensFilter; auctions: boolean }) {
   );
 }
 
-/** "3 hidden", why, and "Show", while the list has any. */
+/** "3 hidden · Show", and why, while the list has any. */
 function KnownLine(props: { filter: AllTokensFilter }) {
   const location = useLocation();
   const page = createMemo(() => getAllTokens(props.filter));
@@ -98,22 +98,23 @@ function KnownLine(props: { filter: AllTokensFilter }) {
   return (
     <Loading fallback={<Skeleton class="my-1 h-3 w-28 rounded-full" />}>
       <Show when={page().known > 0}>
-        <div class="flex items-center gap-1.5 text-sm text-text-muted">
-          <span>
+        <div class="flex items-center gap-0.5 text-sm text-text-muted">
+          <p>
             {formatCount(page().known)} {shown() ? "shown" : "hidden"}
-          </span>
+            {" · "}
+            <a
+              href={allTokensUrl(location.search, queryForKnown(!shown()))}
+              replace
+              noscroll
+              class="rounded-xs font-medium text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] hover:decoration-accent-text"
+            >
+              {shown() ? "Hide" : "Show"}
+            </a>
+          </p>
           <InfoTip label={shown() ? "Why they were hidden" : "Why they are hidden"} class="-my-0.5">
             They use the name or ticker of a well-known token, such as USDC. None of them is that
             token.
           </InfoTip>
-          <a
-            href={allTokensUrl(location.search, queryForKnown(!shown()))}
-            replace
-            noscroll
-            class="ml-1 rounded-xs font-medium text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] hover:decoration-accent-text"
-          >
-            {shown() ? "Hide" : "Show"}
-          </a>
         </div>
       </Show>
     </Loading>

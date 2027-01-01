@@ -113,13 +113,13 @@ test("another list starts at its first page", async () => {
 test("says how many tokens are hidden for their name, and shows them on request, on the same page", async () => {
   open("/tokens?page=2");
   const show = await link("Show");
-  expect(show.parentElement).toHaveTextContent("2 hidden");
+  expect(show.parentElement).toHaveTextContent("2 hidden · Show");
   const why = screen.getByRole("button", { name: "Why they are hidden" });
   fireEvent.click(why);
   expect(await screen.findByText(/None of them is that token/)).toBeVisible();
   fireEvent.click(show);
   await waitFor(() => expect(at()).toBe("/tokens?page=2&known=show"));
-  expect((await link("Hide")).parentElement).toHaveTextContent("2 shown");
+  expect((await link("Hide")).parentElement).toHaveTextContent("2 shown · Hide");
   expect(asked()).toMatchObject({ showKnown: true, page: 2 });
 });
 
