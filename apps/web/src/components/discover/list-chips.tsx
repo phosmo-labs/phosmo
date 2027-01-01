@@ -59,7 +59,7 @@ export function ListChips<T extends string>(props: {
               size="sm"
               class={cn(
                 "h-7 shrink-0 gap-1.5 pl-2.5 text-sm lg:h-8 [&_svg]:size-3.5",
-                props.snug && "max-[24rem]:gap-1 max-[24rem]:px-2",
+                props.snug && "max-[24rem]:gap-1 max-[24rem]:px-2 max-[23rem]:px-1.75",
               )}
             >
               <Icon aria-hidden="true" />
