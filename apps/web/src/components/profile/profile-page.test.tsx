@@ -21,15 +21,13 @@ const total = (label: RegExp) => {
   const term = screen.getAllByRole("term").find((candidate) => label.test(spoken(candidate)));
   return spoken(term?.nextElementSibling ?? document.createElement("i"));
 };
-/** A token's row in the table, cell by cell, after the token itself. */
-const cells = (name: string) => {
-  const row = within(screen.getByRole("table"))
-    .getAllByRole("row")
-    .find((candidate) => candidate.textContent?.includes(name));
-  if (!row) throw new Error(`No row for ${name}`);
-  return within(row)
-    .getAllByRole("cell")
-    .map((cell) => spoken(cell).trim());
+/** What a token's card says. */
+const card = (name: string) => {
+  const item = screen
+    .getAllByRole("listitem")
+    .find((candidate) => within(candidate).queryByRole("heading", { name }));
+  if (!item) throw new Error(`No card for ${name}`);
+  return spoken(item);
 };
 
 describe("<ProfilePage />", () => {
@@ -59,9 +57,12 @@ describe("<ProfilePage />", () => {
     expect(total(/^First launch/)).toBe("None yet");
   });
 
-  test("a row for every token, in the order they come, that leads to it", () => {
+  test("a card for every token, in the order they come, that leads to it", () => {
     page();
-    const links = within(screen.getByRole("table")).getAllByRole("link");
+    const names = Object.values(testFounded).map(({ token }) => token.name);
+    const links = screen
+      .getAllByRole("link")
+      .filter((link) => names.includes(link.textContent ?? ""));
     expect(links.map((link) => link.getAttribute("href"))).toEqual(
       Object.values(testFounded).map(({ token }) => `/token/${token.chain}/${token.address}`),
     );
@@ -69,39 +70,34 @@ describe("<ProfilePage />", () => {
 
   test("how each launched, its figures, the share's lock and who else founded it", () => {
     page();
-    expect(cells("Fernling")).toEqual([
-      "30m auction",
-      "Score 84 of 100, Strong",
-      "231K MON",
-      "4.0%Locked until Mar 8",
-      "0x2222…2222",
-      "Launched 6 days ago",
-    ]);
-    expect(cells("Juniper")).toEqual([
-      "Instant",
-      "Score 55 of 100, Fair",
-      "26K MON",
-      "2.0%Not locked",
-      "Alone",
-      "Launched 45 days ago",
-    ]);
+    const fernling = card("Fernling");
+    expect(fernling).toContain("$FERN");
+    expect(fernling).toContain("Score 84 of 100, Strong");
+    expect(fernling).toContain("Market cap 231K MON");
+    expect(fernling).toContain("30m auction");
+    expect(fernling).toContain("4.0% share, locked until Mar 8");
+    expect(fernling).toContain("with 0x2222…2222");
+    expect(fernling).toContain("Launched 6 days ago");
+    const juniper = card("Juniper");
+    expect(juniper).toContain("Instant");
+    expect(juniper).toContain("2.0% share, not locked");
+    expect(juniper).not.toContain("with");
   });
 
   test("an auction that runs: its score so far, and a lock that starts at launch", () => {
     page();
-    const [launch, score, , share, , age] = cells("Tidepool");
-    expect(launch).toBe("In auction");
-    expect(score).toBe("Score 71 of 100, Fair");
-    expect(share).toBe("3.0%Locks for 30 days at launch");
-    expect(age).toMatch(/^Auction started/);
+    const tidepool = card("Tidepool");
+    expect(tidepool).toContain("In auction");
+    expect(tidepool).toContain("Score 71 of 100, Fair");
+    expect(tidepool).toContain("3.0% share, locks for 30 days at launch");
+    expect(tidepool).toContain("Auction started 20 minutes ago");
   });
 
-  test("one that missed its minimum has no score, market cap or share", () => {
+  test("one that missed its minimum says only that, and when", () => {
     page();
-    const [launch, ...rest] = cells("Rockrose");
-    expect(launch).toBe("Didn't launch");
-    expect(rest.slice(0, 3)).toEqual(["None", "None", "None"]);
-    expect(rest.at(-1)).toMatch(/^Auction ended/);
+    const rockrose = card("Rockrose");
+    expect(rockrose).toMatch(/Didn't launch\s*Auction ended\s*\d+ \w+ ago/);
+    expect(rockrose).not.toMatch(/Score|share|Market cap/);
   });
 
   test("a wallet that launched nothing says so, without totals", () => {

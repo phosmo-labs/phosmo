@@ -6,7 +6,6 @@ import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
-import { TokenTableSkeleton } from "~/components/discover/token-table";
 import { PortfolioSection } from "~/components/portfolio/section";
 import { Address, shortenAddress } from "~/components/ui/address";
 import { Avatar } from "~/components/ui/avatar";
@@ -21,7 +20,7 @@ import { formatCount } from "~/lib/format";
 import { countStates, firstLaunch, type Profile, walletViewers } from "~/lib/profile";
 import { paths } from "~/router";
 
-import { FoundedList } from "./founded-list";
+import { FoundedCardsSkeleton, FoundedList } from "./founded-list";
 
 // A wallet's public page: whose it is, then what it launched and how that
 // went, in facts anyone can check on the chain. There is no score for a person,
@@ -209,7 +208,7 @@ export function ProfileSkeleton() {
       </div>
       <div class="mt-4">
         <PortfolioSection title="Tokens founded" note="alone or with others">
-          <TokenTableSkeleton rows={2} />
+          <FoundedCardsSkeleton count={2} />
         </PortfolioSection>
       </div>
     </>

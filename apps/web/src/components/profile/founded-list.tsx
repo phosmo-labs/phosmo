@@ -3,25 +3,18 @@ import LockOpen from "@lucide/solid/icons/lock-open";
 import Timer from "@lucide/solid/icons/timer";
 import X from "@lucide/solid/icons/x";
 import Zap from "@lucide/solid/icons/zap";
-import { For, Match, Show, Switch } from "solid-js";
+import { For, Match, Repeat, Show, Switch } from "solid-js";
 
+import { NameHintIcon } from "~/components/app/name-hint";
 import { CardScore } from "~/components/discover/card-score";
 import { FounderFaces } from "~/components/discover/founder-faces";
-import { PairAmount } from "~/components/discover/token-card";
-import { TokenPicture } from "~/components/discover/token-picture";
-import { frame, row } from "~/components/discover/token-table";
-import { RowTitle, TokenCell } from "~/components/portfolio/section";
+import { cardFace, cardLift, cardLink, PairAmount } from "~/components/discover/token-card";
+import { TokenLink } from "~/components/discover/token-link";
+import { pictureStyle, TokenPicture } from "~/components/discover/token-picture";
 import { founderLock } from "~/components/token/locks";
 import { PartyName } from "~/components/token/party-name";
 import { shortMinutes } from "~/components/token/token-header";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
+import { Skeleton } from "~/components/ui/skeleton";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
@@ -30,107 +23,112 @@ import { foundersForCard } from "~/lib/token";
 
 // The tokens a wallet founded, the latest first: how each launched or that it
 // didn't, its score and market cap, the wallet's own part of the supply with
-// its lock, and who else founded it. From lg up a table; below, rows of three
-// lines. Each row is one link to the token, as on Discover.
+// its lock, and who else founded it. Discover's cards with what matters here,
+// each one link to the token. It was a table from lg up: with one token, seven
+// headings stood over a single row, and with many, two columns of cards take
+// about as much height as its rows did.
 
 type FoundedProps = { founded: FoundedToken };
 
+/** One card across a phone, two from about 700px. */
+const cardGrid = "grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-3";
+
 export function FoundedList(props: { founded: FoundedToken[] }) {
   return (
-    <>
-      <div class={cn(frame, "max-lg:hidden")}>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead class="w-full first:pl-4">Token</TableHead>
-              <TableHead>Launch</TableHead>
-              <TableHead>Score</TableHead>
-              <TableHead numeric>Market cap</TableHead>
-              <TableHead>Founder share</TableHead>
-              <TableHead>Founded with</TableHead>
-              <TableHead numeric class="last:pr-4">
-                Age
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <For each={props.founded} keyed={(founded) => founded.token.id}>
-              {(founded) => (
-                <TableRow class={row}>
-                  <TokenCell token={founded().token} />
-                  <TableCell>
-                    <LaunchKind founded={founded()} />
-                  </TableCell>
-                  <TableCell>
-                    <Score founded={founded()} />
-                  </TableCell>
-                  <TableCell numeric>
-                    <MarketCap founded={founded()} />
-                  </TableCell>
-                  <TableCell>
-                    <Show when={founded().state !== "missed"} fallback={<None />}>
-                      <span class="flex flex-col">
-                        <span class="leading-4.5 tabular-nums">
-                          {formatPercent(founded().share, 1)}
-                        </span>
-                        <LockLine founded={founded()} />
-                      </span>
-                    </Show>
-                  </TableCell>
-                  <TableCell>
-                    <Others founded={founded()} />
-                  </TableCell>
-                  <TableCell numeric class="text-text-muted last:pr-4">
-                    <Age founded={founded()} />
-                  </TableCell>
-                </TableRow>
-              )}
-            </For>
-          </TableBody>
-        </Table>
-      </div>
-      <ul class={cn(frame, "lg:hidden")}>
-        <For each={props.founded} keyed={(founded) => founded.token.id}>
-          {(founded) => (
-            <li class={cn(row, "flex gap-3 border-b border-border p-3 last:border-0")}>
-              <TokenPicture token={founded().token} size="sm" />
-              <div class="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-                <RowTitle token={founded().token}>
-                  <MarketCap founded={founded()} label="Market cap" />
-                </RowTitle>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="flex items-center gap-3">
-                    <Show when={founded().score !== undefined}>
-                      <Score founded={founded()} />
-                    </Show>
-                    <LaunchKind founded={founded()} />
-                  </span>
-                  <span class="text-text-muted">
-                    <Age founded={founded()} />
-                  </span>
-                </div>
-                <Show when={founded().state !== "missed"}>
-                  <div class="flex items-center justify-between gap-3">
-                    <LockLine founded={founded()} withShare />
-                    <OtherFaces founded={founded()} />
-                  </div>
-                </Show>
-              </div>
-            </li>
-          )}
-        </For>
-      </ul>
-    </>
+    <ul class={cardGrid}>
+      <For each={props.founded} keyed={(founded) => founded.token.id}>
+        {(founded) => (
+          <li class={cn(cardLift, "@container min-w-0")}>
+            <FoundedCard founded={founded()} />
+          </li>
+        )}
+      </For>
+    </ul>
   );
 }
 
-/** For a figure a token that never launched doesn't have. */
-function None() {
+/**
+ * Discover's card, smaller: the name and the score, the market cap and how it
+ * launched, then in the band the wallet's share with its lock, who else
+ * founded it and the age. A wide one, as on a desktop, adds the ticker and the
+ * lead co-founder's name.
+ */
+function FoundedCard(props: FoundedProps) {
+  const token = () => props.founded.token;
+  const launched = () => props.founded.state !== "missed";
   return (
-    <span class="text-text-muted">
-      <span aria-hidden="true">–</span>
-      <span class="sr-only">None</span>
-    </span>
+    <div
+      style={pictureStyle(token())}
+      class={cn(cardFace, "flex flex-col gap-1.5 border-border picture-glow [--glow-at:35px_35px]")}
+    >
+      <div class="flex gap-3">
+        <TokenPicture token={token()} size="md" />
+        <div class="flex min-w-0 flex-1 flex-col justify-between py-1 pr-2 text-sm leading-4.5">
+          <div class="flex items-center justify-between gap-3">
+            <span class="flex min-w-0 items-baseline gap-1.5">
+              <h3 class="min-w-0">
+                <TokenLink token={token()} class={cn(cardLink, "flex min-w-0")}>
+                  <span class="truncate text-lg leading-5.25 font-semibold">{token().name}</span>
+                </TokenLink>
+              </h3>
+              <NameHintIcon token={token()} class="self-center" />
+              <span class="text-text-muted @max-[28rem]:hidden">${token().ticker}</span>
+            </span>
+            <Show when={launched()}>
+              <Score founded={props.founded} />
+            </Show>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <Show when={launched()}>
+              <span class="text-base leading-4.5 font-medium">
+                <MarketCap founded={props.founded} />
+              </span>
+            </Show>
+            <LaunchKind founded={props.founded} />
+          </div>
+        </div>
+      </div>
+      <div class="flex h-6 items-center justify-between gap-2 rounded-md picture-band pr-2 pl-1.5 text-xs text-band-text">
+        <Show when={launched()} fallback={<span>{ages.missed}</span>}>
+          <LockLine founded={props.founded} />
+        </Show>
+        <span class="flex shrink-0 items-center gap-2 @min-[28rem]:gap-3">
+          <Others founded={props.founded} />
+          <span>
+            <Show when={launched()}>
+              <span class="sr-only">{ages[props.founded.state]} </span>
+            </Show>
+            <TimeAgo from={props.founded.since} />
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The cards' shape while they load, at their real size. */
+export function FoundedCardsSkeleton(props: { count: number }) {
+  return (
+    <div class={cardGrid}>
+      <Repeat count={props.count}>
+        <div class="flex flex-col gap-1.5 rounded-[calc(var(--radius)+6px)] border border-border bg-surface p-1.75">
+          <div class="flex gap-3">
+            <Skeleton class="size-14 rounded-md" />
+            <div class="flex flex-1 flex-col justify-between py-2 pr-2">
+              <div class="flex items-center justify-between">
+                <Skeleton class="h-3 w-24 rounded-full" />
+                <Skeleton class="h-3 w-8 rounded-full" />
+              </div>
+              <div class="flex items-center justify-between">
+                <Skeleton class="h-3 w-16 rounded-full" />
+                <Skeleton class="h-2.5 w-14 rounded-full" />
+              </div>
+            </div>
+          </div>
+          <Skeleton class="h-6 rounded-md" />
+        </div>
+      </Repeat>
+    </div>
   );
 }
 
@@ -172,7 +170,7 @@ function LaunchKind(props: FoundedProps) {
 
 function Score(props: FoundedProps) {
   return (
-    <Show when={props.founded.score !== undefined} fallback={<None />}>
+    <Show when={props.founded.score !== undefined}>
       <CardScore
         score={props.founded.score ?? 0}
         soFar={props.founded.state === "auction"}
@@ -182,32 +180,32 @@ function Score(props: FoundedProps) {
   );
 }
 
-function MarketCap(props: FoundedProps & { label?: string }) {
+function MarketCap(props: FoundedProps) {
   return (
-    <Show when={props.founded.marketCap !== undefined} fallback={<None />}>
+    <Show when={props.founded.marketCap !== undefined}>
       <PairAmount
         value={props.founded.marketCap ?? 0n}
         pair={props.founded.token.pair}
         compact
-        label={props.label}
+        label="Market cap"
         unitClass="text-text-muted"
       />
     </Show>
   );
 }
 
-/** What the lock on this wallet's share does now, or did; `withShare` says of how much. */
-function LockLine(props: FoundedProps & { withShare?: boolean }) {
+/** How much of the supply the wallet has, and what its lock does now, or did. */
+function LockLine(props: FoundedProps) {
   const lock = () => founderLock(props.founded);
   return (
-    <span class="flex items-center gap-1 text-xs leading-4 whitespace-nowrap text-text-muted">
-      <Show when={lock().locked} fallback={<LockOpen aria-hidden="true" class="size-3" />}>
-        <Lock aria-hidden="true" class="size-3" />
+    <span class="flex min-w-0 items-center gap-1 whitespace-nowrap">
+      <Show when={lock().locked} fallback={<LockOpen aria-hidden="true" class="size-3 shrink-0" />}>
+        <Lock aria-hidden="true" class="size-3 shrink-0" />
       </Show>
-      <span class="tabular-nums">
-        {props.withShare
-          ? `${formatPercent(props.founded.share, 1)} share, ${lowerFirst(lock().text)}`
-          : lock().text}
+      <span class="truncate tabular-nums">
+        {formatPercent(props.founded.share, 1)}
+        {/* The narrowest phones have no room for the word. */}
+        <span class="@max-[19rem]:sr-only"> share</span>, {lowerFirst(lock().text)}
       </span>
     </span>
   );
@@ -215,48 +213,27 @@ function LockLine(props: FoundedProps & { withShare?: boolean }) {
 
 const lowerFirst = (text: string) => text.replace(/^./, (first) => first.toLowerCase());
 
-/** A phone's row has room for the others' faces, not their names. */
-function OtherFaces(props: FoundedProps) {
-  return (
-    <Show when={props.founded.others.length > 0}>
-      <span class="flex shrink-0 items-center">
-        <FounderFaces founders={props.founded.others} />
-        <span class="sr-only">
-          With <OtherNames founded={props.founded} />
-        </span>
-      </span>
-    </Show>
-  );
-}
-
-/** The one Discover would name first, then how many more: "mossy.eth +1". */
-function OtherNames(props: FoundedProps) {
+/**
+ * The others' faces, and on a wide card the one Discover would name first with
+ * how many more: "with mossy.eth +1". A screen reader always hears the names.
+ */
+function Others(props: FoundedProps) {
   const more = () => props.founded.others.length - 1;
   return (
-    <>
-      <For each={foundersForCard(props.founded.others).slice(0, 1)}>
-        {(lead) => <PartyName party={lead} />}
-      </For>
-      <Show when={more() > 0}>
-        <span class="shrink-0 whitespace-pre tabular-nums">
-          <span aria-hidden="true"> +{formatCount(more())}</span>
-          <span class="sr-only"> and {formatCount(more())} more</span>
-        </span>
-      </Show>
-    </>
-  );
-}
-
-function Others(props: FoundedProps) {
-  return (
-    <Show
-      when={props.founded.others.length > 0}
-      fallback={<span class="text-text-muted">Alone</span>}
-    >
-      <span class="flex max-w-40 items-center gap-1.5">
+    <Show when={props.founded.others.length > 0}>
+      <span class="flex items-center gap-1.5">
+        <span class="@max-[28rem]:sr-only">with </span>
         <FounderFaces founders={props.founded.others} />
-        <span class="flex min-w-0 items-center text-[0.8125rem] text-text-muted">
-          <OtherNames founded={props.founded} />
+        <span class="flex max-w-36 items-center @max-[28rem]:sr-only">
+          <For each={foundersForCard(props.founded.others).slice(0, 1)}>
+            {(lead) => <PartyName party={lead} />}
+          </For>
+          <Show when={more() > 0}>
+            <span class="shrink-0 whitespace-pre tabular-nums">
+              <span aria-hidden="true"> +{formatCount(more())}</span>
+              <span class="sr-only"> and {formatCount(more())} more</span>
+            </span>
+          </Show>
         </span>
       </span>
     </Show>
@@ -268,12 +245,3 @@ const ages = {
   auction: "Auction started",
   missed: "Auction ended",
 } satisfies Record<FoundedToken["state"], string>;
-
-function Age(props: FoundedProps) {
-  return (
-    <span class="text-[0.8125rem]">
-      <span class="sr-only">{ages[props.founded.state]} </span>
-      <TimeAgo from={props.founded.since} short />
-    </span>
-  );
-}
