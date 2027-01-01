@@ -52,9 +52,9 @@ export function ProfilePage(props: { profile: Profile }) {
 
 // On a phone the whole address takes a line of its own, where it fits.
 const headerBox =
-  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2.5 md:gap-x-5 md:gap-y-1";
-const face = "size-14 md:row-span-2 md:size-20";
-const headerAddress = "max-md:col-span-3 md:self-start";
+  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2.5 sm:gap-x-5 sm:gap-y-1";
+const face = "size-14 sm:row-span-2 sm:size-20";
+const headerAddress = "max-sm:col-span-3 sm:self-start";
 
 function ProfileHeader(props: { profile: Profile }) {
   return (
@@ -67,7 +67,7 @@ function ProfileHeader(props: { profile: Profile }) {
         decorative
         class={face}
       />
-      <h1 class="truncate text-2xl leading-tight font-semibold md:self-end md:text-3xl">
+      <h1 class="truncate text-2xl leading-tight font-semibold sm:self-end sm:text-3xl">
         <Show
           when={props.profile.name}
           fallback={<span class="font-mono">{shortenAddress(props.profile.address)}</span>}
@@ -80,7 +80,7 @@ function ProfileHeader(props: { profile: Profile }) {
         value={props.profile.address}
         full
         whole
-        class={cn(headerAddress, "justify-self-start text-text-muted max-md:text-xs")}
+        class={cn(headerAddress, "justify-self-start text-text-muted max-sm:text-xs")}
       />
     </header>
   );
@@ -93,12 +93,12 @@ function Viewers(props: { address: string }) {
       <MenuTrigger
         variant="outline"
         size="sm"
-        // On a phone the icon alone, so a short address beside it fits.
-        class="max-md:w-8 max-md:px-0 md:self-end"
+        // On a phone the icon alone, as in the app's header: a long name needs the room.
+        class="max-[30rem]:w-8 max-[30rem]:px-0 sm:self-end"
       >
-        <span class="max-md:sr-only">View on</span>
-        <ExternalLink aria-hidden="true" class="size-3.5 md:hidden" />
-        <ChevronDown aria-hidden="true" class="size-3.5 max-md:hidden" />
+        <span class="max-[30rem]:sr-only">View on</span>
+        <ExternalLink aria-hidden="true" class="size-3.5 min-[30rem]:hidden" />
+        <ChevronDown aria-hidden="true" class="size-3.5 max-[30rem]:hidden" />
       </MenuTrigger>
       <MenuContent align="end" class="min-w-60">
         <For each={walletViewers(props.address)}>
@@ -125,11 +125,11 @@ function Viewers(props: { address: string }) {
 function Totals(props: { profile: Profile }) {
   const counts = () => countStates(props.profile.founded);
   return (
-    <dl class="grid grid-cols-2 border-border max-md:gap-y-3 md:grid-cols-[repeat(4,max-content)]">
-      <Total label="Launched" class="md:pr-8">
+    <dl class="grid grid-cols-2 border-border max-sm:gap-y-3 sm:grid-cols-[repeat(4,max-content)]">
+      <Total label="Launched" class="sm:pr-8">
         {formatCount(counts().launched)}
       </Total>
-      <Total label="In auction" class="border-l pl-4 md:px-8">
+      <Total label="In auction" class="border-l pl-4 sm:px-8">
         {formatCount(counts().auction)}
       </Total>
       <Total
@@ -141,11 +141,11 @@ function Totals(props: { profile: Profile }) {
             </InfoTip>
           </span>
         }
-        class="md:border-l md:px-8"
+        class="sm:border-l sm:px-8"
       >
         {formatCount(counts().missed)}
       </Total>
-      <Total label="First launch" class="border-l pl-4 md:pl-8">
+      <Total label="First launch" class="border-l pl-4 sm:pl-8">
         <Show when={firstLaunch(props.profile.founded)} fallback="None yet">
           {(at) => <TimeAgo from={at()} />}
         </Show>
@@ -158,7 +158,7 @@ function Total(props: { label: JSX.Element; children: JSX.Element; class?: strin
   return (
     <div class={cn("flex min-w-0 flex-col gap-0.5 border-border tabular-nums", props.class)}>
       <dt class="text-sm text-text-muted">{props.label}</dt>
-      <dd class="text-lg font-semibold md:text-2xl md:leading-7">{props.children}</dd>
+      <dd class="text-lg font-semibold sm:text-2xl sm:leading-7">{props.children}</dd>
     </div>
   );
 }
@@ -198,8 +198,8 @@ export function ProfileSkeleton() {
       </p>
       <div aria-hidden="true" class={headerBox}>
         <Skeleton class={cn(face, "rounded-full")} />
-        <Skeleton class="h-6 w-40 rounded-full md:mb-1 md:self-end" />
-        <Skeleton class="h-8 w-8 rounded-lg md:w-28 md:self-end" />
+        <Skeleton class="h-6 w-40 rounded-full sm:mb-1 sm:self-end" />
+        <Skeleton class="h-8 w-8 rounded-lg min-[30rem]:w-23.5 sm:self-end" />
         <Skeleton class={cn(headerAddress, "my-1 h-2.5 w-72 rounded-full")} />
       </div>
       <div aria-hidden="true" class="flex h-12 items-center gap-10">
