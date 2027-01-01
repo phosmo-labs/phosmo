@@ -675,8 +675,95 @@ contract InstantLauncherTest is PhosmoTest {
         launcher.launch{value: 1_000_000 ether}(p, signed);
     }
 
+    /// The case it is for: the terms changed, and the issuer kept the signature for the old ones.
+    function test_aFounderTakesBackTheirSignatures() public {
+        InstantLauncher.LaunchParams memory p = fullParams(MON);
+        InstantLauncher.LaunchParams memory other = fullParams(MON);
+        other.salt = bytes32(uint256(99));
+        bytes[] memory signed = signatures(p);
+        bytes[] memory signedOther = signatures(other);
+
+        assertEq(launcher.consentNonce(partner), 0);
+        vm.expectEmit(address(launcher));
+        emit InstantLauncher.SignaturesWithdrawn(partner, 1);
+        vm.prank(partner);
+        launcher.withdrawSignatures();
+        assertEq(launcher.consentNonce(partner), 1);
+
+        // Every one given so far, for any launch.
+        vm.startPrank(issuer);
+        vm.expectRevert(InstantLauncher.InvalidSignature.selector);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+        vm.expectRevert(InstantLauncher.InvalidSignature.selector);
+        launcher.launch{value: 1_000_000 ether}(other, signedOther);
+        vm.stopPrank();
+
+        // A second time takes back what was signed in between.
+        signed = signatures(p);
+        vm.prank(partner);
+        launcher.withdrawSignatures();
+        vm.prank(issuer);
+        vm.expectRevert(InstantLauncher.InvalidSignature.selector);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+
+        // Who signs again after that agrees again.
+        launch(p);
+    }
+
+    function test_nobodyTakesBackAnothersSignature() public {
+        InstantLauncher.LaunchParams memory p = fullParams(MON);
+        bytes[] memory signed = signatures(p);
+        vm.prank(trader);
+        launcher.withdrawSignatures();
+        vm.prank(issuer);
+        launcher.withdrawSignatures();
+        vm.prank(issuer);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+    }
+
+    /// Each founder's number is their own, so one who takes theirs back doesn't void the others'.
+    function test_eachFounderHasTheirOwnNumber() public {
+        (address third, uint256 thirdKey) = makeAddrAndKey("third");
+        InstantLauncher.LaunchParams memory p = fullParams(MON);
+        InstantLauncher.Founder[] memory founders = new InstantLauncher.Founder[](3);
+        (founders[0], founders[1]) = (p.founders[0], p.founders[1]);
+        founders[2] = InstantLauncher.Founder(third, 0, 0, 0);
+        p.founders = founders;
+
+        bytes[] memory signed = new bytes[](2);
+        (signed[0], signed[1]) = (sign(p, partnerKey), sign(p, thirdKey));
+        vm.prank(third);
+        launcher.withdrawSignatures();
+        vm.prank(issuer);
+        vm.expectRevert(InstantLauncher.InvalidSignature.selector);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+
+        signed[1] = sign(p, thirdKey);
+        vm.prank(issuer);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+    }
+
+    function test_signaturesCanBeTakenBackWhilePaused() public {
+        InstantLauncher.LaunchParams memory p = fullParams(MON);
+        bytes[] memory signed = signatures(p);
+        vm.prank(owner);
+        launcher.setPaused(true);
+        vm.prank(partner);
+        launcher.withdrawSignatures();
+        vm.prank(owner);
+        launcher.setPaused(false);
+        vm.prank(issuer);
+        vm.expectRevert(InstantLauncher.InvalidSignature.selector);
+        launcher.launch{value: 1_000_000 ether}(p, signed);
+    }
+
     /// Written out here on its own, the way a wallet builds it.
-    function test_consentDigestIsStandardTypedData() public view {
+    function test_consentDigestIsStandardTypedData() public {
+        // A number other than 0, so that leaving it out would show.
+        for (uint256 i; i < 3; ++i) {
+            vm.prank(partner);
+            launcher.withdrawSignatures();
+        }
         InstantLauncher.LaunchParams memory p = fullParams(MON);
         bytes32 founderType =
             keccak256("Founder(address wallet,uint128 amount,uint32 lockFor,uint32 releaseOver)");
@@ -700,7 +787,7 @@ contract InstantLauncherTest is PhosmoTest {
             bytes.concat(
                 abi.encode(
                     keccak256(
-                        "Consent(address issuer,string name,string symbol,address pair,bytes32 salt,Founder[] founders,uint16 platformBps,uint16 poolBps,FeeShare[] recipients,uint256 deadline)FeeShare(address recipient,uint16 bps)Founder(address wallet,uint128 amount,uint32 lockFor,uint32 releaseOver)"
+                        "Consent(address issuer,string name,string symbol,address pair,bytes32 salt,Founder[] founders,uint16 platformBps,uint16 poolBps,FeeShare[] recipients,uint256 deadline,uint256 nonce)FeeShare(address recipient,uint16 bps)Founder(address wallet,uint128 amount,uint32 lockFor,uint32 releaseOver)"
                     ),
                     issuer,
                     keccak256("Mossy"),
@@ -709,7 +796,12 @@ contract InstantLauncherTest is PhosmoTest {
                     p.salt
                 ),
                 abi.encode(
-                    keccak256(founders), p.platformBps, p.poolBps, keccak256(shares), p.deadline
+                    keccak256(founders),
+                    p.platformBps,
+                    p.poolBps,
+                    keccak256(shares),
+                    p.deadline,
+                    uint256(3)
                 )
             )
         );
@@ -725,7 +817,7 @@ contract InstantLauncherTest is PhosmoTest {
             )
         );
         assertEq(
-            launcher.consentDigest(issuer, p),
+            launcher.consentDigest(issuer, p, partner),
             keccak256(abi.encodePacked(hex"1901", domain, structHash))
         );
     }

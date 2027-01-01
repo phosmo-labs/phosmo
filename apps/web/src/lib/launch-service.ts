@@ -32,6 +32,8 @@ export type Invite = {
   editing: boolean;
   /** By wallet, in small letters: what it had signed before the terms changed. */
   before: Record<string, LaunchPlan>;
+  /** By wallet, in small letters: until when (Unix ms) the contract still takes that older signature. */
+  beforeUntil?: Record<string, number>;
 };
 
 export type LaunchResult =
@@ -54,6 +56,12 @@ type LaunchService = {
   watchInvite: (id: string, onChange: () => void) => () => void;
   /** Adds a co-founder's signature to exactly this plan and deadline. False when they have changed since. */
   signInvite: (invite: Invite, address: string) => Promise<boolean>;
+  /**
+   * Takes back what this wallet signed, old terms included. The contract knows
+   * only all of a wallet's signatures at once (`withdrawSignatures`), so the
+   * real one is a transaction and covers every launch still to come.
+   */
+  withdrawSignatures: (invite: Invite, address: string) => Promise<void>;
   /** Its link then leads nowhere. */
   deleteInvite: (id: string) => Promise<void>;
   /** Launches. `onSent` is called once the wallet has let the transaction go. */
@@ -97,14 +105,25 @@ export function inviteStatus(invite: Invite, now = Date.now()): "waiting" | "sig
 
 const samePlan = (a: LaunchPlan, b: LaunchPlan) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Takes the terms back to change them: signatures stop counting, but who signed what stays known. */
+/**
+ * Takes the terms back to change them. The signatures don't count for the new
+ * ones, but who signed what stays known: the contract never hears of a change,
+ * and takes a signature for the old terms until its deadline.
+ */
 export function reopenInvite(invite: Invite): Invite {
-  const signed = invite.signed.map((address) => [address.toLowerCase(), invite.plan]);
+  const wallets = invite.signed.map((address) => address.toLowerCase());
   return {
     ...invite,
     editing: true,
     signed: [],
-    before: { ...invite.before, ...Object.fromEntries(signed) },
+    before: {
+      ...invite.before,
+      ...Object.fromEntries(wallets.map((wallet) => [wallet, invite.plan])),
+    },
+    beforeUntil: {
+      ...invite.beforeUntil,
+      ...Object.fromEntries(wallets.map((wallet) => [wallet, invite.deadline])),
+    },
   };
 }
 
@@ -117,6 +136,16 @@ export function renewInvite(invite: Invite, content: InviteContent, now = Date.n
 export function signedBefore(invite: Invite, address: string): LaunchPlan | undefined {
   const plan = invite.before[address.toLowerCase()];
   return plan && !samePlan(plan, invite.plan) ? plan : undefined;
+}
+
+/** Until when (Unix ms) this wallet's signature for older terms can still be used; nothing once it can't. */
+export function oldSignatureUntil(
+  invite: Invite,
+  address: string,
+  now = Date.now(),
+): number | undefined {
+  const until = invite.beforeUntil?.[address.toLowerCase()];
+  return until !== undefined && until > now ? until : undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -201,6 +230,14 @@ export const launchService: LaunchService = {
     const signed = invite.signed.filter((other) => !same(other, address));
     writeLocal({ ...invite, signed: [...signed, address] });
     return true;
+  },
+  async withdrawSignatures(seen, address) {
+    const invite = readLocal(seen.id);
+    if (!invite) return;
+    // `before` stays: the page still says what has changed since.
+    const { [address.toLowerCase()]: _, ...beforeUntil } = invite.beforeUntil ?? {};
+    const signed = invite.signed.filter((other) => !same(other, address));
+    writeLocal({ ...invite, signed, beforeUntil });
   },
   async deleteInvite(id) {
     safeStorage.removeItem(inviteKey(id));

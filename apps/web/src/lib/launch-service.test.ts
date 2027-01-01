@@ -7,6 +7,7 @@ import {
   inviteStatus,
   launchService,
   renewInvite,
+  oldSignatureUntil,
   reopenInvite,
   signedBefore,
 } from "./launch-service";
@@ -66,6 +67,15 @@ describe("an invite", () => {
     // Back to what it was: nothing to point out.
     expect(signedBefore(renewInvite(open, content, 1), IRIS)).toBeUndefined();
   });
+
+  it("knows until when a signature for the old terms can still be used", () => {
+    const open = reopenInvite({ ...createInvite(content, 0), signed: [IRIS] });
+    const changed = renewInvite(open, other, DAY);
+    // Its own deadline, not the new one.
+    expect(oldSignatureUntil(changed, IRIS.toLowerCase(), DAY)).toBe(7 * DAY);
+    expect(oldSignatureUntil(changed, IRIS, 7 * DAY)).toBeUndefined();
+    expect(oldSignatureUntil(changed, JUNE, DAY)).toBeUndefined();
+  });
 });
 
 describe("the mock service", () => {
@@ -90,6 +100,21 @@ describe("the mock service", () => {
     await launchService.saveInvite({ ...renewInvite(invite, other), deadline: invite.deadline });
     expect(await launchService.signInvite(invite, IRIS)).toBe(false);
     expect(await launchService.readInvite("nowhere")).toBeNull();
+  });
+
+  it("takes back what one wallet signed, and nobody else's", async () => {
+    const signed = { ...createInvite(content), signed: [IRIS, JUNE] };
+    await launchService.saveInvite(signed);
+    await launchService.withdrawSignatures(signed, IRIS.toLowerCase());
+    expect((await launchService.readInvite(signed.id))?.signed).toEqual([JUNE]);
+
+    const changed = renewInvite(reopenInvite(signed), other);
+    await launchService.saveInvite(changed);
+    await launchService.withdrawSignatures(changed, IRIS);
+    const left = (await launchService.readInvite(signed.id))!;
+    expect(oldSignatureUntil(left, IRIS)).toBeUndefined();
+    expect(oldSignatureUntil(left, JUNE)).toBe(signed.deadline);
+    expect(signedBefore(left, IRIS)?.ticker).toBe("COMET");
   });
 
   it("forgets a deleted invite, and tells who is watching", async () => {
