@@ -9,6 +9,15 @@ import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialo
 import { SectionCard, sideCard, smallPrint } from "~/components/token/section-card";
 import { TradeBarFrame } from "~/components/token/trade-bar";
 import { shortenAddress } from "~/components/ui/address";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { EmptyState } from "~/components/ui/empty-state";
@@ -24,6 +33,7 @@ import {
   inviteStatus,
   invitesAreLocal,
   launchService,
+  oldSignatureUntil,
   signedBefore,
 } from "~/lib/launch-service";
 import { PHOSMO_FEE, TRADING_FEE } from "~/lib/token";
@@ -85,6 +95,7 @@ export function CosignPage(props: { id: string }) {
 
 function Cosign(props: { invite: Invite }) {
   const [connecting, setConnecting] = createConnectOpen();
+  const [takingBack, setTakingBack] = createSignal(false);
   let title: HTMLHeadingElement | undefined;
   const plan = () => props.invite.plan;
   const issuer = () => plan().founders[0];
@@ -133,6 +144,38 @@ function Cosign(props: { invite: Invite }) {
       toast("The terms have just changed", { description: "Look them over, then sign." });
     }
   };
+  const takeBack = async () => {
+    const address = wallet();
+    if (address) await launchService.withdrawSignatures(props.invite, address);
+  };
+  /** The day until which what they signed before could still be used. */
+  const oldUntil = () => {
+    const until = oldSignatureUntil(props.invite, wallet() ?? "");
+    return until === undefined ? undefined : formatDay(new Date(until));
+  };
+  const OldSignature = () => (
+    <Show when={oldUntil()}>
+      {(day) => (
+        <>
+          <p class="text-text-muted">
+            Your signature for the old terms still counts until {day()}, so <Mono>{from()}</Mono>{" "}
+            could launch on those. To rule that out, take it back before you sign again.
+          </p>
+          <TakeBackButton>Take back my old signature</TakeBackButton>
+        </>
+      )}
+    </Show>
+  );
+  const TakeBackButton = (button: { children: JSX.Element }) => (
+    <Button
+      variant="outline"
+      class="w-full"
+      aria-haspopup="dialog"
+      onClick={() => setTakingBack(true)}
+    >
+      {button.children}
+    </Button>
+  );
   const SignButton = (button: { class?: string }) => (
     <Button class={button.class} onClick={sign}>
       {state() === "changed" ? "Sign the new terms" : "Sign the terms"}
@@ -228,6 +271,7 @@ function Cosign(props: { invite: Invite }) {
                     <Mono>{from()}</Mono> is working on them. Once they are sent again, you can sign
                     here.
                   </Box>
+                  <OldSignature />
                 </Match>
                 <Match when={state() === "expired"}>
                   <Box title="The time to sign is over">
@@ -256,6 +300,15 @@ function Cosign(props: { invite: Invite }) {
                   <Button href={paths()} variant="secondary" class="w-full">
                     Go to Discover
                   </Button>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    class="self-center"
+                    aria-haspopup="dialog"
+                    onClick={() => setTakingBack(true)}
+                  >
+                    Take back my signature
+                  </Button>
                 </Match>
                 <Match when={canSign()}>
                   <Show
@@ -270,18 +323,23 @@ function Cosign(props: { invite: Invite }) {
                     {(before) => (
                       <>
                         <Box title="The terms changed">
-                          <Mono>{from()}</Mono> changed them after you signed, so your signature no
-                          longer counts.
+                          <Mono>{from()}</Mono> changed them after you signed. The new ones need a
+                          new signature.
                         </Box>
                         <Changes before={before()} now={plan()} you={wallet() ?? ""} />
+                        <OldSignature />
                       </>
                     )}
                   </Show>
                   <SignButton class="w-full max-lg:hidden" />
                   <p class={smallPrint}>
                     Counts until {formatDay(new Date(props.invite.deadline))}, for exactly these
-                    terms: if any of them changes, you are asked again. Don't agree? Just close this
-                    page. Nothing launches without you.
+                    terms: if any of them changes, you are asked again. Until the launch you can
+                    take it back, for a small network fee.
+                    <Show when={!oldUntil()}>
+                      {" "}
+                      Don't agree? Just close this page. Nothing launches without you.
+                    </Show>
                   </p>
                   <Show when={invitesAreLocal}>
                     <p class={smallPrint}>
@@ -305,7 +363,48 @@ function Cosign(props: { invite: Invite }) {
         onOpenChange={setConnecting}
         finalFocus={() => title ?? null}
       />
+      <TakeBackDialog
+        open={takingBack()}
+        onOpenChange={setTakingBack}
+        takeBack={takeBack}
+        finalFocus={() => title ?? null}
+      />
     </>
+  );
+}
+
+/** Outside the box, whose buttons go with the answer: in there it would go too, before it could fade out. */
+function TakeBackDialog(props: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Rejects when it didn't work, so the question stays open. */
+  takeBack: () => Promise<void>;
+  finalFocus: () => HTMLElement | null;
+}) {
+  return (
+    <AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
+      <AlertDialogContent finalFocus={props.finalFocus}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Take back your signature?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Everything you have signed as a co-founder stops counting, for every launch that hasn't
+            happened yet. You can sign again after that. It is a transaction, so your wallet asks
+            you and the network charges a small fee.
+            <Show when={invitesAreLocal}>
+              {" "}
+              It isn't live yet: nothing is sent, and it is only noted for this launch, in this
+              browser.
+            </Show>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose>Keep it</AlertDialogClose>
+          <AlertDialogClose value="confirm" variant="danger" action={props.takeBack}>
+            Take it back
+          </AlertDialogClose>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

@@ -236,7 +236,7 @@ function ChangeTerms(props: { invite: Invite }) {
 /** Its question. Outside the stage, which goes with the answer: in there it would go too, before it could fade out. */
 export function ChangeTermsDialog() {
   const form = useLaunchForm();
-  /** Still what was asked while it fades out: by then the signatures no longer count. */
+  /** Still what was asked while it fades out: by then the signatures are gone from the page. */
   const signed = createMemo<number>((before) => form.signing()?.signed.length ?? before ?? 0);
   /** Rejects when it couldn't be saved, so the question stays open. */
   const change = async () => {
@@ -250,9 +250,9 @@ export function ChangeTermsDialog() {
         <AlertDialogHeader>
           <AlertDialogTitle>Change the signed terms?</AlertDialogTitle>
           <AlertDialogDescription>
-            {signed() === 1 ? "The signature stops" : `All ${signed()} signatures stop`} counting,
-            and your {form.coFounders() === 1 ? "co-founder has" : "co-founders have"} to sign the
-            new terms.
+            {signed() === 1 ? "The signature is" : `The ${signed()} signatures are`} only for the
+            terms as they are now. Your{" "}
+            {form.coFounders() === 1 ? "co-founder has" : "co-founders have"} to sign the new ones.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -96,6 +96,20 @@ describe("signing", () => {
     expect((await launchService.readInvite(invite.id))?.signed).toEqual([IRIS]);
   });
 
+  it("can be taken back, once asked", async () => {
+    await withWallet({ address: IRIS });
+    const invite = { ...inviteFor(), signed: [IRIS] };
+    await openInvite(invite);
+    press(within(box()).getByRole("button", { name: "Take back my signature" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Take back your signature?" });
+    expect(within(dialog).getByRole("button", { name: "Keep it" })).toHaveFocus();
+    press(within(dialog).getByRole("button", { name: "Take it back" }));
+    await waitFor(() => expect(signButton()).toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+    expect((await launchService.readInvite(invite.id))?.signed).toEqual([]);
+  });
+
   it("isn't for a wallet that nobody added", async () => {
     await withWallet({ address: JUNE });
     await openInvite(inviteFor());
@@ -143,6 +157,38 @@ describe("terms that change", () => {
     expect(() => row("Your lock", box())).toThrow();
     press(signButton("Sign the new terms")!);
     expect(await within(box()).findByText("You signed")).toBeInTheDocument();
+  });
+
+  it("leave the old signature usable until it is taken back", async () => {
+    await withWallet({ address: IRIS });
+    const { plan, about, links } = inviteFor();
+    const signed = { ...createInvite({ plan, about, links }), signed: [IRIS] };
+    const open = reopenInvite(signed);
+    await openInvite(open);
+    const takeBack = () =>
+      within(box()).queryByRole("button", { name: "Take back my old signature" });
+    expect(box()).toHaveTextContent("Your signature for the old terms still counts until");
+    expect(takeBack()).toBeInTheDocument();
+    await launchService.saveInvite(renewInvite(open, { plan: planFor("1"), about, links }));
+    await waitFor(() => expect(box()).toHaveTextContent("The terms changed"));
+    expect(box()).not.toHaveTextContent("Nothing launches without you");
+    press(takeBack()!);
+    press(await screen.findByRole("button", { name: "Take it back" }));
+    await waitFor(() => expect(takeBack()).toBeNull());
+    expect(box()).toHaveTextContent("Nothing launches without you");
+    // What changed still stands there, to sign or not.
+    expect(row("Your share", box())).toBe("1%Before: 2%");
+    expect(signButton("Sign the new terms")).toBeInTheDocument();
+  });
+
+  it("say nothing of an old signature whose time is over", async () => {
+    await withWallet({ address: IRIS });
+    const { plan, about, links } = inviteFor();
+    const old = createInvite({ plan, about, links }, Date.now() - 8 * DAY);
+    const open = reopenInvite({ ...old, signed: [IRIS] });
+    await openInvite(renewInvite(open, { plan: planFor("1"), about, links }));
+    expect(box()).toHaveTextContent("The terms changed");
+    expect(box()).not.toHaveTextContent("still counts");
   });
 
   it("aren't signed when they changed under the reader's hand", async () => {

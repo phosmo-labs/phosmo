@@ -545,7 +545,7 @@ export function createLaunchForm(types: () => LaunchType[]) {
       const sent = invite();
       return sent ? keepInvite(renewInvite(sent, sent)) : Promise.resolve(false);
     },
-    /** Back to the form with the terms that were out for signatures, which then no longer count. */
+    /** Back to the form with the terms that were out for signatures, which are only for those terms. */
     async changeTerms(): Promise<boolean> {
       const sent = invite();
       if (!sent || !(await keepInvite(reopenInvite(sent)))) return false;

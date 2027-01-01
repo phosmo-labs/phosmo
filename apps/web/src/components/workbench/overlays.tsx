@@ -216,7 +216,8 @@ function AlertDialogDemos() {
             <AlertDialogHeader>
               <AlertDialogTitle>Change the signed terms?</AlertDialogTitle>
               <AlertDialogDescription>
-                All 3 signatures stop counting, and your co-founders have to sign the new terms.
+                The 3 signatures are only for the terms as they are now. Your co-founders have to
+                sign the new ones.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

@@ -165,7 +165,8 @@ abstract contract PhosmoTest is Test {
         view
         returns (bytes memory)
     {
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, launcher.consentDigest(issuer, p));
+        (uint8 v, bytes32 r, bytes32 s) =
+            vm.sign(key, launcher.consentDigest(issuer, p, vm.addr(key)));
         return abi.encodePacked(r, s, v);
     }
 

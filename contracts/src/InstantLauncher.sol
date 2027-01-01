@@ -109,7 +109,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     bytes32 internal constant FEE_SHARE_TYPEHASH =
         keccak256("FeeShare(address recipient,uint16 bps)");
     bytes32 internal constant CONSENT_TYPEHASH = keccak256(
-        "Consent(address issuer,string name,string symbol,address pair,bytes32 salt,Founder[] founders,uint16 platformBps,uint16 poolBps,FeeShare[] recipients,uint256 deadline)"
+        "Consent(address issuer,string name,string symbol,address pair,bytes32 salt,Founder[] founders,uint16 platformBps,uint16 poolBps,FeeShare[] recipients,uint256 deadline,uint256 nonce)"
         "FeeShare(address recipient,uint16 bps)"
         "Founder(address wallet,uint128 amount,uint32 lockFor,uint32 releaseOver)"
     );
@@ -134,6 +134,9 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     uint16 public platformBps;
     uint256 public launchFee;
     mapping(address pair => PairTerms) public pairs;
+    /// @notice Part of what a founder signs. A signature counts only while this number is the one
+    /// in it, so raising it takes back every signature given so far. See `withdrawSignatures`.
+    mapping(address founder => uint256) public consentNonce;
 
     event Launched(
         address indexed token,
@@ -145,6 +148,7 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         Founder[] founders,
         uint256 foundersCost
     );
+    event SignaturesWithdrawn(address indexed founder, uint256 nonce);
     event PairSet(address indexed pair, bool allowed, int24 startTick);
     event LaunchFeeSet(uint256 launchFee);
     event PlatformBpsSet(uint16 platformBps);
@@ -289,13 +293,37 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         return address(uint160(uint256(hash)));
     }
 
-    /// @notice What each founder after the first signs (EIP-712): every term that can't change later.
-    /// Phosmo's share is one of them, so what they sign shows who gets the whole trading fee. It
-    /// leaves out the starting price and the launch fee, which can move before the launch.
-    function consentDigest(address issuer, LaunchParams calldata params)
+    /// @notice Takes back every signature the sender has given as a co-founder, for every launch that
+    /// hasn't happened yet. Terms that changed since leave the old signature valid until its
+    /// deadline, and only this ends it sooner. It can't undo a launch, and one that lands first
+    /// still counts. Works while launching is paused too.
+    function withdrawSignatures() external {
+        emit SignaturesWithdrawn(msg.sender, ++consentNonce[msg.sender]);
+    }
+
+    /// @notice What `founder` signs to agree to a launch (EIP-712), for each founder after the first:
+    /// every term that can't change later, and their `consentNonce`. Phosmo's share is one of the
+    /// terms, so what they sign shows who gets the whole trading fee. It leaves out the starting
+    /// price and the launch fee, which can move before the launch.
+    function consentDigest(address issuer, LaunchParams calldata params, address founder)
         public
         view
         returns (bytes32)
+    {
+        return _consentDigest(_consentTerms(issuer, params), founder);
+    }
+
+    /// @dev The terms are the same for every founder, so a launch encodes them once. The number comes
+    /// last in the type, which makes the whole encoding these two parts in a row.
+    function _consentDigest(bytes memory terms, address founder) internal view returns (bytes32) {
+        return _hashTypedData(keccak256(bytes.concat(terms, bytes32(consentNonce[founder]))));
+    }
+
+    /// @dev The encoded `Consent` up to its last member, the founder's number.
+    function _consentTerms(address issuer, LaunchParams calldata params)
+        internal
+        pure
+        returns (bytes memory)
     {
         bytes32[] memory founders = new bytes32[](params.founders.length);
         for (uint256 i; i < founders.length; ++i) {
@@ -305,22 +333,18 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
         for (uint256 i; i < recipients.length; ++i) {
             recipients[i] = keccak256(abi.encode(FEE_SHARE_TYPEHASH, params.recipients[i]));
         }
-        return _hashTypedData(
-            keccak256(
-                abi.encode(
-                    CONSENT_TYPEHASH,
-                    issuer,
-                    keccak256(bytes(params.name)),
-                    keccak256(bytes(params.symbol)),
-                    params.pair,
-                    params.salt,
-                    keccak256(abi.encodePacked(founders)),
-                    params.platformBps,
-                    params.poolBps,
-                    keccak256(abi.encodePacked(recipients)),
-                    params.deadline
-                )
-            )
+        return abi.encode(
+            CONSENT_TYPEHASH,
+            issuer,
+            keccak256(bytes(params.name)),
+            keccak256(bytes(params.symbol)),
+            params.pair,
+            params.salt,
+            keccak256(abi.encodePacked(founders)),
+            params.platformBps,
+            params.poolBps,
+            keccak256(abi.encodePacked(recipients)),
+            params.deadline
         );
     }
 
@@ -356,10 +380,11 @@ contract InstantLauncher is IUnlockCallback, Ownable, EIP712, ReentrancyGuardTra
     {
         if (signatures.length != params.founders.length - 1) revert InvalidSignature();
         if (signatures.length == 0) return;
-        bytes32 digest = consentDigest(msg.sender, params);
+        bytes memory terms = _consentTerms(msg.sender, params);
         for (uint256 i; i < signatures.length; ++i) {
+            address founder = params.founders[i + 1].wallet;
             bool valid = SignatureCheckerLib.isValidSignatureNowCalldata(
-                params.founders[i + 1].wallet, digest, signatures[i]
+                founder, _consentDigest(terms, founder), signatures[i]
             );
             if (!valid) revert InvalidSignature();
         }
