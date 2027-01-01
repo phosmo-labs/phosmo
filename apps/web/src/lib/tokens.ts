@@ -63,6 +63,9 @@ export const defaultFilter = {
   q: "",
 } satisfies TokenFilter;
 
+/** The longest search. Each token is compared with it, so a long one would keep the server busy. */
+const SEARCH_LENGTH = 64;
+
 type Option<T extends string> = { value: T; label: string };
 
 /** The chips in order, each with its tip: what it lists, and in what order. */
@@ -258,7 +261,7 @@ export function filterFromQuery(query: Query, own: TokenView = discoverView): To
   const filter: TokenFilter = {
     chip,
     launch: pick(first(query[keys.launch]), launches, defaultFilter.launch),
-    q: first(query[keys.q]).trim().slice(0, 64),
+    q: first(query[keys.q]).trim().slice(0, SEARCH_LENGTH),
   };
   const sort = viewFromQuery(query, own) === "table" ? sortFromQuery(query, chip) : undefined;
   return sort ? { ...filter, sort } : filter;
@@ -347,17 +350,23 @@ export function searchHref(q: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Queries
+// Queries. Anyone can call one directly, past the page and its types.
+
+/** The filter as the server takes it, with a search of any length cut to what a URL's may be. */
+export function checkedFilter<T extends TokenFilter>(filter: T): T {
+  const q: unknown = filter.q;
+  return { ...filter, q: typeof q === "string" ? q.trim().slice(0, SEARCH_LENGTH) : "" };
+}
 
 export const getTokens = query(async (filter: DiscoverFilter): Promise<TokenPage> => {
   "use server";
-  return listTokens(filter, filter.more ? ALL_PAGE_SIZE : PAGE_SIZE);
+  return listTokens(checkedFilter(filter), filter.more ? ALL_PAGE_SIZE : PAGE_SIZE);
 }, "tokens");
 
 /** A page of every token, or of what a search finds. */
 export const getAllTokens = query(async (filter: AllTokensFilter): Promise<AllTokensPage> => {
   "use server";
-  return listAllTokens(filter, ALL_PAGE_SIZE);
+  return listAllTokens(checkedFilter(filter), ALL_PAGE_SIZE);
 }, "all-tokens");
 
 /** Tokens in their auction, launching soonest first. */

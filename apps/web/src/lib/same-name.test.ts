@@ -50,6 +50,13 @@ describe("sameName", () => {
     expect(sameName(b, a)).toBe(false);
   });
 
+  test("a letter with thousands of accents takes no time", () => {
+    const start = performance.now();
+    expect(nameKeys(`a${"\u0301".repeat(100_000)}`).spelled).toBe("a");
+    // It took several seconds when each accent looked back over those before it.
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   test("the keys are plain text the indexer can store and look up", () => {
     expect(nameKeys("Fern-Ling")).toEqual({ spelled: "fernling", drawn: "fernling" });
     expect(nameKeys("FernIing 2.0")).toEqual({ spelled: "ferniing2o", drawn: "fern1ing2o" });

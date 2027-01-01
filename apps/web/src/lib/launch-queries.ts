@@ -4,7 +4,9 @@
 
 import { query } from "@solidjs/router";
 
+import { textLength } from "~/lib/launch-draft";
 import type { LaunchFunds, LaunchTerms } from "~/lib/launch-plan";
+import { TEXT_LIMITS } from "~/lib/launch-rules";
 import { launchFunds, launchTerms } from "~/server/launch-mock";
 import { countNamed } from "~/server/tokens-mock";
 
@@ -27,5 +29,7 @@ export const getLaunchFunds = query(async (): Promise<LaunchFunds> => {
 /** How many tokens already have this name, however it is written (./same-name.ts). */
 export const getSameNames = query(async (name: string): Promise<number> => {
   "use server";
+  // Anyone can call this directly, with a text of any length. No token has a longer name.
+  if (typeof name !== "string" || textLength(name) > TEXT_LIMITS.name) return 0;
   return countNamed(name);
 }, "same-names");

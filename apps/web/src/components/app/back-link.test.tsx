@@ -64,6 +64,7 @@ describe("<BackLink />", () => {
     ["a pasted link", ""],
     ["another site", "https://example.com/portfolio"],
     ["the token's own page", location.origin + token],
+    ["an address that would be another site's as a link", `${location.origin}//example.com/`],
   ])("from %s it leads to Discover", async (_, from) => {
     vi.spyOn(document, "referrer", "get").mockReturnValue(from);
     open();

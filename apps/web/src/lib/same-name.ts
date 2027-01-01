@@ -52,14 +52,18 @@ const DOLLAR_S = /(?<=\p{L})\$(?=\p{L})/gu;
 /** I, l, 1 and |, with the capital I of Greek and Cyrillic. */
 const STROKES = /[Il1|\u0399\u0406\u04c0\u04cf]/g;
 
-/** Accents and other marks on Latin, Greek and Cyrillic letters. Other scripts' marks are vowels, and stay. */
-const ACCENTS = /(?<=[\p{sc=Latin}\p{sc=Greek}\p{sc=Cyrillic}\p{N}]\p{M}*)\p{M}/gu;
+/**
+ * A Latin, Greek or Cyrillic letter with its accents and other marks. Other
+ * scripts' marks are vowels, and stay. It takes all of a letter's marks at
+ * once: looking back from each mark takes seconds on a letter with thousands.
+ */
+const ACCENTED = /([\p{sc=Latin}\p{sc=Greek}\p{sc=Cyrillic}\p{N}])\p{M}+/gu;
 
 /** What takes no room or only turns the text around, and the signs that would turn into letters. */
 const UNSEEN = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2120\u2122]/gu;
 
 /** NFKD takes the accents off and turns wide, circled and styled letters into plain ones. */
-const plain = (text: string) => text.replace(UNSEEN, "").normalize("NFKD").replace(ACCENTS, "");
+const plain = (text: string) => text.replace(UNSEEN, "").normalize("NFKD").replace(ACCENTED, "$1");
 
 function fold(text: string): string {
   const letters = text.toLowerCase().replace(DOLLAR_S, "s");

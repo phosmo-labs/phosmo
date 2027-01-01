@@ -5,6 +5,7 @@ import {
   allTokensFilterFromQuery,
   allTokensUrl,
   allTokensView,
+  checkedFilter,
   defaultFilter,
   discoverFilterFromQuery,
   discoverUrl,
@@ -44,6 +45,18 @@ describe("filterFromQuery", () => {
   test("takes the first of a repeated key, and caps the search", () => {
     expect(filterFromQuery({ show: ["new", "strong"] }).chip).toBe("new");
     expect(filterFromQuery({ q: "x".repeat(100) }).q).toHaveLength(64);
+  });
+});
+
+describe("checkedFilter", () => {
+  test("cuts a search that didn't come from a URL, and keeps the rest", () => {
+    const filter = { ...defaultFilter, page: 2, q: ` ${"x".repeat(1000)}` };
+    expect(checkedFilter(filter)).toEqual({ ...filter, q: "x".repeat(64) });
+  });
+
+  test("a search that isn't text is none", () => {
+    const filter = { ...defaultFilter, q: ["fern"] as unknown as string };
+    expect(checkedFilter(filter).q).toBe("");
   });
 });
 
