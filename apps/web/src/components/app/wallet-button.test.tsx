@@ -169,6 +169,15 @@ describe("the account's menu", () => {
     );
   });
 
+  test("leads to the wallet's own page, and asks for it only once pressed", async () => {
+    await connected();
+    await openMenu();
+    const profile = screen.getByRole("menuitem", { name: "Profile" });
+    expect(profile).toHaveAttribute("href", `/wallet/${testAddress.toLowerCase()}`);
+    // The router would otherwise load it on hover, and send the address with it.
+    expect(profile).toHaveAttribute("preload", "false");
+  });
+
   test("copies the full address", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     // jsdom has no clipboard; removed again in afterEach.

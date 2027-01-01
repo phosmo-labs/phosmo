@@ -14,7 +14,7 @@ Every variable the app reads is declared in `env.ts` and listed in `.env.example
 
 ## Mock tokens
 
-Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
+Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts`, the wallet pages what those tokens' founders launched, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
 
 **Every page but the portfolio works without a wallet,** and shows a visitor the same as anyone else. On a token's page, a wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid. The portfolio (`/portfolio`, also in the wallet's menu) asks to connect one.
 
@@ -60,6 +60,19 @@ Discover doesn't list these. The portfolio links to Rockrose, under "To claim"; 
 | Mudlark   | `/token/monad/0x9087107b8ade68d91e40980e55aaac12953a9b61` | Asks to connect  | No bid, so nothing to claim |
 
 To watch an auction turn into its refund page, leave Tidepool open until its clock runs out, after about 13 minutes: it is below its minimum raise.
+
+### Wallet pages
+
+Every name and face on a token's page leads to its wallet's page. These show the states:
+
+| Wallet                                               | What it launched                                   |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| `/wallet/0x51cc49a2eea0301f23476377cbf2d196137be974` | Five tokens, in every state                        |
+| `/wallet/0x72e1c0c1544f644df66e8f104e2b96763d6acd9f` | Fernling and Juniper, the portfolio's two launches |
+| `/wallet/0x48f0329175782a9d292fddf0b387a198c1d551af` | Three tokens with a name someone else had first    |
+| `/wallet/0xb0eb2cccd8dc25695821dc47fa220d00ec181b52` | Nothing: sol.eth only trades                       |
+
+Profile in the wallet's menu opens the page of the wallet you connected, which launched nothing here, though the portfolio shows made-up launches to whoever connects.
 
 ### Launching a token
 

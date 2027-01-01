@@ -3,7 +3,6 @@ import Lock from "@lucide/solid/icons/lock";
 import LockOpen from "@lucide/solid/icons/lock-open";
 import { For, Match, Show, Switch } from "solid-js";
 
-import { Avatar } from "~/components/ui/avatar";
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatPercent } from "~/lib/format";
@@ -18,7 +17,7 @@ import {
 
 import { amountText } from "./box-row";
 import { lockedUntil, lockTerms, lockText } from "./locks";
-import { PartyName } from "./party-name";
+import { PartyFace, PartyName } from "./party-name";
 import { rows, smallPrint } from "./section-card";
 
 // Who launched it: each founder's part of the supply, how it is locked and
@@ -51,21 +50,10 @@ export function FoundersList(props: { token: PageToken; compact?: boolean }) {
         <For each={props.token.founders}>
           {(founder) => (
             <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <Avatar
-                src={founder.picture}
-                name={founder.name}
-                address={founder.address}
-                look="shapes"
-                size={props.compact ? "md" : "lg"}
-                decorative
-              />
+              <PartyFace party={founder} size={props.compact ? "md" : "lg"} />
               <div class="min-w-0 flex-1">
                 <p class="flex items-baseline gap-2">
-                  <PartyName
-                    party={founder}
-                    chain={props.token.chain}
-                    class="font-medium text-text"
-                  />
+                  <PartyName party={founder} linked class="font-medium text-text" />
                   <Show when={props.compact}>
                     <span class="shrink-0 text-text-muted">{roles[founder.role]}</span>
                   </Show>

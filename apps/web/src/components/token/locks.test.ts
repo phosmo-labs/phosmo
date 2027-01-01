@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { lockedSummary, lockedUntil, locksSentence, lockTerms, lockText } from "./locks";
+import {
+  founderLock,
+  lockedSummary,
+  lockedUntil,
+  locksSentence,
+  lockTerms,
+  lockText,
+} from "./locks";
 
 const DAY = 86_400_000;
 const launchedAt = "2026-12-06T12:00:00Z";
@@ -24,6 +31,28 @@ describe("one founder's lock", () => {
   test("no lock says so", () => {
     expect(lockText(token, lock(0), now)).toBe("Not locked");
     expect(lockedUntil(token, lock(0), now)).toBeUndefined();
+  });
+});
+
+describe("one founder's lock in a list of tokens", () => {
+  const state = "launched" as const;
+  test.each([
+    [lock(90, 60), { locked: true, text: "Locked until Mar 6" }],
+    [lock(3, 30), { locked: true, text: "Unlocking until Jan 8" }],
+    [lock(3), { locked: false, text: "Was locked until Dec 9" }],
+    [lock(3, 2), { locked: false, text: "Was locked until Dec 11" }],
+    [lock(0), { locked: false, text: "Not locked" }],
+  ])("launched, %j", (of, line) => {
+    expect(founderLock({ state, since: launchedAt, lock: of }, now)).toEqual(line);
+  });
+
+  test("before the launch it hasn't begun", () => {
+    const auction = { state: "auction", since: launchedAt } as const;
+    expect(founderLock({ ...auction, lock: lock(30, 30) }, now)).toEqual({
+      locked: true,
+      text: "Locks for 30 days at launch",
+    });
+    expect(founderLock({ ...auction, lock: lock(0) }, now).text).toBe("Not locked");
   });
 });
 

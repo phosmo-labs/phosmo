@@ -30,6 +30,8 @@ describe("<Menu />", () => {
     ));
     const trigger = screen.getByRole("button", { name: "Wallet" });
     expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    // It stays in place when pressed: it would sink on some presses only.
+    expect(trigger).toHaveAttribute("data-press", "still");
     fireEvent.click(trigger);
     flush();
     const disconnect = screen.getByRole("menuitem", { name: "Disconnect" });

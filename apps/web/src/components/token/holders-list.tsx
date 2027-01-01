@@ -37,7 +37,7 @@ export function HoldersTable(props: { token: TokenDetails }) {
           <TableRow>
             <TableHead>Wallet</TableHead>
             <TableHead numeric>Share</TableHead>
-            <TableHead numeric>{props.token.ticker}</TableHead>
+            <TableHead numeric>Tokens</TableHead>
             <TableHead numeric>Value</TableHead>
           </TableRow>
         </TableHeader>
@@ -199,7 +199,7 @@ function HolderName(props: { holder: Holder; token: TokenDetails; short?: boolea
         </span>
       }
     >
-      <PartyWithFace party={props.holder} chain={props.token.chain} note={note()} />
+      <PartyWithFace party={props.holder} note={note()} />
     </Show>
   );
 }

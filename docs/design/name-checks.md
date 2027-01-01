@@ -173,7 +173,7 @@ Each has its line in [open-tasks.md](../open-tasks.md), by the name in quotes.
 
 - **The page of all tokens** ("Tokens URL") lists well-known names too, behind a filter that hides them at first and that anyone can turn off, with a line such as "3 hidden · Show". Tokens with only a similar name are never hidden.
 - **Copies the name doesn't give away** ("Warning on copies"): the same picture, "Fernling Official", and tokens that a scanning service flags. This is where a warning can be less than certain, so it needs wording for that and a way to contest it.
-- **A website that names the token** ("Verified founders"): the best answer for a real project whose name was taken first. Phosmo checks by itself that the project's own site names this token's address, and the page then says "Website confirmed: fernling.com". It doesn't say "verified": a copy can confirm its own site just as well, so the address is what the reader should look at.
+- **A website that names the token** ("Website confirmed"): the best answer for a real project whose name was taken first. Phosmo checks by itself that the project's own site names this token's address, and the page then says "Website confirmed: fernling.com". It doesn't say "verified": a copy can confirm its own site just as well, so the address is what the reader should look at.
 - **Reports** ("Report a token"): people notice what no rule does.
 - **What a token has reached** ("More badges"): shows activity, not who is real. $1M in volume costs about $5,000 in fees to fake, and part of that goes back to the founders.
 - **Many copies at once** ("Floods in New"): one person filling New with tokens. The hint can't be used for it, since it only points to a token that is clearly larger.

@@ -108,11 +108,12 @@ describe("<Button />", () => {
     );
   });
 
-  test('a press sinks by default; press="fill" only darkens the fill', () => {
+  test('a press sinks by default; "fill" only darkens, "still" keeps the hover fill', () => {
     render(() => (
       <>
         <Button>Commit</Button>
         <Button press="fill">Claim</Button>
+        <Button press="still">Menu</Button>
       </>
     ));
     const sink = screen.getByRole("button", { name: "Commit" });
@@ -122,6 +123,10 @@ describe("<Button />", () => {
     expect(fill).toHaveAttribute("data-press", "fill");
     expect(fill).toHaveClass("not-unavailable:active:bg-accent-pressed");
     expect(fill.className).not.toContain("translate-y-px");
+    const still = screen.getByRole("button", { name: "Menu" });
+    expect(still).toHaveAttribute("data-press", "still");
+    expect(still).toHaveClass("not-unavailable:active:bg-accent-hover");
+    expect(still.className).not.toContain("translate-y-px");
   });
 
   test("an edge and highlight by default; flat drops them", () => {

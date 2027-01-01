@@ -83,7 +83,7 @@ export function Basics() {
 
       <Demo
         title="Button: states"
-        hint='Pending runs a 1.5 s action: the spinner replaces the label without changing the width. A press sinks the button; press="fill" only darkens it, as reduced motion does. Flat drops the edge and highlight.'
+        hint={`Pending runs a 1.5 s action: the spinner replaces the label without changing the width. A press sinks the button; press="fill" only darkens it, as reduced motion does; "still" keeps the hover fill, as a menu's trigger does. Flat drops the edge and highlight.`}
       >
         <div class="grid w-fit grid-cols-[auto_repeat(6,max-content)] items-center gap-x-4 gap-y-3">
           <For each={variants}>

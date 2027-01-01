@@ -178,7 +178,7 @@ describe("<TokenPage />", () => {
         .getAllByRole("row")
         .map((row) => [...(row as HTMLTableRowElement).cells].map((cell) => cell.textContent)),
     ).toEqual([
-      ["Wallet", "Share", "FERN", "Value"],
+      ["Wallet", "Share", "Tokens", "Value"],
       ["Locked pool", "58.4%", "584M", "135K MON"],
       ["mossy.ethFounder, locked until Mar 8", "4.0%", "40M", "9.25K MON"],
       ["0x2222…2222Founder, locked until Mar 8", "2.5%", "25M", "5.78K MON"],
@@ -240,19 +240,29 @@ describe("<TokenPage />", () => {
     ]);
   });
 
-  test("a wallet without a name opens on the explorer; a name is plain text", () => {
+  test("every wallet leads to its own page, by its face and its name", () => {
     page();
-    const links = (name: string) =>
-      within(section(name))
+    // The links a screen reader finds: a face beside a name is the same link again.
+    const links = (element: HTMLElement) =>
+      within(element)
         .getAllByRole("link")
-        .map((link) => link.getAttribute("href"));
-    const wallet = (digit: string) => `https://monadscan.com/address/0x${digit.repeat(40)}`;
-    expect(links("Founders")).toEqual([wallet("2")]);
-    expect(links("Activity and holders")).toEqual([wallet("b")]);
-    expect(links("Where the trading fee goes")).toEqual([wallet("5")]);
+        .map((link) => link.getAttribute("href"))
+        .filter((href) => href?.startsWith("/wallet/"));
+    const wallet = (digit: string) => `/wallet/0x${digit.repeat(40)}`;
+    // Once for a phone and once from md up: jsdom shows both.
+    expect(links(screen.getByRole("banner"))).toEqual([wallet("1"), wallet("1")]);
+    expect(links(section("Founders"))).toEqual([wallet("1"), wallet("2")]);
+    expect(links(section("Activity and holders"))).toContain(wallet("b"));
+    expect(links(section("Where the trading fee goes"))).toEqual([wallet("1"), wallet("5")]);
     fireEvent.click(screen.getByRole("tab", { name: "Holders 2,310" }));
     flush();
-    expect(links("Activity and holders")).toEqual([wallet("2"), wallet("d")]);
+    expect(links(section("Activity and holders"))).toEqual(
+      expect.arrayContaining([wallet("1"), wallet("2"), wallet("d")]),
+    );
+    // Each face leads there too, for a pointer.
+    const faces = [...section("Founders").querySelectorAll("a[aria-hidden=true]")];
+    expect(faces.map((face) => face.getAttribute("href"))).toEqual([wallet("1"), wallet("2")]);
+    for (const face of faces) expect(face).toHaveAttribute("tabindex", "-1");
   });
 
   test("a closed section's line holds no link: it is a button", () => {

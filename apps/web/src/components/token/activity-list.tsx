@@ -1,7 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 
-import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import {
@@ -24,7 +23,7 @@ import {
   TOKEN_DECIMALS,
 } from "~/lib/token";
 
-import { PartyName, PartyWithFace } from "./party-name";
+import { PartyFace, PartyName, PartyWithFace } from "./party-name";
 import { rows } from "./section-card";
 
 // Trades and fee claims, the latest first; in an auction, its bids, and after
@@ -103,7 +102,7 @@ export function ActivityTable(props: ActivityProps) {
               <TableHead>Wallet</TableHead>
               <TableHead>Action</TableHead>
               <Show when={asLaunched(props.token)}>
-                <TableHead numeric>{props.token.ticker}</TableHead>
+                <TableHead numeric>Tokens</TableHead>
               </Show>
               <TableHead numeric>{props.token.pair}</TableHead>
               <TableHead numeric>Time</TableHead>
@@ -114,11 +113,7 @@ export function ActivityTable(props: ActivityProps) {
               {(entry) => (
                 <TableRow>
                   <TableCell>
-                    <PartyWithFace
-                      party={entry().who}
-                      chain={props.token.chain}
-                      note={founderNote(props.token, entry())}
-                    />
+                    <PartyWithFace party={entry().who} note={founderNote(props.token, entry())} />
                   </TableCell>
                   <TableCell>
                     <ActivityVerb kind={entry().kind} />
@@ -153,20 +148,10 @@ export function ActivityList(props: ActivityProps) {
           <For each={shown()} keyed={(entry) => entry.id}>
             {(entry) => (
               <li class="flex items-center gap-3 py-2.5 tabular-nums first:pt-0 last:pb-0">
-                <Avatar
-                  name={entry().who.name}
-                  address={entry().who.address}
-                  look="shapes"
-                  size="md"
-                  decorative
-                />
+                <PartyFace party={entry().who} size="md" />
                 <div class="min-w-0 flex-1">
                   <p class="flex">
-                    <PartyName
-                      party={entry().who}
-                      chain={props.token.chain}
-                      class="font-medium text-text"
-                    />
+                    <PartyName party={entry().who} linked class="font-medium text-text" />
                   </p>
                   <p class="truncate text-text-muted">
                     <ActivityVerb kind={entry().kind} />
