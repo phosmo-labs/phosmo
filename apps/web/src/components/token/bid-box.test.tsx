@@ -6,6 +6,7 @@ import { NOW, spoken } from "~/components/discover/test-token";
 import * as toasts from "~/components/ui/toast";
 import { formatTime } from "~/lib/format";
 import { createTestWallet } from "~/lib/test-wallet";
+import { resetWallet } from "~/lib/test-wallet-reset";
 import type { AuctionDetails, WalletBid } from "~/lib/token";
 import * as tokens from "~/lib/tokens";
 import * as wallet from "~/lib/wallet";
@@ -244,21 +245,16 @@ describe("the wallet's bid", () => {
 
 describe("connecting a wallet", () => {
   const installed = createTestWallet({ name: "Tidal Wallet" });
-  let stopWallet: () => void;
   beforeEach(() => {
     localStorage.clear();
     installed.install();
-    stopWallet = wallet.startWallet();
+    wallet.startWallet();
     vi.spyOn(tokens, "getWalletBalances").mockResolvedValue(balances);
   });
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
-    // The wallet's state is the module's, which the next test file shares: the
-    // wallets it found too, so its own would stay hidden behind this one.
-    wallet.disconnectWallet();
-    stopWallet();
     installed.uninstall();
-    localStorage.clear();
+    await resetWallet();
   });
 
   const connect = async () => {

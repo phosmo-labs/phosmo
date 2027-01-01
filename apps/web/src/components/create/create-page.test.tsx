@@ -496,6 +496,9 @@ describe("the draft", () => {
     expect(screen.getByText(/^You get 0.2% of every trade/)).toBeInTheDocument();
     expect(loadDraft()).toBeUndefined();
     expect(screen.queryByText("Give the token a name")).toBeNull();
+    // Its button went with the draft.
+    const title = screen.getByRole("heading", { name: "Launch a token" });
+    await waitFor(() => expect(title).toHaveFocus());
   });
 });
 
@@ -631,10 +634,33 @@ describe("a launch with co-founders", () => {
       name: "Change the signed terms?",
     });
     expect(within(dialog).getByRole("button", { name: "Keep them" })).toHaveFocus();
-    press(within(dialog).getByRole("button", { name: "Change terms" }));
-    await screen.findByRole("heading", { name: "Launch a token" });
+    // Not saved: the question stays, to try again.
+    const save = vi.spyOn(launchService, "saveInvite").mockRejectedValueOnce(new Error("Full"));
+    const change = within(dialog).getByRole("button", { name: "Change terms" });
+    press(change);
+    await waitFor(() => expect(change).not.toHaveAttribute("aria-busy", "true"));
+    expect(save).toHaveBeenCalledOnce();
+    expect(dialog).toBeInTheDocument();
+    expect(status()).toHaveTextContent("Everyone has signed");
+
+    press(change);
+    const title = await screen.findByRole("heading", { name: "Launch a token" });
+    await waitFor(() => expect(title).toHaveFocus());
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(name()).toHaveValue("Pocket Comet");
     expect(await launchService.readInvite(id!)).toMatchObject({ editing: true, signed: [] });
+  });
+
+  it("has the terms back at once while nobody has signed", async () => {
+    await withWallet();
+    await openCreate(teamDraft());
+    press(action());
+    press(await screen.findByRole("button", { name: "Get the link" }));
+    await waitFor(() => expect(status()).toHaveTextContent("Waiting for your co-founder"));
+    press("Change terms");
+    const title = await screen.findByRole("heading", { name: "Launch a token" });
+    await waitFor(() => expect(title).toHaveFocus());
+    expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it("gives the same link another week once the time ran out", async () => {

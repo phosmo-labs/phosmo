@@ -6,6 +6,7 @@ import { NOW, spoken } from "~/components/discover/test-token";
 import { shortenAddress } from "~/components/ui/address";
 import * as toasts from "~/components/ui/toast";
 import { createTestWallet, testAddress } from "~/lib/test-wallet";
+import { resetWallet } from "~/lib/test-wallet-reset";
 import type { MissedDetails, WalletBid } from "~/lib/token";
 import * as tokens from "~/lib/tokens";
 import * as wallet from "~/lib/wallet";
@@ -177,19 +178,15 @@ describe("the refund box and the phone's bar", () => {
 
 describe("connecting a wallet", () => {
   const installed = createTestWallet({ name: "Tidal Wallet" });
-  let stopWallet: () => void;
   beforeEach(() => {
     localStorage.clear();
     installed.install();
-    stopWallet = wallet.startWallet();
+    wallet.startWallet();
   });
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
-    // The wallet's state is the module's, which the next test file shares.
-    wallet.disconnectWallet();
-    stopWallet();
     installed.uninstall();
-    localStorage.clear();
+    await resetWallet();
   });
 
   const connectFrom = async (place: HTMLElement) => {
