@@ -84,5 +84,7 @@ function pageFromReferrer(referrer: string): string | undefined {
   if (!referrer) return;
   const from = new URL(referrer);
   if (from.origin !== location.origin || from.pathname === location.pathname) return;
+  // As a link, "//name" leads to the site of that name. No page of ours starts with it.
+  if (from.pathname.startsWith("//")) return;
   return from.pathname + from.search;
 }

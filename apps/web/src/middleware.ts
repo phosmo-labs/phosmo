@@ -14,10 +14,15 @@ import { createAPIHandler } from "filesystem-routing/api";
 import routes from "virtual:file-routes";
 
 import { securityHeaders } from "~/server/security-headers";
+import { singleSlashes } from "~/server/single-slashes";
 
 // createAPIHandler serves the GET/POST/... exports of route modules
 // (none yet) and passes everything else down the chain. It takes
 // the request event directly and hands that same event to the handler, with
 // the matched params written onto it. The security headers come first, so
 // they reach every response.
-export default [securityHeaders, createAPIHandler(routes)] satisfies StartMiddleware[];
+export default [
+  securityHeaders,
+  singleSlashes,
+  createAPIHandler(routes),
+] satisfies StartMiddleware[];
