@@ -54,7 +54,9 @@ export function modalSuite(name: OverlayName) {
   });
 
   test("the page doesn't scroll until it closes", async () => {
-    const { behind } = await openWithKeyboard(name);
+    const { behind, popup } = await openWithKeyboard(name);
+    // ui-sdk locks the page a frame after it moves the focus, before the overlay shows.
+    await settled(popup);
     await wheel(behind, 200);
     expect(window.scrollY).toBe(0);
     await userEvent.keyboard("{Escape}");
