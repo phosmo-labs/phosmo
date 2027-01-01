@@ -1,12 +1,12 @@
-import { For } from "solid-js";
-
-import { lockupFin, lockupViewBox, lockupWordmark } from "~/brand/marks";
+import lockup from "~/brand/lockup.svg?url";
+import { lockupViewBox } from "~/brand/marks";
 import { cn } from "~/lib/cn";
 import { paths } from "~/router";
 
 // The lockup in the header and footer, linking home: the fin, then the
 // wordmark, in the text colour of either theme. The marks are brand files
-// (~/brand).
+// (~/brand). The paths live in their own file so pages don't carry them twice
+// and the browser can cache them.
 //
 // Drawn 18px tall, one unit of the mark is one pixel, but its flat edges sit
 // between pixel rows (cap tops at 1.65, baselines at 17.07), so Chromium
@@ -44,8 +44,7 @@ export function Logo(props: LogoProps) {
         xmlns="http://www.w3.org/2000/svg"
       >
         <g transform={`translate(0 ${hint.shift}) scale(${hint.scale})`}>
-          <path d={lockupFin} />
-          <For each={lockupWordmark}>{(d) => <path d={d} />}</For>
+          <use href={`${lockup}#lockup`} />
         </g>
       </svg>
     </a>
