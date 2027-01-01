@@ -1,12 +1,17 @@
-import lockup from "~/brand/lockup.svg?url";
-import { lockupViewBox } from "~/brand/marks";
+import { For, Show } from "solid-js";
+
+import { lockupFin, lockupViewBox, lockupWordmark } from "~/brand/marks";
 import { cn } from "~/lib/cn";
 import { paths } from "~/router";
 
 // The lockup in the header and footer, linking home: the fin, then the
 // wordmark, in the text colour of either theme. The marks are brand files
-// (~/brand). The paths live in their own file so pages don't carry them twice
-// and the browser can cache them.
+// (~/brand).
+//
+// The shapes are about 11 KB, so a page carries them once: the header draws
+// them, inline so they paint with it, and the footer reuses them by id. A
+// separate file would be smaller still, but it arrives after the first paint
+// and the logo pops in.
 //
 // Drawn 18px tall, one unit of the mark is one pixel, but its flat edges sit
 // between pixel rows (cap tops at 1.65, baselines at 17.07), so Chromium
@@ -21,7 +26,13 @@ const hint = { scale, shift: 17 - baseline * scale };
 /** The hinted lockup's width, rounded up to a whole pixel. */
 const hintedWidth = Math.ceil(Number(lockupViewBox.split(" ")[2]) * hint.scale);
 
+/** Names the header's shapes, for the footer's `<use>`. */
+const shapesId = "phosmo-lockup";
+
 type LogoProps = {
+  /** Reuse the shapes the header's logo draws instead of drawing them again.
+   *  Only for a logo on a page that has the header; without it, it's blank. */
+  reuse?: boolean;
   /** Only the fin below 360px, where the header's actions need the room:
    *  the box narrows to the fin (which ends at 22.3px; the wordmark starts at
    *  27.3px) and `slice` crops the wordmark off. */
@@ -44,7 +55,12 @@ export function Logo(props: LogoProps) {
         xmlns="http://www.w3.org/2000/svg"
       >
         <g transform={`translate(0 ${hint.shift}) scale(${hint.scale})`}>
-          <use href={`${lockup}#lockup`} />
+          <Show when={!props.reuse} fallback={<use href={`#${shapesId}`} />}>
+            <g id={shapesId}>
+              <path d={lockupFin} />
+              <For each={lockupWordmark}>{(d) => <path d={d} />}</For>
+            </g>
+          </Show>
         </g>
       </svg>
     </a>
