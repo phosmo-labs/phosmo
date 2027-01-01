@@ -560,9 +560,11 @@
 /* The header's Launch and the hero's (DiscoverHero, data-hero-launch): while
    the hero's is in view the header's hides, and it shows once the hero's has
    scrolled under the header (data-passed). A page without a hero matches
-   neither, so the header's always shows there. */
-@custom-variant hero-launch-shown (&:where(:root:has([data-hero-launch]:not([data-passed])) *));
-@custom-variant hero-launch-passed (&:where(:root:has([data-hero-launch][data-passed]) *));
+   neither, so the header's always shows there. The variants work only on an
+   element with data-header-launch; never `*`, for the reason given at
+   popup-open. */
+@custom-variant hero-launch-shown (&:where(:root:has([data-hero-launch]:not([data-passed])) [data-header-launch]));
+@custom-variant hero-launch-passed (&:where(:root:has([data-hero-launch][data-passed]) [data-header-launch]));
 
 /* A bottom sheet: a bottom Drawer, or a popup ui-sdk presents as a sheet
    (`presentation` "sheet", or "auto" on a phone). One look for all of them,
