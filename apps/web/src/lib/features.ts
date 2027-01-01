@@ -7,9 +7,9 @@ import type { LaunchType } from "~/lib/token";
 
 /**
  * Auction launches are on. Off, nothing offers or promotes them: Discover's
- * lane shows Top tokens instead, and the launch type menu, what the score page
- * and portfolio copy say of them, and zero auction totals on wallet pages are
- * gone. Facts on an existing auction token stay intact. Create and How it works
+ * lane shows Top tokens instead, and the page of open auctions, the launch type
+ * menu, what the score page and portfolio copy say of them, and zero auction
+ * totals on wallet pages are gone. Facts on an existing auction token stay intact. Create and How it works
  * still name auctions as coming later. Components ask `useAuctions`
  * (components/app/auctions.tsx), not this.
  */

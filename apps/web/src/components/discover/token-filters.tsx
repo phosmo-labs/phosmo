@@ -24,8 +24,6 @@ import {
   MenuTrigger,
 } from "~/components/ui/menu";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
-import { Toggle, ToggleGroup } from "~/components/ui/toggle";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import {
   firstDirection,
@@ -38,11 +36,11 @@ import {
 } from "~/lib/token";
 import { chips, type FilterKey, launches, sortLabel, sorts } from "~/lib/tokens";
 
+import { ListChips } from "./list-chips";
+
 // Discover's chips: one list at a time, each with its own order. Each says
 // what it lists in a tip on hover or focus; a tap just picks it, so on touch
-// a line under them (ChipCaption) says what the pressed one lists. On a wide
-// screen they sit in one row after the "Tokens" heading, as tall as the view
-// switch beside them; on a phone they scroll sideways under a fade. The table
+// a line under them (ChipCaption) says what the pressed one lists. The table
 // can sort a chip's list by a column: by its headers on a wide screen, and by
 // the sort menu beside the view switch on a phone. Pressing the pressed chip
 // again goes back to its own order.
@@ -57,56 +55,20 @@ const chipIcons = {
   locked: Lock,
 } satisfies Record<TokenChip, typeof Flame>;
 
-export function TokenFilters(props: {
-  filter: TokenFilter;
-  onChange: FilterChange;
-  class?: string;
-}) {
+const listChips = chips.map((chip) => ({ ...chip, Icon: chipIcons[chip.value] }));
+
+export function TokenFilters(props: { filter: TokenFilter; onChange: FilterChange }) {
   return (
-    // Scrolls under the fade on a phone; the padding keeps focus rings inside the scroller.
-    // From 1024px it all fits, so no fade: Safari clips a mask to the row's
-    // box (it lacks the mask's no-clip), which cut off a pressed chip's sink
-    // and shadow once the padding goes.
-    <ToggleGroup
-      aria-label="Show"
-      value={[props.filter.chip]}
-      // The pressed chip, pressed again, asks to clear the group: it stays
-      // pressed, and its list drops the table's sort for its own order.
-      onValueChange={(value, details) => {
-        if (value[0]) return props.onChange("chip", value[0]);
-        details.cancel();
+    <ListChips
+      label="Show"
+      chips={listChips}
+      value={props.filter.chip}
+      onPick={(chip) => props.onChange("chip", chip)}
+      // Its list drops the table's sort for its own order.
+      onAgain={() => {
         if (props.filter.sort) props.onChange("chip", props.filter.chip);
       }}
-      class={cn(
-        "-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:mr-0 lg:overflow-visible lg:p-0 lg:[mask:none]",
-        props.class,
-      )}
-    >
-      <For each={chips}>
-        {(chip) => {
-          const Icon = chipIcons[chip.value];
-          return (
-            <Tooltip>
-              <TooltipTrigger
-                render={(part) => (
-                  <Toggle
-                    {...part}
-                    value={chip.value}
-                    variant="chip"
-                    size="sm"
-                    class="h-7 shrink-0 gap-1.5 pl-2.5 text-sm lg:h-8 [&_svg]:size-3.5"
-                  >
-                    <Icon aria-hidden="true" />
-                    {chip.label}
-                  </Toggle>
-                )}
-              />
-              <TooltipContent>{chip.tip}</TooltipContent>
-            </Tooltip>
-          );
-        }}
-      </For>
-    </ToggleGroup>
+    />
   );
 }
 

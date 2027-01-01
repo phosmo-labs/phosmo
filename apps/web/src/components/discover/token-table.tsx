@@ -1,5 +1,6 @@
 import Clock from "@lucide/solid/icons/clock";
 import Users from "@lucide/solid/icons/users";
+import type { JSX } from "@solidjs/web";
 import { For, Match, Repeat, Switch } from "solid-js";
 
 import { NameHintIcon } from "~/components/app/name-hint";
@@ -17,7 +18,7 @@ import {
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import { type Token, type TokenSort, type TokenSortKey } from "~/lib/token";
+import type { AuctionToken, Token, TokenSort, TokenSortKey } from "~/lib/token";
 import { nextSort, sorts } from "~/lib/tokens";
 
 import { CardScore } from "./card-score";
@@ -50,6 +51,57 @@ export const row =
 /** The name's link, stretched over its row, with the focus ring on the row. */
 export const rowLink =
   "outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring";
+
+// The name's place in a row, for the open auctions too (auction-table.tsx).
+type NamedToken = Token | AuctionToken;
+
+/** A table row's header: the picture, and the name over the ticker and what comes after it. */
+export function NameCell(props: { token: NamedToken; children?: JSX.Element }) {
+  return (
+    // max-w-0 with the column's w-full: the name takes what the other
+    // columns leave and truncates there, however wide the table.
+    <th scope="row" class="h-14 max-w-0 pr-3 text-left font-normal first:pl-4">
+      <span class="flex items-center gap-3">
+        <TokenPicture token={props.token} size="xs" />
+        <span class="flex min-w-0 flex-col">
+          <span class="flex min-w-0 items-center gap-1.5">
+            <TokenLink token={props.token} class={cn(rowLink, "flex min-w-0")}>
+              <span class="truncate leading-4.5 font-semibold">{props.token.name}</span>
+            </TokenLink>
+            <NameHintIcon token={props.token} />
+          </span>
+          <span class="flex min-w-0 items-center gap-2 text-xs leading-4 text-text-muted">
+            <span class="truncate">${props.token.ticker}</span>
+            {props.children}
+          </span>
+        </span>
+      </span>
+    </th>
+  );
+}
+
+/** A phone row: the picture beside two lines. */
+export const phoneRow = cn(
+  row,
+  "flex h-16 items-center gap-3 border-b border-border px-3 last:border-0",
+);
+
+/** The name and the ticker on a phone row's first line. */
+export function RowName(props: { token: NamedToken }) {
+  return (
+    <div class="flex min-w-0 items-center gap-1.5">
+      <h3 class="min-w-0">
+        <TokenLink token={props.token} class={cn(rowLink, "flex min-w-0 items-baseline gap-1.5")}>
+          <span class="truncate text-[0.9375rem] leading-4.75 font-semibold">
+            {props.token.name}
+          </span>
+          <span class="text-[0.8125rem] text-text-muted">${props.token.ticker}</span>
+        </TokenLink>
+      </h3>
+      <NameHintIcon token={props.token} />
+    </div>
+  );
+}
 
 const toTableSort = (sort: TokenSort): TableSort =>
   sort.dir === "asc" ? "ascending" : "descending";
@@ -98,25 +150,9 @@ export function TokenTable(props: TokenTableProps) {
           <For each={props.tokens} keyed={(token) => token.id}>
             {(token) => (
               <TableRow class={row}>
-                {/* max-w-0 with the column's w-full: the name takes what the other
-                    columns leave and truncates there, however wide the table. */}
-                <th scope="row" class="h-14 max-w-0 pr-3 text-left font-normal first:pl-4">
-                  <span class="flex items-center gap-3">
-                    <TokenPicture token={token()} size="xs" />
-                    <span class="flex min-w-0 flex-col">
-                      <span class="flex min-w-0 items-center gap-1.5">
-                        <TokenLink token={token()} class={cn(rowLink, "flex min-w-0")}>
-                          <span class="truncate leading-4.5 font-semibold">{token().name}</span>
-                        </TokenLink>
-                        <NameHintIcon token={token()} />
-                      </span>
-                      <span class="flex min-w-0 items-center gap-2 text-xs leading-4 text-text-muted">
-                        <span class="truncate">${token().ticker}</span>
-                        <Signals token={token()} class="shrink-0 gap-1.5 [&_svg]:size-3" />
-                      </span>
-                    </span>
-                  </span>
-                </th>
+                <NameCell token={token()}>
+                  <Signals token={token()} class="shrink-0 gap-1.5 [&_svg]:size-3" />
+                </NameCell>
                 <TableCell>
                   <CardScore score={token().score} class="gap-1.5 font-semibold" />
                 </TableCell>
@@ -227,29 +263,11 @@ export function TokenRows(props: { tokens: Token[]; sort: TokenSort; class?: str
     <ul class={cn(frame, props.class)}>
       <For each={props.tokens} keyed={(token) => token.id}>
         {(token) => (
-          <li
-            class={cn(
-              row,
-              "flex h-16 items-center gap-3 border-b border-border px-3 last:border-0",
-            )}
-          >
+          <li class={phoneRow}>
             <TokenPicture token={token()} size="sm" />
             <div class="flex min-w-0 flex-1 flex-col gap-1.25">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex min-w-0 items-center gap-1.5">
-                  <h3 class="min-w-0">
-                    <TokenLink
-                      token={token()}
-                      class={cn(rowLink, "flex min-w-0 items-baseline gap-1.5")}
-                    >
-                      <span class="truncate text-[0.9375rem] leading-4.75 font-semibold">
-                        {token().name}
-                      </span>
-                      <span class="text-[0.8125rem] text-text-muted">${token().ticker}</span>
-                    </TokenLink>
-                  </h3>
-                  <NameHintIcon token={token()} />
-                </div>
+                <RowName token={token()} />
                 <PairAmount
                   value={token().marketCap}
                   pair={token().pair}

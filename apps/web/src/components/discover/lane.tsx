@@ -3,11 +3,13 @@ import ChevronRight from "@lucide/solid/icons/chevron-right";
 import type { JSX } from "@solidjs/web";
 import { children, createSignal, onSettled, Show } from "solid-js";
 
+import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { cn } from "~/lib/cn";
 
 // A lane: one row of cards above Discover's grid, under a heading, that
-// scrolls sideways. On a wide screen two arrow buttons at the heading's end
+// scrolls sideways, with a link to the page that has all of them, if there is
+// one. On a wide screen two arrow buttons at the heading's end
 // page through it, each turned off at its end; on a phone it swipes, card by
 // card, out to the screen's edges. Each end of the row fades while there is
 // more beyond it (`cut-fade-x`). It shows Open auctions, or Top tokens
@@ -22,6 +24,8 @@ type LaneProps = {
   note?: JSX.Element;
   /** An info button after the note. */
   info?: JSX.Element;
+  /** The page that has all of them, linked as "View all" at the heading's end. */
+  all?: { href: string; /** What they are, for screen readers: "open auctions". */ of: string };
   /** How many cards fit across a 1280 page: before the browser measures, arrows show for more. */
   fit: number;
   count: number;
@@ -178,31 +182,42 @@ export function Lane(props: LaneProps) {
           </h2>
           {props.info}
         </div>
-        <Show when={arrows()}>
-          <div class="flex shrink-0 gap-2 max-md:hidden">
-            {/* Focusable when off, so focus stays put at either end. */}
-            <IconButton
-              label="Previous"
-              variant="outline"
-              size="sm"
-              disabled={atStart()}
-              focusableWhenDisabled
-              onClick={() => page(false)}
-            >
-              <ChevronLeft class="rtl:-scale-x-100" />
-            </IconButton>
-            <IconButton
-              label="Next"
-              variant="outline"
-              size="sm"
-              disabled={measured() && atEnd()}
-              focusableWhenDisabled
-              onClick={() => page(true)}
-            >
-              <ChevronRight class="rtl:-scale-x-100" />
-            </IconButton>
-          </div>
-        </Show>
+        <div class="flex shrink-0 items-center gap-5">
+          <Show when={props.all}>
+            {(all) => (
+              <Button href={all().href} variant="link" size="sm" class="gap-1">
+                View all
+                <span class="sr-only"> {all().of}</span>
+                <ChevronRight aria-hidden="true" class="-mr-1 size-4 rtl:-scale-x-100" />
+              </Button>
+            )}
+          </Show>
+          <Show when={arrows()}>
+            <div class="flex gap-2 max-md:hidden">
+              {/* Focusable when off, so focus stays put at either end. */}
+              <IconButton
+                label="Previous"
+                variant="outline"
+                size="sm"
+                disabled={atStart()}
+                focusableWhenDisabled
+                onClick={() => page(false)}
+              >
+                <ChevronLeft class="rtl:-scale-x-100" />
+              </IconButton>
+              <IconButton
+                label="Next"
+                variant="outline"
+                size="sm"
+                disabled={measured() && atEnd()}
+                focusableWhenDisabled
+                onClick={() => page(true)}
+              >
+                <ChevronRight class="rtl:-scale-x-100" />
+              </IconButton>
+            </div>
+          </Show>
+        </div>
       </div>
       {/* The padding leaves room for a lifted card's shadow and focus ring; the
           negative margin keeps the cards in line with the page, and the snap

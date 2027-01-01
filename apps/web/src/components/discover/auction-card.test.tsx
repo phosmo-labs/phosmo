@@ -23,6 +23,24 @@ describe("<AuctionCard />", () => {
     expect(container).toHaveTextContent("Bidders: 38");
   });
 
+  test("a total from ten thousand on is short, whatever the pair, to leave the clock its room", () => {
+    const bids = (whole: bigint, pair: "MON" | "USDC") =>
+      testAuction({ pair, bids: whole * 10n ** (pair === "MON" ? 18n : 6n) });
+    const { container } = render(() => (
+      <>
+        <AuctionCard token={bids(9_999n, "MON")} />
+        <AuctionCard token={bids(128_650n, "MON")} />
+        <AuctionCard token={bids(9_999n, "USDC")} />
+        <AuctionCard token={bids(10_000n, "USDC")} />
+      </>
+    ));
+    flush();
+    const totals = [...container.querySelectorAll("article p")].map(
+      (line) => /Bids (.+?)Bidders/.exec(line.textContent ?? "")?.[1],
+    );
+    expect(totals).toEqual(["9,999 MON", "128K MON", "9,999 USDC", "10K USDC"]);
+  });
+
   test("a name that isn't its own says so, as on a launched token in a search", () => {
     const similar = { name: "Tide Pool", chain: "monad", address: `0x${"4".repeat(40)}` } as const;
     render(() => (

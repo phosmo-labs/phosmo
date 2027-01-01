@@ -94,6 +94,15 @@ describe("with auctions on", () => {
     expect(await screen.findByRole("button", { name: /auction launch$/ })).toBeInTheDocument();
   });
 
+  test("View all in the lane opens the page of every open auction", async () => {
+    open("/?lane=auctions");
+    await lane("Open auctions", /^Tidepool/);
+    fireEvent.click(screen.getByRole("link", { name: /^View all ?open auctions$/ }));
+    expect(await heading(/^Open auctions ?1 ?auction$/)).toBeInTheDocument();
+    expect(location.pathname).toBe("/auctions");
+    expect(main()).toHaveTextContent("Tidepool");
+  });
+
   test("the score page explains the bonus", async () => {
     open("/score?lane=auctions");
     expect(await heading("Instant and auction launches")).toBeInTheDocument();
@@ -132,6 +141,17 @@ describe("with auctions hidden", () => {
     expect(tokens.getTokens).toHaveBeenLastCalledWith(expect.objectContaining({ launch: "all" }));
     expect(tokens.getOpenAuctions).not.toHaveBeenCalled();
     expect(main().textContent).not.toMatch(words);
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toMatch(/^\/auctions/);
+    }
+  });
+
+  test("the page of open auctions isn't there, and asks for none", async () => {
+    open("/auctions?lane=top&order=bids");
+    expect(await heading("Page not found")).toBeInTheDocument();
+    expect(main().textContent).not.toMatch(words);
+    expect(tokens.getOpenAuctions).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.title).toBe("Page not found - Phosmo"));
   });
 
   test("a search leaves the open auctions out", async () => {
