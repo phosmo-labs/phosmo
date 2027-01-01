@@ -10,7 +10,8 @@ import { NOW, spoken, testAuction, testToken } from "~/components/discover/test-
 import { TokenCard } from "~/components/discover/token-card";
 import { ProfilePage } from "~/components/profile/profile-page";
 import { testFounded, testProfile } from "~/components/profile/test-profile";
-import { testChart, testDetails } from "~/components/token/test-details";
+import { AuctionPage } from "~/components/token/auction-page";
+import { testAuctionDetails, testChart, testDetails } from "~/components/token/test-details";
 import { TokenPage } from "~/components/token/token-page";
 import { saveLane } from "~/lib/features";
 import * as tokens from "~/lib/tokens";
@@ -116,10 +117,16 @@ describe("with auctions on", () => {
 });
 
 describe("with auctions hidden", () => {
-  test("Discover shows Top tokens, and no menu or badge", async () => {
+  test("Discover shows Top tokens, and no launch type menu", async () => {
+    vi.spyOn(tokens, "getTokens").mockResolvedValue({
+      total: 1,
+      tokens: [testToken({ launch: "instant" })],
+    });
     open("/?lane=top&launch=auction");
     expect(await lane("Top tokens", /^Basalt/)).toBeInTheDocument();
-    await screen.findByRole("button", { name: "Signals: founders locked, LP support" });
+    await screen.findByRole("button", {
+      name: "Signals: founders locked, LP support, instant launch",
+    });
     expect(screen.queryByRole("button", { name: /^Launch type/ })).toBeNull();
     // A link from before doesn't narrow the list to a type nobody can pick.
     expect(tokens.getTokens).toHaveBeenLastCalledWith(expect.objectContaining({ launch: "all" }));
@@ -128,9 +135,18 @@ describe("with auctions hidden", () => {
   });
 
   test("a search leaves the open auctions out", async () => {
+    vi.spyOn(tokens, "getAllTokens").mockResolvedValue({
+      tokens: [testToken({ launch: "instant" })],
+      total: 1,
+      page: 1,
+      pages: 1,
+      known: 0,
+      auctions: [testAuction()],
+    });
     open("/tokens?q=tide&lane=top");
     expect(await heading(/Results ?1 ?token/)).toBeInTheDocument();
     await screen.findByRole("table");
+    expect(main().textContent).not.toContain("Tidepool");
     expect(main().textContent).not.toMatch(words);
   });
 
@@ -141,51 +157,65 @@ describe("with auctions hidden", () => {
     expect(main().textContent).not.toMatch(words);
   });
 
-  test("a card with no other signal has no empty button", () => {
-    const card = show(false, () => (
-      <TokenCard token={testToken({ lpSupport: false, founders: [] })} />
-    ));
-    expect(within(card).queryByRole("button", { name: /^Signals/ })).toBeNull();
-  });
-
   test("an instant launch keeps its sign, without a word on auctions", () => {
     show(false, () => <TokenCard token={testToken({ launch: "instant" })} />);
     const signals = screen.getByRole("button", { name: /^Signals: .*instant launch$/ });
     expect(signals).toHaveAccessibleDescription(/Launched at once\.$/);
   });
 
-  test("a token page says nothing of its auction, and its points leave the bonus out", async () => {
-    const page = show(false, () => <TokenPage token={testDetails({ score: 84, bonus: 30 })} />);
-    expect(await screen.findByText("Launched at 50K")).toBeInTheDocument();
+  test("a launched auction token keeps its badge, bidder count and score bonus", async () => {
+    show(false, () => <TokenCard token={testToken({ launch: "auction" })} />);
+    expect(screen.getByRole("button", { name: /auction launch$/ })).toBeInTheDocument();
+    cleanup();
+
+    show(false, () => <TokenPage token={testDetails({ score: 84, bonus: 9 })} />);
+    expect(screen.getByRole("button", { name: "30m auction" })).toBeInTheDocument();
+    expect(await screen.findByText("Launch price set by 212 bidders")).toBeInTheDocument();
     const score = screen.getByRole("region", { name: "Score" });
-    expect(within(score).getAllByRole("listitem")).toHaveLength(4);
-    // 75 from the factors, under the score: no line on points past it.
-    expect(score).not.toHaveTextContent("The points add up to");
-    expect(page.textContent).not.toMatch(words);
+    expect(within(score).getAllByRole("listitem")).toHaveLength(5);
+    expect(score).toHaveTextContent("Auction bonus");
+    expect(score).toHaveTextContent("+9");
   });
 
-  test("an instant launch still says so on its page", () => {
-    show(false, () => (
-      <TokenPage token={testDetails({ launch: "instant", auction: undefined, bonus: undefined })} />
+  test("a running auction's page keeps its Auction badge and bonus row", () => {
+    show(false, () => <AuctionPage token={testAuctionDetails()} />);
+    expect(screen.getByRole("button", { name: "Auction" })).toBeInTheDocument();
+    const score = screen.getByRole("region", { name: "Score so far" });
+    expect(within(score).getAllByRole("listitem")).toHaveLength(5);
+    expect(score).toHaveTextContent("Auction bonus");
+    expect(score).toHaveTextContent("+8");
+  });
+
+  test("a wallet with only instant launches hides zero auction totals", () => {
+    const page = show(false, () => (
+      <ProfilePage profile={testProfile({ founded: [testFounded.juniper] })} />
     ));
-    expect(screen.getByRole("button", { name: "Instant launch" })).toBeInTheDocument();
-  });
-
-  test("a wallet's page has only what launched", () => {
-    const page = show(false, () => <ProfilePage profile={testProfile()} />);
     const text = spoken(page);
-    expect(text).toContain("Fernling");
     expect(text).toContain("Juniper");
-    expect(text).not.toMatch(/Tidepool|Rockrose|Didn't launch/);
+    expect(text).toContain("Launched");
+    expect(text).toContain("First launch");
+    expect(text).not.toMatch(/In auction|Didn't launch/);
     expect(text).not.toMatch(words);
-    // One that had an auction isn't called instant.
-    expect(screen.getAllByText("Instant")).toHaveLength(1);
   });
 
-  test("a wallet with only auctions has no launches yet", () => {
-    const founded = [testFounded.auction, testFounded.missed];
-    show(false, () => <ProfilePage profile={testProfile({ founded })} />);
-    expect(screen.getByText("No launches yet")).toBeInTheDocument();
+  test("a wallet with auctions keeps them in the list and shows non-zero auction totals", () => {
+    const withRunning = show(false, () => (
+      <ProfilePage profile={testProfile({ founded: [testFounded.juniper, testFounded.auction] })} />
+    ));
+    const runningText = spoken(withRunning);
+    expect(runningText).toContain("In auction");
+    expect(runningText).toContain("Tidepool");
+    expect(runningText).not.toContain("Didn't launch");
+    cleanup();
+
+    const withMissed = show(false, () => (
+      <ProfilePage profile={testProfile({ founded: [testFounded.fernling, testFounded.missed] })} />
+    ));
+    const missedText = spoken(withMissed);
+    expect(missedText).toContain("Didn't launch");
+    expect(missedText).toContain("Rockrose");
+    expect(missedText).toContain("30m auction");
+    expect(missedText).not.toContain("In auction");
   });
 });
 

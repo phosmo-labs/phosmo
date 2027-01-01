@@ -4,7 +4,7 @@ import ExternalLink from "@lucide/solid/icons/external-link";
 import Rocket from "@lucide/solid/icons/rocket";
 import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
 
 import { useAuctions } from "~/components/app/auctions";
 import { PortfolioSection } from "~/components/portfolio/section";
@@ -18,13 +18,7 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { InfoTip } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import {
-  countStates,
-  firstLaunch,
-  type FoundedToken,
-  type Profile,
-  walletViewers,
-} from "~/lib/profile";
+import { countStates, firstLaunch, type Profile, walletViewers } from "~/lib/profile";
 import { paths } from "~/router";
 
 import { FoundedCardsSkeleton, FoundedList } from "./founded-list";
@@ -37,13 +31,6 @@ import { FoundedCardsSkeleton, FoundedList } from "./founded-list";
 
 export function ProfilePage(props: { profile: Profile }) {
   const name = () => props.profile.name ?? shortenAddress(props.profile.address);
-  const auctions = useAuctions();
-  // Only an auction leaves a token running or missed.
-  const founded = createMemo(() =>
-    auctions()
-      ? props.profile.founded
-      : props.profile.founded.filter(({ state }) => state === "launched"),
-  );
   return (
     <>
       <Title>{`${name()} - Phosmo`}</Title>
@@ -52,11 +39,11 @@ export function ProfilePage(props: { profile: Profile }) {
         content={`The tokens ${name()} launched on Phosmo: how they launched, their market cap and score, and how the founder's share is locked.`}
       />
       <ProfileHeader profile={props.profile} />
-      <Show when={founded().length > 0} fallback={<NoLaunches />}>
-        <Totals founded={founded()} />
+      <Show when={props.profile.founded.length > 0} fallback={<NoLaunches />}>
+        <Totals profile={props.profile} />
         <div class="mt-4">
           <PortfolioSection title="Tokens founded" note="alone or with others">
-            <FoundedList founded={founded()} />
+            <FoundedList founded={props.profile.founded} />
           </PortfolioSection>
         </div>
       </Show>
@@ -136,18 +123,16 @@ function Viewers(props: { address: string }) {
   );
 }
 
-function Totals(props: { founded: FoundedToken[] }) {
+function Totals(props: { profile: Profile }) {
   const auctions = useAuctions();
-  const counts = () => countStates(props.founded);
+  const counts = () => countStates(props.profile.founded);
   return (
     <dl class="grid grid-cols-2 border-border max-sm:gap-y-3 sm:grid-cols-[repeat(4,max-content)]">
-      <Total label="Launched" class="sm:pr-8">
-        {formatCount(counts().launched)}
-      </Total>
-      <Show when={auctions()}>
-        <Total label="In auction" class="border-l pl-4 sm:px-8">
-          {formatCount(counts().auction)}
-        </Total>
+      <Total label="Launched">{formatCount(counts().launched)}</Total>
+      <Show when={auctions() || counts().auction > 0}>
+        <Total label="In auction">{formatCount(counts().auction)}</Total>
+      </Show>
+      <Show when={auctions() || counts().missed > 0}>
         <Total
           label={
             <span class="flex items-center gap-1">
@@ -157,13 +142,12 @@ function Totals(props: { founded: FoundedToken[] }) {
               </InfoTip>
             </span>
           }
-          class="sm:border-l sm:px-8"
         >
           {formatCount(counts().missed)}
         </Total>
       </Show>
-      <Total label="First launch" class="border-l pl-4 sm:pl-8">
-        <Show when={firstLaunch(props.founded)} fallback="None yet">
+      <Total label="First launch">
+        <Show when={firstLaunch(props.profile.founded)} fallback="None yet">
           {(at) => <TimeAgo from={at()} />}
         </Show>
       </Total>
@@ -171,9 +155,9 @@ function Totals(props: { founded: FoundedToken[] }) {
   );
 }
 
-function Total(props: { label: JSX.Element; children: JSX.Element; class?: string }) {
+function Total(props: { label: JSX.Element; children: JSX.Element }) {
   return (
-    <div class={cn("flex min-w-0 flex-col gap-0.5 border-border tabular-nums", props.class)}>
+    <div class="flex min-w-0 flex-col gap-0.5 border-border tabular-nums max-sm:even:border-l max-sm:even:pl-4 sm:border-l sm:px-8 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
       <dt class="text-sm text-text-muted">{props.label}</dt>
       <dd class="text-lg font-semibold sm:text-2xl sm:leading-7">{props.children}</dd>
     </div>

@@ -10,7 +10,6 @@ import {
   Show,
 } from "solid-js";
 
-import { useAuctions } from "~/components/app/auctions";
 import { Card } from "~/components/ui/card";
 import { SegmentedControl, SegmentedControlItem } from "~/components/ui/segmented-control";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -61,7 +60,6 @@ export function PriceChart(props: { token: TokenDetails }) {
   const [metric, setMetric] = createSignal<ChartMetric>("cap");
   const [range, setRange] = createSignal<ChartRange>("all");
   const chart = createMemo(() => getTokenChart(props.token.id, range()));
-  const auctions = useAuctions();
   return (
     <Card role="region" aria-label="Chart" class={sectionCard}>
       <div class="flex flex-wrap items-center justify-between gap-2 px-(--card-inset)">
@@ -107,7 +105,7 @@ export function PriceChart(props: { token: TokenDetails }) {
                   chart={data()}
                   metric={metric()}
                   pair={props.token.pair}
-                  bidders={auctions() ? props.token.auction?.bidders : undefined}
+                  bidders={props.token.auction?.bidders}
                 />
               </div>
             )}
