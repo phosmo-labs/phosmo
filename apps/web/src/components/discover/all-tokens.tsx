@@ -102,7 +102,7 @@ function KnownLine(props: { filter: AllTokensFilter }) {
           <span>
             {formatCount(page().known)} {shown() ? "shown" : "hidden"}
           </span>
-          <InfoTip label={shown() ? "Why they were hidden" : "Why they are hidden"}>
+          <InfoTip label={shown() ? "Why they were hidden" : "Why they are hidden"} class="-my-0.5">
             They use the name or ticker of a well-known token, such as USDC. None of them is that
             token.
           </InfoTip>
