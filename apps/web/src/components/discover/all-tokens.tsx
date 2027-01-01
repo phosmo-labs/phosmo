@@ -1,7 +1,7 @@
-import { Meta, Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import { createMemo, For, isPending, Loading, Show } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { Pagination } from "~/components/ui/pagination";
 import { Skeleton } from "~/components/ui/skeleton";
 import { InfoTip } from "~/components/ui/tooltip";
@@ -35,10 +35,10 @@ export function AllTokens() {
   let title: HTMLHeadingElement | undefined;
   return (
     <main class="mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-7 pb-16 md:gap-5 md:px-6 md:pt-10">
-      <Title>{`${searching() ? `${list.filter().q} - Search` : "All tokens"} - Phosmo`}</Title>
-      <Meta
-        name="description"
-        content="Every token launched on Phosmo, with its score, market cap, holders and founders."
+      <PageMeta
+        title={searching() ? `${list.filter().q} - Search` : "All tokens"}
+        previewTitle="All tokens"
+        description="Every token launched on Phosmo, with its score, market cap, holders and founders."
       />
       <div class="flex flex-col gap-2.5">
         <TokenToolbar

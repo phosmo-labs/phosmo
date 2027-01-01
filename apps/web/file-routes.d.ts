@@ -89,6 +89,13 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/portfolio"), Extract<"route", keyof typeof import("./src/routes/portfolio")>>>;
     },
     {
+      path: "/preview/:chain/:address";
+      page: false;
+      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/preview/[chain]/[address]"), Extract<"GET", keyof typeof import("./src/routes/preview/[chain]/[address]")>>>;
+      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/preview/[chain]/[address]"), Extract<"GET", keyof typeof import("./src/routes/preview/[chain]/[address]")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/score";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/score"), Extract<"default", keyof typeof import("./src/routes/score")>>>;

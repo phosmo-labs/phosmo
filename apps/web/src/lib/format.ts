@@ -215,3 +215,17 @@ export function formatDay(date: Date, now = Date.now()): string {
   const away = Math.abs(date.getTime() - now) / 86_400_000;
   return (away < 300 ? day : dayAndYear).format(date);
 }
+
+const utc = new Intl.DateTimeFormat(locale, {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "UTC",
+});
+
+/** A day and time that reads the same everywhere, for a picture many people see: "Jan 5, 14:30 UTC". */
+export function formatUtc(date: Date): string {
+  return `${utc.format(date)} UTC`;
+}

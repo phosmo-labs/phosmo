@@ -12,6 +12,7 @@ import {
   formatPrice,
   formatTime,
   formatTimeAgo,
+  formatUtc,
   fromDecimal,
   nextTick,
   toDecimal,
@@ -158,4 +159,9 @@ test("a time of day, on the 24-hour clock", () => {
   // The reader's own zone: made from local parts, so the test passes in any.
   expect(formatTime(new Date(2026, 11, 14, 14, 32, 59))).toBe("14:32");
   expect(formatTime(new Date(2026, 11, 14, 0, 5))).toBe("00:05");
+});
+
+test("formatUtc names one moment for everyone", () => {
+  expect(formatUtc(new Date("2027-01-05T14:30:00Z"))).toBe("Jan 5, 14:30 UTC");
+  expect(formatUtc(new Date("2026-12-31T23:30:00-01:00"))).toBe("Jan 1, 00:30 UTC");
 });

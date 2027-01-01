@@ -1,9 +1,10 @@
-import { Meta, Title } from "@solidjs/meta";
 import { createSignal } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { Accordion } from "~/components/ui/accordion";
 import { Card, CardContent } from "~/components/ui/card";
 import { formatCount } from "~/lib/format";
+import { tokenPicture } from "~/lib/link-preview";
 import type { TokenDetails } from "~/lib/token";
 
 import {
@@ -46,10 +47,10 @@ export const tradeColumn = `${stickyColumn} max-lg:hidden`;
 export function TokenPage(props: { token: TokenDetails }) {
   return (
     <>
-      <Title>{`${props.token.name} ($${props.token.ticker}) - Phosmo`}</Title>
-      <Meta
-        name="description"
-        content={`${props.token.name} ($${props.token.ticker}) scores ${props.token.score} of 100 for how it was launched. See its founders and their locks, its market cap, its holders and where the trading fee goes.`}
+      <PageMeta
+        title={`${props.token.name} ($${props.token.ticker})`}
+        description={`${props.token.name} ($${props.token.ticker}) scores ${props.token.score} of 100 for how it was launched. See its founders and their locks, its market cap, its holders and where the trading fee goes.`}
+        picture={tokenPicture(props.token)}
       />
       <TokenHeader token={props.token} />
       <div class={columns}>

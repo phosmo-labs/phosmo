@@ -1,8 +1,8 @@
-import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 
 import { Fact, Facts } from "~/components/app/info-page";
+import { PageMeta } from "~/components/app/page-meta";
 import { SplitBar, SplitSwatch, type SplitTone } from "~/components/token/split-bar";
 import { formatFee, formatPercent } from "~/lib/format";
 import { buyFeeAfter, FIRST_BUY_FEE, LAUNCH_FEE, MAX_PHOSMO_FEE } from "~/lib/launch-rules";
@@ -49,10 +49,9 @@ const moments = [0, 10, 20, 30, 40, SNIPER_FEE_BLOCKS].map((blocks) => ({
 export default function FeesPage() {
   return (
     <main class="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 pt-8 pb-16 md:px-6 md:pt-12">
-      <Title>Fees - Phosmo</Title>
-      <Meta
-        name="description"
-        content="What it costs to trade and to launch on Phosmo, and where the money goes: the trading fee, the sniper fee and the launch fee."
+      <PageMeta
+        title="Fees"
+        description="What it costs to trade and to launch on Phosmo, and where the money goes: the trading fee, the sniper fee and the launch fee."
       />
       <header class="flex flex-col gap-3">
         <h1 class="text-3xl font-semibold">Fees</h1>

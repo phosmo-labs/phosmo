@@ -1,9 +1,9 @@
-import { Meta, Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, Loading, Match, Show, Switch } from "solid-js";
 
 import { BackArrow, BackLink } from "~/components/app/back-link";
+import { PageMeta } from "~/components/app/page-meta";
 import { sideCard, stickyColumn } from "~/components/token/section-card";
 import { TradeBarFrame } from "~/components/token/trade-bar";
 import {
@@ -43,10 +43,9 @@ import { coFoundersText } from "./words";
 export function CreatePage() {
   return (
     <main class="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-4 px-4 pt-5 roomy md:gap-6 md:px-6 md:pt-7 lg:pb-16">
-      <Title>Launch a token - Phosmo</Title>
-      <Meta
-        name="description"
-        content="Launch a community token on Monad. Its pool is locked for good, and it trades from its first block."
+      <PageMeta
+        title="Launch a token"
+        description="Launch a community token on Monad. Its pool is locked for good, and it trades from its first block."
       />
       <Loading
         fallback={
