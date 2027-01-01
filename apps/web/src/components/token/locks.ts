@@ -75,14 +75,8 @@ export function locksSentence(founders: ShareLock[], launched = true): string {
   if (holding.length === 0) {
     return `${founders.length === 1 ? "The founder holds no" : "No founder holds any"} tokens, so there is nothing to lock`;
   }
-  const locked = holding.filter((founder) => founder.lockDays > 0);
-  if (holding.length < founders.length) {
-    const who = `${holding.length} of ${founders.length} founders ${holding.length === 1 ? "holds" : "hold"} tokens`;
-    if (locked.length === 0) return `${who}, and they aren't locked`;
-    return locked.length < holding.length
-      ? `${who}, ${locked.length} of them locked: ${sharedTerms(locked)}`
-      : `${who}: ${sharedTerms(locked)}`;
-  }
+  if (holding.length < founders.length) return someHoldSentence(holding, founders.length);
+  const locked = founders.filter((founder) => founder.lockDays > 0);
   if (locked.length === 0) {
     return founders.length === 1
       ? "The founder's share isn't locked"
@@ -92,6 +86,16 @@ export function locksSentence(founders: ShareLock[], launched = true): string {
     return `${locked.length} of ${founders.length} founders: ${sharedTerms(locked)}`;
   }
   return `${founders.length === 1 ? "The founder" : "Every founder"}: ${sharedTerms(locked)}`;
+}
+
+/** Only some of `count` founders hold tokens: how many, and their locks. */
+function someHoldSentence(holding: Lock[], count: number): string {
+  const locked = holding.filter((founder) => founder.lockDays > 0);
+  const who = `${holding.length} of ${count} founders ${holding.length === 1 ? "holds" : "hold"} tokens`;
+  if (locked.length === 0) return `${who}, and they aren't locked`;
+  return locked.length < holding.length
+    ? `${who}, ${locked.length} of them locked: ${sharedTerms(locked)}`
+    : `${who}: ${sharedTerms(locked)}`;
 }
 
 /** The terms of several locks: theirs when they are the same, else the shortest. */

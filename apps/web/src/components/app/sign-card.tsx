@@ -19,7 +19,7 @@ import { type SignLook, signs } from "./sign";
 // with it, and a token's page the one it has. Founders and buyers read the
 // same facts, so none says "you".
 
-export type SignFacts = SignLook & {
+type SignFacts = SignLook & {
   name: string;
   /** Its colour as light (`signal-lit`). */
   glow: string;
