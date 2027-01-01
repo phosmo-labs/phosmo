@@ -1237,14 +1237,13 @@ const placeholderAbout = (name: string) => [
   `${name} is a mock token for building this page. Here its founders say what it is and what the trading fees pay for.`,
 ];
 
+const isFoundedBy = (mock: { name: string; founders: MockFounder[] }, address: string) =>
+  mock.founders.some((founder, index) => toFounder(founder, mock.name, index).address === address);
+
 /** What a wallet launched before this token, or up to now. A launched token trades for good. */
 function pastOf(address: string, before?: MockToken): TokenFounder["past"] {
   const launches = tokens.filter(
-    (mock) =>
-      mock.age > (before?.age ?? 0) &&
-      mock.founders.some(
-        (founder, index) => toFounder(founder, mock.name, index).address === address,
-      ),
+    (mock) => mock.age > (before?.age ?? 0) && isFoundedBy(mock, address),
   ).length;
   return { launches, trading: launches };
 }
@@ -1450,12 +1449,21 @@ export function missedDetails(id: string, now = Date.now()): MissedDetails | und
   };
 }
 
-/** Every token there is, launched or not, for the pages of the wallets that founded them. */
+/** Every token there is, launched or not. */
 export function everyToken(now = Date.now()): PageToken[] {
-  return [...tokens, ...auctions, ...missed].flatMap((mock) => {
-    const id = idOf(mock);
-    return tokenDetails(id, now) ?? auctionDetails(id, now) ?? missedDetails(id, now) ?? [];
-  });
+  return [...tokens, ...auctions, ...missed].flatMap((mock) => toPage(mock, now) ?? []);
+}
+
+/** The tokens a wallet founded, alone or with others. Building every token's page to find them would be slow. */
+export function tokensFoundedBy(address: string, now = Date.now()): PageToken[] {
+  return [...tokens, ...auctions, ...missed]
+    .filter((mock) => isFoundedBy(mock, address))
+    .flatMap((mock) => toPage(mock, now) ?? []);
+}
+
+function toPage(mock: { name: string }, now: number): PageToken | undefined {
+  const id = idOf(mock);
+  return tokenDetails(id, now) ?? auctionDetails(id, now) ?? missedDetails(id, now);
 }
 
 /** The name of someone who only trades. */
