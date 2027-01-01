@@ -11,6 +11,7 @@ import {
   vi,
 } from "vite-plus/test";
 
+import { AuctionsShown } from "~/components/app/auctions";
 import { NOW, spoken } from "~/components/discover/test-token";
 import * as toasts from "~/components/ui/toast";
 import type { Holding, Portfolio } from "~/lib/portfolio";
@@ -171,5 +172,45 @@ describe("with a wallet", () => {
     expect(await screen.findByText("Nothing here yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Find a token" })).toHaveAttribute("href", "/");
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+  });
+});
+
+describe("with auctions hidden", () => {
+  const hidden = () =>
+    render(() => (
+      <AuctionsShown value={() => false}>
+        <PortfolioPage />
+      </AuctionsShown>
+    ));
+
+  test("without a wallet, it promises no bids", async () => {
+    wallet.startWallet();
+    hidden();
+    flush();
+    expect(
+      screen.getByText("Your tokens, what you can claim, and your launches."),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+        "content",
+        "Your tokens on Phosmo, what you can claim, and the tokens you launched.",
+      ),
+    );
+  });
+
+  test("with an empty one, it names no auctions", async () => {
+    getPortfolio.mockResolvedValue(noPortfolio);
+    localStorage.setItem("phosmo.last-wallet", installed.info.rdns);
+    wallet.startWallet();
+    hidden();
+    expect(await screen.findByText("Tokens you buy show up here.")).toBeInTheDocument();
+  });
+
+  test("bids a wallet has made still show: it is its own money", async () => {
+    getPortfolio.mockResolvedValue(testPortfolio);
+    localStorage.setItem("phosmo.last-wallet", installed.info.rdns);
+    wallet.startWallet();
+    hidden();
+    expect(await section("Bids")).toBeInTheDocument();
   });
 });

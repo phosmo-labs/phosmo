@@ -6,6 +6,7 @@ import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { PortfolioSection } from "~/components/portfolio/section";
 import { Address, shortenAddress } from "~/components/ui/address";
 import { Avatar } from "~/components/ui/avatar";
@@ -123,29 +124,29 @@ function Viewers(props: { address: string }) {
 }
 
 function Totals(props: { profile: Profile }) {
+  const auctions = useAuctions();
   const counts = () => countStates(props.profile.founded);
   return (
     <dl class="grid grid-cols-2 border-border max-sm:gap-y-3 sm:grid-cols-[repeat(4,max-content)]">
-      <Total label="Launched" class="sm:pr-8">
-        {formatCount(counts().launched)}
-      </Total>
-      <Total label="In auction" class="border-l pl-4 sm:px-8">
-        {formatCount(counts().auction)}
-      </Total>
-      <Total
-        label={
-          <span class="flex items-center gap-1">
-            Didn't launch
-            <InfoTip label="About tokens that didn't launch" class="-my-0.5 [&_svg]:size-3.5">
-              The auction missed its minimum raise. Every bid can be claimed back.
-            </InfoTip>
-          </span>
-        }
-        class="sm:border-l sm:px-8"
-      >
-        {formatCount(counts().missed)}
-      </Total>
-      <Total label="First launch" class="border-l pl-4 sm:pl-8">
+      <Total label="Launched">{formatCount(counts().launched)}</Total>
+      <Show when={auctions() || counts().auction > 0}>
+        <Total label="In auction">{formatCount(counts().auction)}</Total>
+      </Show>
+      <Show when={auctions() || counts().missed > 0}>
+        <Total
+          label={
+            <span class="flex items-center gap-1">
+              Didn't launch
+              <InfoTip label="About tokens that didn't launch" class="-my-0.5 [&_svg]:size-3.5">
+                The auction missed its minimum raise. Every bid can be claimed back.
+              </InfoTip>
+            </span>
+          }
+        >
+          {formatCount(counts().missed)}
+        </Total>
+      </Show>
+      <Total label="First launch">
         <Show when={firstLaunch(props.profile.founded)} fallback="None yet">
           {(at) => <TimeAgo from={at()} />}
         </Show>
@@ -154,9 +155,9 @@ function Totals(props: { profile: Profile }) {
   );
 }
 
-function Total(props: { label: JSX.Element; children: JSX.Element; class?: string }) {
+function Total(props: { label: JSX.Element; children: JSX.Element }) {
   return (
-    <div class={cn("flex min-w-0 flex-col gap-0.5 border-border tabular-nums", props.class)}>
+    <div class="flex min-w-0 flex-col gap-0.5 border-border tabular-nums max-sm:even:border-l max-sm:even:pl-4 sm:border-l sm:px-8 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
       <dt class="text-sm text-text-muted">{props.label}</dt>
       <dd class="text-lg font-semibold sm:text-2xl sm:leading-7">{props.children}</dd>
     </div>

@@ -1,6 +1,7 @@
 import Users from "@lucide/solid/icons/users";
 import { For, Show } from "solid-js";
 
+import { useAuctions } from "~/components/app/auctions";
 import { NameHintIcon } from "~/components/app/name-hint";
 import { Sign, type SignKey, signs } from "~/components/app/sign";
 import { PriceChange } from "~/components/ui/price";
@@ -138,7 +139,7 @@ export function signalsOf(token: SignalToken): Signal[] {
 }
 
 /** How a token launched. Every token has one of the two. */
-function launchSignal(token: Pick<Token, "launch">): Signal {
+function launchSignal(token: Pick<Token, "launch">, auctions: boolean): Signal {
   return token.launch === "auction"
     ? {
         key: "auction",
@@ -150,7 +151,7 @@ function launchSignal(token: Pick<Token, "launch">): Signal {
         key: "instant",
         ...signs.instant,
         name: "instant launch",
-        tip: "Launched at once, without an auction",
+        tip: auctions ? "Launched at once, without an auction" : "Launched at once",
       };
 }
 
@@ -165,7 +166,8 @@ function launchSignal(token: Pick<Token, "launch">): Signal {
  */
 export function Signals(props: { token: Token; class?: string }) {
   const signals = () => signalsOf(props.token);
-  const all = () => [...signals(), launchSignal(props.token)];
+  const auctions = useAuctions();
+  const all = () => [...signals(), launchSignal(props.token, auctions())];
   return (
     <Tooltip type="description">
       <TooltipTrigger

@@ -4,6 +4,7 @@ import { Loading } from "solid-js";
 import { env } from "virtual:solid-env/client";
 
 import { AppShell } from "~/components/app/app-shell";
+import { AuctionsProvider } from "~/components/app/auctions";
 import { LinkOrigin } from "~/components/app/link-origin";
 import { Spinner } from "~/components/ui/spinner";
 import { Toaster } from "~/components/ui/toast";
@@ -24,19 +25,21 @@ export default function App() {
             name="description"
             content="Transparent, non-custodial launches for community tokens on Monad. Every pool is locked for good, and every token shows its score."
           />
-          <LinkOrigin>
-            <AppShell>
-              <Loading
-                fallback={
-                  <main class="flex justify-center p-12">
-                    <Spinner />
-                  </main>
-                }
-              >
-                {props.children}
-              </Loading>
-            </AppShell>
-          </LinkOrigin>
+          <AuctionsProvider>
+            <LinkOrigin>
+              <AppShell>
+                <Loading
+                  fallback={
+                    <main class="flex justify-center p-12">
+                      <Spinner />
+                    </main>
+                  }
+                >
+                  {props.children}
+                </Loading>
+              </AppShell>
+            </LinkOrigin>
+          </AuctionsProvider>
           <Toaster />
         </>
       )}
