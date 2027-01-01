@@ -175,6 +175,9 @@ export const scoreHref = "/score";
 /** The section that explains the marks on names, which their boxes link to. */
 export const namesHref = "/how-it-works#names";
 
+/** The section that explains what an auction is. */
+export const auctionLaunchHref = "/how-it-works#auction";
+
 // ---------------------------------------------------------------------------
 // The token page
 

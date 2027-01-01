@@ -6,7 +6,20 @@ import { createMemo, createSignal, onSettled } from "solid-js";
 
 /** Unix ms, ticking each second in the browser. The server and the first render show when they ran. */
 export function createNow(): () => number {
-  const [now, setNow] = createSignal(Date.now());
+  return ticking(Date.now());
+}
+
+/**
+ * The same, but 0 until the page has settled: for what changes once a moment
+ * has passed. When that happens while the page is on its way, the browser
+ * would look for markup the server never sent.
+ */
+export function createSettledNow(): () => number {
+  return ticking(0);
+}
+
+function ticking(first: number): () => number {
+  const [now, setNow] = createSignal(first);
   onSettled(() => {
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1_000);
@@ -15,16 +28,8 @@ export function createNow(): () => number {
   return now;
 }
 
-/**
- * Whether a moment has passed. It changes once, not each second, and never
- * before the page has settled: when the moment passes while the page is on its
- * way, the browser would look for markup the server never sent.
- */
+/** Whether a moment has passed. It changes once, not each second, and never before the page has settled. */
 export function createPassed(moment: () => string): () => boolean {
-  const now = createNow();
-  const [settled, setSettled] = createSignal(false);
-  onSettled(() => {
-    setSettled(true);
-  });
-  return createMemo(() => settled() && now() >= Date.parse(moment()));
+  const now = createSettledNow();
+  return createMemo(() => now() >= Date.parse(moment()));
 }

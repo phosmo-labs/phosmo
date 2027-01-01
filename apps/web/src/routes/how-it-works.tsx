@@ -83,7 +83,7 @@ export default function HowItWorksPage() {
         </ol>
       </section>
 
-      <section class="flex flex-col gap-3">
+      <section id="auction" class="flex scroll-mt-18 flex-col gap-3 md:scroll-mt-20">
         <h2 class="text-xl font-semibold">Auction launch</h2>
         <p class="text-text-muted">
           Auctions aren't open yet. This is how they will work: tokens are sold bit by bit over one

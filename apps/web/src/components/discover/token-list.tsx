@@ -1,5 +1,6 @@
 import FunnelX from "@lucide/solid/icons/funnel-x";
 import SearchX from "@lucide/solid/icons/search-x";
+import { Dynamic, type JSX } from "@solidjs/web";
 import {
   createEffect,
   createMemo,
@@ -51,6 +52,9 @@ const CARD_SKELETONS = 6;
  * router restores the scroll while they show, and cuts it off where the page ends.
  */
 const lastShown = new Map<string, number>();
+
+/** How many a list had when it was last on screen, if it was. */
+export const shownBefore = (list: string) => lastShown.get(list);
 
 type TokenListProps = {
   filter: DiscoverFilter;
@@ -318,7 +322,7 @@ function OnTokens(props: { tokens: Token[]; run: (tokens: Token[]) => void }) {
 
 /** At the length the list had when it was last on screen, if it was. */
 export function TokenListSkeleton(props: { table?: boolean; list: string }) {
-  const tokens = () => lastShown.get(props.list);
+  const tokens = () => shownBefore(props.list);
   return (
     <>
       <Show when={!props.table} fallback={<TokenTableSkeleton rows={tokens()} />}>
@@ -332,13 +336,18 @@ export function TokenListSkeleton(props: { table?: boolean; list: string }) {
   );
 }
 
-function CardSkeletons(props: { count?: number }) {
+export function CardSkeletons(props: {
+  count?: number;
+  /** The card's shape: a token's, unless it is another. */
+  Card?: (props: { class?: string }) => JSX.Element;
+}) {
   return (
     <div aria-busy="true" class={cardGrid}>
       <Repeat count={props.count ?? CARD_SKELETONS}>
         {(index) => (
           // A phone shows three; the rest would only push the footer away.
-          <TokenCardSkeleton
+          <Dynamic
+            component={props.Card ?? TokenCardSkeleton}
             class={props.count === undefined && index > 2 ? "max-md:hidden" : undefined}
           />
         )}

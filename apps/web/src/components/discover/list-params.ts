@@ -1,6 +1,12 @@
 import { useLocation, useSearchParams } from "@solidjs/router";
 import { createMemo } from "solid-js";
 
+import {
+  type AuctionOrder,
+  auctionOrderFromSearch,
+  auctionsView,
+  queryForAuctionOrder,
+} from "~/lib/auctions";
 import { showsAuctions } from "~/lib/features";
 import type {
   AllTokensFilter,
@@ -25,9 +31,10 @@ import {
 import type { FilterChange } from "./token-filters";
 
 // A list's filter, view and sort, read from the URL and written back to it: the
-// same on Discover and on the page of every token. Each change replaces the
-// history entry and keeps the scroll, so Back leaves the page instead of
-// stepping through every chip, and starts the list at its first page.
+// same on Discover and on the page of every token, and the view and the order of
+// the open auctions. Each change replaces the history entry and keeps the
+// scroll, so Back leaves the page instead of stepping through every chip. It
+// also starts a list with pages at its first one.
 
 /** Without auctions there is one kind of launch, and no menu to pick it. */
 const launchIn = (search: string, filter: TokenFilter) =>
@@ -44,17 +51,34 @@ export function allTokensFilter(search: string): AllTokensFilter {
   return { ...filter, launch: launchIn(search, filter) };
 }
 
-/** `ownView` is how the page opens, which its URL leaves out. */
+/** The view in the URL, and how a list writes to it. `ownView` is how the page opens, which its URL leaves out. */
+function createUrlView(ownView: TokenView) {
+  const location = useLocation();
+  const [, setParams] = useSearchParams();
+  const view = createMemo(() => viewFromQuery(queryFromSearch(location.search), ownView));
+  const write = (change: Record<string, string | undefined>) =>
+    setParams(change, { replace: true, scroll: false });
+  return { location, view, write };
+}
+
+/** The open auctions: cards or the table, in one of three orders. */
+export function createAuctionParams() {
+  const { location, view, write } = createUrlView(auctionsView);
+  const order = createMemo(() => auctionOrderFromSearch(location.search));
+  return {
+    view,
+    order,
+    changeView: (next: TokenView) => write(queryForView(next, auctionsView)),
+    changeOrder: (next: AuctionOrder) => write(queryForAuctionOrder(next)),
+  };
+}
+
 export function createListParams<T extends TokenFilter>(
   read: (search: string) => T,
   ownView: TokenView,
 ) {
-  const location = useLocation();
-  const [, setParams] = useSearchParams();
+  const { location, view, write } = createUrlView(ownView);
   const filter = createMemo(() => read(location.search));
-  const view = createMemo(() => viewFromQuery(queryFromSearch(location.search), ownView));
-  const write = (change: Record<string, string | undefined>) =>
-    setParams(change, { replace: true, scroll: false });
 
   // Another list starts short again on Discover; another order or view of the same one doesn't.
   const change: FilterChange = (key, value) =>
