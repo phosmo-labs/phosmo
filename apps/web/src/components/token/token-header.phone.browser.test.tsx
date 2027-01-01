@@ -1,4 +1,5 @@
-// The same card on a phone: a sheet, with an X the size of a Dialog's.
+// The header on a phone: the launch type's card is a sheet, with an X the size
+// of a Dialog's, and the links leave the name its line.
 
 import { render, screen } from "@solidjs/testing-library";
 import { expect, test } from "vite-plus/test";
@@ -33,4 +34,25 @@ test("a tap opens it as a sheet, and its X closes it", async () => {
 
   await tap(centre(close));
   await poll(card).toBeNull();
+});
+
+test("all three links stand apart and leave the name on one line at 375px", () => {
+  const links = {
+    x: "https://example.com/x/fernling",
+    telegram: "https://example.com/t/fernling",
+    website: "https://example.com/fernling",
+  };
+  render(() => (
+    <main class="w-[375px] p-4">
+      <TokenHeader token={{ ...testDetails(), links }} />
+    </main>
+  ));
+  const buttons = [...screen.getAllByRole("link", { name: /opens in a new tab/ })];
+  const boxes = buttons.map((button) => button.getBoundingClientRect());
+  expect(boxes).toHaveLength(3);
+  expect(boxes[1]!.left - boxes[0]!.right).toBeCloseTo(4, 0);
+
+  const name = screen.getByRole("heading", { level: 1 });
+  expect(name.getClientRects()).toHaveLength(1);
+  expect(boxes[0]!.left).toBeGreaterThanOrEqual(name.getBoundingClientRect().right);
 });

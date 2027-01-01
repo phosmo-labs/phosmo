@@ -65,7 +65,9 @@ import { AuctionStats, RefundStats, TokenStats } from "./token-stats";
 
 /**
  * The header's boxes, for the loading state too. Places are lines, not spans:
- * a `md:*-span` would undo the start set for every width.
+ * a `md:*-span` would undo the start set for every width. On a phone the links
+ * reach into the gap after the name, as far as their bare icons stand off their
+ * buttons' edges: with more space between them, "Fernling" would break at 375px.
  */
 export const headerGrid =
   "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 max-md:mb-1 md:mb-2 md:gap-x-5 md:gap-y-2";
@@ -73,7 +75,7 @@ export const headerPicture =
   "col-start-1 row-start-1 row-end-4 size-23 self-start rounded-lg md:size-28 md:rounded-xl xl:size-30";
 export const headerName = "col-start-2 row-start-1 min-w-0";
 export const headerLinks =
-  "col-start-3 row-start-1 -mr-2 flex shrink-0 items-center self-start md:mt-1 md:-mr-3 md:gap-2 md:justify-self-end";
+  "col-start-3 row-start-1 -mr-2 flex shrink-0 items-center gap-1 self-start max-md:-ml-2 min-[29rem]:gap-2 md:mt-1 md:-mr-3 md:justify-self-end";
 const line = "flex min-w-0 items-center gap-3 text-sm text-text-muted max-[22.5rem]:text-xs";
 export const headerTicker = cn(
   line,
