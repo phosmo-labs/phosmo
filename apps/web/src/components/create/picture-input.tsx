@@ -43,7 +43,7 @@ type PictureInputProps = {
   /** What is wrong with the last file; nothing once one was fine. */
   onProblem: (text: string | undefined) => void;
   invalid?: boolean;
-  /** Its width; the picture is square. */
+  /** Its width, never a height: the picture is a square, and the hint under it needs a line of its own. */
   class?: string;
 };
 

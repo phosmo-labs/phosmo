@@ -327,7 +327,7 @@ function EditTextForm(props: { onDone: () => void }) {
           onChange={(next) => setPicture(next)}
           onProblem={setProblem}
           invalid={Boolean(problem())}
-          class="size-24"
+          class="w-24"
         />
         <Show when={problem()}>
           {(text) => (
