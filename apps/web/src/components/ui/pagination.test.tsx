@@ -6,26 +6,45 @@ import { Pagination } from "./pagination";
 
 const href = (page: number) => `/tokens?page=${page}`;
 
-/** What the row shows, left to right: the numbers, and "…" for a gap. */
-const row = () =>
-  screen
+/** What the row shows on a wide screen or a phone, left to right: the numbers, and "…" for a gap. */
+const row = (screenWidth: "wide" | "phone") => {
+  const hidden = screenWidth === "wide" ? "min-[30rem]:hidden" : "max-[30rem]:hidden";
+  return screen
     .getAllByRole("listitem")
-    .slice(2, -1)
+    .slice(1, -1)
+    .filter((item) => !item.classList.contains(hidden))
     .map((item) => item.textContent)
     .join(" ");
+};
 
 describe("the numbers", () => {
   test.each([
-    [1, 2, "1 2"],
-    [3, 7, "1 2 3 4 5 6 7"],
-    [1, 12, "1 2 3 4 5 … 12"],
-    [5, 12, "1 … 4 5 6 … 12"],
-    [8, 12, "1 … 7 8 9 … 12"],
-    [12, 12, "1 … 8 9 10 11 12"],
-  ])("page %i of %i: %s", (page, pages, numbers) => {
+    [1, 2, "1 2", "1 2"],
+    [3, 5, "1 2 3 4 5", "1 2 3 4 5"],
+    [2, 7, "1 2 3 4 5 6 7", "1 2 3 … 7"],
+    [4, 7, "1 2 3 4 5 6 7", "1 … 4 … 7"],
+    [1, 12, "1 2 3 4 5 … 12", "1 2 3 … 12"],
+    [4, 12, "1 2 3 4 5 … 12", "1 … 4 … 12"],
+    [5, 12, "1 … 4 5 6 … 12", "1 … 5 … 12"],
+    [12, 12, "1 … 8 9 10 11 12", "1 … 10 11 12"],
+  ])("page %i of %i: %s, on a phone %s", (page, pages, wide, phone) => {
     render(() => <Pagination page={page} pages={pages} href={href} />);
-    expect(row()).toBe(numbers);
+    expect(row("wide")).toBe(wide);
+    expect(row("phone")).toBe(phone);
   });
+});
+
+test("the row follows the page, its gaps too", () => {
+  const [page, setPage] = createSignal(1);
+  render(() => <Pagination page={page()} pages={12} href={href} />);
+  setPage(4);
+  flush();
+  expect(row("wide")).toBe("1 2 3 4 5 … 12");
+  expect(row("phone")).toBe("1 … 4 … 12");
+  setPage(11);
+  flush();
+  expect(row("wide")).toBe("1 … 8 9 10 11 12");
+  expect(row("phone")).toBe("1 … 10 11 12");
 });
 
 describe("<Pagination />", () => {
@@ -40,7 +59,6 @@ describe("<Pagination />", () => {
     }
     expect(screen.getByRole("link", { name: "Previous page" })).toHaveAttribute("href", href(1));
     expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute("href", href(3));
-    expect(screen.getByText("Page 2 of 5")).toBeInTheDocument();
     expect(screen.getByRole("link", { current: "page" })).toHaveAccessibleName("Page 2");
   });
 
