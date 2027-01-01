@@ -10,6 +10,7 @@ import {
   asLaunched,
   asMissed,
   FOUNDERS_CAP,
+  holdsTokens,
   pairDecimals,
   type PageToken,
   type TokenFounder,
@@ -113,12 +114,14 @@ type FounderProps = { token: PageToken; founder: TokenFounder; compact?: boolean
 
 /**
  * "4.0% of the supply", or in an auction "Bid 300 MON, ≈ 3.5% of supply so
- * far"; the bid alone when it came to nothing.
+ * far"; the bid alone when it came to nothing. "No tokens" for a founder who
+ * launched without any.
  */
 function Share(props: FounderProps) {
   const pair = () => ({ symbol: props.token.pair, decimals: pairDecimals[props.token.pair] });
   return (
     <Switch>
+      <Match when={hasNone(props)}>No tokens</Match>
       <Match when={props.founder.bid === undefined}>
         {formatPercent(props.founder.share, 1)}
         <span class={cn(props.compact && "sr-only")}> of the supply</span>
@@ -144,10 +147,21 @@ function Share(props: FounderProps) {
   );
 }
 
-/** The lock on the share above it, or whether the bid above it is back. */
+/** It launched, and this founder got none of it. During an auction their bids still can. */
+const hasNone = ({ token, founder }: FounderProps) =>
+  Boolean(asLaunched(token)) && !holdsTokens(founder);
+
+/** The lock on the share above it, if there is one, or whether the bid above it is back. */
 function UnderShare(props: FounderProps) {
   return (
-    <Show when={asMissed(props.token)} fallback={<LockLine {...props} />}>
+    <Show
+      when={asMissed(props.token)}
+      fallback={
+        <Show when={!hasNone(props)}>
+          <LockLine {...props} />
+        </Show>
+      }
+    >
       <Show when={props.founder.bid}>
         <p class="flex items-center gap-1.5 text-text-muted">
           <Show when={props.founder.refundedAt} fallback="Not claimed yet">

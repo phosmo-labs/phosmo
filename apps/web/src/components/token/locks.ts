@@ -3,7 +3,7 @@
 
 import { formatCount, formatDay } from "~/lib/format";
 import type { FoundedToken } from "~/lib/profile";
-import { shortestLock, type Token, type TokenFounder } from "~/lib/token";
+import { holdsTokens, shortestLock, type Token, type TokenFounder } from "~/lib/token";
 
 const DAY = 86_400_000;
 
@@ -11,6 +11,8 @@ const days = (count: number) => (count === 1 ? "1 day" : `${formatCount(count)} 
 
 type Launch = Pick<Token, "launchedAt">;
 type Lock = Pick<TokenFounder, "lockDays" | "releaseDays">;
+/** With the founder's share, which can be none: then there is nothing to lock. */
+type ShareLock = Lock & { share?: number };
 
 /** When a founder's cliff ends, in Unix ms. */
 const cliffEnd = (token: Launch, lock: Lock) =>
@@ -64,31 +66,65 @@ export function founderLock(
   return { locked: false, text: `Was locked until ${day(to)}` };
 }
 
-/** All founders' locks, as the score reads them. */
-export function locksSentence(founders: Lock[]): string {
+/**
+ * All founders' locks, as the score reads them. Once launched it speaks only
+ * of founders who hold tokens; before that their bids can still get them some.
+ */
+export function locksSentence(founders: ShareLock[], launched = true): string {
+  const holding = launched ? founders.filter(holdsTokens) : founders;
+  if (holding.length === 0) {
+    return `${founders.length === 1 ? "The founder holds no" : "No founder holds any"} tokens, so there is nothing to lock`;
+  }
+  if (holding.length < founders.length) return someHoldSentence(holding, founders.length);
   const locked = founders.filter((founder) => founder.lockDays > 0);
   if (locked.length === 0) {
     return founders.length === 1
       ? "The founder's share isn't locked"
       : "No founder's share is locked";
   }
+  if (locked.length < founders.length) {
+    return `${locked.length} of ${founders.length} founders: ${sharedTerms(locked)}`;
+  }
+  return `${founders.length === 1 ? "The founder" : "Every founder"}: ${sharedTerms(locked)}`;
+}
+
+/** Only some of `count` founders hold tokens: how many, and their locks. */
+function someHoldSentence(holding: Lock[], count: number): string {
+  const locked = holding.filter((founder) => founder.lockDays > 0);
+  const who = `${holding.length} of ${count} founders ${holding.length === 1 ? "holds" : "hold"} tokens`;
+  if (locked.length === 0) return `${who}, and they aren't locked`;
+  return locked.length < holding.length
+    ? `${who}, ${locked.length} of them locked: ${sharedTerms(locked)}`
+    : `${who}: ${sharedTerms(locked)}`;
+}
+
+/** The terms of several locks: theirs when they are the same, else the shortest. */
+function sharedTerms(locked: Lock[]): string {
   const [first] = locked;
   const same = locked.every(
     (founder) => founder.lockDays === first.lockDays && founder.releaseDays === first.releaseDays,
   );
-  const terms = same
+  return same
     ? `a ${lockTerms(first)}`
     : `locked for ${days(shortestLock({ founders: locked }))} or more`;
-  if (locked.length < founders.length) {
-    return `${locked.length} of ${founders.length} founders: ${terms}`;
-  }
-  return `${founders.length === 1 ? "The founder" : "Every founder"}: ${terms}`;
 }
 
-/** How many founders, and how many of them locked: "3, all locked"; before the launch "3, locked at launch". */
-export function lockedSummary(founders: Lock[], launched = true): string {
-  const locked = founders.filter((founder) => founder.lockDays > 0).length;
+/**
+ * How many founders, and how many of them locked: "3, all locked"; before the
+ * launch "3, locked at launch". Once launched, only those with tokens count:
+ * "3, 2 with tokens, locked", or "1, no tokens".
+ */
+export function lockedSummary(founders: ShareLock[], launched = true): string {
+  const holding = launched ? founders.filter(holdsTokens).length : founders.length;
+  const locked = founders.filter(
+    (founder) => founder.lockDays > 0 && (!launched || holdsTokens(founder)),
+  ).length;
   const count = formatCount(founders.length);
+  if (holding === 0) return `${count}, no tokens`;
+  if (holding < founders.length) {
+    const how = locked === 0 ? "not locked" : locked < holding ? `${locked} locked` : "locked";
+    return `${count}, ${holding} with tokens, ${how}`;
+  }
   if (locked === 0) return `${count}, not locked`;
   if (!launched) {
     return `${count}, ${locked < founders.length ? `${locked} ` : ""}locked at launch`;

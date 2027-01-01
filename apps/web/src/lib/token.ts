@@ -120,6 +120,9 @@ export function foundersLocked({ founders }: Locks): boolean {
   );
 }
 
+/** Whether a founder has any tokens once it launched: a token can launch without giving them one. */
+export const holdsTokens = (founder: { share?: number }): boolean => founder.share !== 0;
+
 /** The shortest lock among the founders, in days: what the lock signal's tip names. */
 export function shortestLock({ founders }: Locks): number {
   return Math.min(

@@ -31,16 +31,17 @@ const section = (name: string) => screen.getByRole("region", { name });
 const time = (minutes: number) => formatTime(NOW.getTime() + minutes * MINUTE + 41_000);
 
 describe("<AuctionPage />", () => {
-  test("the header says it is an auction, since when, and that the score isn't final", () => {
+  test("the header says it is an auction, since when, and that the score isn't final", async () => {
     page();
     const header = screen.getByRole("banner");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tidepool");
     const facts = spoken(header);
-    // Between the score and the age, where a launched token says "30m auction", with the same tip.
+    // Between the score and the age, where a launched token says "30m auction", with the same card.
     expect(facts).toMatch(/74.*so farAuction.*Started 17 minutes ago/);
     expect(facts).not.toContain("Launched");
-    expect(within(header).getByRole("button", { name: "Auction" })).toHaveAccessibleDescription(
-      "30 minutes of bids, then trading",
+    fireEvent.click(within(header).getByRole("button", { name: "Auction" }));
+    expect(await screen.findByRole("dialog", { name: "Auction launch" })).toHaveTextContent(
+      "30 minutes of bids, then trading.",
     );
   });
 

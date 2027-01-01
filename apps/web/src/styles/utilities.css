@@ -356,7 +356,7 @@
 
 /*
  * A card lit in the colour of a launch type: Create's row once one is picked,
- * and the two cards that explain them. The light falls on the card and, much
+ * and the cards that explain them. The light falls on the card and, much
  * stronger, on its border, both from `--glow-at`; `--signal` is its colour.
  * The card has a transparent border, which this draws under the light, and
  * `--lit-surface` if it isn't a `surface`. `--segment-*` colour the picked

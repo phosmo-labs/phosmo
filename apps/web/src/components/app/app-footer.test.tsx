@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
 import { Loading } from "solid-js";
 import { afterEach, expect, test } from "vite-plus/test";
 
@@ -12,8 +12,9 @@ afterEach(() => {
   history.replaceState(null, "", "/");
 });
 
-test("the footer leads to the risk and terms page, which holds every disclaimer", async () => {
-  history.replaceState(null, "", "/score");
+/** The footer under a page, as the app has it. */
+function renderAt(path: string) {
+  history.replaceState(null, "", path);
   render(() => (
     <Router>
       {(props) => (
@@ -24,6 +25,27 @@ test("the footer leads to the risk and terms page, which holds every disclaimer"
       )}
     </Router>
   ));
+}
+
+test("every link within Phosmo leads to a page that exists", async () => {
+  renderAt("/score");
+  await screen.findByRole("heading", { level: 1, name: "How the score works" });
+  const files = Object.keys(import.meta.glob("/src/routes/**/*.tsx"));
+  const links = within(screen.getByRole("contentinfo"))
+    .getAllByRole("link")
+    .map((link) => new URL(link.getAttribute("href")!, location.href))
+    .filter(({ origin }) => origin === location.origin);
+  expect(links.length).toBeGreaterThan(7);
+  for (const { pathname } of links) {
+    const page = `/src/routes${pathname.replace(/\/$/, "")}`;
+    expect(files.includes(`${page}.tsx`) || files.includes(`${page}/index.tsx`), pathname).toBe(
+      true,
+    );
+  }
+});
+
+test("the footer leads to the risk and terms page, which holds every disclaimer", async () => {
+  renderAt("/score");
   await screen.findByRole("heading", { level: 1, name: "How the score works" });
 
   fireEvent.click(screen.getByRole("link", { name: "Risk and terms" }));

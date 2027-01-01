@@ -69,6 +69,11 @@ export type DialogContentProps = Omit<ComponentProps<typeof SdkDialogContent>, "
 // corner, and the radius is its own plus that gap. Everything else, footer
 // buttons included, is content and lines up at --dialog-inset, like a field.
 // As a sheet, the gap below a footer shrinks to --dialog-spacing.
+// There the X is larger, for a finger, and the grip pushes the title down. So
+// its middle stands on the title's first line, and its icon ends where the
+// content does: 12px of its 44 reach past it. That holds for content that
+// starts with the title, as LastLook's does. --dialog-close-room is what of
+// the X lies over the content, which a title keeps clear.
 export function DialogContent(props: DialogContentProps) {
   const rest = omit(props, "class", "children", "showClose", "closeLabel", "sheetLook");
   const swipeClose = swipeCloseRef(); // swipe-close
@@ -81,10 +86,10 @@ export function DialogContent(props: DialogContentProps) {
         data-sheet-look={props.sheetLook}
         ref={[swipeClose, snapBack, props.ref]} // swipe-close, snap-back: without both, no ref here
         class={cn(
-          "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
+          "fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-2rem))] flex-col gap-(--dialog-gap) overflow-y-auto overscroll-contain rounded-[calc(var(--radius-lg)+var(--dialog-spacing))] border border-border bg-surface p-(--dialog-inset) text-text shadow-xl outline-none [--dialog-close-room:--spacing(6)] [--dialog-gap:--spacing(4)] [--dialog-inset:--spacing(6)] [--dialog-spacing:--spacing(4)]",
           "not-sheet:transition-[opacity,scale] not-sheet:duration-normal not-sheet:ease-out not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0",
           // ui-sdk places a sheet by its top, so the centring comes off.
-          "sheet:inset-auto sheet:my-0 sheet:pt-0",
+          "sheet:inset-auto sheet:my-0 sheet:pt-0 sheet:[--dialog-close-room:--spacing(8)]",
           sheet,
           "sheet:pb-[calc(var(--dialog-inset)+env(safe-area-inset-bottom))] sheet:has-[>[data-slot=dialog-footer]]:pb-[calc(var(--dialog-spacing)+env(safe-area-inset-bottom))]",
           // Detached, the bottom matches the sides; anchored, it's padded like
@@ -97,7 +102,7 @@ export function DialogContent(props: DialogContentProps) {
         {props.children}
         <Show when={props.showClose ?? true}>
           <SdkDialogClose
-            class="absolute top-(--dialog-spacing) right-(--dialog-spacing)"
+            class="absolute top-(--dialog-spacing) right-(--dialog-spacing) in-sheet:top-[calc(var(--sheet-grip)+var(--dialog-gap)+(var(--text-lg)*var(--leading-tight)---spacing(11))/2)] in-sheet:right-[calc(var(--dialog-inset)-(--spacing(11)-var(--dialog-close-room)))] in-sheet:size-11 in-sheet:[&_svg]:size-5"
             render={(part) => (
               <IconButton {...part} label={props.closeLabel ?? "Close"} variant="ghost" size="sm">
                 <X aria-hidden="true" />
@@ -117,7 +122,7 @@ export function DialogHeader(props: ComponentProps<"div">) {
     <div
       data-slot="dialog-header"
       {...rest}
-      class={cn("flex flex-col gap-1.5 pr-6", props.class)}
+      class={cn("flex flex-col gap-1.5 pr-(--dialog-close-room)", props.class)}
     />
   );
 }

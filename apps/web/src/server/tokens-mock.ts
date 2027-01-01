@@ -25,6 +25,7 @@ import {
   type FeeShare,
   type Founder,
   foundersLocked,
+  holdsTokens,
   type Holder,
   type LaunchType,
   type MissedDetails,
@@ -92,7 +93,7 @@ type MockScore = {
   points: Points;
   /** With an auction: the part of its bonus that its bids' spread earned. */
   spread?: number;
-  founders: Pick<MockFounder, "lockDays">[];
+  founders: (Pick<MockFounder, "lockDays"> & { share?: number })[];
 };
 
 /** What the token page shows beyond the card; anything left out is made up from the name. */
@@ -441,6 +442,22 @@ const writtenTokens: MockToken[] = [
     launch: "instant",
     founders: [{ lockDays: 30 }],
     page: { shares: [0.04], releaseDays: 60 },
+  },
+  // Its founder took no tokens: nothing to lock, which is neither good nor bad.
+  {
+    name: "Puddle",
+    ticker: "PUDL",
+    points: [0, 30, 12, 10],
+    marketCap: 6_800,
+    change1h: 0.007,
+    change24h: 0.038,
+    volume24h: 1_200,
+    holders: 118,
+    holders24h: 14,
+    age: DAY + 11 * HOUR,
+    launch: "instant",
+    founders: [{ name: "heron.eth", lockDays: 0 }],
+    page: { shares: [0] },
   },
   // Names that were taken before: Fernling's twice, once with its ticker, and
   // Hoot's with zeros for its o's. The last two mark nobody: Comet
@@ -829,7 +846,7 @@ function toToken(mock: MockToken, now: number): Token {
     volume24h: units(mock.volume24h),
     holders: mock.holders,
     holders24h: mock.holders24h,
-    score: scoreOf(mock),
+    score: scoreOf({ ...mock, founders: withShares(mock) }),
     launchedAt: new Date(now - mock.age).toISOString(),
     launch: mock.launch,
     lpSupport: mock.points[2] > 0,
@@ -841,9 +858,13 @@ function toToken(mock: MockToken, now: number): Token {
 const toBonus = ({ spread }: MockScore) =>
   spread === undefined ? undefined : auctionBonus.used + spread;
 
+/** With the shares the token sets, which the score asks for: founders without tokens have nothing to lock. */
+const withShares = (mock: MockToken) =>
+  mock.founders.map((founder, index) => ({ ...founder, share: mock.page?.shares?.[index] }));
+
 function scoreOf(mock: MockScore): number {
   const points = mock.points.reduce((sum, part) => sum + part, toBonus(mock) ?? 0);
-  return scoreFrom(points, foundersLocked(mock));
+  return scoreFrom(points, !mock.founders.some(holdsTokens) || foundersLocked(mock));
 }
 
 function toAuction(mock: MockAuction, now: number): AuctionToken {
@@ -1184,7 +1205,7 @@ const POOL_PARTS = [0, 0.2, 0.4, 0.8];
 
 /**
  * The fee's split: the pool's part, which its points say, then the founders by
- * their share, then a team wallet, then Phosmo. `paid` is all of it so far, in
+ * their share (evenly when none has any), then a team wallet, then Phosmo. `paid` is all of it so far, in
  * whole pair tokens.
  */
 function toFeeSplit(
@@ -1202,7 +1223,8 @@ function toFeeSplit(
   const split: Omit<FeeShare, "paid">[] = [{ kind: "pool", share: support }];
   founders.forEach((founder, index) => {
     const last = index === founders.length - 1;
-    const share = last ? left : round((forFounders * founder.share) / held, 2);
+    const part = held > 0 ? founder.share / held : 1 / founders.length;
+    const share = last ? left : round(forFounders * part, 2);
     left = round(left - share, 2);
     split.push({ kind: "founder", to: founder, share });
   });

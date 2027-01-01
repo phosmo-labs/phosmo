@@ -14,6 +14,8 @@ const launchedAt = "2026-12-06T12:00:00Z";
 const token = { launchedAt };
 const now = Date.parse(launchedAt) + 8 * DAY;
 const lock = (lockDays: number, releaseDays = 0) => ({ lockDays, releaseDays });
+/** A founder who launched without tokens, which the contract gives no lock. */
+const none = { ...lock(0), share: 0 };
 
 describe("one founder's lock", () => {
   test("before the cliff: its day, and the release after it", () => {
@@ -66,6 +68,31 @@ describe("every founder's", () => {
     [[lock(0)], "The founder's share isn't locked"],
   ])("%j", (founders, text) => {
     expect(locksSentence(founders)).toBe(text);
+  });
+
+  test.each([
+    [[none], "The founder holds no tokens, so there is nothing to lock"],
+    [[none, none], "No founder holds any tokens, so there is nothing to lock"],
+    [[lock(90, 60), none], "1 of 2 founders holds tokens: a 90-day cliff, then 60 days of release"],
+    [[lock(90), lock(60), none], "2 of 3 founders hold tokens: locked for 60 days or more"],
+    [[lock(7), lock(0), none], "2 of 3 founders hold tokens, 1 of them locked: a 7-day cliff"],
+    [[lock(0), none], "1 of 2 founders holds tokens, and they aren't locked"],
+  ])("without tokens there is nothing to lock: %j", (founders, text) => {
+    expect(locksSentence(founders)).toBe(text);
+  });
+
+  test("the short form without tokens", () => {
+    expect(lockedSummary([none])).toBe("1, no tokens");
+    expect(lockedSummary([none, none])).toBe("2, no tokens");
+    expect(lockedSummary([lock(90), none])).toBe("2, 1 with tokens, locked");
+    expect(lockedSummary([lock(90), lock(0), none])).toBe("3, 2 with tokens, 1 locked");
+    expect(lockedSummary([lock(0), none])).toBe("2, 1 with tokens, not locked");
+  });
+
+  test("before the launch, bids can still get a founder tokens", () => {
+    expect(locksSentence([{ ...lock(30), share: 0 }], false)).toBe("The founder: a 30-day cliff");
+    expect(locksSentence([none], false)).toBe("The founder's share isn't locked");
+    expect(lockedSummary([{ ...lock(30), share: 0 }], false)).toBe("1, locked at launch");
   });
 
   test("the short form for a closed section", () => {

@@ -9,10 +9,8 @@ import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme";
 
 // The end of every page: the logo and what Phosmo is, the site's links in
-// three columns, then the copyright, Settings and the theme. Pages without a
-// route yet land on the 404 page until they exist; switch them to `paths`
-// then. In development a last row links the component workbench and
-// switches Discover's lane.
+// three columns, then the copyright and the theme. In development a last row
+// links the component workbench and switches Discover's lane.
 
 type FooterLink = { href: string; label: string; external?: boolean };
 
@@ -86,12 +84,7 @@ export function AppFooter() {
         </div>
         <div class="mt-10 flex flex-col-reverse gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-text-muted">© {new Date().getUTCFullYear()} Phosmo</p>
-          <div class="flex items-center gap-5">
-            <a href="/settings" class={link}>
-              Settings
-            </a>
-            <ThemeSwitch />
-          </div>
+          <ThemeSwitch />
         </div>
         <DevLinks />
       </div>
