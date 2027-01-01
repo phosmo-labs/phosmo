@@ -33,6 +33,7 @@ The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baselin
 - Routes are files in `src/routes/` (nested convention of `filesystem-routing`), handed to `@solidjs/router` in `src/router.ts`. `[id]` is a param, `[[id]]` optional, `[...rest]` a splat, `(group)/` adds no URL segment, `name.tsx` beside a `name/` folder is that folder's layout.
 - A route module exports `default` (the page), `route` (`preload`, run as navigation starts) and/or `GET`/`POST`/... (an API route, served by `createAPIHandler` in `src/middleware.ts`).
 - Imports: `~/` is `src/` (`paths` in `tsconfig.json`, read by Vite through `resolve.tsconfigPaths`). Use `~/…` across folders and `./…` only within one folder.
+- A page's title and description go in `<PageMeta>` (`src/components/app/page-meta.tsx`), never in `Title` and `Meta` of its own: it fills the tags of a shared link's preview too. A page with no picture of its own shows the site's. How previews and a token's drawn picture work: `docs/design/link-previews.md`.
 - Build links from the typed `paths` exported by `src/router.ts`.
 - `src/Document.tsx` is the HTML shell, `src/App.tsx` the root layout.
 - Server work goes in `"use server"` functions, wrapped in `query()` for reads and `formAction()` for form writes (both `@solidjs/router`); other mutations use `action()` from `solid-js` (see the `solid-2.0` skill). A module that must never reach the browser starts with `import "server-only"`, so the build fails if client code imports it.
@@ -47,7 +48,7 @@ The target is Baseline Newly available: `.mwgrc` at the repo root sets `"baselin
 
 ## Tests
 
-`vp test` runs the jsdom and server tests. What jsdom can't do (focus traps, scroll lock, touch, paint) is tested in a real Chromium, which `vp test` and `vp run ready` skip. Install it once: `vp exec --filter @phosmo/web playwright install chromium --only-shell`.
+`vp test` runs the jsdom and server tests. A server test that needs a whole page or route starts the real server with `startSite` (`src/server/test-site.ts`). What jsdom can't do (focus traps, scroll lock, touch, paint) is tested in a real Chromium, which `vp test` and `vp run ready` skip. Install it once: `vp exec --filter @phosmo/web playwright install chromium --only-shell`.
 
 ### In a browser
 

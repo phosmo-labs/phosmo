@@ -1,6 +1,5 @@
-import { Meta, Title } from "@solidjs/meta";
-
 import { TextLink } from "~/components/app/info-page";
+import { PageMeta } from "~/components/app/page-meta";
 import { Button } from "~/components/ui/button";
 import { namesHref, scoreHref } from "~/lib/token";
 
@@ -11,10 +10,9 @@ import { namesHref, scoreHref } from "~/lib/token";
 export default function TermsPage() {
   return (
     <main class="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 pt-8 pb-16 md:px-6 md:pt-12">
-      <Title>Risk and terms - Phosmo</Title>
-      <Meta
-        name="description"
-        content="Phosmo is software for launching and trading community tokens. Prices are highly volatile and can fall to zero."
+      <PageMeta
+        title="Risk and terms"
+        description="Phosmo is software for launching and trading community tokens. Prices are highly volatile and can fall to zero."
       />
       <header class="flex flex-col gap-3">
         <h1 class="text-3xl font-semibold">Risk and terms</h1>

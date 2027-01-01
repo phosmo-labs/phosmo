@@ -1,8 +1,8 @@
 import TriangleAlert from "@lucide/solid/icons/triangle-exclamation-point";
-import { Meta, Title } from "@solidjs/meta";
 import { For } from "solid-js";
 
 import { Fact, Facts, TextLink } from "~/components/app/info-page";
+import { PageMeta } from "~/components/app/page-meta";
 import { formatCount, formatPercent, formatPrice } from "~/lib/format";
 import { FIRST_BUY_FEE, LOCK_DAYS, START_MARKET_CAP, START_PRICE } from "~/lib/launch-rules";
 import { FOUNDERS_CAP, LOCKED_FROM, scoreHref, SNIPER_FEE_BLOCKS, TRADING_FEE } from "~/lib/token";
@@ -32,10 +32,9 @@ const steps = [
 export default function HowItWorksPage() {
   return (
     <main class="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 pt-8 pb-16 md:px-6 md:pt-12">
-      <Title>How it works - Phosmo</Title>
-      <Meta
-        name="description"
-        content="How a token launches on Phosmo: instant and auction launches, the locked pool, founder locks, the sniper fee and the marks on names."
+      <PageMeta
+        title="How it works"
+        description="How a token launches on Phosmo: instant and auction launches, the locked pool, founder locks, the sniper fee and the marks on names."
       />
       <header class="flex flex-col gap-3">
         <h1 class="text-3xl font-semibold">How it works</h1>

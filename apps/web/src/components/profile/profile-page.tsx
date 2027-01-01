@@ -2,11 +2,11 @@ import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
 import ChevronDown from "@lucide/solid/icons/chevron-down";
 import ExternalLink from "@lucide/solid/icons/external-link";
 import Rocket from "@lucide/solid/icons/rocket";
-import { Meta, Title } from "@solidjs/meta";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
 import { useAuctions } from "~/components/app/auctions";
+import { PageMeta } from "~/components/app/page-meta";
 import { PortfolioSection } from "~/components/portfolio/section";
 import { Address, shortenAddress } from "~/components/ui/address";
 import { Avatar } from "~/components/ui/avatar";
@@ -33,10 +33,9 @@ export function ProfilePage(props: { profile: Profile }) {
   const name = () => props.profile.name ?? shortenAddress(props.profile.address);
   return (
     <>
-      <Title>{`${name()} - Phosmo`}</Title>
-      <Meta
-        name="description"
-        content={`The tokens ${name()} launched on Phosmo: how they launched, their market cap and score, and how the founder's share is locked.`}
+      <PageMeta
+        title={name()}
+        description={`The tokens ${name()} launched on Phosmo: how they launched, their market cap and score, and how the founder's share is locked.`}
       />
       <ProfileHeader profile={props.profile} />
       <Show when={props.profile.founded.length > 0} fallback={<NoLaunches />}>
@@ -179,7 +178,7 @@ function NoLaunches() {
 export function ProfileNotFound() {
   return (
     <div class="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-6 py-24 text-center md:py-36">
-      <Title>Not a wallet address - Phosmo</Title>
+      <PageMeta title="Not a wallet address" />
       <div class="flex flex-col gap-3">
         <h1 class="text-3xl font-semibold">Not a wallet address</h1>
         <p class="text-lg text-balance text-text-muted">

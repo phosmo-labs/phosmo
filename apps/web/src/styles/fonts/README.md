@@ -26,3 +26,7 @@ Then check on `/dev/ui` that only the 1 and the tabular 0 look different: "Phosm
 
 After rebuilding either font, compare its rendering with the previous file
 ("Check every cut by rendering" in `docs/design/typography-decision.md`).
+
+`twemoji.woff2` draws the emoji of a token's share picture (`src/server/preview/fonts.ts`); pages use the
+visitor's own. It is the unchanged file of `twemoji-colr-font` 15.0.3 (font SIL OFL 1.1, drawings CC BY 4.0,
+© Twitter and other contributors: see `LICENSE-twemoji.txt`), copied here because that package is deprecated on npm.

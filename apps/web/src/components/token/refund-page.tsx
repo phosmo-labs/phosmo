@@ -1,9 +1,10 @@
-import { Meta, Title } from "@solidjs/meta";
 import { createSignal } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { Accordion } from "~/components/ui/accordion";
 import { Card, CardContent } from "~/components/ui/card";
 import { formatCount } from "~/lib/format";
+import { tokenPicture } from "~/lib/link-preview";
 import type { MissedDetails } from "~/lib/token";
 
 import { AboutText, editsText } from "./about-text";
@@ -32,10 +33,10 @@ import { column, columns, tradeColumn } from "./token-page";
 export function RefundPage(props: { token: MissedDetails }) {
   return (
     <>
-      <Title>{`${props.token.name} ($${props.token.ticker}) - Phosmo`}</Title>
-      <Meta
-        name="description"
-        content={`${props.token.name} ($${props.token.ticker}) didn't reach its minimum raise, so it didn't launch. Every bid can be claimed back in full.`}
+      <PageMeta
+        title={`${props.token.name} ($${props.token.ticker})`}
+        description={`${props.token.name} ($${props.token.ticker}) didn't reach its minimum raise, so it didn't launch. Every bid can be claimed back in full.`}
+        picture={tokenPicture(props.token)}
       />
       <TokenHeader token={props.token} />
       <div class={columns}>

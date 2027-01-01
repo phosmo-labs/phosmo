@@ -1,6 +1,6 @@
-import { Title } from "@solidjs/meta";
 import { Show } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { shortenAddress } from "~/components/ui/address";
 import { Button } from "~/components/ui/button";
 import { paths } from "~/router";
@@ -9,7 +9,7 @@ import { paths } from "~/router";
 export function TokenNotFound(props: { address?: string }) {
   return (
     <div class="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-6 py-24 text-center md:py-36">
-      <Title>No token at this address - Phosmo</Title>
+      <PageMeta title="No token at this address" />
       <div class="flex flex-col gap-3">
         <h1 class="text-3xl font-semibold">No token at this address</h1>
         <p class="text-lg text-balance text-text-muted">

@@ -9,6 +9,7 @@ declare module 'virtual:solid-env/client' {
     : string;
   const env: {
     readonly "VITE_APP_NAME": __Out<__Schema["client"]["VITE_APP_NAME"]>;
+    readonly "VITE_SITE_ORIGIN": __Out<__Schema["client"]["VITE_SITE_ORIGIN"]>;
     readonly "VITE_FEATURE_AUCTIONS": __Out<__Schema["client"]["VITE_FEATURE_AUCTIONS"]>;
   };
   export { env };
@@ -23,6 +24,7 @@ declare module 'virtual:solid-env/server' {
   const env: {
     readonly "SESSION_SECRET": __Out<__Schema["server"]["SESSION_SECRET"]>;
     readonly "VITE_APP_NAME": __Out<__Schema["client"]["VITE_APP_NAME"]>;
+    readonly "VITE_SITE_ORIGIN": __Out<__Schema["client"]["VITE_SITE_ORIGIN"]>;
     readonly "VITE_FEATURE_AUCTIONS": __Out<__Schema["client"]["VITE_FEATURE_AUCTIONS"]>;
   };
   export { env };

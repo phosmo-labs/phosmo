@@ -1,10 +1,11 @@
-import { Meta, Title } from "@solidjs/meta";
 import { createMemo, createSignal, Show } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { Accordion } from "~/components/ui/accordion";
 import { Card, CardContent } from "~/components/ui/card";
 import { createPassed } from "~/lib/clock";
 import { formatCount } from "~/lib/format";
+import { tokenPicture } from "~/lib/link-preview";
 import { type AuctionDetails, minimumReached, toMissed } from "~/lib/token";
 
 import {
@@ -48,10 +49,10 @@ export function AuctionPage(props: { token: AuctionDetails }) {
 function Running(props: { token: AuctionDetails }) {
   return (
     <>
-      <Title>{`${props.token.name} ($${props.token.ticker}) - Phosmo`}</Title>
-      <Meta
-        name="description"
-        content={`${props.token.name} ($${props.token.ticker}) is in the auction that sets its launch price. See its founders and their bids, what it has raised and its score so far, ${props.token.score} of 100.`}
+      <PageMeta
+        title={`${props.token.name} ($${props.token.ticker})`}
+        description={`${props.token.name} ($${props.token.ticker}) is in the auction that sets its launch price. See its founders and their bids, what it has raised and its score so far, ${props.token.score} of 100.`}
+        picture={tokenPicture(props.token)}
       />
       <TokenHeader token={props.token} />
       <div class={columns}>

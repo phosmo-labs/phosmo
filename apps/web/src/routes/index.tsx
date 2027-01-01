@@ -1,7 +1,7 @@
-import { Title } from "@solidjs/meta";
 import { type RouteDefinition, useLocation } from "@solidjs/router";
 import { createMemo, Loading } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { DiscoverHero } from "~/components/discover/discover-hero";
 import { LaneSlot } from "~/components/discover/lane-slot";
 import { createListParams, discoverFilter } from "~/components/discover/list-params";
@@ -42,7 +42,7 @@ export default function Discover() {
   const list = createListParams(discoverFilter, discoverView);
   return (
     <main class="mx-auto flex w-full max-w-[83rem] flex-col px-4 pt-4 pb-16 md:px-6 md:pt-7">
-      <Title>Discover - Phosmo</Title>
+      <PageMeta title="Discover" />
       <DiscoverHero class="mb-4 md:mb-7" />
       <div class="pt-2">
         <LaneSlot auctions={list.auctions()} />

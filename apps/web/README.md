@@ -12,6 +12,8 @@ printf 'SESSION_SECRET=%s\n' "$(openssl rand -base64 32)" > apps/web/.env
 
 Every variable the app reads is declared in `env.ts` and listed in `.env.example`.
 
+To see a shared link's preview, add `VITE_SITE_ORIGIN=http://localhost:3000` and look at the `og:` tags in the page's source, or open a token's picture itself: `/preview/monad/<address>`.
+
 ## Mock tokens
 
 Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts` (23 written by hand, and 90 generated ones that fill the pages of `/tokens`), the wallet pages what those tokens' founders launched, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.

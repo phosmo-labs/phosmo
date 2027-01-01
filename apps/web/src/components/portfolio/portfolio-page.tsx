@@ -1,9 +1,9 @@
 import Wallet from "@lucide/solid/icons/wallet";
-import { Meta, Title } from "@solidjs/meta";
 import { createMemo, Loading, Match, onCleanup, Repeat, Show, Switch } from "solid-js";
 
 import { useAuctions } from "~/components/app/auctions";
 import { ConnectDialog, createConnectOpen } from "~/components/app/connect-dialog";
+import { PageMeta } from "~/components/app/page-meta";
 import { frame, TokenTableSkeleton } from "~/components/discover/token-table";
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
@@ -35,10 +35,9 @@ export function PortfolioPage() {
   let title: HTMLHeadingElement | undefined;
   return (
     <main class="mx-auto grid w-full max-w-[63rem] content-start gap-y-2 px-4 pt-7 pb-16 md:grid-cols-[1fr_auto] md:gap-x-6 md:px-6 md:pt-12">
-      <Title>Portfolio - Phosmo</Title>
-      <Meta
-        name="description"
-        content={`Your tokens${auctions() ? " and bids" : ""} on Phosmo, what you can claim, and the tokens you launched.`}
+      <PageMeta
+        title="Portfolio"
+        description={`Your tokens${auctions() ? " and bids" : ""} on Phosmo, what you can claim, and the tokens you launched.`}
       />
       <h1
         ref={(el) => (title = el)}

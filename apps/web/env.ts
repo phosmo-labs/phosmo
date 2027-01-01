@@ -18,6 +18,19 @@ export default {
   },
   client: {
     VITE_APP_NAME: v.optional(v.pipe(v.string(), v.minLength(1)), "Phosmo"),
+    // Where the site lives, like "https://example.com": link previews need whole
+    // addresses (src/lib/link-preview.ts). Without it they have no picture.
+    VITE_SITE_ORIGIN: v.optional(
+      v.pipe(
+        v.string(),
+        v.url(),
+        v.check((url) => {
+          const { protocol, pathname, search, hash } = new URL(url);
+          return /^https?:$/.test(protocol) && pathname === "/" && !search && !hash;
+        }, "Only the origin, like https://example.com"),
+        v.transform((url) => new URL(url).origin),
+      ),
+    ),
     // "false" while auction launches aren't shipped: nothing offers or promotes
     // them (src/lib/features.ts).
     VITE_FEATURE_AUCTIONS: v.optional(

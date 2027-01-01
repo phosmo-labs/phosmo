@@ -2,22 +2,23 @@
 
 **Status:** built on mock data, 31 December 2026. The indexer takes the rules over. This is a first version and will change: "Changing it" says where each part lives, "Later" what is planned.
 
-Anyone can launch a token under any name, so a buyer can take one token for another. The app compares names and says what it finds in the two places where someone picks the wrong token: in a search and at the button that buys. Launching stays open to every name.
+Anyone can launch a token under any name, so a buyer can take one token for another. The app compares names and says what it finds where someone picks the wrong token: in a search, at the button that buys and, for a well-known name, in the picture of a shared link. Launching stays open to every name.
 
 ## At a glance
 
-|                        | A well-known name                                    | A similar name                                                      |
-| ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
-| When                   | It has the name or ticker of a token on our list     | A token on Phosmo had the name first and is at least twice as large |
-| How sure               | A fact: nothing launched on Phosmo can be that token | An observation: two honest tokens can share a name                  |
-| It says                | "This isn't Circle's USDC", with the real address    | "Another token has a similar name. Did you mean Fernling?"          |
-| Colour                 | Amber                                                | Grey                                                                |
-| In a search            | Icon after the name                                  | Icon after the name                                                 |
-| Under Buy or Bid       | Box                                                  | Box                                                                 |
-| Discover               | **Left out**                                         | Listed, without an icon                                             |
-| The list of all tokens | **Hidden at first**, then with its icon              | Listed, without an icon                                             |
-| Create, before launch  | Amber box: what the name will come to                | How many tokens have the name                                       |
-| Code                   | `known-tokens.ts`                                    | `similarToken` in `same-name.ts`                                    |
+|                         | A well-known name                                    | A similar name                                                      |
+| ----------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| When                    | It has the name or ticker of a token on our list     | A token on Phosmo had the name first and is at least twice as large |
+| How sure                | A fact: nothing launched on Phosmo can be that token | An observation: two honest tokens can share a name                  |
+| It says                 | "This isn't Circle's USDC", with the real address    | "Another token has a similar name. Did you mean Fernling?"          |
+| Colour                  | Amber                                                | Grey                                                                |
+| In a search             | Icon after the name                                  | Icon after the name                                                 |
+| Under Buy or Bid        | Box                                                  | Box                                                                 |
+| Discover                | **Left out**                                         | Listed, without an icon                                             |
+| The list of all tokens  | **Hidden at first**, then with its icon              | Listed, without an icon                                             |
+| A shared link's picture | "This isn't Circle's USDC", under the ticker         | Nothing                                                             |
+| Create, before launch   | Amber box: what the name will come to                | How many tokens have the name                                       |
+| Code                    | `known-tokens.ts`                                    | `similarToken` in `same-name.ts`                                    |
 
 If both fit, only the well-known one shows.
 
