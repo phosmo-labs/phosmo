@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { averageCap } from "~/lib/bid";
 import { scoreFrom, supportPoints } from "~/lib/score-factors";
 import {
+  type AllTokensFilter,
   auctionMinutes,
   foundersLocked,
   pairDecimals,
@@ -19,6 +20,7 @@ import {
 import {
   auctionDetails,
   countNamed,
+  listAllTokens,
   listedAuctions,
   openAuctions,
   listTokens,
@@ -33,9 +35,8 @@ import {
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
-/** Every launched one. */
-/** Those Discover lists: two more have a well-known name or ticker. */
-const TOKENS = 22;
+/** Those a list has, 22 written by hand and 90 generated: two more have a well-known name or ticker. */
+const TOKENS = 112;
 
 /** A page's points added up, before any cap. */
 const pointsOf = (token: ScoredToken) =>
@@ -43,11 +44,16 @@ const pointsOf = (token: ScoredToken) =>
 
 const filter: TokenFilter = { chip: "trending", launch: "all", q: "" };
 
-const list = (change: Partial<TokenFilter> = {}, limit = 24) =>
+/** Discover's list. */
+const list = (change: Partial<TokenFilter> = {}, limit = 200) =>
   listTokens({ ...filter, ...change }, limit, NOW);
-const names = (change: Partial<TokenFilter> = {}) => list(change).tokens.map((token) => token.name);
+/** The page of every token, where a search opens; on one page unless a size is given. */
+const every = (change: Partial<AllTokensFilter> = {}, size = 200) =>
+  listAllTokens({ ...filter, page: 1, showKnown: false, ...change }, size, NOW);
+const namesOf = (page: { tokens: { name: string }[] }) => page.tokens.map((token) => token.name);
+const names = (change: Partial<TokenFilter> = {}) => namesOf(every(change));
 
-describe("listTokens", () => {
+describe("a list of tokens", () => {
   test("Trending: a page out of every token, most new holders first", () => {
     const page = list({}, 5);
     expect(page.total).toBe(TOKENS);
@@ -70,14 +76,11 @@ describe("listTokens", () => {
 
   test("Strong score keeps the strong band, highest first; Founders locked keeps tokens whose every founder locked", () => {
     const strong = list({ chip: "strong" }).tokens;
-    expect(strong.map((token) => token.name).toSorted()).toEqual([
-      "Basalt",
-      "Fernling",
-      "Glowworm",
-      "Hoot",
-      "Inkwell",
-      "Mustard",
-    ]);
+    const { tokens } = list();
+    expect(strong).toHaveLength(tokens.filter((token) => token.score >= STRONG_SCORE).length);
+    expect(namesOf({ tokens: strong })).toEqual(
+      expect.arrayContaining(["Basalt", "Fernling", "Glowworm", "Hoot", "Inkwell", "Mustard"]),
+    );
     // Both kinds of launch can get there.
     expect(new Set(strong.map((token) => token.launch))).toEqual(new Set(["instant", "auction"]));
     for (const token of strong) expect(token.score).toBeGreaterThanOrEqual(STRONG_SCORE);
@@ -93,7 +96,9 @@ describe("listTokens", () => {
     const strong = names({ chip: "strong" });
     const instant = names({ chip: "strong", launch: "instant" });
     const auction = names({ chip: "strong", launch: "auction" });
-    expect(instant).toEqual(["Mustard", "Basalt"]);
+    expect(instant).toEqual(expect.arrayContaining(["Mustard", "Basalt"]));
+    expect(auction).toEqual(expect.arrayContaining(["Glowworm", "Fernling", "Inkwell", "Hoot"]));
+    expect(instant).toEqual(strong.filter((name) => !auction.includes(name)));
     expect(auction).toEqual(strong.filter((name) => !instant.includes(name)));
     expect(list({ launch: "instant" }).total + list({ launch: "auction" }).total).toBe(TOKENS);
     expect(names({ launch: "instant", q: "mossy" })).toEqual([]);
@@ -145,18 +150,14 @@ describe("listTokens", () => {
   );
 
   test("a sort reorders the chip's list without changing which tokens it keeps", () => {
-    const strong = list({ chip: "strong", sort: { key: "age", dir: "asc" } }).tokens;
-    expect(strong.map((token) => token.name)).toEqual([
-      "Basalt",
-      "Hoot",
-      "Mustard",
-      "Inkwell",
-      "Glowworm",
-      "Fernling",
-    ]);
+    const strong = names({ chip: "strong", sort: { key: "age", dir: "asc" } });
+    expect(strong.slice(0, 3)).toEqual(["Basalt", "Hoot", "Mustard"]);
+    expect(strong.toSorted()).toEqual(names({ chip: "strong" }).toSorted());
     // The page is cut after sorting, so a sort can bring in tokens Trending's page left out.
-    const smallest = listTokens({ ...filter, sort: { key: "mcap", dir: "asc" } }, 3, NOW);
-    expect(smallest.tokens.map((token) => token.name)).toEqual(["Soot", "H00t", "Glow Worm"]);
+    const byCap = { sort: { key: "mcap", dir: "asc" } } satisfies Partial<TokenFilter>;
+    const smallest = list(byCap, 3);
+    expect(namesOf(smallest)).toEqual(names(byCap).slice(0, 3));
+    expect(names().slice(0, 3)).not.toContain(smallest.tokens[0].name);
     expect(smallest.total).toBe(TOKENS);
   });
 
@@ -178,20 +179,129 @@ describe("well-known names", () => {
   });
 
   test("a search finds them, and says what they aren't", () => {
-    const [coin] = list({ q: "usdc" }).tokens;
+    const [coin] = every({ q: "usdc" }).tokens;
     expect(coin).toMatchObject({
       name: "USD Coin",
       known: { label: "Circle's USDC", shares: "name and ticker" },
     });
     expect(tokenDetails(coin.id, NOW)?.known).toEqual(coin.known);
-    expect(list({ q: "$BTC" }).tokens).toMatchObject([
+    expect(every({ q: "$BTC" }).tokens).toMatchObject([
       { name: "Orange Cat", known: { label: "Bitcoin", shares: "ticker" } },
     ]);
   });
 
   test("a ticker that is a word is listed like any other", () => {
     expect(names()).toContain("Cake Cat");
-    expect(list({ q: "cake" }).tokens[0].known).toBeUndefined();
+    expect(every({ q: "cake" }).tokens[0].known).toBeUndefined();
+  });
+});
+
+describe("listAllTokens", () => {
+  const SIZE = 24;
+  const pages = (change: Partial<AllTokensFilter> = {}) =>
+    Array.from({ length: every(change, SIZE).pages }, (_, index) =>
+      every({ ...change, page: index + 1 }, SIZE),
+    );
+
+  test.each<Partial<AllTokensFilter>>([
+    {},
+    { chip: "new" },
+    { chip: "locked", launch: "instant" },
+    // Many share a score or have no new holder at all: a tie must fall the same way on each page.
+    { sort: { key: "score", dir: "asc" } },
+    { sort: { key: "new", dir: "asc" } },
+  ])("the pages of %o add up to the list, each token on one of them", (change) => {
+    const all = pages(change);
+    expect(all.length).toBeGreaterThan(1);
+    const ids = all.flatMap((page) => page.tokens.map((token) => token.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(every(change).tokens.map((token) => token.id));
+    for (const [index, page] of all.entries()) {
+      expect(page).toMatchObject({ page: index + 1, pages: all.length, total: ids.length });
+      if (index < all.length - 1) expect(page.tokens).toHaveLength(SIZE);
+    }
+  });
+
+  test("starts as Discover's list does, so its last link goes on where that one ends", () => {
+    expect(namesOf(every({}, SIZE))).toEqual(namesOf(list({}, SIZE)));
+  });
+
+  test("past the last page it is the last one, and before the first it is the first", () => {
+    const last = pages().length;
+    expect(every({ page: 999 }, SIZE)).toEqual(every({ page: last }, SIZE));
+    for (const page of [0, -3, Number.NaN]) {
+      expect(every({ page }, SIZE)).toEqual(every({ page: 1 }, SIZE));
+    }
+    expect(every({ q: "nothing like it", page: 4 }, SIZE)).toMatchObject({
+      tokens: [],
+      total: 0,
+      page: 1,
+      pages: 1,
+    });
+  });
+
+  test("hides tokens with a well-known name, and says how many the list has", () => {
+    const hidden = every();
+    expect(hidden).toMatchObject({ total: TOKENS, known: 2 });
+    expect(hidden.tokens.filter((token) => token.known)).toEqual([]);
+    const shown = every({ showKnown: true });
+    expect(shown).toMatchObject({ total: TOKENS + 2, known: 2 });
+    expect(namesOf(shown)).toEqual(expect.arrayContaining(["USD Coin", "Orange Cat"]));
+    // Only those the chip's own list would have count.
+    expect(every({ chip: "strong" }).known).toBe(
+      every({ chip: "strong", showKnown: true }).tokens.filter((token) => token.known).length,
+    );
+  });
+
+  test("a token with only a similar name is never hidden", () => {
+    expect(names()).toEqual(expect.arrayContaining(["Fern Ling", "FERNLING", "H00t"]));
+  });
+
+  test("a search finds a well-known name without asking, so it hides none", () => {
+    const found = every({ q: "usd coin" });
+    expect(namesOf(found)).toEqual(["USD Coin"]);
+    expect(found.known).toBe(0);
+  });
+
+  test("a search looks through the open auctions too, by name, ticker and founder", () => {
+    const auctions = (q: string, change: Partial<AllTokensFilter> = {}) =>
+      every({ q, ...change }).auctions.map((token) => token.name);
+    expect(auctions("tidepool")).toEqual(["Tidepool"]);
+    expect(auctions("$tide")).toEqual(["Tidepool"]);
+    const founders = openAuctions(NOW).flatMap((token) =>
+      (auctionDetails(token.id, NOW)?.founders ?? []).map(({ name }) => ({ token, name })),
+    );
+    const named = founders.find(({ name }) => name);
+    expect(auctions(`@${named?.name}`)).toEqual([named?.token.name]);
+    // They aren't in the count, which is the list's own.
+    expect(every({ q: "tidepool" }).total).toBe(0);
+    // The menu's "Instant" leaves them out, and a list without a search has none.
+    expect(auctions("tidepool", { launch: "instant" })).toEqual([]);
+    expect(auctions("tidepool", { launch: "auction" })).toEqual(["Tidepool"]);
+    for (const q of ["", " $ "]) expect(auctions(q)).toEqual([]);
+  });
+});
+
+describe("the generated tokens", () => {
+  const generated = every({ showKnown: true }).tokens.filter((token) =>
+    /^(Moon|Velvet|Paper|Sunny|Tiny|Copper|Midnight|Fuzzy|Gentle) /.test(token.name),
+  );
+
+  test("fill several pages, each with a name and an address of its own", () => {
+    expect(generated).toHaveLength(90);
+    const all = every({ showKnown: true }).tokens;
+    expect(new Set(all.map((token) => token.address)).size).toBe(all.length);
+    expect(new Set(all.map((token) => token.name)).size).toBe(all.length);
+  });
+
+  test("none has a well-known or a taken name, and none reaches Discover's first cards", () => {
+    for (const token of generated) {
+      const page = tokenDetails(token.id, NOW);
+      expect(page?.known).toBeUndefined();
+      expect(page?.similar).toBeUndefined();
+    }
+    const first = namesOf(list({}, 9));
+    expect(generated.filter((token) => first.includes(token.name))).toEqual([]);
   });
 });
 
@@ -218,7 +328,7 @@ describe("names taken before", () => {
 
   test("a search says so on its tokens; the lists without one don't", () => {
     const marked = (q: string) =>
-      list({ q })
+      every({ q })
         .tokens.filter((token) => token.similar)
         .map((token) => token.name);
     expect(marked("fern")).toEqual(["Fern Ling", "FERNLING"]);
@@ -258,7 +368,7 @@ describe("openAuctions", () => {
 });
 
 describe("the token page", () => {
-  const all = list().tokens;
+  const all = every({ showKnown: true }).tokens;
   const ids = all.map((token) => [token.name, token.id] as const);
   const mon = (value: bigint) => Number(value / 10n ** 12n) / 1e6;
 

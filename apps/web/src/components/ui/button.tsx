@@ -145,6 +145,21 @@ export const buttonSizes = {
   lg: "h-12 gap-2 px-5 text-lg",
 } satisfies Record<ButtonSize, string>;
 
+/** A button's classes, for a part of another component that looks like one, such as a page link. */
+export function buttonLook(
+  variant: ButtonVariant,
+  size: ButtonSize = "md",
+  options: { press?: ButtonPress; flat?: boolean } = {},
+): string {
+  return cn(
+    buttonBase,
+    buttonSizes[size],
+    variants[variant],
+    !options.flat && edges[variant],
+    presses[options.press ?? "sink"][variant],
+  );
+}
+
 export function Button(props: ButtonProps) {
   const rest = omit(
     props,
@@ -171,11 +186,10 @@ export function Button(props: ButtonProps) {
       data-press={props.press ?? "sink"}
       data-flat={props.flat ? "" : undefined}
       class={cn(
-        buttonBase,
-        buttonSizes[props.size ?? "md"],
-        variants[props.variant ?? "primary"],
-        !props.flat && edges[props.variant ?? "primary"],
-        presses[props.press ?? "sink"][props.variant ?? "primary"],
+        buttonLook(props.variant ?? "primary", props.size, {
+          press: props.press,
+          flat: props.flat,
+        }),
         props.class,
       )}
       render={props.href ? (part) => <a {...part} href={props.href} /> : undefined}

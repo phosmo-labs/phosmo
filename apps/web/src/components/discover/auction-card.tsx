@@ -1,5 +1,6 @@
 import Users from "@lucide/solid/icons/users";
 
+import { NameHintIcon } from "~/components/app/name-hint";
 import { Countdown } from "~/components/ui/countdown";
 import { Skeleton } from "~/components/ui/skeleton";
 import { createNow } from "~/lib/clock";
@@ -12,7 +13,7 @@ import { cardFace, cardLift, cardLink, PairAmount } from "./token-card";
 import { TokenLink } from "./token-link";
 import { TokenPicture } from "./token-picture";
 
-// A token in its auction, in the Open auctions lane (Figma "Countdown card
+// A token in its auction, in the Open auctions lane and in a search (Figma "Countdown card
 // L1"): the picture, the name paired with the score so far, the time left
 // paired with the bids added up and how many bid, then a bar of the
 // time gone, filling left to right. Time comes first: it is what changes.
@@ -41,15 +42,18 @@ export function AuctionCard(props: { token: AuctionToken; class?: string }) {
         <TokenPicture token={props.token} />
         <div class="flex min-w-0 flex-1 flex-col gap-1.75 pr-2">
           <div class="flex h-5 items-center justify-between gap-3">
-            <h3 class="min-w-0 truncate">
-              <TokenLink
-                token={props.token}
-                class={cn(cardLink, "flex min-w-0 items-baseline gap-1.5")}
-              >
-                <span class="truncate text-base leading-5 font-semibold">{props.token.name}</span>
-                <span class="text-sm text-text-muted">${props.token.ticker}</span>
-              </TokenLink>
-            </h3>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <h3 class="min-w-0 truncate">
+                <TokenLink
+                  token={props.token}
+                  class={cn(cardLink, "flex min-w-0 items-baseline gap-1.5")}
+                >
+                  <span class="truncate text-base leading-5 font-semibold">{props.token.name}</span>
+                  <span class="text-sm text-text-muted">${props.token.ticker}</span>
+                </TokenLink>
+              </h3>
+              <NameHintIcon token={props.token} />
+            </div>
             <div class="flex shrink-0 items-center gap-1">
               <CardScore
                 score={props.token.score}

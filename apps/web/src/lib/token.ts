@@ -94,6 +94,10 @@ export type AuctionToken = {
   /** ISO times: when the auction began, and when it launches. */
   startsAt: string;
   launchesAt: string;
+  /** It has the name or ticker of a well-known token, which it isn't. */
+  known?: KnownMatch;
+  /** A larger token had its name first: said on its page, and in a search. */
+  similar?: SimilarToken;
 };
 
 type Locks = {
@@ -159,10 +163,7 @@ export function tokenFromParams(params: {
   return { id: tokenId({ chain, address }), chain, address };
 }
 
-/**
- * Every token, a browse page that Discover's list ends in. Not built yet (the
- * header search will lead there too), so this lands on the 404 page.
- */
+/** Every token, page by page, and what a search finds (src/routes/tokens.tsx). */
 export const allTokensHref = "/tokens";
 
 /** Where launching a token starts (src/routes/create). */
@@ -306,10 +307,6 @@ export type AuctionDetails = AuctionToken &
     state: "auction";
     /** Always; a launched token has it too. */
     launch: "auction";
-    /** It has the name or ticker of a well-known token, which it isn't. */
-    known?: KnownMatch;
-    /** A larger token had its name first. */
-    similar?: SimilarToken;
     /** What the bids have spent on tokens so far. */
     raised: bigint;
     /** The least the auction must raise to launch, when the founders set one. */
@@ -334,7 +331,7 @@ export type AuctionDetails = AuctionToken &
  * and every bid can be claimed back in full. It has no score, since that
  * settles only at launch. Its amounts are in the pair token's base units.
  */
-export type MissedDetails = Omit<AuctionToken, "score"> &
+export type MissedDetails = Omit<AuctionToken, "score" | "known" | "similar"> &
   Pick<AuctionDetails, "founders" | "activity" | "about" | "edits" | "links" | "raised"> & {
     state: "missed";
     /** What it had to raise. */
@@ -525,4 +522,29 @@ export type TokenPage = {
   tokens: Token[];
   /** Tokens that match the filter, shown or not. */
   total: number;
+};
+
+/** What Discover lists: the first tokens of a list, or twice as many. */
+export type DiscoverFilter = TokenFilter & {
+  /** After "Show more", which works once: then the page of every token takes over. */
+  more: boolean;
+};
+
+/** What the page of every token lists: the same filter, and which page of it. */
+export type AllTokensFilter = TokenFilter & {
+  /** From 1. */
+  page: number;
+  /** Lists tokens with a well-known one's name too. A search finds them either way. */
+  showKnown: boolean;
+};
+
+export type AllTokensPage = TokenPage & {
+  /** The page these tokens are, from 1: the last one when more was asked for. */
+  page: number;
+  /** At least 1. */
+  pages: number;
+  /** Tokens with a well-known one's name that match the filter, shown or not; 0 in a search. */
+  known: number;
+  /** The open auctions a search finds, which `total` leaves out; none without a search. */
+  auctions: AuctionToken[];
 };

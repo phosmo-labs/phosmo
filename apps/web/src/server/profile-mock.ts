@@ -7,7 +7,7 @@ import "server-only";
 import type { FoundedToken, Profile } from "~/lib/profile";
 import type { PageToken } from "~/lib/token";
 
-import { everyToken, traderName } from "./tokens-mock";
+import { tokensFoundedBy, traderName } from "./tokens-mock";
 
 /** The token as the page of one of its founders shows it, or nothing for a wallet that isn't one. */
 function toFounded(token: PageToken, address: string): FoundedToken | undefined {
@@ -37,7 +37,7 @@ function toFounded(token: PageToken, address: string): FoundedToken | undefined 
 
 /** Any address has a page; `address` is in lower case. */
 export function walletProfile(address: string, now = Date.now()): Profile {
-  const tokens = everyToken(now);
+  const tokens = tokensFoundedBy(address, now);
   const self = tokens
     .flatMap((token) => token.founders)
     .find((founder) => founder.address === address && (founder.name ?? founder.picture));

@@ -42,6 +42,7 @@ An unused wrapper adds nothing to the bundle (tree-shaking drops it), so the cos
 | Navigation | Tabs                                                            | `tabs`              | `tabs`                | Presale/Quick, seed sections                   |
 | Navigation | NavLink                                                         | plain `<a>`         | –                     | header nav                                     |
 | Navigation | BottomTabBar                                                    | plain               | –                     | mobile nav                                     |
+| Navigation | Pagination                                                      | `pagination`        | –                     | all tokens                                     |
 | Disclosure | Collapsible                                                     | `collapsible`       | `collapsible`         | "and N more" founders                          |
 | Disclosure | Accordion                                                       | `accordion`         | `accordion`           | mobile seed sections                           |
 | Data       | Progress                                                        | `progress`          | `progress`            | raise bar                                      |
@@ -73,7 +74,8 @@ Notes:
 - **Progress turns green at its goal** and caps at 100%; Its raise-past-target rule is an open task. ScoreBar's Weak/Fair/Strong bands start at 50 and 75 (`docs/design/score-formula.md`), copied into the component and checked against `@phosmo/score` by a test.
 - **Links are plain `<a>`**: the router claims them and marks the current page (`aria-current="page"`) and the pages under it (`data-active`). NavLink and BottomTabBarItem only style that, so neither imports the router.
 - **BottomTabBar is links, not Tabs**: each item is a page. It shows below 768px and sets `--bottom-bar-offset` (`base.css`) while pinned, so toasts and later the sticky commit bar sit above it.
-- **Tabs are for sections of one page** (Presale/Quick, the seed sections), with an underline that follows the selection, or `variant="segmented"` for SegmentedControl's filled look; an underline list too long for the screen scrolls sideways. Pagination stays later: "load more" is a Button.
+- **Tabs are for sections of one page** (Presale/Quick, the seed sections), with an underline that follows the selection, or `variant="segmented"` for SegmentedControl's filled look; an underline list too long for the screen scrolls sideways.
+- **Pagination is always links**: it takes an `href` for each page (ui-sdk's `getHref`), and the address says which page it is. A page can then be opened in a new tab, works without script and is left by Back. "Show more" on Discover is a Button with an `href`, for the same reasons.
 - **Toggle is its own wrapper**, not a Button that swaps variant: pressed shows through the fill alone (an outline toggle keeps its border and tints, a ghost one fills like a secondary), the icon shows in both states and `ToggleIcon fill` fills a star or bookmark while pressed. It shares Button's base and sizes. SegmentedControl stays for one of a few labelled options.
 - **HoverCard shows a line and a link on hover or focus**: its trigger is a link by default; touch never opens it. First used for a card's score, as a button that does nothing on a click (like the signal icons): one line on what it rates, and a link to `/score`. A founder preview can use it later.
 - **Collapsible is one panel, Accordion a set**: the founders' "and N more" is a Collapsible whose trigger names what it adds; the seed page's sections on a phone are an Accordion, one open at a time. Its headers are h3 by default, set per page. Both animate their height, and a closed panel leaves the DOM.
@@ -84,7 +86,6 @@ Notes:
 | --------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
 | Search (Combobox or Autocomplete) | `combobox` / `autocomplete` | search by name, ticker, handle                                                                  |
 | DatePicker, TimeInput             | `date-picker`, `time-input` | Create, if a presale gets a start time                                                          |
-| Pagination                        | `pagination`                | only if "load more" isn't enough                                                                |
 | ScrollArea                        | `scroll-area`               | only if native scrolling looks wrong in a panel                                                 |
 | Kbd, keyboard shortcuts           | plain, `shortcuts`          | shortcuts like the palette on `mod+k`, shown in menus and tooltips                              |
 | CommandPalette                    | `command` in a Dialog       | site-wide on `mod+k`: go to a page, find a seed, run an action (connect, switch network, theme) |
