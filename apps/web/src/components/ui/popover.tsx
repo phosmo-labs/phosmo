@@ -1,4 +1,5 @@
 import Info from "@lucide/solid/icons/info";
+import X from "@lucide/solid/icons/x";
 import type { ComponentProps } from "@solidjs/web";
 import {
   PopoverClose as SdkPopoverClose,
@@ -12,6 +13,7 @@ import { omit } from "solid-js";
 
 import { cn } from "~/lib/cn";
 
+import { IconButton } from "./icon-button";
 import {
   asButton,
   floating,
@@ -109,4 +111,23 @@ export type PopoverCloseProps = Omit<ComponentProps<typeof SdkPopoverClose>, "cl
 export function PopoverClose(props: PopoverCloseProps) {
   const rest = omit(props, "variant", "size", "render");
   return <SdkPopoverClose {...rest} render={props.render ?? asButton(props)} />;
+}
+
+/**
+ * The X of a popover shown as a sheet, the size of a Dialog's there. Beside
+ * its trigger the popover needs none, as a press on the page closes it. It
+ * stands in the content, at the end of the first row, and its icon ends where
+ * the content does.
+ */
+export function PopoverSheetClose(props: { class?: string }) {
+  return (
+    <SdkPopoverClose
+      class={cn("-mr-3 hidden size-11 in-sheet:inline-flex [&_svg]:size-5", props.class)}
+      render={(part) => (
+        <IconButton {...part} label="Close" variant="ghost" size="sm">
+          <X aria-hidden="true" />
+        </IconButton>
+      )}
+    />
+  );
 }

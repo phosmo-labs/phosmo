@@ -80,17 +80,24 @@ describe("<TokenPage />", () => {
   });
 
   test.each([
-    ["Instant launch", undefined, "Trading opened at once"],
-    ["15m auction", 15, "15 minutes of bids, then trading"],
-    ["1h auction", 60, "1 hour of bids, then trading"],
-    ["1h 30m auction", 90, "1 hour 30 minutes of bids, then trading"],
-    ["4h auction", 240, "4 hours of bids, then trading"],
-  ])("says how it was launched: %s", (label, minutes, tip) => {
-    page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
-    // A phone shows the first word alone; the name stays whole. It leads nowhere, and has a tip.
-    const kind = within(screen.getByRole("banner")).getByRole("button", { name: label });
-    expect(kind).toHaveAccessibleDescription(tip);
-  });
+    ["Instant launch", undefined, "Instant launch", "Trades from its first block."],
+    ["15m auction", 15, "Auction launch", "15 minutes of bids, then trading."],
+    ["1h auction", 60, "Auction launch", "1 hour of bids, then trading."],
+    ["1h 30m auction", 90, "Auction launch", "1 hour 30 minutes of bids, then trading."],
+    ["4h auction", 240, "Auction launch", "4 hours of bids, then trading."],
+  ])(
+    "says how it was launched, and a press what that means: %s",
+    async (label, minutes, type, line) => {
+      page({ auction: minutes ? { minutes, bidders: 9, largest: 0.2 } : undefined });
+      // A phone shows the first word alone; the name stays whole.
+      fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: label }));
+      const card = await screen.findByRole("dialog", { name: type });
+      expect(card).toHaveTextContent(line);
+      expect(within(card).getAllByRole("listitem")).toHaveLength(3);
+      const more = within(card).getByRole("link", { name: "How it works" });
+      expect(more).toHaveAttribute("href", "/how-it-works");
+    },
+  );
 
   test("its picture opens large, and the letter of a token without one doesn't", () => {
     page({ picture: "/moss.jpg" });

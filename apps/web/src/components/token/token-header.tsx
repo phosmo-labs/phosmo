@@ -6,12 +6,21 @@ import Zap from "@lucide/solid/icons/zap";
 import type { JSX } from "@solidjs/web";
 import { For, Match, Show, Switch } from "solid-js";
 
+import { TextLink } from "~/components/app/info-page";
+import { launchTypes, signCard, SignCardBody } from "~/components/app/sign-card";
 import { FounderFaces } from "~/components/discover/founder-faces";
 import { TokenPicture } from "~/components/discover/token-picture";
 import { Address, copyToClipboard, shortenAddress } from "~/components/ui/address";
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { Lightbox } from "~/components/ui/lightbox";
+import {
+  Popover,
+  PopoverContent,
+  PopoverSheetClose,
+  PopoverTitle,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { ScoreDot, scoreLevel, scoreWords } from "~/components/ui/score-bar";
 import { Separator } from "~/components/ui/separator";
 import { TimeAgo } from "~/components/ui/time-ago";
@@ -28,6 +37,7 @@ import {
   type PageToken,
   type ScoredToken,
 } from "~/lib/token";
+import { paths } from "~/router";
 
 import { PartyName, WalletLink } from "./party-name";
 import { ReportButton } from "./report-button";
@@ -269,23 +279,24 @@ function bidMinutes(token: ScoredToken): number | undefined {
 /**
  * At once or after an auction, and how long that was; while it runs, just
  * that it does. Each has the colour of its icon on Discover's cards, lime or
- * violet, so at an auction's launch only the word changes. The tip says what
- * it means. Below 464px a launched token's line has no room for the second word
- * beside the score's and an age like "364d ago".
+ * violet, so at an auction's launch only the word changes. What it means is on
+ * a card: it opens under a resting pointer, or on a press for a finger and the
+ * keyboard, and is a sheet on a phone. Below 464px a launched token's line has
+ * no room for the second word beside the score's and an age like "364d ago".
  */
 function LaunchKind(props: { token: ScoredToken }) {
   const minutes = () => bidMinutes(props.token);
-  const color = () => (minutes() === undefined ? "text-signal-instant" : "text-signal-auction");
+  const facts = () => launchTypes[minutes() === undefined ? "instant" : "auction"];
   return (
-    <Tooltip type="description" toggleable>
-      <TooltipTrigger
+    <Popover openOnHover delay={300} closeDelay={150} presentation="auto">
+      <PopoverTrigger
         render={(part) => (
           <button
             {...part}
             type="button"
             class={cn(
-              "flex shrink-0 cursor-help items-center gap-1.5 rounded-xs whitespace-nowrap",
-              color(),
+              "relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xs whitespace-nowrap pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1.5 pointer-coarse:after:-inset-y-2",
+              facts().color,
             )}
           >
             <Show
@@ -314,16 +325,24 @@ function LaunchKind(props: { token: ScoredToken }) {
           </button>
         )}
       />
-      <TooltipContent side="bottom" class={cn("border-current/40 signal-tip", color())}>
-        <span class="text-text">
-          <Show when={minutes()} fallback="Trading opened at once">
-            {(length) => <>{longMinutes(length())} of bids, then trading</>}
-          </Show>
-        </span>
-      </TooltipContent>
-    </Tooltip>
+      <PopoverContent align="start" class={cn("w-80 gap-4", signCard(facts()))}>
+        <SignCardBody
+          facts={facts()}
+          title={<PopoverTitle class="text-base text-text">{facts().name}</PopoverTitle>}
+          line={auctionLine(minutes())}
+          corner={<PopoverSheetClose class="-my-0.5" />}
+        />
+        <TextLink href={paths["how-it-works"]()} class="self-start text-sm">
+          How it works
+        </TextLink>
+      </PopoverContent>
+    </Popover>
   );
 }
+
+/** What its own auction was, since the launch type only knows the usual length. */
+const auctionLine = (minutes?: number) =>
+  minutes === undefined ? undefined : `${longMinutes(minutes)} of bids, then trading.`;
 
 /** An auction's length, which is four hours at most: "30m", "1h", "1h 30m". */
 export function shortMinutes(minutes: number) {
