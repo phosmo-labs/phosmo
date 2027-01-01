@@ -449,6 +449,9 @@ const writtenTokens: MockToken[] = [
   {
     name: "FERNLING",
     ticker: "FERN",
+    // A copy takes the picture too. No mark ever changes what a token shows.
+    art: "moss",
+    color: "#7fa23c",
     points: [0, 14, 0, 10],
     marketCap: 3_800,
     change1h: -0.014,

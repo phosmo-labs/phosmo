@@ -85,7 +85,7 @@ That list isn't used as a whole either. Many of its tickers are ordinary words, 
 
 ### In the list of all tokens
 
-`/tokens` lists what Discover leaves out, or the page wouldn't keep its promise. It hides those tokens at first, and a line under the title says how many and turns that off: "2 hidden for a well-known name · Show", then "2 shown with a well-known name · Hide". The count is that of the list on screen, so a chip or a launch type changes it, and the line goes when it is 0. The choice is in the URL (`known=show`), like the rest of the filter. A search finds them without asking, so it has no such line. Tokens with only a similar name are never hidden.
+`/tokens` lists what Discover leaves out, or the page wouldn't keep its promise. It hides those tokens at first, and a line under the title says how many and turns that off: "2 hidden" with "Show" beside it, then "2 shown" with "Hide". An info icon between them says why, on a phone too. The count is that of the list on screen, so a chip or a launch type changes it, and the line goes when it is 0. The choice is in the URL (`known=show`), like the rest of the filter. A search finds them without asking, so it has no such line. Tokens with only a similar name are never hidden.
 
 ## Similar names
 

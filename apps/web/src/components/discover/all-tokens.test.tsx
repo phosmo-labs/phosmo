@@ -113,12 +113,13 @@ test("another list starts at its first page", async () => {
 test("says how many tokens are hidden for their name, and shows them on request, on the same page", async () => {
   open("/tokens?page=2");
   const show = await link("Show");
-  expect(show.parentElement).toHaveTextContent("2 hidden for a well-known name · Show");
+  expect(show.parentElement).toHaveTextContent("2 hidden");
+  const why = screen.getByRole("button", { name: "Why they are hidden" });
+  fireEvent.click(why);
+  expect(await screen.findByText(/None of them is that token/)).toBeVisible();
   fireEvent.click(show);
   await waitFor(() => expect(at()).toBe("/tokens?page=2&known=show"));
-  expect((await link("Hide")).parentElement).toHaveTextContent(
-    "2 shown with a well-known name · Hide",
-  );
+  expect((await link("Hide")).parentElement).toHaveTextContent("2 shown");
   expect(asked()).toMatchObject({ showKnown: true, page: 2 });
 });
 
@@ -155,7 +156,7 @@ test("open auctions come first in a search, and count as results", async () => {
   expect(screen.getByRole("heading", { name: "Launched" })).toBeInTheDocument();
   expect(await heading(/Results ?2 ?tokens/)).toBeInTheDocument();
   // A search finds well-known names by itself, and there is one page.
-  expect(screen.queryByText(/well-known name/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Why they/ })).toBeNull();
   expect(screen.queryByRole("navigation", { name: "Pages" })).toBeNull();
 });
 

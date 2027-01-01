@@ -4,6 +4,7 @@ import { createMemo, For, isPending, Loading, Show } from "solid-js";
 
 import { Pagination } from "~/components/ui/pagination";
 import { Skeleton } from "~/components/ui/skeleton";
+import { InfoTip } from "~/components/ui/tooltip";
 import { formatCount } from "~/lib/format";
 import { isPlainClick } from "~/lib/plain-click";
 import { type AllTokensFilter, type AuctionToken, sortOf } from "~/lib/token";
@@ -89,26 +90,31 @@ function Found(props: { filter: AllTokensFilter; auctions: boolean }) {
   );
 }
 
-/** "3 hidden for a well-known name · Show", while the list has any. */
+/** "3 hidden", why, and "Show", while the list has any. */
 function KnownLine(props: { filter: AllTokensFilter }) {
   const location = useLocation();
   const page = createMemo(() => getAllTokens(props.filter));
   const shown = () => props.filter.showKnown;
   return (
-    <Loading fallback={<Skeleton class="my-1 h-3 w-60 rounded-full" />}>
+    <Loading fallback={<Skeleton class="my-1 h-3 w-28 rounded-full" />}>
       <Show when={page().known > 0}>
-        <p class="text-sm text-text-muted">
-          {formatCount(page().known)} {shown() ? "shown with" : "hidden for"} a well-known name
-          {" · "}
+        <div class="flex items-center gap-1.5 text-sm text-text-muted">
+          <span>
+            {formatCount(page().known)} {shown() ? "shown" : "hidden"}
+          </span>
+          <InfoTip label={shown() ? "Why they were hidden" : "Why they are hidden"}>
+            They use the name or ticker of a well-known token, such as USDC. None of them is that
+            token.
+          </InfoTip>
           <a
             href={allTokensUrl(location.search, queryForKnown(!shown()))}
             replace
             noscroll
-            class="rounded-xs font-medium text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] hover:decoration-accent-text"
+            class="ml-1 rounded-xs font-medium text-accent-text underline decoration-accent-text/40 decoration-[0.1em] underline-offset-[0.2em] hover:decoration-accent-text"
           >
             {shown() ? "Hide" : "Show"}
           </a>
-        </p>
+        </div>
       </Show>
     </Loading>
   );
