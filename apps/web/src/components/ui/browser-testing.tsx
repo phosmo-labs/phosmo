@@ -144,7 +144,7 @@ export function centre(el: Element): Point {
 const nextFrame = () => new Promise(requestAnimationFrame);
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Resolves once the element has stopped moving, for 100 ms. */
+/** Resolves once the element has stopped moving, for six frames: 100 ms, or longer on a slow machine. */
 export async function settled(el: Element) {
   let last = "";
   for (let still = 0; still < 6; await nextFrame()) {
@@ -175,7 +175,10 @@ export async function press(point: Point) {
   await sendMouse("mouseReleased", point);
 }
 
-/** Turns the mouse wheel at a point and gives the page time to scroll. */
+/**
+ * Turns the mouse wheel at a point and waits for the page to stop moving. It
+ * moves a frame later, and on a slow machine one frame can take over 100 ms.
+ */
 export async function wheel(point: Point, deltaY: number) {
   await cdp().send("Input.dispatchMouseEvent", {
     type: "mouseWheel",
@@ -183,7 +186,7 @@ export async function wheel(point: Point, deltaY: number) {
     deltaX: 0,
     deltaY,
   });
-  await wait(100);
+  await settled(document.documentElement);
 }
 
 const sendTouch = (type: "touchStart" | "touchMove" | "touchEnd", at?: Point) =>
