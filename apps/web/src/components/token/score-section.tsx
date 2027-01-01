@@ -188,7 +188,7 @@ type FactorTexts<T> = Record<ScoreFactorKey, (token: T) => string>;
 
 /** Those that read the same before the launch and after it. */
 const setTerms = {
-  locks: (token) => locksSentence(token.founders),
+  locks: (token) => locksSentence(token.founders, token.state === "launched"),
   declared: (token) =>
     token.founders.length === 1
       ? "1 founder, confirmed by signature"

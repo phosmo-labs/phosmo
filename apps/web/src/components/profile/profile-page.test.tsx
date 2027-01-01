@@ -84,6 +84,13 @@ describe("<ProfilePage />", () => {
     expect(juniper).not.toContain("with");
   });
 
+  test("a launch that gave the wallet no tokens names no share and no lock", () => {
+    const { juniper } = testFounded;
+    page({ founded: [{ ...juniper, share: 0 }] });
+    expect(card("Juniper")).toContain("No tokens");
+    expect(card("Juniper")).not.toMatch(/share|locked/);
+  });
+
   test("an auction that runs: its score so far, and a lock that starts at launch", () => {
     page();
     const tidepool = card("Tidepool");

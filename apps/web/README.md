@@ -14,7 +14,7 @@ Every variable the app reads is declared in `env.ts` and listed in `.env.example
 
 ## Mock tokens
 
-Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts` (22 written by hand, and 90 generated ones that fill the pages of `/tokens`), the wallet pages what those tokens' founders launched, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
+Until the contracts and the indexer exist, Discover and the token pages show made-up tokens from `src/server/tokens-mock.ts` (23 written by hand, and 90 generated ones that fill the pages of `/tokens`), the wallet pages what those tokens' founders launched, the portfolio a made-up wallet from `src/server/portfolio-mock.ts`, and Create made-up prices and balances from `src/server/launch-mock.ts`. Start the dev server (`vp run dev`) and open them on http://localhost:3000.
 
 **Every page but the portfolio works without a wallet,** and shows a visitor the same as anyone else. On a token's page, a wallet only changes the box on the right (on a phone, the bar at the bottom), which then shows what that wallet has or bid. The portfolio (`/portfolio`, also in the wallet's menu) asks to connect one.
 
@@ -22,7 +22,7 @@ To see those states, connect any browser wallet, on any network and with any bal
 
 ### Launched
 
-Open any token from Discover's list.
+Open any token from Discover's list. Search for Puddle to see one whose founder took no tokens.
 
 Some of them share a name, with each other or with a well-known token. Search for one of these to see which get a hint (an icon after the name, and a box under the Buy button on their page), and which don't (`docs/design/name-checks.md`):
 

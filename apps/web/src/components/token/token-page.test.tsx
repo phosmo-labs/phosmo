@@ -168,6 +168,26 @@ describe("<TokenPage />", () => {
     expect(other).toHaveTextContent("Co-founder.");
   });
 
+  test("a founder without tokens has nothing to lock, in the list and in the score", () => {
+    const [mossy, other] = testDetails().founders;
+    const none = { lockDays: 0, releaseDays: 0, share: 0 };
+    page({ founders: [mossy, { ...other, ...none }] });
+    const [, second] = within(section("Founders")).getAllByRole("listitem");
+    expect(second).toHaveTextContent("No tokens");
+    expect(second.textContent).not.toMatch(/locked/i);
+    expect(section("Score")).toHaveTextContent(
+      "1 of 2 founders holds tokens: a 90-day cliff, then 60 days of release",
+    );
+    cleanup();
+    page({ founders: [{ ...mossy, ...none }] });
+    expect(section("Score")).toHaveTextContent(
+      "The founder holds no tokens, so there is nothing to lock",
+    );
+    expect(section("Founders")).not.toHaveTextContent("Not locked");
+    // A phone's closed row says it in short.
+    expect(screen.getByRole("button", { name: /^Founders/ })).toHaveTextContent("1, no tokens");
+  });
+
   test("holders: the supply as a whole, then the pool and each wallet, the founders marked", () => {
     page();
     const card = section("Activity and holders");

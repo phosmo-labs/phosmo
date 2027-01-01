@@ -1,11 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { averageCap } from "~/lib/bid";
-import { scoreFrom, supportPoints } from "~/lib/score-factors";
+import { scoreFrom, scoreLaunch, supportPoints } from "~/lib/score-factors";
 import {
   type AllTokensFilter,
   auctionMinutes,
   foundersLocked,
+  holdsTokens,
   pairDecimals,
   PHOSMO_FEE,
   phosmoFee,
@@ -35,8 +36,8 @@ import {
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
-/** Those a list has, 22 written by hand and 90 generated: two more have a well-known name or ticker. */
-const TOKENS = 112;
+/** Those a list has, 23 written by hand and 90 generated: two more have a well-known name or ticker. */
+const TOKENS = 113;
 
 /** A page's points added up, before any cap. */
 const pointsOf = (token: ScoredToken) =>
@@ -394,7 +395,9 @@ describe("the token page", () => {
     );
     expect(token.founders[0].role).toBe("issuer");
 
-    expect(scoreFrom(pointsOf(token), foundersLocked(token))).toBe(token.score);
+    // The cap is for founders who hold tokens without a lock.
+    const uncapped = !token.founders.some(holdsTokens) || foundersLocked(token);
+    expect(scoreFrom(pointsOf(token), uncapped)).toBe(token.score);
     expect(token.factors.reduce((sum, factor) => sum + factor.max, 0)).toBe(100);
     expect(Boolean(token.bonus)).toBe(token.launch === "auction");
     for (const factor of token.factors) expect(factor.points).toBeLessThanOrEqual(factor.max);
@@ -450,6 +453,16 @@ describe("the token page", () => {
 
   test("the same token looks the same on every request", () => {
     expect(page(ids[3][1])).toEqual(page(ids[3][1]));
+  });
+
+  test("Puddle's founder took no tokens: nothing to lock, all points for the share, and no cap", () => {
+    const [puddle] = every({ q: "puddle" }).tokens;
+    const token = tokenDetails(puddle.id, NOW)!;
+    expect(token.founders).toMatchObject([{ share: 0, lockDays: 0 }]);
+    expect(token.contracts.founderLocks).toBeUndefined();
+    const score = scoreLaunch({ founders: token.founders, pool: 0.4 });
+    expect(score).toEqual({ score: 52, factors: token.factors });
+    expect([token.score, puddle.score]).toEqual([52, 52]);
   });
 });
 

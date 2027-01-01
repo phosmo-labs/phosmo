@@ -19,7 +19,7 @@ import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatCount, formatPercent } from "~/lib/format";
 import type { FoundedToken } from "~/lib/profile";
-import { foundersForCard } from "~/lib/token";
+import { foundersForCard, holdsTokens } from "~/lib/token";
 
 // The tokens a wallet founded, the latest first: how each launched or that it
 // didn't, its score and market cap, the wallet's own part of the supply with
@@ -198,16 +198,24 @@ function MarketCap(props: FoundedProps) {
 function LockLine(props: FoundedProps) {
   const lock = () => founderLock(props.founded);
   return (
-    <span class="flex min-w-0 items-center gap-1 whitespace-nowrap">
-      <Show when={lock().locked} fallback={<LockOpen aria-hidden="true" class="size-3 shrink-0" />}>
-        <Lock aria-hidden="true" class="size-3 shrink-0" />
-      </Show>
-      <span class="truncate tabular-nums">
-        {formatPercent(props.founded.share, 1)}
-        {/* The narrowest phones have no room for the word. */}
-        <span class="@max-[19rem]:sr-only"> share</span>, {lowerFirst(lock().text)}
+    <Show
+      when={props.founded.state !== "launched" || holdsTokens(props.founded)}
+      fallback={<span>No tokens</span>}
+    >
+      <span class="flex min-w-0 items-center gap-1 whitespace-nowrap">
+        <Show
+          when={lock().locked}
+          fallback={<LockOpen aria-hidden="true" class="size-3 shrink-0" />}
+        >
+          <Lock aria-hidden="true" class="size-3 shrink-0" />
+        </Show>
+        <span class="truncate tabular-nums">
+          {formatPercent(props.founded.share, 1)}
+          {/* The narrowest phones have no room for the word. */}
+          <span class="@max-[19rem]:sr-only"> share</span>, {lowerFirst(lock().text)}
+        </span>
       </span>
-    </span>
+    </Show>
   );
 }
 
