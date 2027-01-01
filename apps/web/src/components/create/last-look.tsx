@@ -36,7 +36,7 @@ export function LastLook() {
   const form = useLaunchForm();
   return (
     <Dialog open={form.reviewing()} onOpenChange={(open) => form.setReviewing(open)}>
-      <DialogContent class="gap-5 text-sm">
+      <DialogContent class="text-sm [--dialog-gap:--spacing(5)]">
         <Show when={form.sending()} fallback={<Review />}>
           {(sending) => <Sending tx={sending().tx} />}
         </Show>
@@ -48,7 +48,7 @@ export function LastLook() {
 function Head(props: { title: JSX.Element; children: JSX.Element }) {
   const form = useLaunchForm();
   return (
-    <div class="flex items-center gap-3.5 pr-6">
+    <div class="flex items-center gap-3.5 pr-(--dialog-close-room) in-sheet:items-start">
       <PlanPicture plan={form.plan()} picture={form.picture()} size="md" />
       <div class="flex min-w-0 flex-col gap-0.5">
         <DialogTitle class="break-words">{props.title}</DialogTitle>
