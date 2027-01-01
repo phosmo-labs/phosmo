@@ -2,9 +2,9 @@ import Coins from "@lucide/solid/icons/coins";
 import Hourglass from "@lucide/solid/icons/hourglass";
 import Sparkles from "@lucide/solid/icons/sparkles";
 import Timer from "@lucide/solid/icons/timer";
-import { Meta, Title } from "@solidjs/meta";
 import { createMemo, createSignal, For, Loading, onSettled, Show } from "solid-js";
 
+import { PageMeta } from "~/components/app/page-meta";
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -64,10 +64,9 @@ export function AuctionsPage() {
   };
   return (
     <main class="mx-auto flex w-full max-w-[83rem] flex-col gap-4 px-4 pt-7 pb-16 md:gap-5 md:px-6 md:pt-10">
-      <Title>Open auctions - Phosmo</Title>
-      <Meta
-        name="description"
-        content="Every token in its auction on Phosmo right now, with the time left, what was bid and by how many."
+      <PageMeta
+        title="Open auctions"
+        description="Every token in its auction on Phosmo right now, with the time left, what was bid and by how many."
       />
       <ListToolbar
         heading={

@@ -36,8 +36,13 @@ const levels = {
 const metal =
   "linear-gradient(to bottom right, #f5f6f7 9.7%, #dee2e5 33%, #f2f4f5 47.6%, #d1d5da 60%, #e5e8eb 76%, #ccd0d5 90.3%)";
 
+/** `--color-icon-edge`, the line inside every token picture in the app. */
+const edge = "rgb(0 0 0 / 0.1)";
+
 const PADDING = 64;
 const PICTURE = 300;
+/** 1px on the app's largest card, where the picture is 80. In a phone's chat it is that size again. */
+const EDGE = PICTURE / 80;
 const LOGO_HEIGHT = 34;
 
 const logo = new TextEncoder().encode(
@@ -72,15 +77,27 @@ function nameSize(name: string): number {
 }
 
 function tokenPicture(card: Card, hasPicture: boolean): Node {
-  const shape = { width: PICTURE, height: PICTURE, borderRadius: 42, flexShrink: 0 };
-  if (hasPicture) return { type: "image", src: TOKEN, style: { ...shape, objectFit: "cover" } };
-  return box({ ...shape, alignItems: "center", justifyContent: "center", backgroundImage: metal }, [
-    text(card.letter, {
-      color: card.ink,
-      fontSize: PICTURE * 0.6,
-      fontWeight: 800,
-      lineHeight: 1,
-      transform: "skewX(-10deg)",
+  const shape = { width: PICTURE, height: PICTURE, borderRadius: 42 };
+  const picture: Node = hasPicture
+    ? { type: "image", src: TOKEN, style: { ...shape, objectFit: "cover" } }
+    : box({ ...shape, alignItems: "center", justifyContent: "center", backgroundImage: metal }, [
+        text(card.letter, {
+          color: card.ink,
+          fontSize: PICTURE * 0.6,
+          fontWeight: 800,
+          lineHeight: 1,
+          transform: "skewX(-10deg)",
+        }),
+      ]);
+  return box({ ...shape, position: "relative", flexShrink: 0 }, [
+    picture,
+    // Over the picture, as in the app.
+    box({
+      ...shape,
+      position: "absolute",
+      top: 0,
+      left: 0,
+      boxShadow: `inset 0 0 0 ${EDGE}px ${edge}`,
     }),
   ]);
 }
@@ -157,14 +174,15 @@ function cardNode(card: Card, hasPicture: boolean): Node {
   );
 }
 
-/** The picture as a PNG. */
+/** The picture as a JPEG: every site that shows links takes it, and it is a third of a PNG, with no difference to see. */
 export async function drawCard(card: Card): Promise<Uint8Array<ArrayBuffer>> {
   const picture = await pictureBytes(card.picture);
   const images = [{ src: LOGO, data: logo }];
   if (picture) images.push({ src: TOKEN, data: picture });
   return render(cardNode(card, Boolean(picture)), {
     ...PREVIEW_SIZE,
-    format: "png",
+    format: "jpeg",
+    quality: 90,
     fonts: await fontsFor(
       [card.name, card.ticker, card.warning, ...card.facts.map((fact) => fact.value)].join(" "),
     ),

@@ -83,18 +83,24 @@ describe("link previews", () => {
     });
   });
 
-  it.each(["/fees", "/how-it-works", "/score", "/terms", "/create", "/portfolio"])(
-    "show the title and text of %s, each tag once",
-    async (path) => {
-      const [home, tags] = [await tagsAt(site, "/"), await tagsAt(site, path)];
-      expect(tags.title).toMatch(/^.+ - Phosmo$/);
-      expect(tags.title).not.toBe(home.title);
-      expect(tags["og:title"]).toBe(tags.title);
-      expect(tags["og:description"]).toBe(tags.description);
-      expect(tags["og:url"]).toBe(ORIGIN + path);
-      expect(tags["og:image"]).toBe(`${ORIGIN}/share.jpg`);
-    },
-  );
+  it.each([
+    "/fees",
+    "/how-it-works",
+    "/score",
+    "/terms",
+    "/create",
+    "/portfolio",
+    "/tokens",
+    "/auctions",
+  ])("show the title and text of %s, each tag once", async (path) => {
+    const [home, tags] = [await tagsAt(site, "/"), await tagsAt(site, path)];
+    expect(tags.title).toMatch(/^.+ - Phosmo$/);
+    expect(tags.title).not.toBe(home.title);
+    expect(tags["og:title"]).toBe(tags.title);
+    expect(tags["og:description"]).toBe(tags.description);
+    expect(tags["og:url"]).toBe(ORIGIN + path);
+    expect(tags["og:image"]).toBe(`${ORIGIN}/share.jpg`);
+  });
 
   it.each([
     ["a launched token", launched, "launched-84", "Score 84 of 100."],
@@ -112,7 +118,7 @@ describe("link previews", () => {
 
     const picture = await site.get(tags["og:image"].slice(ORIGIN.length));
     expect(picture.status).toBe(200);
-    expect(picture.headers.get("Content-Type")).toBe("image/png");
+    expect(picture.headers.get("Content-Type")).toBe("image/jpeg");
   });
 
   it("keep a name of markup as text", async () => {
@@ -121,6 +127,15 @@ describe("link previews", () => {
     const tags = tagsOf(html);
     expect(tags["og:title"]).toContain(hostile.name);
     expect(tags["og:image"]).toMatch(`${ORIGIN}/preview/monad/`);
+  });
+
+  it("show no text from a link's search", async () => {
+    const tags = await tagsAt(site, "/tokens?q=Free+tokens+at+evil.example");
+    expect(tags.title).toContain("evil.example");
+    const preview = Object.entries(tags).filter(([name]) => name.startsWith("og:"));
+    expect(preview.join()).not.toContain("evil.example");
+    expect(tags["og:title"]).toBe("All tokens - Phosmo");
+    expect(tags["og:url"]).toBe(`${ORIGIN}/tokens`);
   });
 
   it("answer 404 with the site's picture where no token is", async () => {

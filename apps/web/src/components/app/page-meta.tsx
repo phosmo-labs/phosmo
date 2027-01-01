@@ -14,6 +14,11 @@ import { type PreviewPicture, sitePicture, wholeUrl } from "~/lib/link-preview";
 type PageMetaProps = {
   /** Without "- Phosmo", which every page but the site itself gets. */
   title: string;
+  /**
+   * The preview's title, for a page whose own has text from its address: anyone
+   * could write a link that shows their words under our name and picture.
+   */
+  previewTitle?: string;
   /** What search results and previews say under the title; the site's own without one. */
   description?: string;
   /** The preview's picture, when the page has one of its own. */
@@ -21,7 +26,14 @@ type PageMetaProps = {
 };
 
 export function PageMeta(props: PageMetaProps) {
-  return <Tags {...props} title={`${props.title} - ${env.VITE_APP_NAME}`} />;
+  const named = (title: string) => `${title} - ${env.VITE_APP_NAME}`;
+  return (
+    <Tags
+      {...props}
+      title={named(props.title)}
+      previewTitle={named(props.previewTitle ?? props.title)}
+    />
+  );
 }
 
 /** What every page has until it sets its own. */
@@ -47,7 +59,7 @@ function Tags(props: PageMetaProps) {
   return (
     <>
       <Title>{props.title}</Title>
-      <Meta property="og:title" content={props.title} />
+      <Meta property="og:title" content={props.previewTitle ?? props.title} />
       <Show when={props.description}>
         {(description) => (
           <>

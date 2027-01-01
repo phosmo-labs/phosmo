@@ -13,7 +13,7 @@ import { drawCard } from "./draw";
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
 
-/** Pictures kept, the last ones asked for. They are 60 to 350 KB each. */
+/** Pictures kept, the last ones asked for. They are 60 to 110 KB each. */
 const KEPT = 100;
 /** Pictures waiting to be drawn; past that, the site's own answers. */
 const WAITING = 20;
@@ -73,7 +73,7 @@ export async function tokenPreview(params: {
     if (!picture) return sitePictureInstead();
     return new Response(picture, {
       headers: {
-        "Content-Type": "image/png",
+        "Content-Type": "image/jpeg",
         "Content-Length": String(picture.byteLength),
         "Cache-Control": `public, max-age=${maxAge(token)}`,
       },

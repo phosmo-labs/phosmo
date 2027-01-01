@@ -20,11 +20,14 @@ const launched = at("a1", testDetails({ name: "Fernling" }));
 const pathOf = (token: { address: string }) => `/preview/monad/${token.address}`;
 const cacheOf = (response: Response) => response.headers.get("Cache-Control");
 
-/** Width and height, from a PNG's first chunk. */
+/** Width and height, from a JPEG's frame header. */
 async function sizeOf(response: Response) {
   const view = new DataView(await response.arrayBuffer());
-  expect(view.getUint32(0)).toBe(0x89504e47);
-  return [view.getUint32(16), view.getUint32(20)];
+  expect(view.getUint16(0)).toBe(0xffd8);
+  // Segment after segment, each with its marker and length, up to the frame's.
+  let at = 2;
+  while (![0xffc0, 0xffc1, 0xffc2].includes(view.getUint16(at))) at += 2 + view.getUint16(at + 2);
+  return [view.getUint16(at + 7), view.getUint16(at + 5)];
 }
 
 describe("a token's share picture", () => {
@@ -50,10 +53,10 @@ describe("a token's share picture", () => {
   afterEach(() => void vi.unstubAllGlobals());
   afterAll(stopSite);
 
-  it("is a PNG of the size the tags name, kept for a day once the token launched", async () => {
+  it("is a JPEG of the size the tags name, kept for a day once the token launched", async () => {
     const response = await site.get(pathOf(launched));
     expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("image/png");
+    expect(response.headers.get("Content-Type")).toBe("image/jpeg");
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(cacheOf(response)).toBe("public, max-age=86400");
     expect(await sizeOf(response)).toEqual([1200, 630]);
