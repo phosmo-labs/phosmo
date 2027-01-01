@@ -36,13 +36,11 @@ const levels = {
 const metal =
   "linear-gradient(to bottom right, #f5f6f7 9.7%, #dee2e5 33%, #f2f4f5 47.6%, #d1d5da 60%, #e5e8eb 76%, #ccd0d5 90.3%)";
 
-/** `--color-icon-edge`, the line inside every token picture in the app. */
-const edge = "rgb(0 0 0 / 0.1)";
-
 const PADDING = 64;
 const PICTURE = 300;
-/** 1px on the app's largest card, where the picture is 80. In a phone's chat it is that size again. */
-const EDGE = PICTURE / 80;
+/** The white border around the picture, and the corners outside it. */
+const BORDER = 6;
+const RADIUS = 42;
 const LOGO_HEIGHT = 34;
 
 const logo = new TextEncoder().encode(
@@ -77,7 +75,8 @@ function nameSize(name: string): number {
 }
 
 function tokenPicture(card: Card, hasPicture: boolean): Node {
-  const shape = { width: PICTURE, height: PICTURE, borderRadius: 42 };
+  const inside = PICTURE - 2 * BORDER;
+  const shape = { width: inside, height: inside, borderRadius: RADIUS - BORDER };
   const picture: Node = hasPicture
     ? { type: "image", src: TOKEN, style: { ...shape, objectFit: "cover" } }
     : box({ ...shape, alignItems: "center", justifyContent: "center", backgroundImage: metal }, [
@@ -89,16 +88,10 @@ function tokenPicture(card: Card, hasPicture: boolean): Node {
           transform: "skewX(-10deg)",
         }),
       ]);
-  return box({ ...shape, position: "relative", flexShrink: 0 }, [
+  // Solid, unlike the app's faint line inside a picture: at this size and on the
+  // plate's colours that one looks like a stain.
+  return box({ padding: BORDER, borderRadius: RADIUS, flexShrink: 0, backgroundColor: "#ffffff" }, [
     picture,
-    // Over the picture, as in the app.
-    box({
-      ...shape,
-      position: "absolute",
-      top: 0,
-      left: 0,
-      boxShadow: `inset 0 0 0 ${EDGE}px ${edge}`,
-    }),
   ]);
 }
 
