@@ -113,6 +113,7 @@ export function AppHeader() {
               ref={origin}
               variant="tinted"
               size="sm"
+              data-header-launch
               aria-label="Launch a token"
               class={cn(
                 barKeyAccent,

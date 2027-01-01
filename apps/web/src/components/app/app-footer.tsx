@@ -52,7 +52,7 @@ export function AppFooter() {
       <div class="mx-auto max-w-[83rem] px-4 pt-10 pb-6 text-sm md:px-6 md:pt-12">
         <div class="flex flex-col gap-10 md:flex-row md:justify-between">
           <div class="max-w-72">
-            <Logo />
+            <Logo reuse />
             <p class="mt-3 text-text-muted">
               Transparent, non-custodial launches for community tokens on Monad.
             </p>
