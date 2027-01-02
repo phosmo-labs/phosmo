@@ -94,8 +94,11 @@ describe("<TokenPage />", () => {
       const card = await screen.findByRole("dialog", { name: type });
       expect(card).toHaveTextContent(line);
       expect(within(card).getAllByRole("listitem")).toHaveLength(3);
-      const more = within(card).getByRole("link", { name: "How it works" });
+      const more = within(card).getByRole("link", {
+        name: /^How it works ?\(opens in a new tab\)$/,
+      });
       expect(more).toHaveAttribute("href", "/how-it-works");
+      expect(more).toHaveAttribute("target", "_blank");
     },
   );
 

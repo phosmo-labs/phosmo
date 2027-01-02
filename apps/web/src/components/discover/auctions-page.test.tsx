@@ -1,4 +1,4 @@
-// The page of every open auction, as the router opens it. The server's answer
+// The auctions page, as the router opens it. The server's answer
 // is made up here; the order is the page's own work (lib/auctions.test.ts has
 // its rules), and so is what happens when an auction ends under the reader.
 
@@ -11,7 +11,7 @@ import type { AuctionToken } from "~/lib/token";
 import * as tokens from "~/lib/tokens";
 import { Router } from "~/router";
 
-import { NOW, testAuction } from "./test-token";
+import { NOW, spoken, testAuction, testLaunched, testMissed } from "./test-token";
 
 const MINUTE = 60_000;
 const at = (minutes: number) => new Date(NOW.getTime() + minutes * MINUTE).toISOString();
@@ -35,11 +35,18 @@ const three = [
 
 let mocked: { mockRestore: () => void }[] = [];
 const getOpenAuctions = () => vi.mocked(tokens.getOpenAuctions);
+const getEndedAuctions = () => vi.mocked(tokens.getEndedAuctions);
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date", "setInterval", "clearInterval"] });
   mocked = [
     vi.spyOn(window, "scrollTo").mockImplementation(() => {}),
     vi.spyOn(tokens, "getOpenAuctions").mockResolvedValue(three),
+    vi
+      .spyOn(tokens, "getEndedAuctions")
+      .mockResolvedValue([
+        testMissed({ id: "monad-short", name: "Short", endedAt: at(-6) }),
+        testLaunched({ id: "monad-made", name: "Made" }),
+      ]),
   ];
 });
 afterEach(() => {
@@ -193,6 +200,16 @@ test("it leaves with another view too, and on coming back to the tab", async () 
   expect(await heading(/^Open auctions ?1 ?auction$/)).toBeInTheDocument();
 });
 
+test("its end leads on to all tokens, in either view", async () => {
+  open("/auctions");
+  await heading(/3/);
+  const link = () => screen.getByRole("link", { name: "View all tokens" });
+  expect(link()).toHaveAttribute("href", "/tokens");
+  fireEvent.click(screen.getByRole("radio", { name: "Table" }));
+  await waitFor(() => expect(rows()).toHaveLength(3));
+  expect(link()).toHaveAttribute("href", "/tokens");
+});
+
 test("once the last one is over and gone, it says what an auction is and leads on", async () => {
   open("/auctions");
   await heading(/3/);
@@ -214,4 +231,63 @@ test("with none open from the start, the same", async () => {
     "/how-it-works#auction",
   );
   expect(screen.queryByRole("table")).toBeNull();
+});
+
+test("the last chip lists those that just ended, launched or not, and asks for them only then", async () => {
+  open("/auctions");
+  await heading(/3/);
+  expect(getEndedAuctions()).not.toHaveBeenCalled();
+  fireEvent.click(chip("Just ended"));
+  await waitFor(() => expect(url()).toBe("/auctions?order=ended"));
+  expect(await heading(/^Ended auctions ?2 ?auctions ?in ?the last ?24h$/)).toBeInTheDocument();
+  await waitFor(() => expect(names()).toEqual(["Short", "Made"]));
+  expect(chip("Just ended")).toHaveAttribute("aria-pressed", "true");
+  expect(status()).toHaveTextContent("2 auctions, latest ended first");
+  await waitFor(() => expect(document.title).toBe("Ended auctions - Phosmo"));
+  const [missed, launched] = screen.getAllByRole("article").map(spoken);
+  expect(missed).toMatch(/Minimum missed.*Refunds open.*Raised 2,240 MON of 3,000 MON/);
+  expect(missed).toMatch(/Bidders: 38.*Ended 6 minutes ago/);
+  expect(missed).not.toContain("74");
+  expect(launched).toMatch(/74.*Market cap 21.4K MON.*Since launch \+12.4%/);
+  expect(launched).toMatch(/Raised 4,820 MON.*Launched 3 hours ago/);
+  fireEvent.click(chip("Ending soon"));
+  await waitFor(() => expect(url()).toBe("/auctions"));
+  await waitFor(() => expect(names()).toEqual(["Soon", "Fresh", "Late"]));
+});
+
+test("their table has columns of its own, and none to sort by", async () => {
+  open("/auctions?order=ended&view=table");
+  const table = within(await screen.findByRole("table"));
+  expect(getOpenAuctions()).not.toHaveBeenCalled();
+  expect(table.getAllByRole("columnheader").map((head) => head.textContent)).toEqual([
+    "Token",
+    "Score",
+    "Raised",
+    "Bidders",
+    "Market cap",
+    "Since launch",
+    "Ended",
+  ]);
+  for (const head of table.getAllByRole("columnheader")) {
+    expect(within(head).queryByRole("button")).toBeNull();
+  }
+  const cells = (name: RegExp) =>
+    within(table.getByRole("row", { name })).getAllByRole("cell").map(spoken);
+  expect(cells(/Made/).slice(1, 5)).toEqual(["Raised 4.82K MON", "38", "21.4K MON", "+12.4%"]);
+  expect(cells(/Short/).slice(0, 4)).toEqual([
+    "None",
+    "Raised 2.24K MON of 3K MON",
+    "38",
+    "Minimum missed",
+  ]);
+});
+
+test("with none open it leads to those that just ended, and with none of them it says so", async () => {
+  getOpenAuctions().mockResolvedValue([]);
+  getEndedAuctions().mockResolvedValue([]);
+  open("/auctions");
+  fireEvent.click(await screen.findByRole("button", { name: "See what just ended" }));
+  expect(await screen.findByText("No auction ended in the last 24 hours")).toBeInTheDocument();
+  expect(url()).toBe("/auctions?order=ended");
+  expect(screen.getByRole("link", { name: "View all tokens" })).toHaveAttribute("href", "/tokens");
 });

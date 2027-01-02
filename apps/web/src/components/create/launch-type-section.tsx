@@ -28,6 +28,12 @@ import { useLaunchForm } from "./create-state";
 // and the launch button leads here until the founder has decided.
 
 /** Its button on the row: the word, and where it stands for the light, at the bottom on a phone, else at the end. */
+/** The picked one's icon is filled: in light with its bright colour, as on the cards. */
+const picked = {
+  instant: "group-data-checked/type:fill-signal-instant-fill",
+  auction: "group-data-checked/type:fill-signal-auction-fill",
+} satisfies Record<LaunchType, string>;
+
 const buttons: Record<LaunchType, { short: string; light: string }> = {
   instant: {
     short: "Instant",
@@ -92,7 +98,7 @@ export function LaunchTypeSection() {
                 <SegmentedControlItem value={type} disabled={!isOpen(type)} class="group/type">
                   <Icon
                     aria-hidden="true"
-                    class={cn("group-data-checked/type:fill-current/30", color)}
+                    class={cn("dark:group-data-checked/type:fill-current/30", color, picked[type])}
                   />
                   {buttons[type].short}
                 </SegmentedControlItem>

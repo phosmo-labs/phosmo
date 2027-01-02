@@ -309,7 +309,7 @@ function LaunchKind(props: { token: ScoredToken }) {
               when={minutes()}
               fallback={
                 <>
-                  <Zap aria-hidden="true" class="size-4 -translate-y-px" />
+                  <Zap aria-hidden="true" class={cn("size-4 -translate-y-px", facts().fill)} />
                   <span>
                     Instant <span class="max-[29rem]:sr-only">launch</span>
                   </span>
@@ -319,7 +319,7 @@ function LaunchKind(props: { token: ScoredToken }) {
               {(length) => (
                 <>
                   {/* Lifted: its button on top pushes the dial under the middle of the text. */}
-                  <Timer aria-hidden="true" class="size-4 -translate-y-0.5" />
+                  <Timer aria-hidden="true" class={cn("size-4 -translate-y-0.5", facts().fill)} />
                   <Show when={asLaunched(props.token)} fallback="Auction">
                     <span>
                       {shortMinutes(length())} <span class="max-[29rem]:sr-only">auction</span>
@@ -338,7 +338,7 @@ function LaunchKind(props: { token: ScoredToken }) {
           line={auctionLine(minutes())}
           corner={<PopoverSheetClose class="-my-0.5" />}
         />
-        <TextLink href={paths["how-it-works"]()} class="self-start text-sm">
+        <TextLink href={paths["how-it-works"]()} newTab class="self-start text-sm">
           How it works
         </TextLink>
       </PopoverContent>

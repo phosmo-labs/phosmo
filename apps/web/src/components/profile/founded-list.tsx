@@ -6,6 +6,7 @@ import Zap from "@lucide/solid/icons/zap";
 import { For, Match, Repeat, Show, Switch } from "solid-js";
 
 import { NameHintIcon } from "~/components/app/name-hint";
+import { signs } from "~/components/app/sign";
 import { CardScore } from "~/components/discover/card-score";
 import { FounderFaces } from "~/components/discover/founder-faces";
 import { cardFace, cardLift, cardLink, PairAmount } from "~/components/discover/token-card";
@@ -145,21 +146,24 @@ function LaunchKind(props: FoundedProps) {
         </Match>
         <Match when={props.founded.state === "auction"}>
           <span class="flex items-center gap-1.5 text-signal-auction">
-            <Timer aria-hidden="true" class="size-3.5 -translate-y-px" />
+            <Timer aria-hidden="true" class={cn("size-3.5 -translate-y-px", signs.auction.fill)} />
             In auction
           </span>
         </Match>
         <Match when={props.founded.auctionMinutes}>
           {(minutes) => (
             <span class="flex items-center gap-1.5 text-signal-auction">
-              <Timer aria-hidden="true" class="size-3.5 -translate-y-px" />
+              <Timer
+                aria-hidden="true"
+                class={cn("size-3.5 -translate-y-px", signs.auction.fill)}
+              />
               {shortMinutes(minutes())} auction
             </span>
           )}
         </Match>
         <Match when={props.founded.state === "launched"}>
           <span class="flex items-center gap-1.5 text-signal-instant">
-            <Zap aria-hidden="true" class="size-3.5" />
+            <Zap aria-hidden="true" class={cn("size-3.5", signs.instant.fill)} />
             Instant
           </span>
         </Match>

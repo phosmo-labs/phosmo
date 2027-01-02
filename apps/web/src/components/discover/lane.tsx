@@ -3,9 +3,10 @@ import ChevronRight from "@lucide/solid/icons/chevron-right";
 import type { JSX } from "@solidjs/web";
 import { children, createSignal, onSettled, Show } from "solid-js";
 
-import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { cn } from "~/lib/cn";
+
+import { ViewAll, type ViewAllLink } from "./view-all";
 
 // A lane: one row of cards above Discover's grid, under a heading, that
 // scrolls sideways, with a link to the page that has all of them, if there is
@@ -25,7 +26,7 @@ type LaneProps = {
   /** An info button after the note. */
   info?: JSX.Element;
   /** The page that has all of them, linked as "View all" at the heading's end. */
-  all?: { href: string; /** What they are, for screen readers: "open auctions". */ of: string };
+  all?: ViewAllLink;
   /** How many cards fit across a 1280 page: before the browser measures, arrows show for more. */
   fit: number;
   count: number;
@@ -183,15 +184,7 @@ export function Lane(props: LaneProps) {
           {props.info}
         </div>
         <div class="flex shrink-0 items-center gap-5">
-          <Show when={props.all}>
-            {(all) => (
-              <Button href={all().href} variant="link" size="sm" class="gap-1">
-                View all
-                <span class="sr-only"> {all().of}</span>
-                <ChevronRight aria-hidden="true" class="-mr-1 size-4 rtl:-scale-x-100" />
-              </Button>
-            )}
-          </Show>
+          <Show when={props.all}>{(all) => <ViewAll {...all()} />}</Show>
           <Show when={arrows()}>
             <div class="flex gap-2 max-md:hidden">
               {/* Focusable when off, so focus stays put at either end. */}

@@ -76,7 +76,7 @@ export function InfoTip(props: InfoTipProps) {
             {...part}
             type="button"
             aria-label={props.label}
-            class={cn(infoIcon, "cursor-help", props.class)}
+            class={cn(infoIcon, props.class)}
           >
             <Info aria-hidden="true" />
           </button>

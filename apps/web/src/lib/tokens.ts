@@ -13,6 +13,7 @@ import {
   type AllTokensPage,
   LOCKED_FROM,
   type AuctionToken,
+  type EndedAuction,
   type ChartRange,
   chipSort,
   type DiscoverFilter,
@@ -36,6 +37,7 @@ import { walletPortfolio } from "~/server/portfolio-mock";
 import {
   auctionDetails,
   listAllTokens,
+  endedAuctions,
   listedAuctions,
   listTokens,
   missedDetails,
@@ -374,6 +376,12 @@ export const getOpenAuctions = query(async (): Promise<AuctionToken[]> => {
   "use server";
   return listedAuctions();
 }, "open-auctions");
+
+/** The auctions of the last 24 hours that are over, latest ended first. */
+export const getEndedAuctions = query(async (): Promise<EndedAuction[]> => {
+  "use server";
+  return endedAuctions();
+}, "ended-auctions");
 
 /** The most traded tokens of the last 24 hours. */
 export const getTopTokens = query(async (): Promise<Token[]> => {

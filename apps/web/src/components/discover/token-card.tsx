@@ -103,7 +103,6 @@ export function Holders(props: { count: number; compact?: boolean; class?: strin
 
 type Signal = {
   key: SignKey;
-  Icon: (typeof signs)[SignKey]["Icon"];
   name: string;
   tip: string;
   /** The icon's colour, the same everywhere. */
@@ -161,10 +160,10 @@ function launchSignal(token: Pick<Token, "launch">, auctions: boolean): Signal {
  * one tip, one line each. Its name lists them short ("Signals: founders
  * locked, auction launch"), the tip in full. With a fine pointer it sits above the
  * card's link, as the score does; on touch a tap opens the token. `class` sets
- * the icons' gap and size. The token page shows the signals as badges
+ * the icons' gap and size, `onBand` says that they stand on the coloured band. The token page shows the signals as badges
  * (token/signal-badges.tsx) and the launch in words (token/token-header.tsx).
  */
-export function Signals(props: { token: Token; class?: string }) {
+export function Signals(props: { token: Token; onBand?: boolean; class?: string }) {
   const signals = () => signalsOf(props.token);
   const auctions = useAuctions();
   const all = () => [...signals(), launchSignal(props.token, auctions())];
@@ -184,7 +183,7 @@ export function Signals(props: { token: Token; class?: string }) {
             )}
           >
             <For each={signals()} keyed={(signal) => signal.key}>
-              {(signal) => <Sign of={signal().key} class="size-3" />}
+              {(signal) => <Sign of={signal().key} onBand={props.onBand} class="size-3" />}
             </For>
             <Show when={signals().length > 0}>
               <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-current/30" />
@@ -273,7 +272,7 @@ export function TokenCard(props: TokenCardProps) {
           </div>
           {/* The launch's icon stands in a clock's place. "ago", or a stopwatch beside "3h" reads as time left. */}
           <div class="flex shrink-0 items-center gap-1 text-band-text">
-            <Signals token={props.token} />
+            <Signals token={props.token} onBand />
             <p class="text-xs">
               <span class="sr-only">Launched </span>
               <TimeAgo from={props.token.launchedAt} />

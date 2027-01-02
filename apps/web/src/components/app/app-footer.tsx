@@ -1,10 +1,11 @@
 import { useLocation } from "@solidjs/router";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
 import { otherLaneSearch, showsAuctions } from "~/lib/features";
 import { scoreHref } from "~/lib/token";
 import { paths } from "~/router";
 
+import { useAuctions } from "./auctions";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme";
 
@@ -12,7 +13,13 @@ import { ThemeSwitch } from "./theme";
 // three columns, then the copyright and the theme. In development a last row
 // links the component workbench and switches Discover's lane.
 
-type FooterLink = { href: string; label: string; external?: boolean };
+type FooterLink = {
+  href: string;
+  label: string;
+  external?: boolean;
+  /** Only while the app shows auctions. */
+  auctions?: boolean;
+};
 
 const columns: { title: string; links: FooterLink[] }[] = [
   {
@@ -20,6 +27,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: paths(), label: "Discover" },
       { href: paths.tokens(), label: "All tokens" },
+      { href: paths.auctions(), label: "Open auctions", auctions: true },
       { href: "/create", label: "Launch a token" },
       { href: paths.portfolio(), label: "Portfolio" },
     ],
@@ -45,6 +53,7 @@ const link =
   "rounded-sm text-text-muted transition-colors duration-fast hover:text-text cursor-pointer";
 
 export function AppFooter() {
+  const auctions = useAuctions();
   return (
     <footer class="border-t border-border">
       <div class="mx-auto max-w-[83rem] px-4 pt-10 pb-6 text-sm md:px-6 md:pt-12">
@@ -65,15 +74,17 @@ export function AppFooter() {
                   <ul class="mt-3 flex flex-col gap-2.5">
                     <For each={column.links}>
                       {(page) => (
-                        <li>
-                          <a
-                            href={page.href}
-                            class={link}
-                            {...(page.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                          >
-                            {page.label}
-                          </a>
-                        </li>
+                        <Show when={!page.auctions || auctions()}>
+                          <li>
+                            <a
+                              href={page.href}
+                              class={link}
+                              {...(page.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                            >
+                              {page.label}
+                            </a>
+                          </li>
+                        </Show>
                       )}
                     </For>
                   </ul>

@@ -23,9 +23,9 @@ import { TokenPicture } from "./token-picture";
 // beside the figures go, and the picture and the clock are a step smaller.
 
 /** The card's box, and its skeleton's: inside a `@container`. */
-const box = "flex h-24 items-center gap-3.5 @max-xs:h-20 @max-xs:gap-3";
+export const box = "flex h-24 items-center gap-3.5 @max-xs:h-20 @max-xs:gap-3";
 /** The words that help, where there is room for them: from the lane's card on a phone (21.25rem) up. */
-const word = "@max-[21.2rem]:sr-only";
+export const word = "@max-[21.2rem]:sr-only";
 
 /** From here on, a total is short ("12.3K"), or a long clock beside it would push it out. */
 const LONG_TOTAL = 10_000n;

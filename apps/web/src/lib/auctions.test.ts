@@ -2,10 +2,10 @@ import { describe, expect, test } from "vite-plus/test";
 
 import {
   arrangeAuctions,
-  auctionOrderFromSearch,
-  auctionOrders,
+  auctionListFromSearch,
+  auctionLists,
   isOpen,
-  queryForAuctionOrder,
+  queryForAuctionList,
 } from "./auctions";
 import type { AuctionToken } from "./token";
 
@@ -35,24 +35,24 @@ function auction(
 }
 const ids = (tokens: AuctionToken[]) => tokens.map((token) => token.id);
 
-describe("the order in the URL", () => {
+describe("the list in the URL", () => {
   test("ending soon is the default, and left out", () => {
-    expect(auctionOrderFromSearch("")).toBe("ending");
-    expect(queryForAuctionOrder("ending")).toEqual({ order: undefined });
+    expect(auctionListFromSearch("")).toBe("ending");
+    expect(queryForAuctionList("ending")).toEqual({ order: undefined });
   });
 
-  test("every order reads back from what it writes", () => {
-    for (const { value } of auctionOrders) {
-      const { order } = queryForAuctionOrder(value);
-      expect(auctionOrderFromSearch(order ? `?order=${order}&view=table` : "?view=table")).toBe(
+  test("every list reads back from what it writes", () => {
+    for (const { value } of auctionLists) {
+      const { order } = queryForAuctionList(value);
+      expect(auctionListFromSearch(order ? `?order=${order}&view=table` : "?view=table")).toBe(
         value,
       );
     }
   });
 
-  test("an order nobody offers is the default", () => {
+  test("a list nobody offers is the default", () => {
     for (const search of ["?order=", "?order=nope", "?order=BIDS", "?sort=bids"]) {
-      expect(auctionOrderFromSearch(search)).toBe("ending");
+      expect(auctionListFromSearch(search)).toBe("ending");
     }
   });
 });

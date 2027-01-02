@@ -89,17 +89,17 @@ export function ChipCaption(props: { filter: TokenFilter; class?: string }) {
 
 /** The bolt and the timer, in the colours they have on every card and token page. */
 const launchIcons = {
-  all: { Icon: Layers, color: "text-text-muted" },
+  all: { Icon: Layers, color: "text-text-muted", fill: undefined },
   instant: signs.instant,
   auction: signs.auction,
-} satisfies Record<LaunchFilter, { Icon: typeof Layers; color: string }>;
+} satisfies Record<LaunchFilter, { Icon: typeof Layers; color: string; fill?: string }>;
 
 function LaunchIcon(props: { launch: LaunchFilter }) {
   return (
     <Dynamic
       component={launchIcons[props.launch].Icon}
       aria-hidden="true"
-      class={cn("size-3.5", launchIcons[props.launch].color)}
+      class={cn("size-3.5", launchIcons[props.launch].color, launchIcons[props.launch].fill)}
     />
   );
 }

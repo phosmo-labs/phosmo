@@ -74,7 +74,7 @@ export function SignCardBody(props: {
     <>
       <div class="flex items-start justify-between gap-3">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-current/15 inset-ring inset-ring-current/30">
-          <Icon aria-hidden="true" class="size-5 fill-current/30" />
+          <Icon aria-hidden="true" class={cn("size-5 dark:fill-current/30", props.facts.fill)} />
         </span>
         {props.corner}
       </div>

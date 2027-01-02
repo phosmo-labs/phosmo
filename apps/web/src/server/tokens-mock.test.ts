@@ -22,6 +22,7 @@ import {
   auctionDetails,
   countNamed,
   listAllTokens,
+  endedAuctions,
   listedAuctions,
   openAuctions,
   listTokens,
@@ -368,6 +369,42 @@ describe("openAuctions", () => {
   });
 });
 
+describe("endedAuctions", () => {
+  const ended = endedAuctions(NOW);
+
+  test("over within the last day, latest first, some launched and some not", () => {
+    const times = ended.map((token) => Date.parse(token.endedAt));
+    expect(times).toEqual(times.toSorted((a, b) => b - a));
+    expect(Math.max(...times)).toBeLessThan(NOW);
+    expect(Math.min(...times)).toBeGreaterThanOrEqual(NOW - 86_400_000);
+    expect(new Set(ended.map((token) => token.state))).toEqual(new Set(["launched", "missed"]));
+    expect(ended.map((token) => token.name)).not.toContain("Sandpiper");
+  });
+
+  test("each says what its page says", () => {
+    for (const token of ended) {
+      if (token.state === "launched") {
+        const page = tokenDetails(token.id, NOW);
+        expect(page).toMatchObject({
+          launch: "auction",
+          score: token.score,
+          marketCap: token.marketCap,
+          launchedAt: token.endedAt,
+          auction: { bidders: token.bidders },
+        });
+        expect(token.raised).toBeLessThan((page?.launchCap ?? 0n) / 2n);
+      } else {
+        expect(missedDetails(token.id, NOW)).toMatchObject({
+          raised: token.raised,
+          minimum: token.minimum,
+          bidders: token.bidders,
+          launchesAt: token.endedAt,
+        });
+      }
+    }
+  });
+});
+
 describe("the token page", () => {
   const all = every({ showKnown: true }).tokens;
   const ids = all.map((token) => [token.name, token.id] as const);
@@ -531,7 +568,7 @@ describe("the page of a token in its auction", () => {
 });
 
 describe("the page of a token that missed its minimum", () => {
-  // Nothing lists them, so these addresses are the way to their pages.
+  // Discover doesn't list them, and the auctions page only for a day.
   const ids = [
     ["Rockrose", "monad-0x3d192191d3c0212500c20ff8cdc01efcaf27eb3f"],
     ["Sandpiper", "monad-0xdda125d5db7c799d0012c044e92715a65f47df43"],
@@ -543,7 +580,7 @@ describe("the page of a token that missed its minimum", () => {
     return token;
   };
 
-  test.each(ids)("%s: its parts add up, and it is in no list", (name, id) => {
+  test.each(ids)("%s: its parts add up, and it is not among the open ones", (name, id) => {
     const token = page(id);
     expect(token.name).toBe(name);
     expect(tokenFromParams(token)?.id).toBe(token.id);

@@ -27,9 +27,10 @@ export const floating =
 
 // An info icon that opens a tip (InfoTip) or a popover (PopoverInfoTrigger):
 // it looks like a plain icon, but it is a button underneath, 24px square so a
-// finger finds it, with the 16px icon inside. It stays lit while its popup is open.
+// finger finds it, with the 16px icon inside. It stays lit while its popup is open,
+// and the help cursor says that there is something to read.
 export const infoIcon =
-  "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:text-text aria-expanded:text-text [&_svg]:size-4";
+  "inline-flex size-6 shrink-0 cursor-help items-center justify-center rounded-full text-text-muted transition-colors duration-fast hover:text-text aria-expanded:text-text [&_svg]:size-4";
 
 // Grows out of its trigger. A popup shown as a sheet moves itself, so it
 // skips this.

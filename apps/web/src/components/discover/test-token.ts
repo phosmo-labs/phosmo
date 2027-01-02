@@ -1,7 +1,7 @@
 // Tokens for the Discover component tests: Fernling of the Figma designs,
-// launched six days before NOW, and Tidepool, in its auction.
+// launched six days before NOW, and Tidepool, in its auction or after it.
 
-import type { AuctionToken, Token } from "~/lib/token";
+import type { AuctionToken, EndedAuction, Token } from "~/lib/token";
 
 export const NOW = new Date("2026-12-14T12:00:00Z");
 
@@ -64,4 +64,37 @@ export function testAuction(change: Partial<AuctionToken> = {}): AuctionToken {
     launchesAt: new Date(launchesAt).toISOString(),
     ...change,
   };
+}
+
+const ended = {
+  id: "monad-0xfed",
+  chain: "monad",
+  address: "0x4444444444444444444444444444444444444444",
+  name: "Tidepool",
+  ticker: "TIDE",
+  pair: "MON",
+  bidders: 38,
+  endedAt: new Date(NOW.getTime() - 3 * 60 * MINUTE).toISOString(),
+} as const;
+
+/** An auction that launched its token three hours ago. */
+export function testLaunched(
+  change: Partial<Extract<EndedAuction, { state: "launched" }>> = {},
+): EndedAuction {
+  return {
+    ...ended,
+    state: "launched",
+    raised: mon(4_820),
+    score: 74,
+    marketCap: mon(21_400),
+    sinceLaunch: 0.124,
+    ...change,
+  };
+}
+
+/** One that missed its minimum three hours ago. */
+export function testMissed(
+  change: Partial<Extract<EndedAuction, { state: "missed" }>> = {},
+): EndedAuction {
+  return { ...ended, state: "missed", raised: mon(2_240), minimum: mon(3_000), ...change };
 }

@@ -68,4 +68,6 @@ forge script script/Deploy.s.sol --rpc-url monad-testnet --sender <deployer addr
 
 To send it, a person adds `--account <name> --broadcast`. The key stays in Foundry's encrypted keystore (`cast wallet import <name> --interactive`), never in a file here or on the command line.
 
+**On testnet,** MON comes only from faucets, a little at a time. Deploying needs about 2.5 MON in the wallet. The launch fee (115 MON) would be far more than that, so the owner lowers it with `setLaunchFee` right after, and the starting market cap with `setPair`, so that small trades move the price and the LP support pays in small amounts.
+
 Tag the commit that was deployed, for example `contracts-v1`, so anyone can find the code behind an address.

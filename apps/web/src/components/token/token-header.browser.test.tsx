@@ -37,7 +37,7 @@ test("a resting pointer opens it, a press keeps it, and a press elsewhere closes
 test("the keyboard opens it, reaches its link, and gets back with Escape", async () => {
   kind().focus();
   await userEvent.keyboard("{Enter}");
-  await poll(() => screen.queryByRole("link", { name: "How it works" })).toHaveFocus();
+  await poll(() => screen.queryByRole("link", { name: /^How it works/ })).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   await poll(card).toBeNull();
   expect(kind()).toHaveFocus();

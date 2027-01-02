@@ -96,21 +96,33 @@
   --score-fair: light-dark(oklch(61% 0.132 70), oklch(72% 0.152 70));
   --score-strong: light-dark(oklch(53% 0.154 148), oklch(85% 0.2 145));
 
-  /* The signals' icons, each in one colour everywhere: a brass lock and aqua
-     drops for what a token did at launch, a violet timer or a lime bolt for
+  /* The signals' icons, each in one colour everywhere: an amber lock and an
+     aqua drop for what a token did at launch, a violet timer or a lime bolt for
      how it launched. None is the green, red or blue of prices, scores and
      actions; lime is as yellow as keeps it off that green. The two launches
-     are words in the token's header too, so they keep 4.5:1 there. In light
-     all four keep about 4.5:1 on a card's founders band too, where they are
-     thin 12px icons on a tint. */
-  --signal-locks: light-dark(oklch(50% 0.115 75), oklch(82% 0.14 82));
+     are words in the token's header too, so they keep 4.5:1 there. The other
+     two are only ever icons and lines, never words, so 3:1 is enough, and in
+     light they are as bright as that allows on the page, on a badge's tint and
+     on a card's founders band. */
+  --signal-locks: light-dark(oklch(60% 0.14 68), oklch(82% 0.14 82));
   --signal-auction: light-dark(oklch(52% 0.18 300), oklch(78% 0.13 303));
   --signal-instant: light-dark(oklch(49% 0.13 118), oklch(87% 0.18 118));
-  --signal-support: light-dark(oklch(48% 0.09 205), oklch(83% 0.115 200));
+  --signal-support: light-dark(oklch(57% 0.115 212), oklch(83% 0.115 200));
+  /* What fills those icons in light. A dark yellow is brown and a dark lime is
+     olive, so a line that stands out on white can't be bright too: the line
+     gives the contrast, the fill the colour. The stopwatch's is faint, or its
+     hand drowns in it. The lock and the drop take 35% of theirs to match it,
+     and all of it on a card's coloured band, where 35% turns grey
+     (app/sign.tsx). Dark has none: there the lines are bright themselves. */
+  --signal-locks-fill: light-dark(oklch(83% 0.16 82), transparent);
+  --signal-support-fill: light-dark(oklch(82% 0.12 205), transparent);
+  --signal-instant-fill: light-dark(oklch(87% 0.2 121), transparent);
+  --signal-auction-fill: light-dark(oklch(78% 0.13 300 / 0.35), transparent);
   /* The score's two factors that have no sign on a card. Only the page that
-     explains the score shows them, beside the brass and the aqua. */
-  --signal-share: light-dark(oklch(54% 0.16 345), oklch(78% 0.12 345));
-  --signal-declared: light-dark(oklch(54% 0.13 48), oklch(75% 0.13 48));
+     explains the score shows them, beside the amber and the aqua; icons too,
+     so the same 3:1. */
+  --signal-share: light-dark(oklch(57% 0.225 347), oklch(78% 0.12 345));
+  --signal-declared: light-dark(oklch(59% 0.165 45), oklch(75% 0.13 48));
   /* The two launches as light on a surface, never as text. Thin, their own
      shades turn muddy: the light theme's are too dark for it, and on near black
      a yellow lime looks olive. So these are brighter, stronger and greener;
@@ -275,14 +287,18 @@
   --color-signal-auction-glow: var(--signal-auction-glow);
   --color-signal-instant-glow: var(--signal-instant-glow);
   --color-signal-support: var(--signal-support);
+  --color-signal-locks-fill: var(--signal-locks-fill);
+  --color-signal-support-fill: var(--signal-support-fill);
+  --color-signal-instant-fill: var(--signal-instant-fill);
+  --color-signal-auction-fill: var(--signal-auction-fill);
   --color-signal-share: var(--signal-share);
   --color-signal-declared: var(--signal-declared);
   /* A bar split into parts (where a token's trading fee goes, who holds it):
      a colour for what a part is, the same in every bar. The pool has the aqua
-     of its drops, quieter than the sign, and the rest is grey: in light it is
+     of its drop, quieter than the sign, and the rest is grey: in light it is
      pale, or it runs into the aqua. The others are people, a colour each for
      the ten a fee can be split between, so none comes twice; the first is the
-     brass of the founders' lock. None is near the blue of a button or the
+     brass near the founders' lock. None is near the blue of a button or the
      green and red of prices. All were checked against each other in both
      themes, for colour blindness too; the first four are the furthest apart,
      since few splits have more. Never text. */

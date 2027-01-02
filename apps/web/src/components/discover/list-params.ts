@@ -2,10 +2,10 @@ import { useLocation, useSearchParams } from "@solidjs/router";
 import { createMemo } from "solid-js";
 
 import {
-  type AuctionOrder,
-  auctionOrderFromSearch,
+  type AuctionList,
+  auctionListFromSearch,
   auctionsView,
-  queryForAuctionOrder,
+  queryForAuctionList,
 } from "~/lib/auctions";
 import { showsAuctions } from "~/lib/features";
 import type {
@@ -31,8 +31,8 @@ import {
 import type { FilterChange } from "./token-filters";
 
 // A list's filter, view and sort, read from the URL and written back to it: the
-// same on Discover and on the page of every token, and the view and the order of
-// the open auctions. Each change replaces the history entry and keeps the
+// same on Discover and on the page of every token, and the view and the list of
+// the auctions page. Each change replaces the history entry and keeps the
 // scroll, so Back leaves the page instead of stepping through every chip. It
 // also starts a list with pages at its first one.
 
@@ -61,15 +61,15 @@ function createUrlView(ownView: TokenView) {
   return { location, view, write };
 }
 
-/** The open auctions: cards or the table, in one of three orders. */
+/** The auctions page: cards or the table, of the open ones in an order or those that just ended. */
 export function createAuctionParams() {
   const { location, view, write } = createUrlView(auctionsView);
-  const order = createMemo(() => auctionOrderFromSearch(location.search));
+  const list = createMemo(() => auctionListFromSearch(location.search));
   return {
     view,
-    order,
+    list,
     changeView: (next: TokenView) => write(queryForView(next, auctionsView)),
-    changeOrder: (next: AuctionOrder) => write(queryForAuctionOrder(next)),
+    changeList: (next: AuctionList) => write(queryForAuctionList(next)),
   };
 }
 
