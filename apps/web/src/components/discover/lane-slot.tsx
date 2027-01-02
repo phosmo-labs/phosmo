@@ -9,11 +9,11 @@ import {
 } from "~/components/ui/popover";
 import { formatCount } from "~/lib/format";
 import { getOpenAuctions, getTopTokens } from "~/lib/tokens";
-import { paths } from "~/router";
 
 import { AuctionCard, AuctionCardSkeleton } from "./auction-card";
 import { Lane } from "./lane";
 import { TopTokenCard, TopTokenCardSkeleton } from "./top-token-card";
+import { allAuctions } from "./view-all";
 
 // The lane above Discover's grid: the first open auctions while auction launches
 // are on, else (or while none is open) the top tokens by 24h volume.
@@ -24,9 +24,6 @@ import { TopTokenCard, TopTokenCardSkeleton } from "./top-token-card";
  * phone that is six swipes. The rest are a click away, on their own page.
  */
 const AUCTIONS_IN_LANE = 6;
-
-/** "View all": every open auction (routes/auctions.tsx). */
-const allAuctions = { href: paths.auctions(), of: "open auctions" };
 
 // Card widths: three Open auctions or four Top tokens cards span a 1280 page.
 const auctionCard = "w-85 shrink-0 snap-start md:w-102.5";
@@ -124,7 +121,7 @@ function TopTokens() {
 /** What an auction is, behind the info button beside Open auctions. */
 function AuctionInfo() {
   return (
-    <Popover>
+    <Popover openOnHover delay={300} closeDelay={150}>
       <PopoverInfoTrigger label="About auction launches" />
       <PopoverContent>
         <PopoverTitle>Auction launch</PopoverTitle>

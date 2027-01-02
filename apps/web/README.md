@@ -53,7 +53,7 @@ Open them from "Open auctions" on Discover. Their clocks start again with every 
 
 ### After a missed minimum: refunds
 
-Discover doesn't list these. The portfolio links to Rockrose, under "To claim"; open the other two by address:
+Discover doesn't list these. `/auctions?order=ended` has Rockrose and Mudlark, which ended in the last 24 hours, and the portfolio links to Rockrose under "To claim"; open Sandpiper by address:
 
 | Token     | Address                                                   | Without a wallet | With a wallet connected     |
 | --------- | --------------------------------------------------------- | ---------------- | --------------------------- |

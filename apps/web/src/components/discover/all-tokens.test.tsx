@@ -153,6 +153,10 @@ test("open auctions come first in a search, and count as results", async () => {
     "section",
   )!;
   expect(within(auctions).getByRole("link", { name: /^Tidepool/ })).toBeInTheDocument();
+  expect(within(auctions).getByRole("link", { name: /^View all ?open auctions$/ })).toHaveAttribute(
+    "href",
+    "/auctions",
+  );
   expect(screen.getByRole("heading", { name: "Launched" })).toBeInTheDocument();
   expect(await heading(/Results ?2 ?tokens/)).toBeInTheDocument();
   // A search finds well-known names by itself, and there is one page.

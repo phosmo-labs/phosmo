@@ -5,6 +5,7 @@ import { afterEach, expect, test } from "vite-plus/test";
 import { Router } from "~/router";
 
 import { AppFooter } from "./app-footer";
+import { AuctionsShown } from "./auctions";
 import { ThemeProvider } from "./theme";
 
 afterEach(() => {
@@ -13,14 +14,16 @@ afterEach(() => {
 });
 
 /** The footer under a page, as the app has it. */
-function renderAt(path: string) {
+function renderAt(path: string, auctions = true) {
   history.replaceState(null, "", path);
   render(() => (
     <Router>
       {(props) => (
         <ThemeProvider>
           <Loading>{props.children}</Loading>
-          <AppFooter />
+          <AuctionsShown value={() => auctions}>
+            <AppFooter />
+          </AuctionsShown>
         </ThemeProvider>
       )}
     </Router>
@@ -42,6 +45,18 @@ test("every link within Phosmo leads to a page that exists", async () => {
       true,
     );
   }
+});
+
+test("it links the open auctions only while the app shows auctions", async () => {
+  renderAt("/score");
+  await screen.findByRole("heading", { level: 1, name: "How the score works" });
+  expect(screen.getByRole("link", { name: "Open auctions" })).toHaveAttribute("href", "/auctions");
+  cleanup();
+
+  renderAt("/score", false);
+  await screen.findByRole("heading", { level: 1, name: "How the score works" });
+  expect(screen.getByRole("link", { name: "All tokens" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Open auctions" })).toBeNull();
 });
 
 test("the footer leads to the risk and terms page, which holds every disclaimer", async () => {

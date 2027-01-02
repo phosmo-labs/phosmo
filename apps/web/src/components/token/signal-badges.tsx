@@ -1,6 +1,6 @@
-import { dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 
+import { Sign } from "~/components/app/sign";
 import { type SignalToken, signalsOf } from "~/components/discover/token-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/cn";
@@ -28,7 +28,6 @@ export function SignalBadges(props: { token: SignalToken; class?: string }) {
       >
         <For each={list()} keyed={(signal) => signal.key}>
           {(signal, i) => {
-            const Icon = dynamic(() => signal().Icon);
             return (
               <li
                 style={{ "--fan": `${i() * STEP}px`, "z-index": list().length - i() }}
@@ -46,7 +45,7 @@ export function SignalBadges(props: { token: SignalToken; class?: string }) {
                           signal().color,
                         )}
                       >
-                        <Icon aria-hidden="true" class="size-3.5" />
+                        <Sign of={signal().key} class="size-3.5" />
                       </button>
                     )}
                   />

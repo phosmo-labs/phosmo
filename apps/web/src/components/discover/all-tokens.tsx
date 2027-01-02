@@ -22,6 +22,7 @@ import { AuctionCard } from "./auction-card";
 import { allTokensFilter, createListParams, type ListParams } from "./list-params";
 import { cardGrid, NoTokens, RememberShown, TokenListSkeleton, TokenResults } from "./token-list";
 import { TokenToolbar } from "./token-toolbar";
+import { allAuctions, ViewAll } from "./view-all";
 
 // The page of every token (routes/tokens.tsx): Discover's list without its end,
 // a page at a time, and what a search finds. A search looks through the open
@@ -148,7 +149,10 @@ function Results(props: { list: ListParams<AllTokensFilter>; onPage: () => void 
     >
       <Show when={auctions().length > 0}>
         <section class="mb-3 flex flex-col gap-3">
-          <h2 class="text-base font-semibold">Open auctions</h2>
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="text-base font-semibold">Open auctions</h2>
+            <ViewAll {...allAuctions} named />
+          </div>
           <ul class={cardGrid}>
             <For each={auctions()} keyed={(token) => token.id}>
               {(token) => (

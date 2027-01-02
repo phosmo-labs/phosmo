@@ -20,13 +20,13 @@ fitsAt([390, 375, 372, 368, 360, 320], 800);
 endsInPlace();
 loadsInPlace();
 
-test("the orders fit beside each other down to 360px, without scrolling", async () => {
-  await openAuctions("/auctions");
-  for (const width of [390, 375, 360]) {
-    await page.viewport(width, 800);
-    const last = screen.getByRole("button", { name: "Most bids" });
-    await poll(() => last.getBoundingClientRect().right).toBeLessThanOrEqual(width - 16);
-  }
+test("the chips scroll sideways, and the pressed one is in view from the start", async () => {
+  await openAuctions("/auctions?order=ended");
+  const chip = (name: string) => screen.getByRole("button", { name }).getBoundingClientRect();
+  await poll(() => chip("Just ended").right).toBeLessThanOrEqual(390);
+  expect(chip("Ending soon").left).toBeLessThan(0);
+  expect(document.documentElement.scrollWidth).toBe(390);
+  expect(window.scrollY).toBe(0);
 });
 
 test("a tap on an order sorts the rows, and on the switch brings the cards back", async () => {

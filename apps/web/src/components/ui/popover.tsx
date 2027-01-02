@@ -51,7 +51,8 @@ export type PopoverInfoTriggerProps = {
 
 /**
  * An info icon that opens the popover, as InfoTip opens a tip: for an
- * explanation too long for a tip, or one that holds a link.
+ * explanation too long for a tip, or one that holds a link. Give its Popover
+ * `openOnHover delay={300} closeDelay={150}`, so that it opens like a tip too.
  */
 export function PopoverInfoTrigger(props: PopoverInfoTriggerProps) {
   return (

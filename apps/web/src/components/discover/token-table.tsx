@@ -18,7 +18,7 @@ import {
 import { TimeAgo } from "~/components/ui/time-ago";
 import { cn } from "~/lib/cn";
 import { formatCount } from "~/lib/format";
-import type { AuctionToken, Token, TokenSort, TokenSortKey } from "~/lib/token";
+import type { AuctionToken, EndedAuction, Token, TokenSort, TokenSortKey } from "~/lib/token";
 import { nextSort, sorts } from "~/lib/tokens";
 
 import { CardScore } from "./card-score";
@@ -52,8 +52,8 @@ export const row =
 export const rowLink =
   "outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring";
 
-// The name's place in a row, for the open auctions too (auction-table.tsx).
-type NamedToken = Token | AuctionToken;
+// The name's place in a row, for the auctions too (auction-table.tsx, ended-auctions.tsx).
+type NamedToken = Token | AuctionToken | EndedAuction;
 
 /** A table row's header: the picture, and the name over the ticker and what comes after it. */
 export function NameCell(props: { token: NamedToken; children?: JSX.Element }) {

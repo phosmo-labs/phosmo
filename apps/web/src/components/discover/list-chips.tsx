@@ -1,14 +1,13 @@
 import type Flame from "@lucide/solid/icons/flame";
-import { For, Show } from "solid-js";
+import { createEffect, For, Show } from "solid-js";
 
 import { Toggle, ToggleGroup, type ToggleProps } from "~/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
-import { cn } from "~/lib/cn";
 
-// The row of chips over a list, one of them pressed: Discover's lists, and the
-// orders of the open auctions. On a wide screen they sit in one row after the
+// The row of chips over a list, one of them pressed: Discover's lists, and
+// those of the auctions page. On a wide screen they sit in one row after the
 // heading, as tall as the view switch beside them; on a phone they scroll
-// sideways under a fade.
+// sideways under a fade, where the pressed one comes into view by itself.
 
 type ListChip<T extends string> = {
   value: T;
@@ -18,6 +17,16 @@ type ListChip<T extends string> = {
   tip?: string;
 };
 
+/** Scrolls a row sideways, and nothing else, until a chip in it is clear of the fades. */
+function showWhole(row: HTMLElement, chip: Element) {
+  const FADE = 24;
+  const [outer, inner] = [row.getBoundingClientRect(), chip.getBoundingClientRect()];
+  const before = inner.left - FADE - outer.left;
+  const after = inner.right + FADE - outer.right;
+  if (after > 0) row.scrollLeft += after;
+  else if (before < 0) row.scrollLeft += before;
+}
+
 export function ListChips<T extends string>(props: {
   /** The group's name for screen readers. */
   label: string;
@@ -26,15 +35,22 @@ export function ListChips<T extends string>(props: {
   onPick: (value: T) => void;
   /** The pressed chip was pressed again. It stays pressed. */
   onAgain?: () => void;
-  /** Closer together on the narrowest phones, for a short row that then fits without scrolling. */
-  snug?: boolean;
 }) {
+  let row: HTMLDivElement | undefined;
+  createEffect(
+    () => props.value,
+    () => {
+      const pressed = row?.querySelector("[aria-pressed=true]");
+      if (row && pressed) showWhole(row, pressed);
+    },
+  );
   return (
     // Scrolls under the fade on a phone; the padding keeps focus rings inside the scroller.
     // From 1024px it all fits, so no fade: Safari clips a mask to the row's
     // box (it lacks the mask's no-clip), which cut off a pressed chip's sink
     // and shadow once the padding goes.
     <ToggleGroup
+      ref={(el) => (row = el)}
       aria-label={props.label}
       value={[props.value]}
       // Pressing the pressed chip asks to clear the group.
@@ -43,10 +59,7 @@ export function ListChips<T extends string>(props: {
         details.cancel();
         props.onAgain?.();
       }}
-      class={cn(
-        "-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:order-2 lg:mr-0 lg:ml-auto lg:overflow-visible lg:p-0 lg:[mask:none]",
-        props.snug && "max-[24rem]:gap-1",
-      )}
+      class="-my-1 -mr-4 min-w-0 scroll-fade-x [scrollbar-width:none] flex-nowrap gap-1.5 overflow-x-auto py-1 pr-4 pl-0.5 lg:order-2 lg:mr-0 lg:ml-auto lg:overflow-visible lg:p-0 lg:[mask:none]"
     >
       <For each={props.chips}>
         {(chip) => {
@@ -57,10 +70,7 @@ export function ListChips<T extends string>(props: {
               value={chip.value}
               variant="chip"
               size="sm"
-              class={cn(
-                "h-7 shrink-0 gap-1.5 pl-2.5 text-sm lg:h-8 [&_svg]:size-3.5",
-                props.snug && "max-[24rem]:gap-1 max-[24rem]:px-2 max-[23rem]:px-1.75",
-              )}
+              class="h-7 shrink-0 gap-1.5 pl-2.5 text-sm lg:h-8 [&_svg]:size-3.5"
             >
               <Icon aria-hidden="true" />
               {chip.label}

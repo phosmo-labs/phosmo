@@ -1,14 +1,17 @@
-// The order of the page of open auctions (routes/auctions.tsx), and where its
-// URL keeps it. Auctions are few, since each is over within hours, so the page
-// has all of them and sorts them itself: another order needs no answer from
-// the server.
+// What the auctions page (routes/auctions.tsx) lists, and where its URL keeps
+// it: the open auctions in one of three orders, or those that just ended.
+// Auctions are few, since each is over within hours, so the page has all of
+// them and sorts them itself: another order needs no answer from the server.
 
 import { type AuctionToken, pairDecimals, type TokenView } from "~/lib/token";
 
 export type AuctionOrder = "ending" | "opened" | "bids";
 
-type OrderOption = {
-  value: AuctionOrder;
+/** What the page shows: the open auctions in an order, or those that just ended. */
+export type AuctionList = AuctionOrder | "ended";
+
+type ListOption<T extends AuctionList> = {
+  value: T;
   label: string;
   /** What the label leaves open. */
   tip?: string;
@@ -17,7 +20,7 @@ type OrderOption = {
 };
 
 /** The orders, each a chip and a column of the table; the first is the default. */
-export const auctionOrders = [
+const auctionOrders = [
   { value: "ending", label: "Ending soon", sorted: "ending soonest first" },
   { value: "opened", label: "Just opened", sorted: "latest opened first" },
   {
@@ -26,22 +29,33 @@ export const auctionOrders = [
     tip: "The most bid in total, by everyone together.",
     sorted: "most bid first",
   },
-] as const satisfies OrderOption[];
+] as const satisfies ListOption<AuctionOrder>[];
+
+/** The page's chips: the orders, then the auctions that are over. */
+export const auctionLists: ListOption<AuctionList>[] = [
+  ...auctionOrders,
+  {
+    value: "ended",
+    label: "Just ended",
+    tip: "Ended in the last 24 hours, launched or not.",
+    sorted: "latest ended first",
+  },
+];
 
 /** How the page opens: a few auctions to look at, as on Discover. */
 export const auctionsView: TokenView = "cards";
 
 const ORDER_KEY = "order";
 
-/** The order in a URL's search string; anything unknown is the default. */
-export function auctionOrderFromSearch(search: string): AuctionOrder {
+/** The list in a URL's search string; anything unknown is the default. */
+export function auctionListFromSearch(search: string): AuctionList {
   const value = new URLSearchParams(search).get(ORDER_KEY);
-  return auctionOrders.find((order) => order.value === value)?.value ?? auctionOrders[0].value;
+  return auctionLists.find((list) => list.value === value)?.value ?? auctionOrders[0].value;
 }
 
-/** The query change for an order: the default drops its key. */
-export function queryForAuctionOrder(order: AuctionOrder): Record<string, string | undefined> {
-  return { [ORDER_KEY]: order === auctionOrders[0].value ? undefined : order };
+/** The query change for a list: the default drops its key. */
+export function queryForAuctionList(list: AuctionList): Record<string, string | undefined> {
+  return { [ORDER_KEY]: list === auctionOrders[0].value ? undefined : list };
 }
 
 /** As if a MON and a USDC were worth the same: the mock data has no price to compare them by. */

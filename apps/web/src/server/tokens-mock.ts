@@ -21,6 +21,7 @@ import {
   type AllTokensPage,
   type AuctionDetails,
   type AuctionToken,
+  type EndedAuction,
   type ChartRange,
   type FeeShare,
   type Founder,
@@ -756,8 +757,9 @@ type MockMissed = Pick<
   ended: number;
 };
 
-// Auctions that missed their minimum. Discover lists none of them, so their
-// pages open by address only (listed in apps/web/README.md). Between them they
+// Auctions that missed their minimum. Discover lists none of them: the
+// auctions page does for a day, and after that their pages open by address only
+// (listed in apps/web/README.md). Between them they
 // show each state of the refund box: Rockrose has a bid to claim back,
 // Sandpiper one already claimed, Mudlark none.
 const missed: MockMissed[] = [
@@ -1081,6 +1083,52 @@ export function openAuctions(now = Date.now()): AuctionToken[] {
 /** Those Discover shows: none with a well-known token's name. A bidder still sees theirs in the portfolio. */
 export function listedAuctions(now = Date.now()): AuctionToken[] {
   return openAuctions(now).filter((token) => !knownMatch(token));
+}
+
+/** The auctions that ended in the last 24 hours, launched or not, latest first: none with a well-known token's name. */
+export function endedAuctions(now = Date.now()): EndedAuction[] {
+  const launched = tokens
+    .filter((mock) => mock.launch === "auction" && mock.age <= DAY)
+    .map((mock): EndedAuction => {
+      const token = toToken(mock, now);
+      // Half the supply is sold, below the final price for the most part.
+      const part = 0.25 + 0.15 * seeded(`${mock.name} raised`)();
+      return {
+        id: token.id,
+        chain: token.chain,
+        address: token.address,
+        name: token.name,
+        ticker: token.ticker,
+        picture: token.picture,
+        color: token.color,
+        pair: token.pair,
+        state: "launched",
+        bidders: toPastAuction(mock)?.bidders ?? 0,
+        raised: units(Math.round(launchCap(mock) * part)),
+        endedAt: token.launchedAt,
+        score: token.score,
+        marketCap: token.marketCap,
+        sinceLaunch: token.change24h,
+      };
+    });
+  const short = missed
+    .filter((mock) => mock.ended <= DAY)
+    .map((mock): EndedAuction => ({
+      id: idOf(mock),
+      chain: "monad",
+      address: fakeAddress(mock.name),
+      name: mock.name,
+      ticker: mock.ticker,
+      pair: mock.pair,
+      state: "missed",
+      bidders: mock.bidders,
+      raised: units(mock.raised, mock.pair),
+      minimum: units(mock.minimum, mock.pair),
+      endedAt: new Date(now - mock.ended).toISOString(),
+    }));
+  return [...launched, ...short]
+    .filter((token) => !knownMatch(token))
+    .sort((a, b) => b.endedAt.localeCompare(a.endedAt));
 }
 
 // ---------------------------------------------------------------------------

@@ -331,7 +331,7 @@ function PopoverDemos() {
   return (
     <Demo
       title="Popover"
-      hint="Opens on press, so touch works; Tab moves into it. PopoverInfoTrigger is the InfoTip's icon, for an explanation too long for a tip or one with a link."
+      hint="Opens on press, so touch works; Tab moves into it. PopoverInfoTrigger is the InfoTip's icon and opens on hover too, for an explanation too long for a tip or one with a link."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Popover>
@@ -356,7 +356,7 @@ function PopoverDemos() {
 
         <span class="inline-flex items-center gap-1 text-sm text-text-muted">
           Auction
-          <Popover>
+          <Popover openOnHover delay={300} closeDelay={150}>
             <PopoverInfoTrigger label="About auctions" />
             <PopoverContent>
               <PopoverTitle>Auction</PopoverTitle>

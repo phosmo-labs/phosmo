@@ -100,6 +100,31 @@ export type AuctionToken = {
   similar?: SimilarToken;
 };
 
+/**
+ * An auction that is over, for the list of the latest: its token launched, or
+ * it missed its minimum raise and every bid can be claimed back. Its amounts
+ * are in the pair token's base units.
+ */
+export type EndedAuction = Omit<AuctionToken, "bids" | "score" | "startsAt" | "launchesAt"> & {
+  /** What the bids spent on tokens. */
+  raised: bigint;
+  /** ISO time at which it ended. A token that launched did so then. */
+  endedAt: string;
+} & (
+    | {
+        state: "launched";
+        score: number;
+        marketCap: bigint;
+        /** Price change since the auction's final price, as a fraction. */
+        sinceLaunch: number;
+      }
+    | {
+        state: "missed";
+        /** What it had to raise. */
+        minimum: bigint;
+      }
+  );
+
 type Locks = {
   /** With the share where it is known: a founder without tokens has nothing to lock. */
   founders: (Pick<Founder, "lockDays"> & { share?: number })[];
