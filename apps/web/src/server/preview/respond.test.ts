@@ -1,4 +1,13 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vite-plus/test";
 
 import {
   testAuctionDetails,
@@ -128,16 +137,31 @@ describe("drawing share pictures", () => {
   it("goes one at a time, and sends the site's picture when too many wait", async () => {
     let running = 0;
     let most = 0;
+    // Nothing is drawn until every request is in: one that finished earlier
+    // would free a place, and how many then wait depends on the computer.
+    const allIn = Promise.withResolvers<void>();
+    // A failure must not leave the queue stuck for the next test.
+    onTestFinished(() => allIn.resolve());
     drawCard.mockImplementation(async () => {
       most = Math.max(most, ++running);
+      await allIn.promise;
       await new Promise((resolve) => setTimeout(resolve, 2));
       running--;
       return new Uint8Array(3);
     });
-    const answers = await Promise.all(tokens.slice(1).map((token) => site.get(pathOf(token))));
+    const instead: Response[] = [];
+    const answers = tokens.slice(1).map(async (token) => {
+      const answer = await site.get(pathOf(token));
+      if (answer.status === 302) instead.push(answer);
+      return answer.status;
+    });
+    const tooMany = answers.length - 20;
+    await vi.waitFor(() => expect(instead).toHaveLength(tooMany), 5000);
+    allIn.resolve();
+    const drawn = (await Promise.all(answers)).filter((status) => status === 200);
+    expect(drawn).toHaveLength(20);
+    expect(instead).toHaveLength(tooMany);
     expect(most).toBe(1);
-    const instead = answers.filter((answer) => answer.status === 302);
-    expect(instead).toHaveLength(tokens.length - 1 - 20);
     expect(instead[0].headers.get("Location")).toBe("/share.jpg");
     expect(cacheOf(instead[0])).toBe("no-store");
   });
